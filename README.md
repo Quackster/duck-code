@@ -12,15 +12,80 @@ Duck Code CLI is an AI coding agent that runs in your terminal. It can read and 
 
 ## Install
 
-Packaged builds are published on [GitHub Releases](https://github.com/Quackster/duck-code/releases). Download the archive for your platform, put the `duck` executable on your `PATH`, and verify it with:
+Duck Code ships as a self-contained executable. You do not need Node.js or a package manager.
+
+1. Open [GitHub Releases](https://github.com/Quackster/duck-code/releases).
+2. Download the archive for your platform:
+
+   - macOS Apple silicon: `duck-code-darwin-arm64.tar.gz`
+   - macOS Intel: `duck-code-darwin-x64.tar.gz`
+   - Linux x64: `duck-code-linux-x64.tar.gz`
+   - Linux arm64: `duck-code-linux-arm64.tar.gz`
+   - Windows x64: `duck-code-win32-x64.zip`
+
+3. Extract the archive and put the `duck` executable on your `PATH`.
+4. Verify the install:
+
+   ```sh
+   duck --version
+   ```
+
+For example, on Linux x64:
 
 ```sh
+tar -xzf duck-code-linux-x64.tar.gz
+mkdir -p ~/.local/bin
+mv duck ~/.local/bin/
+export PATH="$HOME/.local/bin:$PATH"
+duck --version
+```
+
+Add the `export PATH` line to your shell profile to make it permanent.
+
+Windows (PowerShell):
+
+```powershell
+$dir = "$env:LOCALAPPDATA\Programs\duck-code"
+New-Item -ItemType Directory -Force $dir | Out-Null
+Expand-Archive .\duck-code-win32-x64.zip -DestinationPath $dir -Force
+$env:Path = "$dir;$env:Path"
+[Environment]::SetEnvironmentVariable("Path", "$dir;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
 duck --version
 ```
 
 On Windows, install [Git for Windows](https://gitforwindows.org/) before the first launch. Duck Code CLI uses its bundled Bash as the shell environment.
 
-Package-manager installation, upgrades, and uninstalls are covered in [Getting Started](https://quackster.github.io/duck-code/en/guides/getting-started).
+To upgrade, download the new release and replace the existing `duck` executable.
+
+## Uninstall
+
+Remove the executable. Your settings and session data are stored separately, so you can choose whether to delete them too.
+
+macOS and Linux:
+
+```sh
+rm "$(command -v duck)"
+```
+
+Windows (PowerShell):
+
+```powershell
+Remove-Item "$env:LOCALAPPDATA\Programs\duck-code" -Recurse -Force
+```
+
+If you added Duck Code's folder to your `PATH`, remove that entry after deleting the executable.
+
+To also remove settings, sessions, credentials, and logs:
+
+```sh
+rm -rf ~/.duck-code
+```
+
+On Windows:
+
+```powershell
+Remove-Item "$env:USERPROFILE\.duck-code" -Recurse -Force
+```
 
 ## Quick Start
 
@@ -81,23 +146,7 @@ Then open a new conversation in Zed's Agent panel. See [Using in IDEs](https://q
 
 ## Develop
 
-Requirements: Node.js ≥ 24.16.0 and pnpm 10.33.0.
-
-```sh
-git clone https://github.com/Quackster/duck-code.git
-cd duck-code
-pnpm install
-```
-
-```sh
-pnpm dev:cli    # run the CLI in dev mode
-pnpm test       # run tests
-pnpm typecheck  # TypeScript check
-pnpm lint       # oxlint
-pnpm build      # build all packages
-```
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contribution guide.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, build, and test commands.
 
 ## Community
 
