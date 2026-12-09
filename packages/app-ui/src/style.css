@@ -39,7 +39,7 @@ html[data-color-scheme="dark"] {
 :root {
   /* -- semantic colour layer (light) — the kimi.com production palette
      (production design tokens): neutral-gray surfaces,
-     alpha-based labels.* / fills.* / separator.* ramp, KMBlue accent. The
+     alpha-based labels.* / fills.* / separator.* ramp, dark-yellow accent. The
      status hues are the ONE deliberate exception — they keep the app's own
      WCAG-tuned ramp (the production status colours are too bright). ------- */
   --color-bg: #ffffff;                 /* background.primary */
@@ -113,11 +113,11 @@ html[data-color-scheme="dark"] {
   /* Sent chat bubble fill (kimiwork BubbleGray: neutral gray, no border —
      background.groundPc, the PC chat ground). */
   --color-user-bubble-bg: #f5f5f5;
-  /* Brand accent = Kimi KMBlue (#1783ff), the single accent for the app. */
-  --color-accent: #1783ff;
-  --color-accent-hover: #167ff7;
-  --color-accent-soft: #e8f3ff;        /* others.lightBlueBg */
-  --color-accent-bd: rgba(23, 131, 255, 0.25);
+  /* Brand accent = dark yellow, the single accent for the app. */
+  --color-accent: #8A6D00;
+  --color-accent-hover: #755C00;
+  --color-accent-soft: #FFF6D6;
+  --color-accent-bd: rgba(138, 109, 0, 0.28);
   /* Status hues: the app's own WCAG-tuned ramp (≥4.5:1 on the light
      surfaces), NOT the production palette's brighter versions. */
   --color-success: #0e7a38;
@@ -155,7 +155,7 @@ html[data-color-scheme="dark"] {
   --color-syntax-string: #0a3069;
   --color-syntax-number: #0550ae;
   --color-syntax-keyword: #cf222e;
-  --color-info: #1783ff;
+  --color-info: #8A6D00;
   /* Terminal ANSI hues the status ramp doesn't carry (desktop xterm). */
   --color-term-magenta: #8250df;
   --color-term-cyan: #1b7c83;
@@ -539,9 +539,9 @@ html[data-color-scheme="dark"] {
   --p-focus-ring-strong: 0 0 0 var(--p-focus-ring-w) var(--color-accent-soft), 0 0 0 1px var(--color-accent);
 
   /* -- selection (others.textSelected) -------------------------------------- */
-  --p-selection: rgba(23, 131, 255, 0.2);
+  --p-selection: rgba(138, 109, 0, 0.22);
 
-  --color-code-selection: rgba(23, 131, 255, 0.346);
+  --color-code-selection: rgba(138, 109, 0, 0.30);
   --color-code-selection-text: currentColor;
   /* Diff sign-column width (rendered ```diff blocks): the sign cell, the
      wrap hanging indent, and the line-number counter gutter all derive from
@@ -752,12 +752,13 @@ html[data-color-scheme="dark"] {
   --color-sidebar-bg: #0d0d0d;
   /* Sent chat bubble fill (kimiwork BubbleGray: neutral gray, no border). */
   --color-user-bubble-bg: #292929;
-  --color-accent: #1a88ff;             /* status.kimiBlue (dark) */
-  --color-accent-hover: #258eff;
-  --color-accent-soft: rgba(26, 136, 255, 0.1);   /* others.kimiBlue10 */
-  --color-accent-bd: rgba(26, 136, 255, 0.28);
-  --p-selection: rgba(26, 136, 255, 0.2);    /* others.textSelected */
-  --color-code-selection: rgba(26, 136, 255, 0.27);
+  --color-accent: #D4A017;
+  --color-accent-hover: #E0B84C;
+  --color-accent-soft: rgba(212, 160, 23, 0.12);
+  --color-accent-bd: rgba(212, 160, 23, 0.32);
+  --color-text-on-accent: #1a1a1a;
+  --p-selection: rgba(212, 160, 23, 0.22);
+  --color-code-selection: rgba(212, 160, 23, 0.30);
   --color-code-selection-text: currentColor;
   --color-success: #3fb950;
   --color-success-soft: rgba(63, 185, 80, 0.14);
@@ -791,7 +792,7 @@ html[data-color-scheme="dark"] {
   --color-syntax-string: #a5d6ff;
   --color-syntax-number: #79c0ff;
   --color-syntax-keyword: #ff7b72;
-  --color-info: #1a88ff;
+  --color-info: #D4A017;
   /* Terminal ANSI hues the status ramp doesn't carry (desktop xterm). */
   --color-term-magenta: #d2a8ff;
   --color-term-cyan: #76e3ea;
@@ -851,13 +852,14 @@ html[data-color-scheme="dark"] {
     --color-hover: rgba(255, 255, 255, 0.05);
     --color-sidebar-bg: #0d0d0d;
     --color-user-bubble-bg: #292929;
-    --color-accent: #1a88ff;
-    --color-accent-hover: #258eff;
-    --color-accent-soft: rgba(26, 136, 255, 0.1);
-    --color-accent-bd: rgba(26, 136, 255, 0.28);
-    --p-selection: rgba(26, 136, 255, 0.2);
+    --color-accent: #D4A017;
+    --color-accent-hover: #E0B84C;
+    --color-accent-soft: rgba(212, 160, 23, 0.12);
+    --color-accent-bd: rgba(212, 160, 23, 0.32);
+    --color-text-on-accent: #1a1a1a;
+    --p-selection: rgba(212, 160, 23, 0.22);
     /* Code-surface selection — dark values (rationale on the light block). */
-    --color-code-selection: rgba(26, 136, 255, 0.27);
+    --color-code-selection: rgba(212, 160, 23, 0.30);
     --color-code-selection-text: currentColor;
     --color-success: #3fb950;
     --color-success-soft: rgba(63, 185, 80, 0.14);
@@ -892,7 +894,7 @@ html[data-color-scheme="dark"] {
     --color-syntax-string: #a5d6ff;
     --color-syntax-number: #79c0ff;
     --color-syntax-keyword: #ff7b72;
-    --color-info: #1a88ff;
+    --color-info: #D4A017;
     --color-composer-bg: #1f1f1f;
     --color-composer-line: rgba(255, 255, 255, 0.12);
     --color-composer-focus-line: rgba(255, 255, 255, 0.25);

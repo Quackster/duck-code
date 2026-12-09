@@ -13,7 +13,7 @@ const SGR = new RegExp(`${ESC}\\[[0-9;]*m`, 'g');
 const strip = (s: string): string => s.replaceAll(SGR, '');
 const TAB = '\t';
 const RIGHT = `${ESC}[C`;
-const PRIMARY_BG = '48;2;79;168;255';
+const PRIMARY_BG = '48;2;184;134;11';
 
 function model(displayName: string, provider: string): ModelAlias {
   return {

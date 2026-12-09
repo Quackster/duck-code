@@ -353,7 +353,7 @@ describe('Markdown mermaid copy source', () => {
     const line = lastLine(makeCopyable());
 
     expect(strip(line)).toContain('[Copy Source]');
-    expect(line).toContain('38;2;91;192;190');
+    expect(line).toContain('38;2;218;165;32');
     expect(line).not.toContain('48;2;');
     expect(line).not.toContain('[1m');
   });

@@ -9,26 +9,26 @@ export const DANCE_FRAME_MS = 110;
 export const DANCE_FLOW_MS = 3000;
 
 const DARK_RAINBOW = [
-  '#4FA8FF',
-  '#5BC0BE',
+  '#B8860B',
+  '#DAA520',
+  '#E8C547',
   '#4EC87E',
   '#E8A838',
   '#FFCB6B',
   '#C678B8',
   '#A274D9',
-  '#7C8DFF',
 ] as const;
 
 const LIGHT_RAINBOW = [
-  '#1565C0',
-  '#00838F',
+  '#7A5C00',
+  '#8A6D00',
+  '#C9A227',
   '#0E7A38',
   '#92660A',
   '#9A4A00',
   '#B91C1C',
   '#8A3A75',
   '#6B3A9A',
-  '#354CB5',
 ] as const;
 
 function getDanceRainbowPalette(): readonly [string, ...string[]] {
@@ -93,24 +93,29 @@ export function isRainbowDancing(): boolean {
 }
 
 export function renderDanceWelcomeHeader(
-  logo: readonly [string, string],
+  logo: readonly string[],
   textWidth: number,
-  rightRow1: string,
+  rightRows: readonly string[],
 ): string[] {
   const phase = currentDanceView?.phase ?? 0;
   const palette = getDanceRainbowPalette();
   const logoWidth = Math.max(...logo.map((row) => visibleWidth(row)));
   const gap = '  ';
-  const rightRow0 = truncateToWidth(
-    rainbowText('Welcome to Duck Code!', palette, phase + 2, true),
-    textWidth,
-    '…',
-  );
-
-  return [
-    rainbowText(logo[0].padEnd(logoWidth), palette, phase) + gap + rightRow0,
-    rainbowText(logo[1].padEnd(logoWidth), palette, phase + 3) + gap + rightRow1,
+  const coloredRightRows = [
+    truncateToWidth(
+      rainbowText('Welcome to Duck Code!', palette, phase + 2, true),
+      textWidth,
+      '…',
+    ),
+    ...rightRows.slice(1),
   ];
+
+  return logo.map(
+    (row, index) =>
+      rainbowText(row.padEnd(logoWidth), palette, phase + index * 3) +
+      gap +
+      (coloredRightRows[index] ?? ''),
+  );
 }
 
 export function renderDanceFooterModel(modelLabel: string): string {

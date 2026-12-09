@@ -146,11 +146,11 @@ body {
   letter-spacing: -0.005em;
 }
 .vp-doc .custom-block.tip {
-  background: rgba(10, 122, 255, 0.08);
+  background: rgba(138, 109, 0, 0.08);
   color: var(--vp-c-text-1);
 }
 .dark .vp-doc .custom-block.tip {
-  background: rgba(61, 149, 255, 0.12);
+  background: rgba(212, 160, 23, 0.12);
 }
 .vp-doc .custom-block.warning {
   background: rgba(234, 179, 8, 0.10);

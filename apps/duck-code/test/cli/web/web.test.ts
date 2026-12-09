@@ -177,8 +177,9 @@ describe('`duck web` ready banner', () => {
     expect(plain).toContain('Ctrl+C');
     expect(plain).not.toContain('╭');
     expect(plain).not.toContain('╰');
-    expect(plain).toContain('▐█▛█▛█▌');
-    expect(plain).toContain('▐█████▌');
+    expect(plain).toContain('<(o )___');
+    expect(plain).toContain('( ._> /');
+    expect(plain).toContain("`---'");
     expect(plain).not.toContain('Duck Code server:');
 
     expect(plain.indexOf('Duck Code server ready')).toBeLessThan(plain.indexOf('Local:'));
@@ -203,7 +204,7 @@ describe('`duck web` ready banner', () => {
 
     const out = readStdout();
     const color = new Chalk({ level: 3 });
-    expect(out).toContain(color.hex(darkColors.primary)('▐█▛█▛█▌'));
+    expect(out).toContain(color.hex(darkColors.primary)(' <(o )___'));
     expect(out).toContain(color.bold.hex(darkColors.primary)('Duck Code server ready'));
     expect(out).toContain(color.hex(darkColors.accent)('http://127.0.0.1:58627/'));
     expect(out).toContain(color.bold.hex(darkColors.textDim)('Local:    '));

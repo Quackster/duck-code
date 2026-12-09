@@ -24,8 +24,8 @@ function theme() {
     cursor: token('--color-accent'),
     selectionBackground: token('--color-accent-soft'),
     green: token('--color-success'),
-    blue: token('--color-accent'),
-    brightBlue: token('--color-accent'),
+    blue: isDark.value ? '#7aa2ff' : '#0969da',
+    brightBlue: isDark.value ? '#7aa2ff' : '#0969da',
     brightBlack: token('--color-text-muted'),
   };
 }

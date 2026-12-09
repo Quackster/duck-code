@@ -8,7 +8,7 @@ import {
 } from '#/tui/components/dialogs/provider-manager';
 import { darkColors } from '#/tui/theme/colors';
 
-const PRIMARY = '38;2;79;168;255';
+const PRIMARY = '38;2;184;134;11';
 const MUTED = '38;2;107;107;107';
 const BOLD = '[1m';
 const ESC = String.fromCodePoint(27);

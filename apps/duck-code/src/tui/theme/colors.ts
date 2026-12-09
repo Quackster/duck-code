@@ -27,8 +27,8 @@ export interface ColorPalette {
 }
 
 export const darkColors: ColorPalette = {
-  primary: '#4FA8FF',
-  accent: '#5BC0BE',
+  primary: '#B8860B',
+  accent: '#DAA520',
 
   text: '#E0E0E0',
   textStrong: '#F5F5F5',
@@ -54,8 +54,8 @@ export const darkColors: ColorPalette = {
 };
 
 export const lightColors: ColorPalette = {
-  primary: '#1565C0',
-  accent: '#00838F',
+  primary: '#7A5C00',
+  accent: '#8A6D00',
 
   text: '#1A1A1A',
   textStrong: '#1A1A1A',

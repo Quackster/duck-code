@@ -510,11 +510,13 @@ export function formatReadyBanner(
   };
 
   const port = Number(origin.slice(origin.lastIndexOf(':') + 1));
-  const logo = ['▐█▛█▛█▌', '▐█████▌'] as const;
+  const logo = ['   __', ' <(o )___', '  ( ._> /', "   `---'"] as const;
   const lines: string[] = [
     '',
     `  ${primary(logo[0])}  ${title('Duck Code server ready')}  ${dim(getVersion())}`,
     `  ${primary(logo[1])}  ${dim('Local web UI is available from this machine.')}`,
+    `  ${primary(logo[2])}`,
+    `  ${primary(logo[3])}`,
     '',
   ];
 

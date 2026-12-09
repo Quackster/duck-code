@@ -120,7 +120,7 @@ const theme = computed<ITheme>(() => {
     red: tokenColor('--color-danger', dark ? '#ff7b72' : '#cf222e'),
     green: tokenColor('--color-success', dark ? '#7ee787' : '#116329'),
     yellow: tokenColor('--color-warning', dark ? '#f2cc60' : '#9a6700'),
-    blue: tokenColor('--color-accent', dark ? '#7aa2ff' : '#0969da'),
+    blue: dark ? '#7aa2ff' : '#0969da',
     magenta: tokenColor('--color-term-magenta', dark ? '#d2a8ff' : '#8250df'),
     cyan: tokenColor('--color-term-cyan', dark ? '#76e3ea' : '#1b7c83'),
     white: tokenColor('--color-text', dark ? '#e6edf3' : '#1f2328'),

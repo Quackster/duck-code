@@ -8,8 +8,8 @@ Custom themes can override the tokens below. The `dark` and `light` columns show
 
 | Token | `dark` | `light` | What it controls |
 | --- | --- | --- | --- |
-| `primary` | `#4FA8FF` | `#1565C0` | The most-used color. Links, inline code, selected items in dialogs, focus borders, badges, spinners |
-| `accent` | `#5BC0BE` | `#00838F` | Secondary highlight. Approval `▶` prefix, device-code box, image placeholder, panes, registry import |
+| `primary` | `#B8860B` | `#7A5C00` | The most-used color. Links, inline code, selected items in dialogs, focus borders, badges, spinners |
+| `accent` | `#DAA520` | `#8A6D00` | Secondary highlight. Approval `▶` prefix, device-code box, image placeholder, panes, registry import |
 | `text` | `#E0E0E0` | `#1A1A1A` | Body text. Dialog bodies, todo titles, footer model label, Markdown headings, list bullets |
 | `textStrong` | `#F5F5F5` | `#1A1A1A` | Emphasized / bold text. Input dialogs, status messages |
 | `textDim` | `#888888` | `#454545` | Secondary, dimmed text. Thinking, hints, completed todos, Markdown quotes, footer status bar |
@@ -72,10 +72,10 @@ Use the token names from [Built-in color tokens](#built-in-color-tokens). Any to
 
 ```json
 {
-  "name": "just-blue",
+  "name": "dark-yellow",
   "colors": {
-    "primary": "#3B82F6",
-    "roleUser": "#3B82F6"
+    "primary": "#B8860B",
+    "roleUser": "#D4A017"
   }
 }
 ```

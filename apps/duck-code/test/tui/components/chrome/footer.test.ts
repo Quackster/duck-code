@@ -52,8 +52,8 @@ function truecolorCodes(text: string): Set<string> {
   return codes;
 }
 
-const RAINBOW_CYAN = '91,192,190';
-const RAINBOW_GREEN = '78,200,126';
+const RAINBOW_GOLD = '184,134,11';
+const RAINBOW_AMBER = '218,165,32';
 
 function setDanceView(colored: boolean, phase: number): void {
   const dance: RainbowDanceController = {
@@ -188,8 +188,8 @@ describe('FooterComponent', () => {
 
     const codes = truecolorCodes(footer.render(120).join('\n'));
 
-    expect(codes.has(RAINBOW_CYAN)).toBe(true);
-    expect(codes.has(RAINBOW_GREEN)).toBe(true);
+    expect(codes.has(RAINBOW_GOLD)).toBe(true);
+    expect(codes.has(RAINBOW_AMBER)).toBe(true);
   });
 
   it('renders the model name in its normal color when not dancing', () => {
@@ -197,8 +197,8 @@ describe('FooterComponent', () => {
 
     const codes = truecolorCodes(footer.render(120).join('\n'));
 
-    expect(codes.has(RAINBOW_CYAN)).toBe(false);
-    expect(codes.has(RAINBOW_GREEN)).toBe(false);
+    expect(codes.has(RAINBOW_GOLD)).toBe(false);
+    expect(codes.has(RAINBOW_AMBER)).toBe(false);
   });
 
   it('repaints from the active palette on the next render (no setColors needed)', () => {

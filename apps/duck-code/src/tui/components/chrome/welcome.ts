@@ -42,7 +42,7 @@ export class WelcomeComponent implements Component {
     const innerWidth = Math.max(1, safeWidth - 4);
     const pad = '  ';
 
-    const logo = ['▐█▛█▛█▌', '▐█████▌'] as const;
+    const logo = ['   __', ' <(o )___', '  ( ._> /', "   `---'"] as const;
     const logoWidth = Math.max(...logo.map((row) => visibleWidth(row)));
     const gap = '  ';
     const textWidth = Math.max(4, innerWidth - logoWidth - gap.length);
@@ -59,13 +59,13 @@ export class WelcomeComponent implements Component {
       textWidth,
       '…',
     );
+    const rightRows = [rightRow0, rightRow1, '', ''];
 
-    let renderedHeaderLines = [
-      primary(logo[0].padEnd(logoWidth)) + gap + rightRow0,
-      primary(logo[1].padEnd(logoWidth)) + gap + rightRow1,
-    ];
+    let renderedHeaderLines = logo.map(
+      (row, index) => primary(row.padEnd(logoWidth)) + gap + (rightRows[index] ?? ''),
+    );
     if (isRainbowDancing()) {
-      renderedHeaderLines = renderDanceWelcomeHeader(logo, textWidth, rightRow1);
+      renderedHeaderLines = renderDanceWelcomeHeader(logo, textWidth, rightRows);
     }
 
     const modelValue = isLoggedOut

@@ -51,7 +51,7 @@ function truecolorCodes(text: string): Set<string> {
 }
 
 function headerOf(lines: string[]): string {
-  return [lines[3], lines[4]].join('\n');
+  return lines.slice(3, 7).join('\n');
 }
 
 function setDanceView(colored: boolean, phase: number): void {
@@ -75,6 +75,18 @@ describe('WelcomeComponent', () => {
   afterEach(() => {
     chalk.level = previousChalkLevel;
     setRainbowDance(undefined);
+  });
+
+  it('draws the Duck Code ASCII duck next to the title', () => {
+    const text = new WelcomeComponent(appState)
+      .render(80)
+      .map((line) => stripVTControlCharacters(line))
+      .join('\n');
+    expect(text).toContain('<(o )___');
+    expect(text).toContain('( ._> /');
+    expect(text).toContain("`---'");
+    expect(text).toContain('Welcome to Duck Code!');
+    expect(text).not.toContain('▐█▛█▛█▌');
   });
 
   it('renders the banner in a single brand color by default', () => {

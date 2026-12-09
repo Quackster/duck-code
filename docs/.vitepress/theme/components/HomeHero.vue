@@ -58,8 +58,8 @@ const copy = {
   height: 600px;
   transform: translateX(-50%);
   background:
-    radial-gradient(closest-side, rgba(10, 122, 255, 0.22), transparent 70%),
-    radial-gradient(closest-side, rgba(129, 196, 255, 0.20) 30%, transparent 75%);
+    radial-gradient(closest-side, rgba(138, 109, 0, 0.22), transparent 70%),
+    radial-gradient(closest-side, rgba(212, 160, 23, 0.20) 30%, transparent 75%);
   filter: blur(40px);
   pointer-events: none;
   z-index: 0;
@@ -68,8 +68,8 @@ const copy = {
 :global(.dark) .KimiHero__halo {
   opacity: 0.85;
   background:
-    radial-gradient(closest-side, rgba(61, 149, 255, 0.36), transparent 70%),
-    radial-gradient(closest-side, rgba(129, 196, 255, 0.30) 30%, transparent 75%);
+    radial-gradient(closest-side, rgba(212, 160, 23, 0.36), transparent 70%),
+    radial-gradient(closest-side, rgba(212, 160, 23, 0.30) 30%, transparent 75%);
 }
 
 .KimiHero__inner {
@@ -83,7 +83,7 @@ const copy = {
 
 .KimiHero__logo {
   margin-bottom: 28px;
-  filter: drop-shadow(0 12px 32px rgba(10, 122, 255, 0.28));
+  filter: drop-shadow(0 12px 32px rgba(138, 109, 0, 0.28));
 }
 
 .KimiHero__title {
