@@ -61,26 +61,34 @@ To upgrade, download the new release and replace the existing `duck` executable.
 
 ### From source
 
-Source builds use the repository's pnpm toolchain. You do not need a global pnpm install: Node.js includes corepack.
+Source builds require Node.js 24.16.0 or newer and pnpm 10.33.0. The prebuilt binary above is the only method that does not require Node.js or pnpm.
 
-Requirements: Node.js 24.16.0 or newer.
+Install pnpm if you do not already have it:
+
+```sh
+npm install -g pnpm@10.33.0
+```
+
+Clone the repository and install its dependencies:
 
 ```sh
 git clone https://github.com/Quackster/duck-code.git
 cd duck-code
-corepack pnpm install --frozen-lockfile
+pnpm install --frozen-lockfile
 ```
 
-Run from the checkout:
+This step installs dependencies only; it does not install the `duck` command.
+
+Run Duck Code from the checkout:
 
 ```sh
-corepack pnpm -C apps/duck-code run dev
+pnpm -C apps/duck-code run dev
 ```
 
-Build and install a standalone binary:
+Or build and install a standalone binary:
 
 ```sh
-corepack pnpm --filter @moonshot-ai/duck-code run build:native:sea
+pnpm --filter @moonshot-ai/duck-code run build:native:sea
 mkdir -p ~/.local/bin
 cp apps/duck-code/dist-native/bin/linux-x64/duck ~/.local/bin/duck
 duck --version
