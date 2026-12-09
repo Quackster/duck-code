@@ -4,7 +4,7 @@
 
 [Documentation](https://quackster.github.io/duck-code/en/) · [Issues](https://github.com/Quackster/duck-code/issues)
 
-![Demo of using Duck Code](./docs/media/intro.gif)
+<img width="888" height="534" alt="image" src="https://github.com/user-attachments/assets/a0cdf6e3-787b-4549-baca-b3d132f08abe" />
 
 ## What is Duck Code CLI
 
