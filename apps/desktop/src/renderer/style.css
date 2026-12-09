@@ -368,7 +368,7 @@ body {
     transition-duration: 0.001ms !important;
   }
 }
-/* ---- Kimi Code logo (sidebar header): lively eyes — glance left/right + the
+/* ---- Duck Code logo (sidebar header): lively eyes — glance left/right + the
    occasional blink. The two bars are mask cutouts, so animating them moves /
    squishes the transparent holes (adapts to whatever's behind the logo). The
    look (6s) and blink (5.4s) run on different periods so they drift in and out

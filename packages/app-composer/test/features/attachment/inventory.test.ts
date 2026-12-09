@@ -176,7 +176,7 @@ describe('attachment inventory history', () => {
   });
 
   it('removes a duplicate manual image query without adding a pill or deleting surrounding content', () => {
-    const wire = '[Image 1](kimi-code-composer://attachments/image) before @logo after';
+    const wire = '[Image 1](duck-code-composer://attachments/image) before @logo after';
     let state = EditorState.create({
       schema: composerSchema,
       doc: textToDoc(wire, { reviveMentions: true, attachmentKindFor: () => 'image' }),
@@ -204,7 +204,7 @@ describe('attachment inventory history', () => {
   });
 
   it('keeps ordinary file references repeatable', () => {
-    const wire = '[spec.pdf](kimi-code-composer://attachments/file) @spec';
+    const wire = '[spec.pdf](duck-code-composer://attachments/file) @spec';
     let state = EditorState.create({
       schema: composerSchema,
       doc: textToDoc(wire, { reviveMentions: true }),
@@ -238,7 +238,7 @@ describe('attachment inventory history', () => {
     expect(tr).not.toBeNull();
     state = state.apply(tr!);
     expect(docToText(state.doc)).toBe(
-      'before [Image 1](kimi-code-composer://attachments/image) after',
+      'before [Image 1](duck-code-composer://attachments/image) after',
     );
     expect(attachmentInventory(state).orderedIds).toEqual(['image']);
 
@@ -258,7 +258,7 @@ describe('attachment inventory history', () => {
   });
 
   it('removes an attachment and every reference in one reversible event', () => {
-    const text = '[shot.png](kimi-code-composer://attachments/a) and [shot.png](kimi-code-composer://attachments/a)';
+    const text = '[shot.png](duck-code-composer://attachments/a) and [shot.png](duck-code-composer://attachments/a)';
     let state = EditorState.create({
       schema: composerSchema,
       doc: textToDoc(text, { reviveMentions: true }),
@@ -277,7 +277,7 @@ describe('attachment inventory history', () => {
   });
 
   it('removing references leaves the underlying attachment active', () => {
-    const text = '[shot.png](kimi-code-composer://attachments/a)';
+    const text = '[shot.png](duck-code-composer://attachments/a)';
     let state = EditorState.create({
       schema: composerSchema,
       doc: textToDoc(text, {
@@ -296,7 +296,7 @@ describe('attachment inventory history', () => {
   });
 
   it('deactivates an invisible file when its final pill is deleted and restores both with one undo', () => {
-    const text = '[spec.pdf](kimi-code-composer://attachments/file)';
+    const text = '[spec.pdf](duck-code-composer://attachments/file)';
     let state = EditorState.create({
       schema: composerSchema,
       doc: textToDoc(text, { reviveMentions: true }),
@@ -313,7 +313,7 @@ describe('attachment inventory history', () => {
   });
 
   it('keeps media active when its final pill is deleted', () => {
-    const text = '[shot.png](kimi-code-composer://attachments/image)';
+    const text = '[shot.png](duck-code-composer://attachments/image)';
     let state = EditorState.create({
       schema: composerSchema,
       doc: textToDoc(text, {

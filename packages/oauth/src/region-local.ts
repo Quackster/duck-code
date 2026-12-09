@@ -2,7 +2,6 @@ import type { KimiRegion } from './region';
 
 export interface LocalRegionSignals {
   readonly timeZone?: string;
-  readonly locale?: string;
 }
 
 export interface LocalRegionDetection {
@@ -13,7 +12,7 @@ export interface LocalRegionDetection {
 export function collectLocalRegionSignals(): LocalRegionSignals {
   try {
     const resolved = new Intl.DateTimeFormat().resolvedOptions();
-    return { timeZone: resolved.timeZone, locale: resolved.locale };
+    return { timeZone: resolved.timeZone };
   } catch {
     return {};
   }
@@ -57,31 +56,12 @@ function timeZoneVote(timeZone: string | undefined): SignalVote {
   return 'non-cn';
 }
 
-function localeVote(locale: string | undefined): SignalVote {
-  if (locale === undefined || locale.length === 0) return 'none';
-  const lower = locale.toLowerCase();
-  if (
-    lower === 'zh' ||
-    lower.startsWith('zh-hans') ||
-    lower === 'zh-cn' ||
-    lower.startsWith('zh-cn-')
-  ) {
-    return 'cn';
-  }
-  return 'non-cn';
-}
 
 export function detectKimiRegionFromLocalSignals(
   signals: LocalRegionSignals,
 ): LocalRegionDetection {
   const timeZone = timeZoneVote(signals.timeZone);
-  const locale = localeVote(signals.locale);
-  if (timeZone === 'non-cn' && locale !== 'cn') return { region: 'global', confident: true };
-  if (timeZone === 'cn' && locale !== 'non-cn') {
-    return { region: 'mainland-cn', confident: true };
-  }
-  if (timeZone === 'none' && locale === 'cn') {
-    return { region: 'mainland-cn', confident: true };
-  }
+  if (timeZone === 'non-cn') return { region: 'global', confident: true };
+  if (timeZone === 'cn') return { region: 'mainland-cn', confident: true };
   return { region: 'mainland-cn', confident: false };
 }

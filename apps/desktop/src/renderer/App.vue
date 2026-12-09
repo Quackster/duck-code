@@ -346,7 +346,7 @@ function togglePinFromHeader(id: string): void {
   });
 });
 
-usePageTitle({ title: desktopBridge ? 'Kimi Code' : client.documentBaseTitle });
+usePageTitle({ title: desktopBridge ? 'Duck Code' : client.documentBaseTitle });
 
 const statusPanelModel = computed(() =>
   client.models.value.find((m) => m.id === client.status.value.modelId),

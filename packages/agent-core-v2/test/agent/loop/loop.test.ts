@@ -4020,7 +4020,7 @@ describe('request metadata session_mode', () => {
         appService(
           IBootstrapService,
           stubBootstrap(
-            '/tmp/kimi-code-agent-app-v2-test',
+            '/tmp/duck-code-agent-app-v2-test',
             process.env,
             nonInteractive ? { nonInteractive: true } : {},
           ),

@@ -24,7 +24,7 @@ export function sessionLinksSupported(): boolean {
 }
 
 function detect(): DesktopEnv {
-  let desktop = typeof __KIMI_CODE_DESKTOP__ !== 'undefined' ? __KIMI_CODE_DESKTOP__ : false;
+  let desktop = typeof __DUCK_CODE_DESKTOP__ !== 'undefined' ? __DUCK_CODE_DESKTOP__ : false;
   let platform: string | null = null;
   let nativeTitleBar = false;
   try {

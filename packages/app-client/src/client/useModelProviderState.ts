@@ -374,7 +374,7 @@ export function useModelProviderState(
       await checkAuth();
       return null;
     } catch (err) {
-      logError('[kimi-code] operation failed: addProvider', err);
+      logError('[duck-code] operation failed: addProvider', err);
       return err instanceof Error ? err.message : String(err);
     }
   }
@@ -387,7 +387,7 @@ export function useModelProviderState(
       await checkAuth();
       return null;
     } catch (err) {
-      logError('[kimi-code] operation failed: updateProvider', err);
+      logError('[duck-code] operation failed: updateProvider', err);
       return err instanceof Error ? err.message : String(err);
     }
   }
@@ -515,7 +515,7 @@ export function useModelProviderState(
       if (err instanceof DaemonApiError && err.code === undefined) {
         return { kind: 'unsupported' };
       }
-      logError('[kimi-code] operation failed: loadCatalogProviders', err);
+      logError('[duck-code] operation failed: loadCatalogProviders', err);
       return { kind: 'error' };
     }
   }
@@ -530,7 +530,7 @@ export function useModelProviderState(
       await checkAuth();
       return null;
     } catch (err) {
-      logError('[kimi-code] operation failed: importCatalogProvider', err);
+      logError('[duck-code] operation failed: importCatalogProvider', err);
       return err instanceof Error ? err.message : String(err);
     }
   }
@@ -545,7 +545,7 @@ export function useModelProviderState(
       await checkAuth();
       return result;
     } catch (err) {
-      logError('[kimi-code] operation failed: importCustomRegistry', err);
+      logError('[duck-code] operation failed: importCustomRegistry', err);
       return err instanceof Error ? err.message : String(err);
     }
   }
@@ -571,7 +571,7 @@ export function useModelProviderState(
     try {
       return await api().pollOAuthLogin();
     } catch (err) {
-      logWarn('[kimi-code] pollOAuthLogin failed', err);
+      logWarn('[duck-code] pollOAuthLogin failed', err);
       return null;
     }
   }

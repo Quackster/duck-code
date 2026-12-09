@@ -10,7 +10,7 @@ declare global {
 
   const __KIMI_CLIENT_VERSION__: string;
 
-  const __KIMI_CODE_DESKTOP__: boolean;
+  const __DUCK_CODE_DESKTOP__: boolean;
 
   const __KIMI_BUILD_TIME__: string;
 

@@ -2,16 +2,16 @@ import * as vscode from "vscode";
 
 import {
   createKimiDeviceId,
-  KIMI_CODE_PROVIDER_NAME,
+  DUCK_CODE_PROVIDER_NAME,
   KIMI_REGION_PROFILES,
-} from "@moonshot-ai/kimi-code-oauth";
+} from "@moonshot-ai/duck-code-oauth";
 import {
   KimiAuthFacade,
   loadRuntimeConfigSafe,
   resolveConfigPath,
   resolveKimiHome,
   type KimiConfig,
-} from "@moonshot-ai/kimi-code-sdk";
+} from "@moonshot-ai/duck-code-sdk";
 import {
   initializeTelemetry,
   setTelemetryEnabled,
@@ -48,7 +48,7 @@ export function activateExtensionTelemetry(options: ExtensionTelemetryOptions): 
     deviceId,
     enabled: config.telemetry !== false,
     initiallyEnabled: vscode.env.isTelemetryEnabled,
-    appName: "kimi-code-vscode",
+    appName: "duck-code-vscode",
     version: options.version,
     uiMode: "vscode",
     model: config.defaultModel,
@@ -56,7 +56,7 @@ export function activateExtensionTelemetry(options: ExtensionTelemetryOptions): 
     regionSource: resolution.source,
     resolveRegion,
     endpoint: () => KIMI_REGION_PROFILES[resolveRegion().region].telemetryEndpoint,
-    getAccessToken: async () => (await auth.getCachedAccessToken(KIMI_CODE_PROVIDER_NAME)) ?? null,
+    getAccessToken: async () => (await auth.getCachedAccessToken(DUCK_CODE_PROVIDER_NAME)) ?? null,
     onUnexpectedError: (error) => options.log(`Telemetry dropped a property: ${error.message}`),
   });
 

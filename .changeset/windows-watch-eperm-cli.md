@@ -1,5 +1,5 @@
 ---
-'@moonshot-ai/kimi-code': patch
+'@moonshot-ai/duck-code': patch
 ---
 
-Fix Kimi Code exiting on Windows when a folder that holds a watched project file, such as `.kimi-code/`, is deleted.
+Fix Duck Code exiting on Windows when a folder that holds a watched project file, such as `.duck-code/`, is deleted.

@@ -38,7 +38,7 @@ async function probeDebug(server: RunningServer): Promise<number> {
 
 describe('debug endpoints are not exposed on a non-loopback bind', () => {
   it('returns 404 for /api/v1/debug/* on a 0.0.0.0 bind even when requested', async () => {
-    vi.stubEnv('KIMI_CODE_PASSWORD', 'test-pw');
+    vi.stubEnv('DUCK_CODE_PASSWORD', 'test-pw');
     const home = await tmpHome();
     const server = await startServer({
       hostIdentity: TEST_HOST_IDENTITY,

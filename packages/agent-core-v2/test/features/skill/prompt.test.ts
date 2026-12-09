@@ -43,7 +43,7 @@ describe('skill prompt metadata text', () => {
     ).toBe('/review src /security');
     expect(
       promptMetadataTextFromBundledSkills({
-        input: [{ type: 'text', text: '[review](kimi-code://skill/review)' }],
+        input: [{ type: 'text', text: '[review](duck-code://skill/review)' }],
         clientMetadata: [{ display_text: '' }],
         skills: [{ name: 'review' }],
       }),
@@ -73,17 +73,17 @@ describe('renderSkillLoadedBlock skill directory', () => {
     skillArgs: '',
     skillContent: 'body',
     skillSource: 'user' as const,
-    skillDir: '/home/user/.kimi-code/skills/review',
+    skillDir: '/home/user/.duck-code/skills/review',
   };
 
   it('includes the skill directory for model-tool activations', () => {
     const text = renderModelToolSkillPrompt(base);
-    expect(text).toContain('dir="/home/user/.kimi-code/skills/review"');
+    expect(text).toContain('dir="/home/user/.duck-code/skills/review"');
   });
 
   it('includes the skill directory for user-slash activations', () => {
     const text = renderUserSlashSkillPrompt(base);
-    expect(text).toContain('dir="/home/user/.kimi-code/skills/review"');
+    expect(text).toContain('dir="/home/user/.duck-code/skills/review"');
   });
 
   it('XML-escapes the skill directory', () => {

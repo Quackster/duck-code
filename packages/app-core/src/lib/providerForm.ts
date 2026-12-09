@@ -1,6 +1,6 @@
 
 import type { AddProviderInput, AddProviderModelInput, AppCatalogModel, AppProvider, ProviderModelProtocol, UpdateProviderInput } from '../api/types';
-import { MANAGED_KIMI_CODE_PROVIDER_ID } from '../api/types';
+import { MANAGED_DUCK_CODE_PROVIDER_ID } from '../api/types';
 
 export const PROVIDER_TYPES = [
   'kimi',
@@ -217,5 +217,5 @@ export function buildUpdateProviderInput(
 }
 
 export function isManagedOAuthProvider(provider: { id: string; type: string }): boolean {
-  return provider.id === MANAGED_KIMI_CODE_PROVIDER_ID && provider.type === 'kimi';
+  return provider.id === MANAGED_DUCK_CODE_PROVIDER_ID && provider.type === 'kimi';
 }

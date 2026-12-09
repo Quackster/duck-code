@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ locale: 'zh-CN', dark: false }));
+const mocks = vi.hoisted(() => ({ locale: 'en-US', dark: false }));
 
 vi.mock('electron', () => ({
   app: { getLocale: () => mocks.locale },
@@ -22,23 +22,23 @@ import {
 } from '../../../src/main/app/screens';
 
 beforeEach(() => {
-  mocks.locale = 'zh-CN';
+  mocks.locale = 'en-US';
   mocks.dark = false;
 });
 
 describe('startup failure screens', () => {
   it('lists every logs folder, escaped, below the error', () => {
-    const html = errorHtml('listen <EADDRINUSE>', ['/home/example/.kimi-code/logs', '/tmp/a&b/logs']);
+    const html = errorHtml('listen <EADDRINUSE>', ['/home/example/.duck-code/logs', '/tmp/a&b/logs']);
     expect(html).toContain('<p>listen &lt;EADDRINUSE&gt;</p>');
-    expect(html).toContain('<p>日志目录：<code>/home/example/.kimi-code/logs</code><br><code>/tmp/a&amp;b/logs</code></p>');
+    expect(html).toContain('<p>Logs folder: <code>/home/example/.duck-code/logs</code><br><code>/tmp/a&amp;b/logs</code></p>');
   });
 
   it('offers retry, export, logs folder and restart as buttons instead of menu paths', () => {
     for (const html of [errorHtml('boom', ['/logs']), updateTimeoutHtml(['/logs'])]) {
-      expect(html).toContain('<a class="action" href="kimi-screen-action:retry-connection">重试连接</a>');
-      expect(html).toContain('<a class="action" href="kimi-screen-action:export-diagnostics">导出诊断信息</a>');
-      expect(html).toContain('<a class="action" href="kimi-screen-action:open-logs-folder">打开日志文件夹</a>');
-      expect(html).toContain('<a class="action" href="kimi-screen-action:restart-app">重启应用</a>');
+      expect(html).toContain('<a class="action" href="kimi-screen-action:retry-connection">Retry connection</a>');
+      expect(html).toContain('<a class="action" href="kimi-screen-action:export-diagnostics">Export diagnostics</a>');
+      expect(html).toContain('<a class="action" href="kimi-screen-action:open-logs-folder">Open logs folder</a>');
+      expect(html).toContain('<a class="action" href="kimi-screen-action:restart-app">Restart app</a>');
       expect(html).not.toContain('→');
       expect(html).toMatch(/\.action \{[^}]*-webkit-app-region: no-drag/);
     }
@@ -48,9 +48,9 @@ describe('startup failure screens', () => {
 describe('startup screen', () => {
   it('shows the current step and reveals the slow-start actions after the stall threshold', () => {
     const html = startupHtml({ icon: null, stage: 'server', slowAfterMs: 10_000 });
-    expect(html).toContain('<h1>正在启动 Kimi Code…</h1>');
-    expect(html).toContain('<p id="stage">正在启动本地服务</p>');
-    expect(html).toContain('<h2>启动时间比平时长</h2>');
+    expect(html).toContain('<h1>Starting Duck Code…</h1>');
+    expect(html).toContain('<p id="stage">Starting the local server</p>');
+    expect(html).toContain('<h2>Startup is taking longer than usual</h2>');
     expect(html).toContain('kimi-screen-action:export-diagnostics');
     expect(html).toContain('kimi-screen-action:restart-app');
     expect(html).not.toContain('kimi-screen-action:retry-connection');
@@ -63,7 +63,7 @@ describe('startup screen', () => {
     mocks.locale = 'en-US';
     const html = startupHtml({ icon: 'data:image/png;base64,AAAA', stage: 'preparing', slowAfterMs: 10_000 });
     expect(html).toContain('<img class="icon" src="data:image/png;base64,AAAA" alt="">');
-    expect(html).toContain('<h1>Starting Kimi Code…</h1>');
+    expect(html).toContain('<h1>Starting Duck Code…</h1>');
     expect(html).toContain('<p id="stage">Preparing the environment</p>');
     expect(html).toContain('>Export diagnostics</a>');
     expect(errorHtml('x', ['/logs'])).toContain('<p>Logs folder: <code>/logs</code></p>');

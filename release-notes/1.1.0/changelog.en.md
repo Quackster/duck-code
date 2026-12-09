@@ -4,7 +4,7 @@
 - Remote Control: control the local agent from another device via link or QR code (enable in Settings).
 - New File Tree panel in the right sidebar to browse and preview workspace files.
 - Progress updates: see the agent's real-time work progress in conversations (off by default; enable in Settings → Lab).
-- New `kimi app` command: run in the terminal to open a new desktop chat in the current or given directory.
+- New `duck app` command: run in the terminal to open a new desktop chat in the current or given directory.
 
 ### Polish
 

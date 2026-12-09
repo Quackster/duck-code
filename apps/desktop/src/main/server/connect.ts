@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { app } from 'electron';
 import type { MainWindow } from '../window/window-registry';
-import { resolveKimiHome } from '@moonshot-ai/kimi-code-sdk';
+import { resolveKimiHome } from '@moonshot-ai/duck-code-sdk';
 import { serverTokenPath } from '@moonshot-ai/kap-server';
 
 import { startDesktopServer, type DesktopServerHandle } from './embedded-server';
@@ -209,7 +209,7 @@ async function connectOnce(win: MainWindow): Promise<void> {
           const assetsReady = await webAssetsReady();
           if (devBase !== undefined && !assetsReady) {
             log.warn(
-              '[kimi-desktop] dev mode: desktop-dist web assets not found; Remote Control links will 404. Run `pnpm --filter kimi-code-app run build:renderer` once to build them.',
+              '[kimi-desktop] dev mode: desktop-dist web assets not found; Remote Control links will 404. Run `pnpm --filter duck-code-app run build:renderer` once to build them.',
             );
           }
           const serverStartedAt = Date.now();

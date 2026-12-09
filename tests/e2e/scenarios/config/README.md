@@ -15,14 +15,14 @@
 | `permission-rules-from-the-config-file-apply` | 配置里的 deny、allow、ask 规则都生效，重启后恢复出来的会话也装着规则；`yolo` 下 ask 规则照样问 | 随 #5585 加入；守 #4757（规则没装上，静默越权） | 契约：deny 的命令不跑、ask 的命令必问。拒绝原文 `was denied by permission rule. Reason: ...` 是发给模型的文字 |
 | `session-whose-model-was-removed-reopens` | 会话用的模型从配置里删掉后，重启还能打开这个会话、历史还在 | #5582；守 #4982、#5212 | 契约：会话能打开、历史还在。这里没有断言之后发到哪个模型 |
 | `slow-mcp-server-tools-reach-the-first-request` | MCP 服务启动慢、但在 `startup_wait_ms` 之内时，第一次请求就带着它的工具，重启后也是 | #5582；守 #4904、#4364（这一族修过十次以上） | 契约：第一次请求就有工具。造景：3 秒延迟、10 秒等待，只要延迟小于等待即可 |
-| `stop-hook-continues-each-turn-once` | Stop hook 在项目目录下运行，每个回合结束后都跑；hook 拦下时模型收到理由，只续跑一次 | #5582；守 #4884（2.6.0 起 Stop hook 从不触发）、#4242（hook 的工作目录）、#4956（拦截续跑） | 契约：行为以 #4956 和用户文档 `docs/zh/customization/hooks.md` 为准（负责人定）。hook 属于对外契约文件，改行为要在 PR 里列出使用方。ACP 排除：由下一条覆盖 |
+| `stop-hook-continues-each-turn-once` | Stop hook 在项目目录下运行，每个回合结束后都跑；hook 拦下时模型收到理由，只续跑一次 | #5582；守 #4884（2.6.0 起 Stop hook 从不触发）、#4242（hook 的工作目录）、#4956（拦截续跑） | 契约：行为以 #4956 和用户文档 `docs/en/customization/hooks.md` 为准（负责人定）。hook 属于对外契约文件，改行为要在 PR 里列出使用方。ACP 排除：由下一条覆盖 |
 | `stop-hook-continuation-reaches-acp-editor` | ACP 编辑器能看到 Stop hook 拦下后续跑的那个回合 | 修 bug #5586（ACP 丢掉续跑的回合） | 同上 |
 | `subagent-runs-with-its-timeout-turned-off` | 配置把子 agent 超时设为 0（关闭）时，子 agent 跑到结束，不会一启动就超时 | #5582；守 #4868、#4943 | 契约：`timeout_ms = 0` 表示不超时。这里只守「配置从文件进到子 agent」的接线 |
 
 ## 不在这里
 
 - 权限规则的匹配和取值边界：引擎的单元测试（`packages/agent-core-v2/test/agent/permissionRules/`）。这里每种配置只守一条代表性路径，证明它从文件一路接到了 agent。
-- 用 `kimi -p`（print 模式）时的配置：不在新 E2E 里，在 `apps/kimi-code/test/cli`。
+- 用 `duck -p`（print 模式）时的配置：不在新 E2E 里，在 `apps/duck-code/test/cli`。
 - MCP 工具在会话中途变化：`conversation/compact-after-an-mcp-server-added-a-tool` 和 `cache/` 下的 MCP 场景。
 
 ## 红了先看

@@ -25,7 +25,7 @@ const SUPPORT = 'tests/e2e/support/scenario.ts';
 const TUI = 'tests/e2e/surfaces/tui.ts';
 const ACP = 'tests/e2e/surfaces/acp.ts';
 const DESKTOP = 'tests/e2e/surfaces/desktop.ts';
-const DOCS = 'Set `KIMI_CODE_HOME` to move the data directory. `KIMI_CODE_TRUST_WORKSPACE=1` trusts the workspace.';
+const DOCS = 'Set `DUCK_CODE_HOME` to move the data directory. `DUCK_CODE_TRUST_WORKSPACE=1` trusts the workspace.';
 const NO_EXCEPTIONS = { exceptions: [], testSwitches: [] };
 
 function byName(a, b) {
@@ -218,7 +218,7 @@ await test('backdoor: each pattern is reported with its line and what to do inst
     '/asyncapi.json': "const spec = `${origin}/asyncapi.json`;",
     Authorization: 'const headers = { Authorization: token };',
     'Bearer ': 'const header = `Bearer ${token}`;',
-    'kimi-code.bearer.': "const protocol = 'kimi-code.bearer.' + token;",
+    'duck-code.bearer.': "const protocol = 'duck-code.bearer.' + token;",
     'server.token': "const token = join(home, 'server.token');",
     '--debug-endpoints': "const args = ['web', '--debug-endpoints'];",
     '--dangerous-bypass-auth': "const args = ['web', '--dangerous-bypass-auth'];",
@@ -241,8 +241,8 @@ await test('backdoor: each pattern is reported with its line and what to do inst
     assert.equal(findings[0].instead.length > 0, true, label);
   }
   assert.deepEqual(textPatterns(DESKTOP, "await page.routeWebSocket('**', () => {});", 'backdoor').toSorted(byName), ['.routeWebSocket(', 'WebSocket']);
-  assert.deepEqual(textPatterns(DESKTOP, "const env = { KIMI_CODE_DISABLE_HOST_CHECK: '1', KIMI_CODE_CORS_ORIGINS: '*' };", 'backdoor'), ['KIMI_CODE_DISABLE_HOST_CHECK', 'KIMI_CODE_CORS_ORIGINS']);
-  const covered = new Set([...Object.keys(samples), '.routeWebSocket(', 'KIMI_CODE_DISABLE_HOST_CHECK', 'KIMI_CODE_CORS_ORIGINS']);
+  assert.deepEqual(textPatterns(DESKTOP, "const env = { DUCK_CODE_DISABLE_HOST_CHECK: '1', DUCK_CODE_CORS_ORIGINS: '*' };", 'backdoor'), ['DUCK_CODE_DISABLE_HOST_CHECK', 'DUCK_CODE_CORS_ORIGINS']);
+  const covered = new Set([...Object.keys(samples), '.routeWebSocket(', 'DUCK_CODE_DISABLE_HOST_CHECK', 'DUCK_CODE_CORS_ORIGINS']);
   assert.deepEqual(BACKDOOR_PATTERNS.map(({ label }) => label).filter((label) => !covered.has(label)), []);
 });
 
@@ -359,16 +359,16 @@ await test('scenario-environment: support and drivers may use the process and th
 
 await test('kimi-names: a KIMI_* name must be documented for users, and each undocumented name is reported once per file', () => {
   const documented = documentedNames(DOCS);
-  assert.deepEqual([...documented].toSorted(byName), ['KIMI_CODE_HOME', 'KIMI_CODE_TRUST_WORKSPACE']);
+  assert.deepEqual([...documented].toSorted(byName), ['DUCK_CODE_HOME', 'DUCK_CODE_TRUST_WORKSPACE']);
   const text = [
-    "const env = { KIMI_CODE_HOME: home, KIMI_CODE_TRUST_WORKSPACE: '1' };",
+    "const env = { DUCK_CODE_HOME: home, DUCK_CODE_TRUST_WORKSPACE: '1' };",
     "const quiet = { KIMI_DESKTOP_E2E: 'quiet', KIMI_DESKTOP_NO_SHELL_ENV: '1' };",
-    "const again = { KIMI_DESKTOP_E2E: '1', KIMI_CODE: 'prefix of a documented name' };",
+    "const again = { KIMI_DESKTOP_E2E: '1', DUCK_CODE: 'prefix of a documented name' };",
   ].join('\n');
   const findings = kimiNameFindings(DESKTOP, text, documented);
-  assert.deepEqual(findings.map(({ pattern, line, rule }) => `${rule}:${pattern}:${line}`), ['kimi-names:KIMI_DESKTOP_E2E:2', 'kimi-names:KIMI_DESKTOP_NO_SHELL_ENV:2', 'kimi-names:KIMI_CODE:3']);
+  assert.deepEqual(findings.map(({ pattern, line, rule }) => `${rule}:${pattern}:${line}`), ['kimi-names:KIMI_DESKTOP_E2E:2', 'kimi-names:KIMI_DESKTOP_NO_SHELL_ENV:2', 'kimi-names:DUCK_CODE:3']);
   assert.match(findings[0].instead, /testSwitches/);
-  assert.deepEqual(kimiNameFindings(DESKTOP, "const env = { KIMI_CODE_HOME: home, KIMI_CODE_TRUST_WORKSPACE: '1' };", documented), []);
+  assert.deepEqual(kimiNameFindings(DESKTOP, "const env = { DUCK_CODE_HOME: home, DUCK_CODE_TRUST_WORKSPACE: '1' };", documented), []);
 });
 
 await test('checkBoundary reports every rule for files under tests/e2e and ignores files elsewhere', () => {
@@ -446,8 +446,8 @@ await test('testSwitches: a registered switch allows an undocumented KIMI_* name
 
 await test('testSwitches: an entry needs a reason, a KIMI_* name, checked files, and must still be needed', () => {
   const files = [
-    { file: DESKTOP, text: "const env = { KIMI_DESKTOP_E2E: 'quiet', KIMI_CODE_HOME: home };" },
-    { file: TUI, text: 'const env = { KIMI_CODE_HOME: home };' },
+    { file: DESKTOP, text: "const env = { KIMI_DESKTOP_E2E: 'quiet', DUCK_CODE_HOME: home };" },
+    { file: TUI, text: 'const env = { DUCK_CODE_HOME: home };' },
   ];
   const problems = (entry) => checkBoundary(files, { exceptions: [], testSwitches: [entry] }, DOCS);
   const valid = { name: 'KIMI_DESKTOP_E2E', files: [DESKTOP], reason: 'only hides DevTools, the tray and the quit prompt' };
@@ -457,7 +457,7 @@ await test('testSwitches: an entry needs a reason, a KIMI_* name, checked files,
   assert.deepEqual(noReason.map(({ rule }) => rule), ['exceptions']);
   assert.match(noReason[0].instead, /non-empty reason/);
 
-  assert.match(problems({ ...valid, name: 'DESKTOP_E2E' }).find(({ rule }) => rule === 'exceptions').instead, /KIMI_\* variable name/);
+  assert.match(problems({ ...valid, name: 'DESKTOP_E2E' }).find(({ rule }) => rule === 'exceptions').instead, /KIMI_\* or DUCK_\* variable name/);
   assert.match(problems({ ...valid, files: [] }).find(({ rule }) => rule === 'exceptions').instead, /list the files/);
   assert.match(problems({ ...valid, files: ['tests/e2e/surfaces/gone.ts'] }).find(({ rule }) => rule === 'exceptions').instead, /not a checked file/);
 
@@ -465,8 +465,8 @@ await test('testSwitches: an entry needs a reason, a KIMI_* name, checked files,
   assert.deepEqual(unused.map(({ rule, pattern }) => `${rule}:${pattern}`), ['exceptions:test switch KIMI_DESKTOP_E2E in tests/e2e/surfaces/tui.ts']);
   assert.match(unused[0].instead, /no longer uses the name/);
 
-  const documented = problems({ name: 'KIMI_CODE_HOME', files: [DESKTOP], reason: 'already public' });
-  assert.deepEqual(documented.map(({ rule, pattern }) => `${rule}:${pattern}`).toSorted(byName), ['exceptions:test switch KIMI_CODE_HOME in tests/e2e/surfaces/desktop.ts', 'kimi-names:KIMI_DESKTOP_E2E']);
+  const documented = problems({ name: 'DUCK_CODE_HOME', files: [DESKTOP], reason: 'already public' });
+  assert.deepEqual(documented.map(({ rule, pattern }) => `${rule}:${pattern}`).toSorted(byName), ['exceptions:test switch DUCK_CODE_HOME in tests/e2e/surfaces/desktop.ts', 'kimi-names:KIMI_DESKTOP_E2E']);
 });
 
 await test('formatReport groups findings by rule and says why the rule exists and what to do', () => {
@@ -480,7 +480,7 @@ await test('formatReport groups findings by rule and says why the rule exists an
   assert.match(report, /✗ e2e-boundary: tests\/e2e uses an entry point a user cannot reach\n {2}tests\/e2e\/surfaces\/desktop\.ts:1 {2}\.evaluate\(/);
   assert.match(report, /✗ e2e-boundary: tests\/e2e skips, retries or waits a fixed time\n {2}tests\/e2e\/surfaces\/desktop\.ts:2 {2}waitForTimeout\(/);
   assert.match(report, /✗ e2e-boundary: a scenario or self-test reads its environment\n {2}tests\/e2e\/scenarios\/files\/read-and-edit\.spec\.ts:2 {2}process\./);
-  assert.match(report, /✗ e2e-boundary: tests\/e2e uses a KIMI_\* name that is not documented for users\n {2}tests\/e2e\/surfaces\/desktop\.ts:3 {2}KIMI_DESKTOP_E2E/);
+  assert.match(report, /✗ e2e-boundary: tests\/e2e uses a KIMI_\*\/DUCK_\* name that is not documented for users\n {2}tests\/e2e\/surfaces\/desktop\.ts:3 {2}KIMI_DESKTOP_E2E/);
   assert.match(report, /✗ e2e-boundary: scripts\/checks\/e2e-boundary\.json has an invalid or stale entry\n {2}scripts\/checks\/e2e-boundary\.json {2}exception backdoor "\.route\(" in tests\/e2e\/support\/scenario\.ts/);
   assert.equal(report.match(/^ {2}Why: /gm).length, 6);
   assert.equal(report.match(/^ {2}What to do: /gm).length, 6);

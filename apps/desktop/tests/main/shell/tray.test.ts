@@ -166,12 +166,6 @@ describe('dockBadgeText', () => {
 });
 
 describe('trayAttentionSummary', () => {
-  it('joins the per-kind breakdown in a stable order (zh)', () => {
-    expect(trayAttentionSummary(attention({ unread: 3, approvals: 2, questions: 1 }), 'zh')).toBe(
-      '3 条未读 · 2 个待批准 · 1 个待回答',
-    );
-  });
-
   it('joins the per-kind breakdown in English', () => {
     expect(trayAttentionSummary(attention({ unread: 3, approvals: 2, questions: 1 }), 'en')).toBe(
       '3 unread · 2 to approve · 1 to answer',
@@ -179,44 +173,41 @@ describe('trayAttentionSummary', () => {
   });
 
   it('omits kinds with a zero count', () => {
-    expect(trayAttentionSummary(attention({ approvals: 2 }), 'zh')).toBe('2 个待批准');
     expect(trayAttentionSummary(attention({ approvals: 2 }), 'en')).toBe('2 to approve');
   });
 
   it('is empty when nothing pends (no menu header, plain tooltip)', () => {
-    expect(trayAttentionSummary(attention(), 'zh')).toBe('');
+    expect(trayAttentionSummary(attention(), 'en')).toBe('');
   });
 });
 
 describe('trayAttentionItemLabel', () => {
   it('is the bare title for unread-only sessions', () => {
     expect(
-      trayAttentionItemLabel({ sessionId: 's1', title: '设计新的打包方案', unread: true, approvals: 0, questions: 0 }, 'zh'),
+      trayAttentionItemLabel({ sessionId: 's1', title: '设计新的打包方案', unread: true, approvals: 0, questions: 0 }, 'en'),
     ).toBe('设计新的打包方案');
   });
 
-  it('appends the actionable kinds after the title (zh and en)', () => {
+  it('appends the actionable kinds after the title', () => {
     const item = { sessionId: 's1', title: '评估计划', unread: true, approvals: 1, questions: 3 };
-    expect(trayAttentionItemLabel(item, 'zh')).toBe('评估计划 · 1 待批准 · 3 待回答');
     expect(trayAttentionItemLabel(item, 'en')).toBe('评估计划 · 1 to approve · 3 to answer');
     expect(
-      trayAttentionItemLabel({ sessionId: 's1', title: '评估计划', unread: false, approvals: 2, questions: 0 }, 'zh'),
-    ).toBe('评估计划 · 2 待批准');
+      trayAttentionItemLabel({ sessionId: 's1', title: '评估计划', unread: false, approvals: 2, questions: 0 }, 'en'),
+    ).toBe('评估计划 · 2 to approve');
   });
 
   it('collapses whitespace/newlines and truncates long titles', () => {
     expect(
-      trayAttentionItemLabel({ sessionId: 's1', title: '  多行\n标题\t整理 ', unread: true, approvals: 0, questions: 0 }, 'zh'),
+      trayAttentionItemLabel({ sessionId: 's1', title: '  多行\n标题\t整理 ', unread: true, approvals: 0, questions: 0 }, 'en'),
     ).toBe('多行 标题 整理');
     const title = '这是一个非常长的会话标题'.repeat(4);
-    const long = trayAttentionItemLabel({ sessionId: 's1', title, unread: true, approvals: 0, questions: 0 }, 'zh');
+    const long = trayAttentionItemLabel({ sessionId: 's1', title, unread: true, approvals: 0, questions: 0 }, 'en');
     expect(long).toBe(`${title.slice(0, 32)}…`);
     expect(long.length).toBe(33);
   });
 
-  it('falls back to a localized unnamed-session placeholder for an empty title', () => {
+  it('falls back to an unnamed-session placeholder for an empty title', () => {
     const item = { sessionId: 's1', title: '   ', unread: true, approvals: 0, questions: 0 };
-    expect(trayAttentionItemLabel(item, 'zh')).toBe('未命名会话');
     expect(trayAttentionItemLabel(item, 'en')).toBe('Untitled session');
   });
 });
@@ -234,14 +225,14 @@ describe('tray telemetry', () => {
   function fakeActions(): {
     showMainWindow: ReturnType<typeof vi.fn<() => void>>;
     openSession: ReturnType<typeof vi.fn<(sessionId: string) => void>>;
-    exportDiagnostics: ReturnType<typeof vi.fn<(locale: 'en' | 'zh') => void>>;
+    exportDiagnostics: ReturnType<typeof vi.fn<(locale: 'en') => void>>;
     openLogsFolder: ReturnType<typeof vi.fn<() => void>>;
     quit: ReturnType<typeof vi.fn<() => void>>;
   } {
     return {
       showMainWindow: vi.fn<() => void>(),
       openSession: vi.fn<(sessionId: string) => void>(),
-      exportDiagnostics: vi.fn<(locale: 'en' | 'zh') => void>(),
+      exportDiagnostics: vi.fn<(locale: 'en') => void>(),
       openLogsFolder: vi.fn<() => void>(),
       quit: vi.fn<() => void>(),
     };
@@ -287,15 +278,13 @@ describe('tray telemetry', () => {
     });
   });
 
-  it('names the app explicitly in both locales', async () => {
+  it('names the app explicitly', async () => {
     const { createTray, setTrayLocale } = await importTray();
     const actions = fakeActions();
     createTray(actions);
-    setTrayLocale('zh');
-    clickItem(lastTemplate().find((item) => item.label === '打开 Kimi Code'));
     setTrayLocale('en');
-    clickItem(lastTemplate().find((item) => item.label === 'Open Kimi Code'));
-    expect(actions.showMainWindow).toHaveBeenCalledTimes(2);
+    clickItem(lastTemplate().find((item) => item.label === 'Open Duck Code'));
+    expect(actions.showMainWindow).toHaveBeenCalledOnce();
   });
 
   it('tracks show-window and quit with the pending total', async () => {
@@ -304,7 +293,7 @@ describe('tray telemetry', () => {
     createTray(actions);
     setTrayAttention(attention({ unread: 2, approvals: 1 }));
     const template = lastTemplate();
-    clickItem(template.find((item) => item.label === 'Open Kimi Code'));
+    clickItem(template.find((item) => item.label === 'Open Duck Code'));
     expect(actions.showMainWindow).toHaveBeenCalledOnce();
     expect(mocks.trackDesktopEvent).toHaveBeenCalledWith('tray_action', {
       action: 'show-window',
@@ -322,17 +311,17 @@ describe('tray telemetry', () => {
     const { createTray, setTrayLocale } = await importTray();
     const actions = fakeActions();
     createTray(actions);
-    setTrayLocale('zh');
+    setTrayLocale('en');
     const template = lastTemplate();
     const labels = template.map((item) => item.label ?? item.type);
-    expect(labels.slice(-5)).toEqual(['separator', '导出诊断信息…', '打开日志文件夹', 'separator', '退出']);
-    clickItem(template.find((item) => item.label === '导出诊断信息…'));
-    expect(actions.exportDiagnostics).toHaveBeenCalledWith('zh');
+    expect(labels.slice(-5)).toEqual(['separator', 'Export Diagnostics…', 'Open Logs Folder', 'separator', 'Quit']);
+    clickItem(template.find((item) => item.label === 'Export Diagnostics…'));
+    expect(actions.exportDiagnostics).toHaveBeenCalledWith('en');
     expect(mocks.trackDesktopEvent).toHaveBeenCalledWith('tray_action', {
       action: 'export-diagnostics',
       pending_count: 0,
     });
-    clickItem(template.find((item) => item.label === '打开日志文件夹'));
+    clickItem(template.find((item) => item.label === 'Open Logs Folder'));
     expect(actions.openLogsFolder).toHaveBeenCalledOnce();
     expect(mocks.trackDesktopEvent).toHaveBeenCalledWith('tray_action', {
       action: 'open-logs-folder',
@@ -344,7 +333,7 @@ describe('tray telemetry', () => {
     const { createTray } = await importTray();
     const actions = fakeActions();
     createTray(actions);
-    clickItem(lastTemplate().find((item) => item.label === 'Open Kimi Code'));
+    clickItem(lastTemplate().find((item) => item.label === 'Open Duck Code'));
     expect(mocks.trackDesktopEvent).toHaveBeenCalledWith('tray_action', {
       action: 'show-window',
       pending_count: 0,

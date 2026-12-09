@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { IHostClock } from '#/os/interface/hostClock';
 
-export const CLOCK_FILE_ENV = 'KIMI_CODE_CLOCK_FILE';
+export const CLOCK_FILE_ENV = 'DUCK_CODE_CLOCK_FILE';
 
 export class HostClockService implements IHostClock {
   declare readonly _serviceBrand: undefined;

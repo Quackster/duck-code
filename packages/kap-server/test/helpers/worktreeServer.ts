@@ -274,7 +274,7 @@ export function useWorktreeServer(name: string, options: { extraConfig?: string 
   async function sessionEvents(): Promise<SessionEvent[]> {
     const events: SessionEvent[] = [];
     const socket = new WebSocket(`ws://127.0.0.1:${server.port}/api/v1/ws`, [
-      `kimi-code.bearer.${bearerToken(server)}`,
+      `duck-code.bearer.${bearerToken(server)}`,
     ]);
     sockets.push(socket);
     socket.on('message', (raw: RawData) => {

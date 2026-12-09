@@ -290,9 +290,9 @@ const DELETE_PROVIDER = 'Delete provider';
 const DELETE_PROVIDER_YES = 'Delete';
 const PICK_MODEL_DIALOG = 'Choose a model';
 const CANNOT_CONNECT = 'Cannot connect';
-const NO_SERVICE = 'No response from the Kimi Code service.';
+const NO_SERVICE = 'No response from the Duck Code service.';
 const NOT_SIGNED_IN = 'Not signed in';
-const SIGN_IN_DIALOG = 'Sign in to Kimi Code';
+const SIGN_IN_DIALOG = 'Sign in to Duck Code';
 const FEEDBACK_COMMAND = '/feedback';
 const FEEDBACK_LABEL = 'feedback';
 const FEEDBACK_DIALOG = 'Send feedback';
@@ -324,9 +324,9 @@ const CANCEL = 'Cancel';
 
 export type MenuPage = () => Promise<Page>;
 
-export const WELCOME_DIALOG = 'Welcome to Kimi Code';
+export const WELCOME_DIALOG = 'Welcome to Duck Code';
 const WIZARD_CONTINUE = 'Continue';
-const ACCOUNT_SIGN_IN_CARD = /^(?:Sign in with Kimi|Kimi Code)\b/;
+const ACCOUNT_SIGN_IN_CARD = /^(?:Sign in with Kimi|Duck Code)\b/;
 const SIGN_IN_FAILURES = ['Sign-in cancelled', 'Device code expired', 'Sign-in failed', 'Lost connection'];
 const SIGN_IN_RETRY = 'Retry';
 const SIGN_IN_ITEM = 'Sign in';

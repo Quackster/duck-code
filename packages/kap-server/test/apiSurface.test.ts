@@ -11,7 +11,7 @@ import { HOST_API_LEVEL, startServer, type RunningServer } from '../src';
 import { authHeaders } from './helpers/auth';
 import { TEST_HOST_IDENTITY } from './helpers/hostIdentity';
 
-const HOST_CONTRACT = { apiLevel: 1, digest: '7c4a3f3f4a208e70981fc9ccc0b37f4fefd761856421a48b46461e35af34435e' };
+const HOST_CONTRACT = { apiLevel: 1, digest: '2ce63e404bccd7e1b157c350406c75bc93a07b70951aea565b33f8681bd73818' };
 
 const DEBUG_ROUTES = [
   'GET /api/v1/debug/channels',
@@ -47,8 +47,8 @@ describe('KAP API surface', () => {
   let surface: Surface | undefined;
 
   beforeAll(async () => {
-    vi.stubEnv('KIMI_CODE_MODEL_CATALOG_REFRESH_ON_START', '0');
-    vi.stubEnv('KIMI_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS', '0');
+    vi.stubEnv('DUCK_CODE_MODEL_CATALOG_REFRESH_ON_START', '0');
+    vi.stubEnv('DUCK_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS', '0');
     home = await mkdtemp(join(tmpdir(), 'kimi-kap-server-api-surface-'));
     server = await startServer({
       hostIdentity: TEST_HOST_IDENTITY,

@@ -24,7 +24,7 @@ function rcDevicesStubPlugin(): Plugin {
             devices: [
               {
                 alias: 'dev',
-                client_version: 'kimi-code/0.37.2',
+                client_version: 'duck-code/0.37.2',
                 created_at: '2026-08-18T17:55:50+08:00',
                 device_id: '64831054-69a7-4363-93bc-7cea8abbd417',
                 last_remote_access_at: '',
@@ -35,7 +35,7 @@ function rcDevicesStubPlugin(): Plugin {
               },
               {
                 alias: 'e2e-device',
-                client_version: 'kimi-code/0.0.0-e2e',
+                client_version: 'duck-code/0.0.0-e2e',
                 created_at: '2026-07-16T14:43:12+08:00',
                 device_id: 'whz-e2e-device',
                 last_remote_access_at: '',
@@ -56,11 +56,11 @@ function rcDevicesStubPlugin(): Plugin {
 function readCliVersion(): string {
   try {
     const pkg = JSON.parse(
-      readFileSync(new URL('../kimi-code/package.json', import.meta.url), 'utf-8'),
+      readFileSync(new URL('../duck-code/package.json', import.meta.url), 'utf-8'),
     ) as { version: string };
     return pkg.version;
   } catch {
-    throw new Error('读取 CLI 版本失败：未找到 apps/kimi-code/package.json。');
+    throw new Error('读取 CLI 版本失败：未找到 apps/duck-code/package.json。');
   }
 }
 
@@ -70,7 +70,7 @@ const preset = kimiRendererViteConfig({
   defines: {
     __KIMI_DEV_PROXY_TARGET__: JSON.stringify(serverTarget),
     __KIMI_CLIENT_VERSION__: JSON.stringify(readCliVersion()),
-    __KIMI_CODE_DESKTOP__: JSON.stringify(false),
+    __DUCK_CODE_DESKTOP__: JSON.stringify(false),
   },
 });
 
@@ -102,7 +102,7 @@ export default defineConfig({
     {
       name: 'kimi-web-html-variant',
       transformIndexHtml(html) {
-        return html.replace('<title>Kimi Code</title>', '<title>Kimi Code Web</title>');
+        return html.replace('<title>Duck Code</title>', '<title>Duck Code Web</title>');
       },
     },
   ],

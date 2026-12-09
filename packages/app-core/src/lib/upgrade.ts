@@ -47,7 +47,7 @@ function probeWithTimeout(probe: () => Promise<OAuthRegion | null>): Promise<OAu
 
 export function getUpgradeUrl(): string {
   const siteBase = cachedRegion === 'global' ? 'https://www.kimi.ai' : 'https://www.kimi.com';
-  return `${siteBase}/code?from=${isDesktop ? 'kimi_code_desktop' : 'kimi_code_web'}`;
+  return `${siteBase}/code?from=${isDesktop ? 'duck_code_desktop' : 'duck_code_web'}`;
 }
 
 export function openUpgrade(): void {

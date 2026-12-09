@@ -63,7 +63,7 @@ function mountThinking(block: Thinking) {
     streaming: block.streaming,
     startedAt: block.startedAt,
     durationMs: block.durationMs,
-  }), { locale: 'zh' });
+  }), { locale: 'en' });
 }
 
 function elapsedText(host: HTMLElement): string | null {
@@ -126,7 +126,7 @@ describe('ThinkingBlock live elapsed clock', () => {
       streaming: state.value.streaming,
       startedAt: state.value.startedAt,
       durationMs: state.value.durationMs,
-    }), { locale: 'zh' });
+    }), { locale: 'en' });
 
     await vi.advanceTimersByTimeAsync(4200);
     expect(elapsedText(host)).toBe('4s');
@@ -151,7 +151,7 @@ describe('ThinkingBlock live elapsed clock', () => {
       streaming: state.value.streaming,
       startedAt: state.value.startedAt,
       durationMs: state.value.durationMs,
-    }), { locale: 'zh' });
+    }), { locale: 'en' });
 
     await vi.advanceTimersByTimeAsync(20_000);
     expect(elapsedText(host)).toBe('20s');

@@ -8,9 +8,9 @@ import {
   ITelemetryService,
   type Scope,
 } from '@moonshot-ai/agent-core-v2';
-import { createKimiDeviceId } from '@moonshot-ai/kimi-code-oauth';
+import { createKimiDeviceId } from '@moonshot-ai/duck-code-oauth';
 
-const SERVER_TELEMETRY_APP_NAME = 'kimi-code-cli';
+const SERVER_TELEMETRY_APP_NAME = 'duck-code-cli';
 const SERVER_TELEMETRY_UI_MODE = 'web';
 const TELEMETRY_DISABLE_ENV = 'KIMI_DISABLE_TELEMETRY';
 const TELEMETRY_DISABLE_ENV_VALUES = new Set(['1', 'true', 't', 'yes', 'y']);

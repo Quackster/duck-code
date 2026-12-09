@@ -141,13 +141,13 @@ describe('bootstrap clientKind declaration', () => {
   }
 
   it('does not infer clientKind from clientIdentity.platform', () => {
-    for (const platform of ['kimi_code_cli', 'kimi_code_vscode', 'kimi_code_desktop']) {
+    for (const platform of ['duck_code_cli', 'duck_code_vscode', 'duck_code_desktop']) {
       expect(declaredClientKind(platform)).toBeUndefined();
     }
   });
 
   it('exposes an explicitly declared clientKind', () => {
-    expect(declaredClientKind('kimi_code_cli', 'acp')).toBe('acp');
-    expect(declaredClientKind('kimi_code_cli', 'cli')).toBe('cli');
+    expect(declaredClientKind('duck_code_cli', 'acp')).toBe('acp');
+    expect(declaredClientKind('duck_code_cli', 'cli')).toBe('cli');
   });
 });

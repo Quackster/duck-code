@@ -319,7 +319,7 @@ describe('server-v2 config changed WS notifications', () => {
   async function openWs(): Promise<ConfigChangedFrame[]> {
     const live = server as RunningServer;
     const ws = new WebSocket(`ws://127.0.0.1:${live.port}/api/v1/ws`, [
-      `kimi-code.bearer.${bearerToken(live)}`,
+      `duck-code.bearer.${bearerToken(live)}`,
     ]);
     sockets.push(ws);
     const frames: ConfigChangedFrame[] = [];

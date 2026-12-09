@@ -67,7 +67,7 @@ import { measureNaturalWidth, prepareWithSegments } from '@chenglou/pretext';
 import { v4 as randomUUID } from 'uuid';
 import { computed, inject, nextTick, onMounted, onUnmounted, ref, shallowRef, useId, watch, watchEffect } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { MANAGED_KIMI_CODE_PROVIDER_ID, type AppModel, type ReadRequestOptions, type SessionContextSummary, type ThinkingLevel } from '@moonshot-ai/app-core/api';
+import { MANAGED_DUCK_CODE_PROVIDER_ID, type AppModel, type ReadRequestOptions, type SessionContextSummary, type ThinkingLevel } from '@moonshot-ai/app-core/api';
 import type { QuickModelMenuAction, QuickModelMenuPayload } from '@moonshot-ai/app-core/quick-model-menu';
 import { analyzeLeadingSlashCommand, basename, buildSlashItems, formatShortcutText, formatTokens, providerDisplayName, type SlashCommand } from '@moonshot-ai/app-core/lib';
 import { placeholderText } from '@moonshot-ai/app-core/lib';
@@ -3142,13 +3142,12 @@ watch(models, (catalog) => {
 });
 
 const menuEffortDescriptions = computed<Record<string, string>>(() => {
-  if (menuModel.value?.provider !== MANAGED_KIMI_CODE_PROVIDER_ID) return {};
+  if (menuModel.value?.provider !== MANAGED_DUCK_CODE_PROVIDER_ID) return {};
   const config = effortSwitchStore().config;
   if (config?.descriptions?.enable !== true) return {};
-  const lang = locale.value === 'zh' ? 'zh' : 'en';
   const descriptions: Record<string, string> = {};
   for (const effort of Object.keys(config.descriptions.items)) {
-    const text = resolveEffortDescription(config, effort, lang);
+    const text = resolveEffortDescription(config, effort);
     if (text !== undefined) descriptions[effort] = text;
   }
   return descriptions;

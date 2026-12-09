@@ -1,5 +1,5 @@
 ---
-'@moonshot-ai/kimi-code': patch
+'@moonshot-ai/duck-code': patch
 ---
 
 Fix failed conversation compaction when context usage is overestimated.

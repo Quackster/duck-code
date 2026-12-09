@@ -45,7 +45,7 @@ export interface TestHome {
 export async function createTestHome(prefix = 'testkit'): Promise<TestHome> {
   const root = await mkdtemp(join(await realpath(tmpdir()), `${prefix}${UNUSUAL_PATH_PART}-`));
   const home = join(root, 'home');
-  const dataDir = join(root, 'kimi-code-home');
+  const dataDir = join(root, 'duck-code-home');
   const workspace = join(root, 'workspace');
   await Promise.all([mkdir(home), mkdir(dataDir), mkdir(workspace)]);
   return {

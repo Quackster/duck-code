@@ -81,7 +81,7 @@ describe('FontUiPreview', () => {
   it('draws the custom title bar with Windows caption buttons', () => {
     const root = mount('windows');
     const bar = root.querySelector('.fup-titlebar');
-    expect(bar?.textContent).toContain('Kimi Code');
+    expect(bar?.textContent).toContain('Duck Code');
     expect(bar?.querySelector('.brand')).not.toBeNull();
     expect([...root.querySelectorAll('.fup-menu')].map((el) => el.textContent)).toEqual(['File', 'Edit', 'View', 'Help']);
     expect([...root.querySelectorAll('[data-caption]')].map((el) => el.getAttribute('data-caption'))).toEqual([
@@ -101,6 +101,6 @@ describe('FontUiPreview', () => {
     const root = mount('plain');
     expect(root.querySelector('.fup-titlebar')).toBeNull();
     expect(root.querySelector('[data-caption]')).toBeNull();
-    expect(root.querySelector('.fup-ch')?.textContent).toContain('Kimi Code');
+    expect(root.querySelector('.fup-ch')?.textContent).toContain('Duck Code');
   });
 });

@@ -542,8 +542,8 @@ describe('ToolExecutor', () => {
   });
 
   // 来源：PR #3966 的执行耗时与 PR #3987 的单调时钟诉求；只测 core handler，不涉及模型 wall-time 投影。
-  // https://github.com/MoonshotAI/kimi-code/pull/3966
-  // https://github.com/MoonshotAI/kimi-code/pull/3987
+  // https://github.com/Quackster/duck-code/pull/3966
+  // https://github.com/Quackster/duck-code/pull/3987
   it('settles success, business failure and execution timing distinctly', async () => {
     let wall = 1_000;
     let monotonic = 100;
@@ -838,7 +838,7 @@ describe('ToolExecutor', () => {
   });
 
   // 来源：PR #3227 的 core 输出错误子集，固定 flush/close 错误、字段与 offset，不涉及 agent spill 管线。
-  // https://github.com/MoonshotAI/kimi-code/pull/3227
+  // https://github.com/Quackster/duck-code/pull/3227
   it('reads fields and output mid-run and surfaces flush and close errors', async () => {
     const started = deferred();
     const release = deferred();
@@ -904,7 +904,7 @@ describe('ToolExecutor', () => {
   });
 
   // 来源：Issue #4241 的 core 结果子集，只固定 synthetic 短路和现有 outcome，不引入 agent 扩展枚举。
-  // https://github.com/MoonshotAI/kimi-code/issues/4241
+  // https://github.com/Quackster/duck-code/issues/4241
   it('returns a synthetic preparation result without executing the tool', async () => {
     const execute = vi.fn(() => ({ content: textToolContent('must not run') }));
     const afterExecute = vi.fn();

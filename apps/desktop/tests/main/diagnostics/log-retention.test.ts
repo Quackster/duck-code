@@ -64,22 +64,22 @@ describe('selectExpiredFiles', () => {
 
 describe('rotatedLogIndex', () => {
   it('recognizes numbered rotations of the desktop log only', () => {
-    expect(rotatedLogIndex('kimi-code-desktop.log.1')).toBe(1);
-    expect(rotatedLogIndex('kimi-code-desktop.log.12')).toBe(12);
-    expect(rotatedLogIndex('kimi-code-desktop.log')).toBeNull();
-    expect(rotatedLogIndex('kimi-code-desktop.log.bak')).toBeNull();
-    expect(rotatedLogIndex('kimi-code.log.1')).toBeNull();
+    expect(rotatedLogIndex('duck-code-desktop.log.1')).toBe(1);
+    expect(rotatedLogIndex('duck-code-desktop.log.12')).toBe(12);
+    expect(rotatedLogIndex('duck-code-desktop.log')).toBeNull();
+    expect(rotatedLogIndex('duck-code-desktop.log.bak')).toBeNull();
+    expect(rotatedLogIndex('duck-code.log.1')).toBeNull();
   });
 });
 
 describe('pruneDiagnosticFiles', () => {
   it('removes expired and surplus rotated desktop logs but never the active log or other logs', async () => {
     const root = await freshRoot();
-    const active = await fileAt(join(root, 'kimi-code-desktop.log'), 400);
-    const recent = await fileAt(join(root, 'kimi-code-desktop.log.1'), 2);
-    const expired = await fileAt(join(root, 'kimi-code-desktop.log.2'), 31);
-    const surplus = await fileAt(join(root, 'kimi-code-desktop.log.6'), 1);
-    const coreLog = await fileAt(join(root, 'kimi-code.log.3'), 90);
+    const active = await fileAt(join(root, 'duck-code-desktop.log'), 400);
+    const recent = await fileAt(join(root, 'duck-code-desktop.log.1'), 2);
+    const expired = await fileAt(join(root, 'duck-code-desktop.log.2'), 31);
+    const surplus = await fileAt(join(root, 'duck-code-desktop.log.6'), 1);
+    const coreLog = await fileAt(join(root, 'duck-code.log.3'), 90);
 
     expect(await pruneDiagnosticFiles(NOW, [root])).toBe(2);
 
@@ -153,7 +153,7 @@ describe('scheduleDiagnosticPruning', () => {
     vi.useRealTimers();
   });
 
-  it('also prunes the crash root remembered before KIMI_CODE_HOME moved', async () => {
+  it('also prunes the crash root remembered before DUCK_CODE_HOME moved', async () => {
     vi.resetModules();
     const startupRoot = await freshRoot();
     const movedHome = await freshRoot();
@@ -165,7 +165,7 @@ describe('scheduleDiagnosticPruning', () => {
     const { addDiagnosticRoot } = await import('../../../src/main/diagnostics/log');
     const { scheduleDiagnosticPruning } = await import('../../../src/main/diagnostics/log-retention');
     addDiagnosticRoot(startupRoot);
-    vi.stubEnv('KIMI_CODE_HOME', movedHome);
+    vi.stubEnv('DUCK_CODE_HOME', movedHome);
     vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval'] });
 
     scheduleDiagnosticPruning();

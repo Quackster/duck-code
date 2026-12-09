@@ -1,7 +1,6 @@
-import { app, clipboard, dialog } from 'electron';
+import { clipboard, dialog } from 'electron';
 import type { DesktopFailureKind } from '../../shared/failure-feedback';
 import { log } from '../diagnostics/log';
-import { getRuntimeLocale } from '../diagnostics/track';
 
 interface FailureDialogCopy {
   title: string;
@@ -17,19 +16,17 @@ export function setFailureToastSender(sender: FailureToastSender): void {
   sendFailureToast = sender;
 }
 
-export function showFailureFeedback(kind: DesktopFailureKind, zh: FailureDialogCopy, en: FailureDialogCopy, url?: string): void {
+export function showFailureFeedback(kind: DesktopFailureKind, copy: FailureDialogCopy, url?: string): void {
   try {
     if (sendFailureToast(kind, url)) return;
   } catch (error) {
     log.warn(`[kimi-desktop] failure toast failed: ${String(error)}`);
   }
-  showFailureDialog(zh, en, url);
+  showFailureDialog(copy, url);
 }
 
-export function showFailureDialog(zh: FailureDialogCopy, en: FailureDialogCopy, url?: string): void {
+export function showFailureDialog(copy: FailureDialogCopy, url?: string): void {
   try {
-    const runtimeLocale = getRuntimeLocale();
-    const copy = runtimeLocale === 'zh' ? zh : runtimeLocale === 'en' ? en : app.getLocale().toLowerCase().startsWith('zh') ? zh : en;
     const copyLink = url !== undefined && copy.copyLink !== undefined ? { label: copy.copyLink, url } : undefined;
     void dialog.showMessageBox({
       type: 'warning',

@@ -1,20 +1,20 @@
 # Kimi Agent Protocol (KAP) Runtime Guide
 
-Served by the running Kimi Code local server at `GET /api/v1/kap.md` (KAP `1.0.0`; Kimi Code CLI >= `v2.7.0` / Kimi Code Desktop >= `v1.4.0`). For exact request bodies, query parameters, and response schemas of this server version, inspect `GET /openapi.json` (REST) and `GET /asyncapi.json` (WebSocket).
+Served by the running Duck Code local server at `GET /api/v1/kap.md` (KAP `1.0.0`; Duck Code CLI >= `v2.7.0` / Duck Code Desktop >= `v1.4.0`). For exact request bodies, query parameters, and response schemas of this server version, inspect `GET /openapi.json` (REST) and `GET /asyncapi.json` (WebSocket).
 
 ## 1. Local connection & schema discovery
 
 All `/api/v1/*`, `/openapi.json`, and `/asyncapi.json` endpoints require `Authorization: Bearer <token>` (`GET /api/v1/healthz` is unauthenticated).
 
-1. **Attach to a running Desktop app or `kimi web` server first** (so new or updated sessions appear live in the user's open Kimi Code window without manual refresh):
-   - Read `KIMI_HOME="${KIMI_CODE_HOME:-$HOME/.kimi-code}"` and `TOKEN="$(tr -d '[:space:]' < "$KIMI_HOME/server.token")"`.
-   - Sort `"$KIMI_HOME"/server/instances/*.json` with `product == "kimi-code-desktop"` first, then newest `started_at` (never iterate `*.json` in raw ULID filename order, which hits the oldest process first):
+1. **Attach to a running Desktop app or `duck web` server first** (so new or updated sessions appear live in the user's open Duck Code window without manual refresh):
+   - Read `KIMI_HOME="${DUCK_CODE_HOME:-$HOME/.duck-code}"` and `TOKEN="$(tr -d '[:space:]' < "$KIMI_HOME/server.token")"`.
+   - Sort `"$KIMI_HOME"/server/instances/*.json` with `product == "duck-code-desktop"` first, then newest `started_at` (never iterate `*.json` in raw ULID filename order, which hits the oldest process first):
      ```sh
-     jq -rs 'map(select((.port // 0) > 0)) | sort_by((if .product == "kimi-code-desktop" then 0 else 1 end), -(.started_at // 0)) | .[] | "\(.pid)\t\(.host)\t\(.port)"' "$KIMI_HOME"/server/instances/*.json
+     jq -rs 'map(select((.port // 0) > 0)) | sort_by((if .product == "duck-code-desktop" then 0 else 1 end), -(.started_at // 0)) | .[] | "\(.pid)\t\(.host)\t\(.port)"' "$KIMI_HOME"/server/instances/*.json
      ```
    - Verify `kill -0 "$pid"`, map `host` `"0.0.0.0"` to `"127.0.0.1"` (or `"::"` / `"::1"` to `"[::1]"`), and pick the first `http://<host>:<port>` where `GET /api/v1/kap.md` (`Authorization: Bearer ${TOKEN}`) returns HTTP `200`.
 2. **Fallback -- start an on-demand subprocess**:
-   - Spawn `kimi web --port 0 --json` in the background (`--json` implies `--no-open`, writes logs to `stderr`, and mints an in-memory bearer token for that process).
+   - Spawn `duck web --port 0 --json` in the background (`--json` implies `--no-open`, writes logs to `stderr`, and mints an in-memory bearer token for that process).
    - Parse line 1 of `stdout`:
      ```json
      {"origin":"http://127.0.0.1:54123","ws_url":"ws://127.0.0.1:54123/api/v1/ws","token":"...","kimi_agent_protocol_version":"1.0.0"}
@@ -32,8 +32,8 @@ All `/api/v1/*`, `/openapi.json`, and `/asyncapi.json` endpoints require `Author
 - **Workspace placement when creating sessions (`workspace_id` vs `workspace_root`)**:
   - Keep new or follow-up sessions in the **current project/workspace** unless the user explicitly asks for a different directory -- do **not** switch `workspace_root` to `$HOME` just because a task inspects machine-wide paths.
   - On `POST /api/v1/sessions`, passing only `workspace_root` always routes to an `implicit` (`wd_*`) workspace and will **not** attach to a Desktop `managed` (`wm_*`) workspace. A `workspace_root` inside a git repository (a subdirectory or a linked worktree) joins the implicit workspace of the repository's main checkout, unless that directory already has its own implicit workspace with at least one session (archived ones count): such a workspace stays in use until it is deleted (for example in the desktop app), after which new sessions there join the repository's workspace. Take `workspace_id` from the response instead of deriving it from `workspace_root`. Resolve `workspace_id` first:
-    1. **Inside a Kimi Code session** (`$KIMI_CODE_WORKSPACE_ID` and `$KIMI_CODE_SESSION_ID` are injected in `Bash` tool child processes): pass `{ "workspace_id": "$KIMI_CODE_WORKSPACE_ID" }` together with the `environment_id` and `environment_cwd` that `GET /api/v1/sessions/${KIMI_CODE_SESSION_ID}` reports for your session (omit `environment_cwd` when it is absent). Sessions of one workspace can run in different checkouts of its repository, and `workspace_id` alone starts the new session at the workspace root (usually the main checkout) even when yours runs in a linked worktree.
-    2. **From an external agent** (`$KIMI_CODE_WORKSPACE_ID` unset): query `GET /api/v1/workspaces` and match `data.items[]` whose `root` is your target directory (compare as described under **Local paths**; preferring `kind == "managed"` if multiple match); pass `{ "workspace_id": "<id>" }` when found, or `{ "workspace_root": "<target_dir>" }` only when no workspace exists for that directory yet.
+    1. **Inside a Duck Code session** (`$DUCK_CODE_WORKSPACE_ID` and `$DUCK_CODE_SESSION_ID` are injected in `Bash` tool child processes): pass `{ "workspace_id": "$DUCK_CODE_WORKSPACE_ID" }` together with the `environment_id` and `environment_cwd` that `GET /api/v1/sessions/${DUCK_CODE_SESSION_ID}` reports for your session (omit `environment_cwd` when it is absent). Sessions of one workspace can run in different checkouts of its repository, and `workspace_id` alone starts the new session at the workspace root (usually the main checkout) even when yours runs in a linked worktree.
+    2. **From an external agent** (`$DUCK_CODE_WORKSPACE_ID` unset): query `GET /api/v1/workspaces` and match `data.items[]` whose `root` is your target directory (compare as described under **Local paths**; preferring `kind == "managed"` if multiple match); pass `{ "workspace_id": "<id>" }` when found, or `{ "workspace_root": "<target_dir>" }` only when no workspace exists for that directory yet.
   - A new session runs in the directory it starts in: `environment_cwd` when given, otherwise `workspace_root`, or the workspace root when only `workspace_id` is given. A session started at the root follows it when the root changes; one started anywhere else stays in its own directory. With `workspace_id`, `workspace_root` must equal the workspace root or lie in the same git repository -- its main checkout, a linked worktree, or a subdirectory of either (`40001` otherwise; the rule is the same for `managed` and `implicit` workspaces):
     - When the workspace root is itself a subdirectory of a repository, `workspace_root` must be that subdirectory, or a directory inside it, in any checkout.
     - Additional directories, nested repositories and submodules do not count, nor does a repository whose main checkout is the home directory or above it. Outside a repository only the root itself is accepted.
@@ -49,9 +49,9 @@ All `/api/v1/*`, `/openapi.json`, and `/asyncapi.json` endpoints require `Author
 
 ### A. Bidirectional session handoff (`HandOff`) & spawning parallel sessions
 
-- **Hand off TO Kimi Code (or fan out follow-up sessions)**: Attach to the live Desktop / `kimi web` server (§1.1) so sessions appear in real time, resolve `workspace_id` (§2) so they land in the active workspace, call `POST /api/v1/sessions` (`{ "workspace_id"?, "workspace_root"?, "title", "agent_config"?: ... }`), then submit a concise structured brief (Goal, Modified files, Constraints, Next steps) via `POST /api/v1/sessions/{session_id}/prompts` and return each `session_id` (plus `kimi -S <session_id>`) to the user. If running against an on-demand `kimi web --port 0 --json` subprocess, wait via `:wait` until `activity !== "turn"` before stopping the subprocess so history persists cleanly.
+- **Hand off TO Duck Code (or fan out follow-up sessions)**: Attach to the live Desktop / `duck web` server (§1.1) so sessions appear in real time, resolve `workspace_id` (§2) so they land in the active workspace, call `POST /api/v1/sessions` (`{ "workspace_id"?, "workspace_root"?, "title", "agent_config"?: ... }`), then submit a concise structured brief (Goal, Modified files, Constraints, Next steps) via `POST /api/v1/sessions/{session_id}/prompts` and return each `session_id` (plus `duck -S <session_id>`) to the user. If running against an on-demand `duck web --port 0 --json` subprocess, wait via `:wait` until `activity !== "turn"` before stopping the subprocess so history persists cleanly.
 - **Start in a separate git worktree (optional)**: add `"worktree": { "source_branch": "main", "include_local_changes"?: false, "use_remote"?: false }` to `POST /api/v1/sessions`. The session comes back at once at the workspace root with `worktree.setup.status === "running"` while the checkout is built in the background. Poll `GET /api/v1/sessions/{session_id}` (or watch its `session` `updated` events) until the status leaves `"running"`; `POST /api/v1/sessions/{session_id}/worktree:cancel` stops it. On `"ready"` the session's `cwd` is the new worktree. On `"failed"` or `"stopped"`, read `worktree.setup.failure` and call `.../worktree:retry` or `.../worktree:use_local` (continue in the original directory). `:fork` is refused while setup runs. While the status is `"running"`, `"failed"` or `"stopped"`, the server holds one prompt (`POST .../prompts`, answered with `status: "queued"`) or skill activation (answered with `held: true`) and sends it itself once the status becomes `"ready"` or `"local"`; a second one is refused with `40943`. The held item is shown as `worktree.held_prompt` until it is sent, and `POST .../prompts/{prompt_id}:abort` withdraws it; if sending fails, or the server restarted before it was known to be sent, it stays with `held_prompt.failure` until the next prompt. Do not send steers while setup holds prompts.
-- **Pick up FROM Kimi Code**: Locate the session via `GET /api/v1/sessions?page_size=50&archived=false&sort=updated_at_desc` (add `query=<text>` to match title or last prompt, or an exact session id), read `GET /api/v1/sessions/{session_id}/agents/main/turns?page_size=10` (plus `GET .../interactions` if `pending_interaction !== "none"`), summarize progress and blockers, and either wait for the user's next instruction or continue (optionally branching first via `POST /api/v1/sessions/{session_id}:fork` `{ "turn_index"?: number, "title"?: "..." }`).
+- **Pick up FROM Duck Code**: Locate the session via `GET /api/v1/sessions?page_size=50&archived=false&sort=updated_at_desc` (add `query=<text>` to match title or last prompt, or an exact session id), read `GET /api/v1/sessions/{session_id}/agents/main/turns?page_size=10` (plus `GET .../interactions` if `pending_interaction !== "none"`), summarize progress and blockers, and either wait for the user's next instruction or continue (optionally branching first via `POST /api/v1/sessions/{session_id}:fork` `{ "turn_index"?: number, "title"?: "..." }`).
 
 ### B. Cross-workspace session organization
 
@@ -80,13 +80,13 @@ Omitting `workspace_id` on `GET /api/v1/sessions` queries across all workspaces 
      - On track -> loop back to `:wait`.
      - Needs mid-turn course correction (when `pending_interactions` is empty) -> `POST /api/v1/sessions/{session_id}/steer` (`{ "prompt_id": "steer-1", "content": [{ "type": "text", "text": "..." }] }`). `/steer` waits for the next safe injection point and may open a continuation `Turn`, so keep looping on `:wait` until `session.activity !== "turn"`.
      - Abort -> `POST /api/v1/sessions/{session_id}:cancel` (`{ "include_background": true }`), optionally followed by `:undo`.
-   - **`pending_interactions` empty and `session.activity !== "turn"`**: round finished (`last_turn_outcome`: `"completed" | "interrupted" | "failed"`). Read Kimi Code's reply from `GET /api/v1/sessions/{session_id}/agents/main/turns?page_size=5`; for multi-round Agent-to-Agent discussions, evaluate the points raised and send the next round via `POST .../prompts` on the same `session_id` until convergence or the round cap.
+   - **`pending_interactions` empty and `session.activity !== "turn"`**: round finished (`last_turn_outcome`: `"completed" | "interrupted" | "failed"`). Read Duck Code's reply from `GET /api/v1/sessions/{session_id}/agents/main/turns?page_size=5`; for multi-round Agent-to-Agent discussions, evaluate the points raised and send the next round via `POST .../prompts` on the same `session_id` until convergence or the round cap.
 
 ```sh
-TARGET_REQ=$(if [ -n "${KIMI_CODE_WORKSPACE_ID:-}" ]; then
-  ENV=$(curl -sf "${ORIGIN}/api/v1/sessions/${KIMI_CODE_SESSION_ID}" -H "Authorization: Bearer ${TOKEN}" \
+TARGET_REQ=$(if [ -n "${DUCK_CODE_WORKSPACE_ID:-}" ]; then
+  ENV=$(curl -sf "${ORIGIN}/api/v1/sessions/${DUCK_CODE_SESSION_ID}" -H "Authorization: Bearer ${TOKEN}" \
     | jq -c '.data | {environment_id, environment_cwd} | with_entries(select(.value != null))')
-  jq -nc --arg wid "$KIMI_CODE_WORKSPACE_ID" --arg env "$ENV" \
+  jq -nc --arg wid "$DUCK_CODE_WORKSPACE_ID" --arg env "$ENV" \
     '{workspace_id:$wid,agent_config:{permission_mode:"manual"}} + (if $env == "" then {} else ($env | fromjson) end)'
 else
   WID=$(curl -sf "${ORIGIN}/api/v1/workspaces" -H "Authorization: Bearer ${TOKEN}" \
@@ -149,7 +149,7 @@ curl -sf "${ORIGIN}/api/v1/sessions/${SID}/agents/main/turns?page_size=5" \
 
 | Method & Path | Gate | Summary |
 | --- | --- | --- |
-| `GET /api/v1/healthz` / `GET /api/v1/meta` | `baseline` | Liveness probe (`{ ok: true }`) and server metadata / `product` / `capabilities` / `home_dir` (the Kimi Code data directory) |
+| `GET /api/v1/healthz` / `GET /api/v1/meta` | `baseline` | Liveness probe (`{ ok: true }`) and server metadata / `product` / `capabilities` / `home_dir` (the Duck Code data directory) |
 | `POST /api/v1/feedback` and its update and attachment endpoints | `feedback` | Submit global feedback or rate a reply. Older hosts omit this capability. |
 | `GET /api/v1/kap.md` / `GET /openapi.json` / `GET /asyncapi.json` | `baseline` | Built-in runtime guide (`text/markdown`), REST OpenAPI 3.0 schema, and WS AsyncAPI 3.1 schema |
 | `GET /api/v1/workspaces` | `baseline` | List workspaces (`{ items: [{ id, root, name, kind: "managed" \| "implicit" }] }`) |

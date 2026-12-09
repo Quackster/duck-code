@@ -8,7 +8,7 @@ import type { ContinuedContext } from './released-checks';
 import { contextOf, untilTurnEndedInWire } from './released-corpus';
 import { firstSentForms, writeRichSession, type CapturedSession } from './released-writer';
 
-export const UPGRADE_ENV = { KIMI_CODE_PERSISTENCE_MINIDB_READMODEL: undefined };
+export const UPGRADE_ENV = { DUCK_CODE_PERSISTENCE_MINIDB_READMODEL: undefined };
 
 interface UpgradeWriter {
   readonly entry: string;

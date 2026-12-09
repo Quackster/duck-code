@@ -108,7 +108,7 @@ const REJECTION_NOTICE = 'was not run because the user rejected the approval req
 const INVALID_REQUEST = -32600;
 const INVALID_PARAMS = -32602;
 const AUTH_REQUIRED = -32000;
-const TERMINAL_SIGN_IN = 'kimi acp --login';
+const TERMINAL_SIGN_IN = 'duck acp --login';
 
 const COMPACT_COMMAND = '/compact';
 const COMPACTION_DONE = 'Compaction completed.';
@@ -440,7 +440,7 @@ class AcpDriver implements SurfaceDriver<'acp'> {
       }),
     );
     if (initialized.protocolVersion !== PROTOCOL_VERSION) {
-      throw new Error(`kimi acp answered initialize with protocol version ${String(initialized.protocolVersion)}; the editor speaks ${String(PROTOCOL_VERSION)}.`);
+      throw new Error(`duck acp answered initialize with protocol version ${String(initialized.protocolVersion)}; the editor speaks ${String(PROTOCOL_VERSION)}.`);
     }
     const offered = initialized.agentCapabilities;
     const sessions = offered?.sessionCapabilities;
@@ -455,13 +455,13 @@ class AcpDriver implements SurfaceDriver<'acp'> {
       const session = await this.createSession('the agent to create a session');
       if (session === undefined) {
         if (this.kimi === undefined) {
-          throw new Error(`kimi acp answered session/new with authRequired, but the scenario gave the editor no account to sign in to.\n${this.describe()}`);
+          throw new Error(`duck acp answered session/new with authRequired, but the scenario gave the editor no account to sign in to.\n${this.describe()}`);
         }
         this.signedOut = true;
         return;
       }
       if (this.kimi?.account.only === true) {
-        throw new Error(`kimi acp created session ${session.sessionId} for an editor that never signed in; a new install must answer session/new with authRequired until the user signs in.\n${this.describe()}`);
+        throw new Error(`duck acp created session ${session.sessionId} for an editor that never signed in; a new install must answer session/new with authRequired until the user signs in.\n${this.describe()}`);
       }
       this.sessionId = session.sessionId;
       this.openedMode = session.modes?.currentModeId;
@@ -469,7 +469,7 @@ class AcpDriver implements SurfaceDriver<'acp'> {
       return;
     }
     if (initialized.agentCapabilities?.loadSession !== true) {
-      throw new Error(`kimi acp does not offer session/load, so an editor cannot reopen session ${resume}.\n${this.describe()}`);
+      throw new Error(`duck acp does not offer session/load, so an editor cannot reopen session ${resume}.\n${this.describe()}`);
     }
     const loaded = await this.response(
       `the agent to load session ${resume}`,
@@ -721,7 +721,7 @@ class AcpDriver implements SurfaceDriver<'acp'> {
 
   async fork(): Promise<void> {
     await this.settledForSessions('fork()');
-    if (!this.reopens.fork || !this.reopens.load) throw new Error(`fork() needs session/fork and session/load, but kimi acp does not offer both.\n${this.describe()}`);
+    if (!this.reopens.fork || !this.reopens.load) throw new Error(`fork() needs session/fork and session/load, but duck acp does not offer both.\n${this.describe()}`);
     if (this.conversation().length === 0) throw new Error(`fork() needs a session with messages, but the editor holds none.\n${this.describe()}`);
     const forked = await this.response(
       `the agent to fork session ${this.sessionId}`,
@@ -733,7 +733,7 @@ class AcpDriver implements SurfaceDriver<'acp'> {
 
   async deleteSession(title: string): Promise<void> {
     await this.settledForSessions('deleteSession()');
-    if (!this.reopens.delete) throw new Error(`deleteSession() needs session/delete, but kimi acp does not advertise it.\n${this.describe()}`);
+    if (!this.reopens.delete) throw new Error(`deleteSession() needs session/delete, but duck acp does not advertise it.\n${this.describe()}`);
     const sessions = await this.listedSessions('deleteSession()');
     const matching = sessions.filter((session) => session.title === title);
     if (matching.length !== 1 || matching[0]!.sessionId === this.sessionId) {
@@ -768,7 +768,7 @@ class AcpDriver implements SurfaceDriver<'acp'> {
   }
 
   private async listedSessions(verb: string): Promise<SessionInfo[]> {
-    if (!this.reopens.list) throw new Error(`${verb} needs session/list, but kimi acp does not advertise it.\n${this.describe()}`);
+    if (!this.reopens.list) throw new Error(`${verb} needs session/list, but duck acp does not advertise it.\n${this.describe()}`);
     const sessions: SessionInfo[] = [];
     let cursor: string | undefined;
     do {
@@ -842,17 +842,17 @@ class AcpDriver implements SurfaceDriver<'acp'> {
       throw new Error(`signIn() needs an idle product, but a turn is running or an approval is pending.\n${this.describe()}`);
     }
     if (!this.signedOut) {
-      throw new Error(`signIn() found the editor signed in already: kimi acp has not answered it with authRequired, so an editor offers no sign-in.\n${this.describe()}`);
+      throw new Error(`signIn() found the editor signed in already: duck acp has not answered it with authRequired, so an editor offers no sign-in.\n${this.describe()}`);
     }
     const method = this.terminalAuth;
-    if (method === undefined) throw new Error(`signIn() found no terminal sign-in among the auth methods kimi acp offered in initialize.\n${this.describe()}`);
+    if (method === undefined) throw new Error(`signIn() found no terminal sign-in among the auth methods duck acp offered in initialize.\n${this.describe()}`);
     await this.signInInTerminal(this.kimi, method);
     if (this.sessionId !== '') {
       this.signedOut = false;
       return;
     }
     const session = await this.createSession('the agent to create a session after the sign-in');
-    if (session === undefined) throw new Error(`signIn() finished ${TERMINAL_SIGN_IN}, but kimi acp still answers session/new with authRequired.\n${this.describe()}`);
+    if (session === undefined) throw new Error(`signIn() finished ${TERMINAL_SIGN_IN}, but duck acp still answers session/new with authRequired.\n${this.describe()}`);
     this.signedOut = false;
     this.sessionId = session.sessionId;
     this.openedMode = session.modes?.currentModeId;
@@ -897,12 +897,12 @@ class AcpDriver implements SurfaceDriver<'acp'> {
       throw new Error(`signOut() needs an idle product, but a turn is running or an approval is pending.\n${this.describe()}`);
     }
     if (this.signedOut) {
-      throw new Error(`signOut() found nobody signed in: kimi acp last answered the editor with authRequired, so there is nobody to sign out.\n${this.describe()}`);
+      throw new Error(`signOut() found nobody signed in: duck acp last answered the editor with authRequired, so there is nobody to sign out.\n${this.describe()}`);
     }
     await this.response('the agent to sign out', this.connection.agent.request(methods.agent.logout, {}));
     const session = await this.createSession('the agent to answer session/new after the sign-out');
     if (session !== undefined) {
-      throw new Error(`signOut() asked kimi acp to sign out, but it still created session ${session.sessionId} without asking the editor to sign in.\n${this.describe()}`);
+      throw new Error(`signOut() asked duck acp to sign out, but it still created session ${session.sessionId} without asking the editor to sign in.\n${this.describe()}`);
     }
     this.signedOut = true;
   }
@@ -926,7 +926,7 @@ class AcpDriver implements SurfaceDriver<'acp'> {
       throw new Error(`openSession() needs an idle product, but a turn is running or an approval is pending.\n${this.describe()}`);
     }
     if (!this.reopens.list || !this.reopens.load) {
-      throw new Error(`kimi acp does not offer both session/list and session/load, so an editor cannot show its earlier sessions and reopen one.\n${this.describe()}`);
+      throw new Error(`duck acp does not offer both session/list and session/load, so an editor cannot show its earlier sessions and reopen one.\n${this.describe()}`);
     }
     await this.wait('the agent to send every session/update it announced', () => (this.handledUpdates() >= this.receivedUpdates ? true : undefined));
     const listed = await this.response('the agent to list its sessions', this.connection.agent.request(methods.agent.session.list, {}));
@@ -1125,19 +1125,19 @@ class AcpDriver implements SurfaceDriver<'acp'> {
   }
 
   private async closeEditor(): Promise<void> {
-    if (this.proc.exit() !== undefined) throw new Error(`kimi acp exited before the editor closed it.\n${this.describe()}`);
+    if (this.proc.exit() !== undefined) throw new Error(`duck acp exited before the editor closed it.\n${this.describe()}`);
     this.proc.stdin.end();
     let exit;
     try {
-      exit = await until('kimi acp to exit after its input closed', () => this.proc.exit(), { timeoutMs: TIMEOUTS.wait });
+      exit = await until('duck acp to exit after its input closed', () => this.proc.exit(), { timeoutMs: TIMEOUTS.wait });
     } catch (cause) {
-      throw new Error(`kimi acp did not exit after its input closed.\n${this.describe()}`, { cause });
+      throw new Error(`duck acp did not exit after its input closed.\n${this.describe()}`, { cause });
     }
     const running = [...this.spawned.values()].filter((terminal) => terminal.exit === undefined);
     for (const terminal of this.spawned.values()) this.killCommand(terminal);
     const problems = [
-      ...(exit.code === 0 ? [] : [`kimi acp exited with code ${String(exit.code)} and signal ${String(exit.signal)}.`]),
-      ...(this.garbage.length === 0 ? [] : [`kimi acp wrote ${this.garbage.length} line(s) to stdout that are not JSON-RPC messages:\n${this.garbage.join('\n')}`]),
+      ...(exit.code === 0 ? [] : [`duck acp exited with code ${String(exit.code)} and signal ${String(exit.signal)}.`]),
+      ...(this.garbage.length === 0 ? [] : [`duck acp wrote ${this.garbage.length} line(s) to stdout that are not JSON-RPC messages:\n${this.garbage.join('\n')}`]),
       ...(this.unhandled.length === 0 ? [] : [`The agent called method(s) the editor does not implement: ${[...new Set(this.unhandled)].join(', ')}.`]),
       ...(this.outside.length === 0 ? [] : [`The agent asked the editor to write outside the test home: ${this.outside.join(', ')}.`]),
       ...(running.length === 0 ? [] : [`${running.length} terminal command(s) were still running when the scenario ended.`]),
@@ -1178,7 +1178,7 @@ class AcpDriver implements SurfaceDriver<'acp'> {
       {
         name: 'acp-session',
         body: [
-          exit === undefined ? 'kimi acp is still running' : `kimi acp exited with code ${String(exit.code)} and signal ${String(exit.signal)}`,
+          exit === undefined ? 'duck acp is still running' : `duck acp exited with code ${String(exit.code)} and signal ${String(exit.signal)}`,
           `stdout lines that are not JSON-RPC: ${JSON.stringify(this.garbage)}`,
           `methods without a handler: ${JSON.stringify(this.unhandled)}`,
           `stderr:\n${this.proc.stderrTail() === '' ? '(empty)' : this.proc.stderrTail()}`,
@@ -1601,7 +1601,7 @@ class AcpDriver implements SurfaceDriver<'acp'> {
           : '';
       throw new Error(`${reasonOf(cause)}${schema}\n${this.describe()}`, { cause });
     }
-    if ('halted' in outcome) throw new Error(`kimi acp exited while the test waited for ${label}.\n${this.describe()}`);
+    if ('halted' in outcome) throw new Error(`duck acp exited while the test waited for ${label}.\n${this.describe()}`);
     return outcome.value;
   }
 
@@ -1652,7 +1652,7 @@ export async function startAcp({ home, reopen, variant, editorMcpServers, kimiAc
   const browser = kimiAccount === undefined ? undefined : await standInBrowser(home.root);
   if (browser !== undefined) Object.assign(env, browser.env(env));
   const proc = TestProcess.start({
-    label: 'kimi acp',
+    label: 'duck acp',
     command: kimiCliCommand(),
     args: ['acp'],
     cwd: home.workspace,

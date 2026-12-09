@@ -28,7 +28,7 @@ describe('DiffView workspace roots', () => {
       cwd: '/b',
       onSelectRoot: selectRoot,
     });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     await nextTick();
 

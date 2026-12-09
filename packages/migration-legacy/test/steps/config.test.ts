@@ -33,18 +33,18 @@ type = "openai_legacy"
 base_url = "https://internal.example.com/v1"
 api_key = "EMPTY"
 
-[models."kimi-code/kimi-for-coding"]
-provider = "managed:kimi-code"
+[models."duck-code/kimi-for-coding"]
+provider = "managed:duck-code"
 model = "kimi-for-coding"
 max_context_size = 262144
 
-[providers."managed:kimi-code"]
+[providers."managed:duck-code"]
 type = "kimi"
 base_url = "https://api.kimi.com/coding/v1"
 
-[providers."managed:kimi-code".oauth]
+[providers."managed:duck-code".oauth]
 storage = "file"
-key = "oauth/kimi-code"
+key = "oauth/duck-code"
 `;
 
 describe('migrateConfigStep', () => {
@@ -68,7 +68,7 @@ describe('migrateConfigStep', () => {
     expect(r.droppedModels).not.toContain('internal-vibe');
   });
 
-  it('maps legacy provider types onto kimi-code types', async () => {
+  it('maps legacy provider types onto duck-code types', async () => {
     await writeFile(
       join(src, 'config.toml'),
       `[providers.vllm]\ntype = "openai_legacy"\nbase_url = "https://internal.example.com/v1"\napi_key = "EMPTY"\n\n[providers.g]\ntype = "gemini"\nbase_url = "https://g.example.com"\n\n[providers.g2]\ntype = "google_genai"\nbase_url = "https://g2.example.com"\n`,
@@ -103,32 +103,32 @@ describe('migrateConfigStep', () => {
     expect(cfg).toContain('merge_all_available_skills = false');
     expect(cfg).not.toContain('telemetry');
     expect(r.droppedKeys).toContain('telemetry');
-    expect(cfg).toContain('kimi-code/kimi-for-coding');
+    expect(cfg).toContain('duck-code/kimi-for-coding');
   });
 
   it('reports a provider conflict and keeps the target provider', async () => {
     await writeFile(
       join(src, 'config.toml'),
-      `[providers."managed:kimi-code"]
+      `[providers."managed:duck-code"]
 type = "kimi"
 base_url = "https://source.example/v1"
 `,
     );
     await writeFile(
       join(tgt, 'config.toml'),
-      `[providers."managed:kimi-code"]
+      `[providers."managed:duck-code"]
 type = "kimi"
 base_url = "https://target.example/v1"
 `,
     );
     const r = await migrateConfigStep({ sourceHome: src, targetHome: tgt });
-    expect(r.configConflicts).toContain('providers.managed:kimi-code');
+    expect(r.configConflicts).toContain('providers.managed:duck-code');
     const cfg = await readFile(join(tgt, 'config.toml'), 'utf-8');
     expect(cfg).toContain('https://target.example/v1');
     expect(cfg).not.toContain('https://source.example/v1');
   });
 
-  it('keeps default_plan_mode, which kimi-cli writes on every save', async () => {
+  it('keeps default_plan_mode, which duck-cli writes on every save', async () => {
     await writeFile(join(src, 'config.toml'), 'default_plan_mode = true\n');
     const r = await migrateConfigStep({ sourceHome: src, targetHome: tgt });
     expect(r.droppedKeys).toEqual([]);
@@ -136,7 +136,7 @@ base_url = "https://target.example/v1"
     expect(cfg).toContain('default_plan_mode = true');
   });
 
-  it('drops top-level keys kimi-code does not support', async () => {
+  it('drops top-level keys duck-code does not support', async () => {
     await writeFile(
       join(src, 'config.toml'),
       'show_thinking_stream = true\nmerge_all_available_skills = true\n',
@@ -217,17 +217,17 @@ base_url = "https://target.example/v1"
   });
 
   it('keeps a model missing optional schema fields under the v2 model schema', async () => {
-    const cfg = `[providers."managed:kimi-code"]
+    const cfg = `[providers."managed:duck-code"]
 type = "kimi"
 base_url = "https://api.kimi.com/coding/v1"
 
 [models."good-model"]
-provider = "managed:kimi-code"
+provider = "managed:duck-code"
 model = "kimi-for-coding"
 max_context_size = 262144
 
 [models."bad-model"]
-provider = "managed:kimi-code"
+provider = "managed:duck-code"
 model = "kimi-for-coding"
 `;
     await writeFile(join(src, 'config.toml'), cfg);
@@ -264,13 +264,13 @@ model = "kimi-for-coding"
   });
 
   it('drops a model whose provider has no entry anywhere', async () => {
-    const cfg = `[providers."managed:kimi-code"]
+    const cfg = `[providers."managed:duck-code"]
 type = "kimi"
 api_key = "k"
 base_url = "https://api.example/v1"
 
 [models."good"]
-provider = "managed:kimi-code"
+provider = "managed:duck-code"
 model = "m"
 max_context_size = 1000
 
@@ -308,7 +308,7 @@ max_context_size = 1000
     await writeFile(
       join(tgt, 'config.toml'),
       `[models."target-only"]
-provider = "managed:kimi-code"
+provider = "managed:duck-code"
 model = "m"
 max_context_size = 1000
 `,
@@ -322,31 +322,31 @@ max_context_size = 1000
   it('drops a migrated model whose provider conflicts with a differing target provider', async () => {
     await writeFile(
       join(src, 'config.toml'),
-      `[providers."managed:kimi-code"]
+      `[providers."managed:duck-code"]
 type = "kimi"
 base_url = "https://legacy.example/v1"
 
 [models."conflicted"]
-provider = "managed:kimi-code"
+provider = "managed:duck-code"
 model = "m"
 max_context_size = 1000
 `,
     );
     await writeFile(
       join(tgt, 'config.toml'),
-      `[providers."managed:kimi-code"]
+      `[providers."managed:duck-code"]
 type = "kimi"
 base_url = "https://target.example/v1"
 `,
     );
     const r = await migrateConfigStep({ sourceHome: src, targetHome: tgt });
-    expect(r.configConflicts).toContain('providers.managed:kimi-code');
+    expect(r.configConflicts).toContain('providers.managed:duck-code');
     expect(r.droppedModels).toContain('conflicted');
     const cfg = await readFile(join(tgt, 'config.toml'), 'utf-8');
     expect(cfg).not.toContain('conflicted');
   });
 
-  it('drops a legacy theme outside the kimi-code TUI enum', async () => {
+  it('drops a legacy theme outside the duck-code TUI enum', async () => {
     await writeFile(join(src, 'config.toml'), 'theme = "solarized"\ndefault_editor = "vim"\n');
     const r = await migrateConfigStep({ sourceHome: src, targetHome: tgt });
     expect(r.tuiExtracted).toBe(true);
@@ -378,7 +378,7 @@ base_url = "https://target.example/v1"
     expect(cfg).toContain('command = "echo stop"');
   });
 
-  it('drops a single hook kimi-code\'s schema rejects, keeps the rest', async () => {
+  it('drops a single hook duck-code\'s schema rejects, keeps the rest', async () => {
     await writeFile(
       join(src, 'config.toml'),
       '[[hooks]]\n' +

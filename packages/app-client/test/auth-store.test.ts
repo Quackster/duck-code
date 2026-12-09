@@ -570,7 +570,7 @@ describe('kimi.auth — enterprise workspaces and membership revocation', () => 
       inBusiness = true;
       return {
         kind: 'ok',
-        provider: 'managed:kimi-code',
+        provider: 'managed:duck-code',
         target: { kind: 'business', businessId: 'biz_42' },
       };
     });
@@ -792,7 +792,7 @@ describe('kimi.auth — enterprise workspaces and membership revocation', () => 
       }),
       switchManagedWorkspace: vi.fn().mockResolvedValue({
         kind: 'ok',
-        provider: 'managed:kimi-code',
+        provider: 'managed:duck-code',
         target: { kind: 'business', businessId: 'biz_42' },
       }),
     } as never));
@@ -1175,7 +1175,7 @@ describe('kimi.auth — enterprise workspaces and membership revocation', () => 
 
     resolveSwitch({
       kind: 'ok',
-      provider: 'managed:kimi-code',
+      provider: 'managed:duck-code',
       target: { kind: 'business', businessId: 'biz_42' },
     });
     await expect(switchPromise).resolves.toEqual({ ok: true });

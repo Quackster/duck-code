@@ -21,12 +21,12 @@ RUN_ID="${KIMI_SERVER_E2E_RUN_ID:-${workspace_slug}-${workspace_hash}}"
 BASE_IMAGE="${KIMI_SERVER_E2E_BASE_IMAGE:-kimi-server-e2e-base:${RUN_ID}}"
 IMAGE="${KIMI_SERVER_E2E_IMAGE:-kimi-server-e2e:${RUN_ID}}"
 CONTAINER="${KIMI_SERVER_E2E_CONTAINER:-kimi-server-e2e-${RUN_ID}}"
-STATE_ROOT="${KIMI_SERVER_E2E_STATE_ROOT:-${HOME}/.kimi-code-server-dev}"
+STATE_ROOT="${KIMI_SERVER_E2E_STATE_ROOT:-${HOME}/.duck-code-server-dev}"
 PORT="${KIMI_SERVER_E2E_PORT:-58627}"
 
-KIMI_HOME_HOST="${KIMI_SERVER_E2E_KIMI_HOME_HOST:-${STATE_ROOT}/docker-e2e/${RUN_ID}/kimi-code-home}"
-KIMI_HOME_CONTAINER="/data/docker-e2e/kimi-code-home"
-SEED_HOME_HOST="${KIMI_SERVER_E2E_SEED_KIMI_HOME_HOST:-${STATE_ROOT}/kimi-home/kimi-code-home}"
+KIMI_HOME_HOST="${KIMI_SERVER_E2E_KIMI_HOME_HOST:-${STATE_ROOT}/docker-e2e/${RUN_ID}/duck-code-home}"
+KIMI_HOME_CONTAINER="/data/docker-e2e/duck-code-home"
+SEED_HOME_HOST="${KIMI_SERVER_E2E_SEED_KIMI_HOME_HOST:-${STATE_ROOT}/kimi-home/duck-code-home}"
 
 if [[ -n "${KIMI_SERVER_E2E_REPORT_DIR_HOST:-}" ]]; then
   REPORT_DIR_HOST="${KIMI_SERVER_E2E_REPORT_DIR_HOST}"
@@ -44,21 +44,21 @@ TMPDIR_CONTAINER="/data/docker-e2e/tmp"
 NM_ROOT="${STATE_ROOT}/docker-e2e/${RUN_ID}/nm"
 
 workspace_node_modules=(
-  "root:/workspace/kimi-code/node_modules"
-  "apps_kimi-code:/workspace/kimi-code/apps/kimi-code/node_modules"
-  "apps_kimi-web:/workspace/kimi-code/apps/kimi-web/node_modules"
-  "apps_vis:/workspace/kimi-code/apps/vis/node_modules"
-  "apps_vis_server:/workspace/kimi-code/apps/vis/server/node_modules"
-  "apps_vis_web:/workspace/kimi-code/apps/vis/web/node_modules"
-  "docs:/workspace/kimi-code/docs/node_modules"
-  "pkg_kap-server:/workspace/kimi-code/packages/kap-server/node_modules"
-  "pkg_server-e2e:/workspace/kimi-code/packages/klient/node_modules"
-  "pkg_migration-legacy:/workspace/kimi-code/packages/migration-legacy/node_modules"
-  "pkg_node-sdk:/workspace/kimi-code/packages/node-sdk/node_modules"
-  "pkg_oauth:/workspace/kimi-code/packages/oauth/node_modules"
-  "pkg_protocol:/workspace/kimi-code/packages/protocol/node_modules"
-  "pkg_services:/workspace/kimi-code/packages/services/node_modules"
-  "pkg_telemetry:/workspace/kimi-code/packages/telemetry/node_modules"
+  "root:/workspace/duck-code/node_modules"
+  "apps_duck-code:/workspace/duck-code/apps/duck-code/node_modules"
+  "apps_kimi-web:/workspace/duck-code/apps/kimi-web/node_modules"
+  "apps_vis:/workspace/duck-code/apps/vis/node_modules"
+  "apps_vis_server:/workspace/duck-code/apps/vis/server/node_modules"
+  "apps_vis_web:/workspace/duck-code/apps/vis/web/node_modules"
+  "docs:/workspace/duck-code/docs/node_modules"
+  "pkg_kap-server:/workspace/duck-code/packages/kap-server/node_modules"
+  "pkg_server-e2e:/workspace/duck-code/packages/klient/node_modules"
+  "pkg_migration-legacy:/workspace/duck-code/packages/migration-legacy/node_modules"
+  "pkg_node-sdk:/workspace/duck-code/packages/node-sdk/node_modules"
+  "pkg_oauth:/workspace/duck-code/packages/oauth/node_modules"
+  "pkg_protocol:/workspace/duck-code/packages/protocol/node_modules"
+  "pkg_services:/workspace/duck-code/packages/services/node_modules"
+  "pkg_telemetry:/workspace/duck-code/packages/telemetry/node_modules"
 )
 
 mkdir -p "${STATE_ROOT}" "${KIMI_HOME_HOST}" "${REPORT_DIR_HOST}" "${NM_ROOT}"
@@ -89,11 +89,11 @@ docker rm -f "${CONTAINER}" >/dev/null 2>&1 || true
 read -r -d '' container_script <<'EOS' || true
 set -euo pipefail
 
-cd /workspace/kimi-code
-mkdir -p "${KIMI_CODE_HOME}/server" "${KIMI_SERVER_E2E_REPORT_DIR}" "${TMPDIR}" /data/server-e2e-reports/docker
-rm -f "${KIMI_CODE_HOME}/server/lock"
+cd /workspace/duck-code
+mkdir -p "${DUCK_CODE_HOME}/server" "${KIMI_SERVER_E2E_REPORT_DIR}" "${TMPDIR}" /data/server-e2e-reports/docker
+rm -f "${DUCK_CODE_HOME}/server/lock"
 
-if [[ ! -e /workspace/kimi-code/node_modules/.modules.yaml || ! -e /workspace/kimi-code/packages/klient/node_modules/ws ]]; then
+if [[ ! -e /workspace/duck-code/node_modules/.modules.yaml || ! -e /workspace/duck-code/packages/klient/node_modules/ws ]]; then
   echo "[server-e2e:docker] installing pnpm deps"
   pnpm install --frozen-lockfile
 else
@@ -144,7 +144,7 @@ if [[ "${ready}" != "1" ]]; then
   exit 1
 fi
 
-cd /workspace/kimi-code/packages/klient
+cd /workspace/duck-code/packages/klient
 pnpm test
 EOS
 
@@ -153,17 +153,17 @@ docker_args=(
   --rm
   --init
   --name "${CONTAINER}"
-  --workdir /workspace/kimi-code/packages/klient
-  --env "KIMI_CODE_HOME=${KIMI_HOME_CONTAINER}"
+  --workdir /workspace/duck-code/packages/klient
+  --env "DUCK_CODE_HOME=${KIMI_HOME_CONTAINER}"
   --env "KIMI_SERVER_E2E_PORT=${PORT}"
   --env "KIMI_SERVER_URL=http://127.0.0.1:${PORT}"
   --env "KIMI_SERVER_E2E_REPORT_DIR=${REPORT_DIR_CONTAINER}"
   --env "TMPDIR=${TMPDIR_CONTAINER}"
   --env "TERM=xterm-256color"
   --env "TZ=Asia/Shanghai"
-  --env "npm_config_store_dir=/workspace/kimi-code/node_modules/.pnpm-store"
+  --env "npm_config_store_dir=/workspace/duck-code/node_modules/.pnpm-store"
   --env "npm_config_package_import_method=copy"
-  --volume "${REPO_ROOT}:/workspace/kimi-code:ro"
+  --volume "${REPO_ROOT}:/workspace/duck-code:ro"
   --volume "${KIMI_HOME_HOST}:${KIMI_HOME_CONTAINER}"
   --volume "${REPORT_ROOT_HOST}:${REPORT_ROOT_CONTAINER}"
 )

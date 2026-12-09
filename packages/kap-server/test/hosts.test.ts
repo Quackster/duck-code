@@ -11,7 +11,7 @@ import { createInterface } from 'node:readline';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 import Fastify from 'fastify';
-import { FileTokenStorage, KIMI_CODE_PROVIDER_NAME, KIMI_REGION_MARKER_FILENAME } from '@moonshot-ai/kimi-code-oauth';
+import { FileTokenStorage, DUCK_CODE_PROVIDER_NAME, KIMI_REGION_MARKER_FILENAME } from '@moonshot-ai/duck-code-oauth';
 import { IConfigService, IOAuthService, hostIdSchema, hostsSectionSchema } from '@moonshot-ai/agent-core-v2';
 import { describe, expect, it, vi } from 'vitest';
 import WebSocketClient, { WebSocketServer, type WebSocket as NodeWebSocket } from 'ws';
@@ -188,10 +188,10 @@ describe('host configuration', () => {
 
 describe('ssh bootstrap', () => {
   it('quotes the remote binary while keeping home expansion', () => {
-    expect(remoteBinCommand(undefined)).toBe(`"$HOME"/'.kimi-code/bin/kimi'`);
+    expect(remoteBinCommand(undefined)).toBe(`"$HOME"/'.duck-code/bin/duck'`);
     expect(remoteBinCommand('kimi')).toBe('kimi');
     expect(remoteBinCommand('/opt/my kimi')).toBe(`'/opt/my kimi'`);
-    expect(remoteKimiCommand('kimi', 'server ensure-daemon')).toBe('kimi --version; kimi server ensure-daemon');
+    expect(remoteKimiCommand('duck', 'server ensure-daemon')).toBe('duck --version; duck server ensure-daemon');
   });
 
   it('finds the marker line among shell startup noise', () => {
@@ -206,7 +206,7 @@ describe('ssh bootstrap', () => {
     );
     expect(error.failure).toBe('executor_outdated');
     expect(error.remoteVersion).toBe('0.40.0');
-    expect(error.message).toContain('kimi upgrade');
+    expect(error.message).toContain('duck upgrade');
     expect(thrown(() => checkBootstrapOutput('0.40.0\n__KIMI_ENSURE_DAEMON__{"protocol":0}\n')).remoteVersion).toBe('0.40.0');
   });
 
@@ -217,7 +217,7 @@ describe('ssh bootstrap', () => {
       const error = thrown(() => checkBootstrapOutput(marker(apiLevel)));
       expect(error.failure).toBe('executor_outdated');
       expect(error.remoteVersion).toBe('2.5.2');
-      expect(error.message).toContain('kimi upgrade');
+      expect(error.message).toContain('duck upgrade');
     }
     expect(checkBootstrapOutput(marker(HOST_API_LEVEL + 1))).toBe(true);
   });
@@ -261,8 +261,8 @@ process.exitCode = 1;
     ['Host key verification failed.', 255, 'host_key_changed'],
     ['bash: kimi: command not found', 127, 'executor_not_found'],
     ["error: unknown command 'ensure-daemon'", 1, 'executor_outdated'],
-    ['`kimi server` has been deprecated and no longer works.', 1, 'executor_outdated'],
-    ["error: unknown command 'web'. See 'kimi --help'.", 1, 'executor_outdated'],
+    ['`duck server` has been deprecated and no longer works.', 1, 'executor_outdated'],
+    ["error: unknown command 'web'. See 'duck --help'.", 1, 'executor_outdated'],
     ["error: too many arguments for 'web'. Expected 0 arguments but got 1.", 1, 'executor_outdated'],
     ["error: unknown option '--probe'", 1, 'executor_outdated'],
     ['something else', 1, 'unknown'],
@@ -1290,7 +1290,7 @@ async function withManagedHostPair(
   const remoteHome = await mkdtemp(join(tmpdir(), 'kimi-host-remote-'));
   vi.stubGlobal('fetch', vi.fn(fetchImpl));
   writeFileSync(join(localHome, 'config.toml'), '[hosts.dev]\nhost = "dev"\n');
-  const env = { KIMI_CODE_MODEL_CATALOG_REFRESH_ON_START: '0', KIMI_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: '0' };
+  const env = { DUCK_CODE_MODEL_CATALOG_REFRESH_ON_START: '0', DUCK_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: '0' };
   const local = await startServer({ hostIdentity: TEST_HOST_IDENTITY, host: '127.0.0.1', port: 0, homeDir: localHome, logLevel: 'silent', env });
   const remote = await startServer({
     hostIdentity: TEST_HOST_IDENTITY, host: '127.0.0.1', port: 0, homeDir: remoteHome, logLevel: 'silent',
@@ -1362,10 +1362,10 @@ describe('host account', () => {
         const localStorage = new FileTokenStorage(join(localHome, 'credentials'));
         const remoteStorage = new FileTokenStorage(join(remoteHome, 'credentials'));
         writeFileSync(join(remoteHome, KIMI_REGION_MARKER_FILENAME), 'mainland-cn');
-        await localStorage.save('kimi-code', {
+        await localStorage.save('duck-code', {
           accessToken: 'local-access', refreshToken: 'local-refresh', expiresAt: now + 3600, expiresIn: 3600, scope: '', tokenType: 'Bearer',
         });
-        await remoteStorage.save('kimi-code', {
+        await remoteStorage.save('duck-code', {
           accessToken: 'remote-access', refreshToken: 'remote-refresh', expiresAt: now + 10, expiresIn: 3600, scope: '', tokenType: 'Bearer',
         });
         const manager = local.hostBridges;
@@ -1383,16 +1383,16 @@ describe('host account', () => {
         expect(paths).toEqual([]);
 
         await expect(
-          remote.core.accessor.get(IOAuthService).resolveTokenProvider(KIMI_CODE_PROVIDER_NAME)!.getAccessToken({ force: true }),
+          remote.core.accessor.get(IOAuthService).resolveTokenProvider(DUCK_CODE_PROVIDER_NAME)!.getAccessToken({ force: true }),
         ).resolves.toBe('remote-access-2');
         expect(refreshRequests).toEqual(['remote-refresh']);
-        await expect(remoteStorage.load('kimi-code')).resolves.toMatchObject({ refreshToken: 'remote-refresh-next' });
-        await expect(localStorage.load('kimi-code')).resolves.toMatchObject({ accessToken: 'local-access', refreshToken: 'local-refresh' });
+        await expect(remoteStorage.load('duck-code')).resolves.toMatchObject({ refreshToken: 'remote-refresh-next' });
+        await expect(localStorage.load('duck-code')).resolves.toMatchObject({ accessToken: 'local-access', refreshToken: 'local-refresh' });
 
         await expect(remoteJson('POST', '/api/v1/oauth/login', {})).resolves.toMatchObject({ status: 200, body: { data: { status: 'authenticated' } } });
         await expect(remoteJson('POST', '/api/v1/oauth/logout', {})).resolves.toMatchObject({ status: 200, body: { code: 0 } });
-        await expect(remoteStorage.load('kimi-code')).resolves.toBeUndefined();
-        await expect(localStorage.load('kimi-code')).resolves.toMatchObject({ refreshToken: 'local-refresh' });
+        await expect(remoteStorage.load('duck-code')).resolves.toBeUndefined();
+        await expect(localStorage.load('duck-code')).resolves.toMatchObject({ refreshToken: 'local-refresh' });
         const started = await remoteJson('POST', '/api/v1/oauth/login', {});
         expect(started).toMatchObject({ status: 200, body: { code: 0 } });
         expect(JSON.stringify(started.body.data)).toContain('ABCD-1234');

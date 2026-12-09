@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { OAuthConnectionError, OAuthUnauthorizedError } from '@moonshot-ai/kimi-code-oauth';
+import { OAuthConnectionError, OAuthUnauthorizedError } from '@moonshot-ai/duck-code-oauth';
 import { createKimiServices, serviceError, type KimiServices } from '@moonshot-ai/testkit/services';
 
 import { DisposableStore, type IDisposable } from '#/_base/di/lifecycle';
@@ -45,7 +45,7 @@ import { IProviderCatalogService } from '#/features/providerCatalog/catalog/prov
 
 const SESSION_ID = 'sess-1';
 const GENERATED_TITLE = '生成的标题';
-const MANAGED_OAUTH = { storage: 'file', key: 'kimi-code' } as const;
+const MANAGED_OAUTH = { storage: 'file', key: 'duck-code' } as const;
 
 class FakeEventService implements IEventService {
   declare readonly _serviceBrand: undefined;
@@ -163,7 +163,7 @@ describe('SessionTitleService', () => {
     tokenCalls = [];
     services = createKimiServices();
     vi.stubGlobal('fetch', services.fetch);
-    providers = { 'managed:kimi-code': { type: 'kimi', baseUrl: services.baseUrl, oauth: MANAGED_OAUTH } };
+    providers = { 'managed:duck-code': { type: 'kimi', baseUrl: services.baseUrl, oauth: MANAGED_OAUTH } };
     metadata = new FakeSessionMetadata();
     events = new FakeEventService();
     telemetry = [];
@@ -399,7 +399,7 @@ describe('SessionTitleService', () => {
   });
 
   it('does nothing without a managed OAuth provider', async () => {
-    delete providers['managed:kimi-code'];
+    delete providers['managed:duck-code'];
     titlePrompts = ['hello'];
 
     await expect(ix.get(ISessionTitleService).generateTitle()).resolves.toBeUndefined();
@@ -633,7 +633,7 @@ describe('SessionTitleService', () => {
 
   it('includes environment custom headers', async () => {
     services.title(GENERATED_TITLE);
-    vi.stubEnv('KIMI_CODE_CUSTOM_HEADERS', 'X-Proxy-Header: from-env\n');
+    vi.stubEnv('DUCK_CODE_CUSTOM_HEADERS', 'X-Proxy-Header: from-env\n');
     titlePrompts = ['hello'];
 
     await ix.get(ISessionTitleService).generateTitle();
@@ -645,8 +645,8 @@ describe('SessionTitleService', () => {
 
   it('pairs the environment endpoint with its credential slot when it overrides persisted config', async () => {
     services.title(GENERATED_TITLE);
-    vi.stubEnv('KIMI_CODE_BASE_URL', `${services.origin}/from-env/coding/v1`);
-    vi.stubEnv('KIMI_CODE_OAUTH_HOST', 'https://auth.env.example.test');
+    vi.stubEnv('DUCK_CODE_BASE_URL', `${services.origin}/from-env/coding/v1`);
+    vi.stubEnv('DUCK_CODE_OAUTH_HOST', 'https://auth.env.example.test');
     titlePrompts = ['hello'];
 
     await ix.get(ISessionTitleService).generateTitle();

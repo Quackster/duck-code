@@ -172,7 +172,7 @@ describe('session rating preview', () => {
       port: 0,
       homeDir: home,
       debugEndpoints: true,
-      env: serverEnv({ KIMI_CODE_SESSION_RATING_PREVIEW: '1' }),
+      env: serverEnv({ DUCK_CODE_SESSION_RATING_PREVIEW: '1' }),
       logger: pino(
         { level: 'info' },
         new Writable({
@@ -258,8 +258,8 @@ describe('session rating preview outside development', () => {
       port: 0,
       homeDir: home,
       env: serverEnv({
-        KIMI_CODE_SESSION_RATING_PREVIEW: '1',
-        KIMI_CODE_BASE_URL: 'http://127.0.0.1:9',
+        DUCK_CODE_SESSION_RATING_PREVIEW: '1',
+        DUCK_CODE_BASE_URL: 'http://127.0.0.1:9',
       }),
       logger: pino({ level: 'silent' }),
     });
@@ -287,15 +287,15 @@ describe('session rating lifecycle', () => {
   const records: TelemetryAppenderRecord[] = [];
 
   const MANAGED_MODEL_CONFIG = [
-    'default_model = "kimi-code/k3"',
+    'default_model = "duck-code/k3"',
     '',
-    '[providers."managed:kimi-code"]',
+    '[providers."managed:duck-code"]',
     'type = "kimi"',
     'base_url = "https://api.kimi.com/coding/v1"',
     'api_key = "test-key"',
     '',
-    '[models."kimi-code/k3"]',
-    'provider = "managed:kimi-code"',
+    '[models."duck-code/k3"]',
+    'provider = "managed:duck-code"',
     'model = "k3"',
     'max_context_size = 262144',
     '',
@@ -307,7 +307,7 @@ describe('session rating lifecycle', () => {
       host: '127.0.0.1',
       port: 0,
       homeDir: home,
-      env: serverEnv({ KIMI_CODE_BASE_URL: cloud.baseUrl }),
+      env: serverEnv({ DUCK_CODE_BASE_URL: cloud.baseUrl }),
       logger: pino({ level: 'silent' }),
     });
     started.core.accessor.get(ITelemetryService).addAppender({
@@ -370,7 +370,7 @@ describe('session rating lifecycle', () => {
 
   it('identifies the managed model and its trace for the kfc check', async () => {
     const id = await client.createSession(home);
-    await (await client.mainAgent(id)).accessor.get(IAgentLoopService).setModel('kimi-code/k3');
+    await (await client.mainAgent(id)).accessor.get(IAgentLoopService).setModel('duck-code/k3');
     await client.openRating(id);
 
     const appeared = records.find(
@@ -380,7 +380,7 @@ describe('session rating lifecycle', () => {
         record.properties['event_type'] === 'appeared',
     );
     expect(appeared?.properties).toMatchObject({
-      current_model: 'kimi-code/k3',
+      current_model: 'duck-code/k3',
       kfc_model_id: 'k3',
       kfc_trace_id: 'trace-1',
     });
@@ -522,7 +522,7 @@ describe('session rating lifecycle', () => {
 
   it('resumes and evaluates a completed turn for a cold session', async () => {
     const id = await client.createSession(home);
-    await (await client.mainAgent(id)).accessor.get(IAgentLoopService).setModel('kimi-code/k3');
+    await (await client.mainAgent(id)).accessor.get(IAgentLoopService).setModel('duck-code/k3');
     await client.finishUserTurn(id, undefined, 0);
     const turnId = await client.latestTurnId(id);
     expect(await server.core.accessor.get(ISessionManager).closeIfIdle(id, 0)).toBe(true);

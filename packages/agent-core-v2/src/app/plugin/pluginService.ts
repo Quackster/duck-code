@@ -1,4 +1,4 @@
-import { KIMI_CODE_PROVIDER_NAME } from '@moonshot-ai/kimi-code-oauth';
+import { DUCK_CODE_PROVIDER_NAME } from '@moonshot-ai/duck-code-oauth';
 
 import { ScopeActivation, registerScopedService } from '#/_base/di/scope';
 import { Service } from '#/_base/di/service';
@@ -56,8 +56,8 @@ import type {
 } from './types';
 import { IProviderCatalogService } from '#/features/providerCatalog/catalog/providerCatalogService';
 
-const KIMI_CODE_BASE_URL_ENV = 'KIMI_CODE_BASE_URL';
-const KIMI_CODE_OAUTH_HOST_ENV = 'KIMI_CODE_OAUTH_HOST';
+const DUCK_CODE_BASE_URL_ENV = 'DUCK_CODE_BASE_URL';
+const DUCK_CODE_OAUTH_HOST_ENV = 'DUCK_CODE_OAUTH_HOST';
 const KIMI_OAUTH_HOST_ENV = 'KIMI_OAUTH_HOST';
 const HOST_IDENTITY_ENV_BY_HEADER: Readonly<Record<string, string>> = {
   'X-Msh-Platform': 'KIMI_MSH_PLATFORM',
@@ -120,9 +120,9 @@ export class PluginService extends Service implements IPluginService {
   ) {
     super();
     this.homeDir = bootstrap.homeDir;
-    this.envBaseUrl = bootstrap.getEnv(KIMI_CODE_BASE_URL_ENV);
+    this.envBaseUrl = bootstrap.getEnv(DUCK_CODE_BASE_URL_ENV);
     this.envOAuthHost =
-      bootstrap.getEnv(KIMI_CODE_OAUTH_HOST_ENV) ?? bootstrap.getEnv(KIMI_OAUTH_HOST_ENV);
+      bootstrap.getEnv(DUCK_CODE_OAUTH_HOST_ENV) ?? bootstrap.getEnv(KIMI_OAUTH_HOST_ENV);
     this.hostIdentityEnv = hostIdentityEnvForPlugins(bootstrap);
     this.availability = new PluginAvailabilityStore(this.homeDir);
     this.client = pluginClientForIdentity(bootstrap.clientIdentity.platform);
@@ -439,7 +439,7 @@ export class PluginService extends Service implements IPluginService {
     if (!Object.values(pluginServers).some((server) => server.transport === 'stdio')) {
       return pluginServers;
     }
-    const managedEnv = await this.managedKimiCodeEnvForPlugins();
+    const managedEnv = await this.managedDuckCodeEnvForPlugins();
     return withManagedKimiPluginEnv(pluginServers, managedEnv);
   }
 
@@ -453,7 +453,7 @@ export class PluginService extends Service implements IPluginService {
       if (!entries.some((entry) => entry.config.transport === 'stdio')) {
         return entries;
       }
-      const managedEnv = await this.managedKimiCodeEnvForPlugins();
+      const managedEnv = await this.managedDuckCodeEnvForPlugins();
       return withManagedKimiPluginEnvOnEntries(entries, managedEnv);
     });
   }
@@ -540,17 +540,17 @@ export class PluginService extends Service implements IPluginService {
     );
   }
 
-  private async managedKimiCodeEnvForPlugins(): Promise<Record<string, string>> {
+  private async managedDuckCodeEnvForPlugins(): Promise<Record<string, string>> {
     await this.providers.ready;
-    const provider = this.providers.getProviderConfig(KIMI_CODE_PROVIDER_NAME);
+    const provider = this.providers.getProviderConfig(DUCK_CODE_PROVIDER_NAME);
     const envBaseUrl = this.envBaseUrl;
     const envOAuthHost = this.envOAuthHost;
     const hasEnvOverride = envBaseUrl !== undefined || envOAuthHost !== undefined;
     const baseUrl = envBaseUrl !== undefined ? envBaseUrl.replace(/\/+$/, '') : provider?.baseUrl;
     const oauthHost = hasEnvOverride ? envOAuthHost : provider?.oauth?.oauthHost;
     const env: Record<string, string> = { ...this.hostIdentityEnv };
-    if (baseUrl !== undefined) env[KIMI_CODE_BASE_URL_ENV] = baseUrl;
-    if (oauthHost !== undefined) env[KIMI_CODE_OAUTH_HOST_ENV] = oauthHost;
+    if (baseUrl !== undefined) env[DUCK_CODE_BASE_URL_ENV] = baseUrl;
+    if (oauthHost !== undefined) env[DUCK_CODE_OAUTH_HOST_ENV] = oauthHost;
     return env;
   }
 }

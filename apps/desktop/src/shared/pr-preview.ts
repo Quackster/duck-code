@@ -1,5 +1,5 @@
-export const PR_PREVIEW_REPO_FULL_NAME = 'MoonshotAI/kimi-code';
-export const PR_PREVIEW_PACKAGE_NAME = '@moonshot-ai/kimi-code-desktop-preview';
+export const PR_PREVIEW_REPO_FULL_NAME = 'Quackster/duck-code';
+export const PR_PREVIEW_PACKAGE_NAME = '@moonshot-ai/duck-code-desktop-preview';
 
 export interface HostCompatFingerprint {
   desktopVersion: string;

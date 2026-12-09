@@ -282,7 +282,7 @@ class DesktopDriver extends PageDriver {
 export async function startDesktop({ home, reopen, workspaceTrust, kimiAccount }: SurfaceLaunch): Promise<SurfaceDriver<'desktop'>> {
   const desktop = repoPath('apps', 'desktop');
   for (const built of [join(desktop, 'out', 'main.cjs'), join(desktop, 'desktop-dist', 'index.html')]) {
-    if (!existsSync(built)) throw new Error(`${built} does not exist; build the Desktop app first with "pnpm --filter kimi-code-app run build".`);
+    if (!existsSync(built)) throw new Error(`${built} does not exist; build the Desktop app first with "pnpm --filter duck-code-app run build".`);
   }
   const launch = reopen?.launch ?? 1;
   await mkdir(join(home.home, 'Downloads'), { recursive: true });
@@ -300,7 +300,7 @@ export async function startDesktop({ home, reopen, workspaceTrust, kimiAccount }
         LANG: 'en_US.UTF-8',
         KIMI_DESKTOP_E2E: process.env['E2E_HEADED'] === '1' ? '1' : 'quiet',
         KIMI_DESKTOP_NO_SHELL_ENV: '1',
-        ...(workspaceTrust === undefined ? {} : { KIMI_CODE_TRUST_WORKSPACE: undefined }),
+        ...(workspaceTrust === undefined ? {} : { DUCK_CODE_TRUST_WORKSPACE: undefined }),
       }),
       ...networkGuardEnv(networkLog, offlineStubs()),
       ...systemBrowserEnv(browserLogOf(home.root)),
@@ -313,7 +313,7 @@ export async function startDesktop({ home, reopen, workspaceTrust, kimiAccount }
     await driver.ready();
     const expectedBash = process.env['E2E_EXPECT_WINDOWS_BASH'];
     if (expectedBash) {
-      const file = join(home.dataDir, 'logs', 'kimi-code-desktop.log');
+      const file = join(home.dataDir, 'logs', 'duck-code-desktop.log');
       const selection = await until('Desktop to log the selected Windows Bash', async () =>
         (await readFile(file, 'utf8')).split(/\r?\n/).findLast(line => line.includes('Windows Bash selected ')), { timeoutMs: TIMEOUTS.server });
       const expected = `bundled=${expectedBash === 'fallback'} source=${expectedBash} `;

@@ -1,6 +1,6 @@
 ---
 "@moonshot-ai/agent-core-v2": patch
-"@moonshot-ai/kimi-code-sdk": patch
+"@moonshot-ai/duck-code-sdk": patch
 "@moonshot-ai/acp-server": patch
 "@moonshot-ai/klient": patch
 ---

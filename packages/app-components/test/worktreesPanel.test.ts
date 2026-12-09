@@ -20,7 +20,7 @@ let openSession: ReturnType<typeof vi.fn>;
 const trackMock = vi.fn();
 
 function worktree(name: string, overrides: Partial<AppWorktree> = {}): AppWorktree {
-  return appWorktree(name, { workspaceName: 'kimi-code-app', sizeBytes: 60 * MB, ...overrides });
+  return appWorktree(name, { workspaceName: 'duck-code-app', sizeBytes: 60 * MB, ...overrides });
 }
 
 const fixture = (): AppWorktree[] => [
@@ -171,7 +171,7 @@ describe('Worktrees settings page', () => {
         },
       ],
     ]);
-    expect(JSON.stringify(calls)).not.toContain('kimi-code-app');
+    expect(JSON.stringify(calls)).not.toContain('duck-code-app');
     expect(JSON.stringify(calls)).not.toContain('/code/demo');
   });
 
@@ -209,8 +209,8 @@ describe('Worktrees settings page', () => {
     expect(textOf(projectToggle('kimi-worktree-demo'))).toBe(
       `kimi-worktree-demo ${msg('worktreeManage.projectSummary', { n: 1 })} · 60 MB`,
     );
-    expect(textOf(projectToggle('kimi-code-app'))).toBe(`kimi-code-app ${msg('worktreeManage.projectSummary', { n: 4 })} · 2.3 GB`);
-    const card = projectToggle('kimi-code-app').closest('section')!;
+    expect(textOf(projectToggle('duck-code-app'))).toBe(`duck-code-app ${msg('worktreeManage.projectSummary', { n: 4 })} · 2.3 GB`);
+    const card = projectToggle('duck-code-app').closest('section')!;
     expect(['demo', 'badge', 'login', 'retry', 'task-3'].map((name) => card.contains(row(name)))).toEqual([false, true, true, true, true]);
     const total = view().getByText(msg('worktreeManage.total', { size: '2.3 GB' }));
     expect(total.parentElement!.querySelector('[data-icon="alert-triangle"]')).toBeNull();
@@ -268,7 +268,7 @@ describe('Worktrees settings page', () => {
 
   it('collapses and expands a project card', async () => {
     mount();
-    const toggle = projectToggle('kimi-code-app');
+    const toggle = projectToggle('duck-code-app');
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
 
     toggle.click();
@@ -400,7 +400,7 @@ describe('batch mode', () => {
     expect(deleteSelectedButton()!.disabled).toBe(true);
     expect(view().queryByRole('button', { name: msg('worktreeManage.batchDelete') })).toBeNull();
     const rowBoxes = ['Reply hello', 'Sidebar badge', 'Fix login redirect', 'Retry requests', 'task-3'].map(rowCheckbox);
-    const projectBoxes = ['kimi-worktree-demo', 'kimi-code-app'].map(projectCheckbox);
+    const projectBoxes = ['kimi-worktree-demo', 'duck-code-app'].map(projectCheckbox);
     expect(view().getAllByRole('checkbox')).toEqual([projectBoxes[0], rowBoxes[0], projectBoxes[1], ...rowBoxes.slice(1)]);
     expect(view().queryAllByRole('button', { name: msg('worktreeManage.delete') })).toEqual([]);
     expect(view().queryAllByRole('button', { name: msg('worktreeManage.openSession') })).toEqual([]);
@@ -411,23 +411,23 @@ describe('batch mode', () => {
     mount();
     await enterBatch();
 
-    projectCheckbox('kimi-code-app').click();
+    projectCheckbox('duck-code-app').click();
     await nextTick();
 
     expect(view().getByText(selectedCount(3))).toBeTruthy();
     expect(
       ['Fix login redirect', 'Retry requests', 'task-3', 'Sidebar badge', 'Reply hello'].map((title) => rowCheckbox(title).checked),
     ).toEqual([true, true, true, false, false]);
-    expect(projectCheckbox('kimi-code-app').checked).toBe(true);
+    expect(projectCheckbox('duck-code-app').checked).toBe(true);
 
     rowCheckbox('Retry requests').click();
     await nextTick();
     expect(view().getByText(selectedCount(2))).toBeTruthy();
-    expect(projectCheckbox('kimi-code-app').checked).toBe(false);
+    expect(projectCheckbox('duck-code-app').checked).toBe(false);
 
-    projectCheckbox('kimi-code-app').click();
+    projectCheckbox('duck-code-app').click();
     await nextTick();
-    projectCheckbox('kimi-code-app').click();
+    projectCheckbox('duck-code-app').click();
     await nextTick();
     expect(view().getByText(selectedCount(0))).toBeTruthy();
   });

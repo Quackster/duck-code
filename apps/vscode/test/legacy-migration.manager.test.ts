@@ -83,7 +83,7 @@ describe("legacy migration manager (discovery and migration coordination)", () =
   it("conservatively suppresses the prompt when the shared marker is corrupt", async () => {
     const rig = await createRig();
     await writeLegacyConfig(rig.sourceHome);
-    await writeFile(join(rig.sourceHome, ".migrated-to-kimi-code"), "not-json");
+    await writeFile(join(rig.sourceHome, ".migrated-to-duck-code"), "not-json");
 
     const discovery = await rig.manager.discover();
 
@@ -136,7 +136,7 @@ describe("legacy migration manager (discovery and migration coordination)", () =
   it("ignores legacy environment variables other than KIMI_SHARE_DIR", async () => {
     const rig = await createRig({
       legacyEnvironmentVariables: {
-        KIMI_CODE_HOME: join(tmpdir(), "must-not-be-read"),
+        DUCK_CODE_HOME: join(tmpdir(), "must-not-be-read"),
         PATH: join(tmpdir(), "must-not-be-used"),
       },
     });
@@ -375,13 +375,13 @@ describe("legacy migration manager (discovery and migration coordination)", () =
   it("reports legacy OAuth login as requiring a new login without treating it as migratable data", async () => {
     const rig = await createRig();
     await mkdir(join(rig.sourceHome, "credentials"), { recursive: true });
-    await writeFile(join(rig.sourceHome, "credentials", "kimi-code.json"), "{}");
+    await writeFile(join(rig.sourceHome, "credentials", "duck-code.json"), "{}");
 
     const discovery = await rig.manager.discover();
 
     expect(discovery.prompt).toBeNull();
     expect(discovery.notices.oauthLoginsRequiringRelogin).toEqual([
-      { sourceHome: rig.sourceHome, name: "kimi-code" },
+      { sourceHome: rig.sourceHome, name: "duck-code" },
     ]);
   });
 
@@ -437,7 +437,7 @@ async function createRig(options: RigOptions = {}): Promise<{
   const root = await mkdtemp(join(tmpdir(), "vscode-legacy-migration-"));
   temporaryRoots.push(root);
   const sourceHome = join(root, ".kimi");
-  const targetHome = join(root, ".kimi-code");
+  const targetHome = join(root, ".duck-code");
   const workspaceRoot = join(root, "workspace");
   await mkdir(options.workspaceRoot === null ? root : workspaceRoot, { recursive: true });
   const manager = new LegacyMigrationManager({
@@ -458,7 +458,7 @@ async function writeLegacyConfig(sourceHome: string): Promise<void> {
 async function writeSharedMarker(sourceHome: string, targetHome: string): Promise<void> {
   await mkdir(sourceHome, { recursive: true });
   await writeFile(
-    join(sourceHome, ".migrated-to-kimi-code"),
+    join(sourceHome, ".migrated-to-duck-code"),
     JSON.stringify({ version: 1, target_path: targetHome, runs: [] }),
   );
 }

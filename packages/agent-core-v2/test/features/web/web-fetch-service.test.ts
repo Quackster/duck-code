@@ -21,10 +21,10 @@ import { WebFetchService } from '#/features/web/app/webService';
 import { stubAgentIdentity } from '../../app/agentIdentity/stubs';
 import { IProviderCatalogService } from '#/features/providerCatalog/catalog/providerCatalogService';
 
-const OAUTH_PROVIDER = 'managed:kimi-code';
+const OAUTH_PROVIDER = 'managed:duck-code';
 const NON_OAUTH_PROVIDER = 'openai-main';
 const HOST_HEADERS = {
-  'User-Agent': 'kimi-code-cli/test',
+  'User-Agent': 'duck-code-cli/test',
   'X-Msh-Device-Id': 'device-test',
 };
 
@@ -104,7 +104,7 @@ describe('WebFetchService', () => {
         providers[OAUTH_PROVIDER] = {
           type: 'kimi',
           baseUrl: 'https://api.example.com/v1',
-          oauth: { storage: 'file', key: 'oauth/kimi-code' },
+          oauth: { storage: 'file', key: 'oauth/duck-code' },
         };
       }
       const remoteFetch = vi.fn<typeof fetch>().mockResolvedValue(new Response('unavailable', { status: 503 }));
@@ -132,7 +132,7 @@ describe('WebFetchService', () => {
       [OAUTH_PROVIDER]: {
         type: 'kimi',
         baseUrl: 'https://api.example.com',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
     };
     resolveTokenProvider.mockReturnValue(undefined);
@@ -144,13 +144,13 @@ describe('WebFetchService', () => {
       [OAUTH_PROVIDER]: {
         type: 'kimi',
         baseUrl: 'https://api.example.com/v1',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
     };
     expect(fetcher()).toBeInstanceOf(MoonshotFetchURLProvider);
     expect(resolveTokenProvider).toHaveBeenCalledWith(OAUTH_PROVIDER, {
       storage: 'file',
-      key: 'oauth/kimi-code',
+      key: 'oauth/duck-code',
     });
   });
 
@@ -159,7 +159,7 @@ describe('WebFetchService', () => {
       [OAUTH_PROVIDER]: {
         type: 'kimi',
         baseUrl: 'https://api.example.com/v1/',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
         customHeaders: { 'X-Custom': 'yes' },
       },
     };
@@ -177,7 +177,7 @@ describe('WebFetchService', () => {
     expect(url).toBe('https://api.example.com/v1/fetch');
     const headers = init.headers as Record<string, string>;
     expect(headers['Authorization']).toBe('Bearer access-token');
-    expect(headers['User-Agent']).toBe('kimi-code-cli/test');
+    expect(headers['User-Agent']).toBe('duck-code-cli/test');
     expect(headers['X-Msh-Device-Id']).toBe('device-test');
     expect(headers['X-Custom']).toBe('yes');
   });
@@ -205,7 +205,7 @@ describe('WebFetchService', () => {
     expect(url).toBe('https://fetch.example.com/fetch');
     const headers = init.headers as Record<string, string>;
     expect(headers['Authorization']).toBe('Bearer fetch-key');
-    expect(headers['User-Agent']).toBe('kimi-code-cli/test');
+    expect(headers['User-Agent']).toBe('duck-code-cli/test');
     expect(headers['X-Msh-Device-Id']).toBe('device-test');
     expect(headers['X-Config']).toBe('1');
   });
@@ -230,7 +230,7 @@ describe('WebFetchService', () => {
     providers[OAUTH_PROVIDER] = {
       type: 'kimi',
       baseUrl: 'https://api.example.com/v1',
-      oauth: { storage: 'file', key: 'oauth/kimi-code' },
+      oauth: { storage: 'file', key: 'oauth/duck-code' },
     };
     const fetchMock = vi.fn().mockResolvedValue({ status: 200, text: async () => 'page body' });
     vi.stubGlobal('fetch', fetchMock);
@@ -239,7 +239,7 @@ describe('WebFetchService', () => {
 
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     const headers = init.headers as Record<string, string>;
-    expect(headers['User-Agent']).toBe('kimi-code-cli/test');
+    expect(headers['User-Agent']).toBe('duck-code-cli/test');
   });
 
   it('prefers the services.moonshot_fetch config over the managed oauth provider', () => {
@@ -250,7 +250,7 @@ describe('WebFetchService', () => {
       [OAUTH_PROVIDER]: {
         type: 'kimi',
         baseUrl: 'https://managed.example.com/v1',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
     };
     expect(fetcher()).toBeInstanceOf(MoonshotFetchURLProvider);
@@ -261,13 +261,13 @@ describe('WebFetchService', () => {
     servicesConfig = {
       moonshotFetch: {
         baseUrl: 'https://fetch.example.com/fetch',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
     };
     expect(fetcher()).toBeInstanceOf(MoonshotFetchURLProvider);
     expect(resolveTokenProvider).toHaveBeenCalledWith(OAUTH_PROVIDER, {
       storage: 'file',
-      key: 'oauth/kimi-code',
+      key: 'oauth/duck-code',
     });
   });
 

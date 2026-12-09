@@ -149,12 +149,12 @@ describe('server-v2 GET /api/v1/oauth/usage', () => {
     }));
     await boot([[IOAuthService, oauthStub(getManagedUsage)]] as unknown as ScopeSeed);
 
-    expect(await getUsage('?provider=managed%3Akimi-code')).toEqual({
+    expect(await getUsage('?provider=managed%3Aduck-code')).toEqual({
       kind: 'error',
       message: 'Authorization failed.',
       status: 401,
     });
-    expect(getManagedUsage).toHaveBeenCalledWith('managed:kimi-code');
+    expect(getManagedUsage).toHaveBeenCalledWith('managed:duck-code');
   });
 });
 
@@ -281,12 +281,12 @@ describe('server-v2 GET /api/v1/oauth/userinfo', () => {
     }));
     await boot([[IOAuthService, oauthStub(getManagedUserInfo)]] as unknown as ScopeSeed);
 
-    expect(await getUserInfo('?provider=managed%3Akimi-code')).toEqual({
+    expect(await getUserInfo('?provider=managed%3Aduck-code')).toEqual({
       kind: 'error',
       message: 'Authorization failed.',
       status: 401,
     });
-    expect(getManagedUserInfo).toHaveBeenCalledWith('managed:kimi-code');
+    expect(getManagedUserInfo).toHaveBeenCalledWith('managed:duck-code');
   });
 });
 
@@ -330,7 +330,7 @@ describe('server-v2 /api/v1/oauth/workspaces and /switch', () => {
       listManagedWorkspaces: async () => ({ kind: 'ok' as const, workspaces: [] }),
       switchManagedWorkspace: async () => ({
         kind: 'ok' as const,
-        provider: 'managed:kimi-code',
+        provider: 'managed:duck-code',
         target: { kind: 'personal' as const },
       }),
       resolveTokenProvider: () => undefined,
@@ -466,7 +466,7 @@ describe('server-v2 /api/v1/oauth/workspaces and /switch', () => {
       .fn<IOAuthServiceType['switchManagedWorkspace']>()
       .mockResolvedValueOnce({
         kind: 'ok',
-        provider: 'managed:kimi-code',
+        provider: 'managed:duck-code',
         target: { kind: 'business', business_id: 'biz_01' },
       })
       .mockResolvedValueOnce({
@@ -489,7 +489,7 @@ describe('server-v2 /api/v1/oauth/workspaces and /switch', () => {
     const okBody = (await okRes.json()) as Envelope<OAuthWorkspaceSwitchResponse>;
     expect(oauthWorkspaceSwitchResponseSchema.parse(okBody.data)).toEqual({
       kind: 'ok',
-      provider: 'managed:kimi-code',
+      provider: 'managed:duck-code',
       target: { kind: 'business', business_id: 'biz_01' },
     });
 

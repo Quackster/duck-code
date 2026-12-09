@@ -1,5 +1,5 @@
 ---
-'kimi-code': patch
+'duck-code': patch
 ---
 
 Fix failed conversation compaction when context usage is overestimated.

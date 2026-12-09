@@ -65,7 +65,7 @@ describe('marker', () => {
     const firstTarget = join(dir, 'first-target');
     const secondTarget = join(dir, 'second-target');
     await writeFile(
-      join(dir, '.migrated-to-kimi-code'),
+      join(dir, '.migrated-to-duck-code'),
       JSON.stringify({
         version: 1,
         first_migrated_at: '2026-05-16T10:00:00Z',
@@ -110,13 +110,13 @@ describe('marker', () => {
   });
 
   it('readMarker returns undefined when file is corrupt', async () => {
-    await writeFile(join(dir, '.migrated-to-kimi-code'), 'not-json', 'utf-8');
+    await writeFile(join(dir, '.migrated-to-duck-code'), 'not-json', 'utf-8');
     expect(await readMarker(dir)).toBeUndefined();
   });
 
   it('readMarker returns undefined when version is kept but runs is missing', async () => {
     await writeFile(
-      join(dir, '.migrated-to-kimi-code'),
+      join(dir, '.migrated-to-duck-code'),
       JSON.stringify({ version: 1, target_path: '/foo' }),
       'utf-8',
     );
@@ -132,7 +132,7 @@ describe('marker', () => {
   it('suppresses migration when the completed marker names the same target', async () => {
     const targetHome = join(dir, 'target');
     await writeFile(
-      join(dir, '.migrated-to-kimi-code'),
+      join(dir, '.migrated-to-duck-code'),
       JSON.stringify({ target_path: targetHome }),
       'utf-8',
     );
@@ -142,7 +142,7 @@ describe('marker', () => {
 
   it('does not suppress migration when the completed marker names another target', async () => {
     await writeFile(
-      join(dir, '.migrated-to-kimi-code'),
+      join(dir, '.migrated-to-duck-code'),
       JSON.stringify({ target_path: join(dir, 'first-target') }),
       'utf-8',
     );
@@ -153,7 +153,7 @@ describe('marker', () => {
   });
 
   it('suppresses migration when an old marker has no target path', async () => {
-    await writeFile(join(dir, '.migrated-to-kimi-code'), '{}', 'utf-8');
+    await writeFile(join(dir, '.migrated-to-duck-code'), '{}', 'utf-8');
 
     expect(
       shouldSuppressMigration({ sourceHome: dir, targetHome: join(dir, 'target') }),
@@ -161,7 +161,7 @@ describe('marker', () => {
   });
 
   it('suppresses migration when the completed marker is corrupt', async () => {
-    await writeFile(join(dir, '.migrated-to-kimi-code'), 'not-json', 'utf-8');
+    await writeFile(join(dir, '.migrated-to-duck-code'), 'not-json', 'utf-8');
 
     expect(
       shouldSuppressMigration({ sourceHome: dir, targetHome: join(dir, 'target') }),
@@ -178,15 +178,15 @@ describe('marker', () => {
 
   it('suppresses migration when Windows drive letters differ only by case', async () => {
     await writeFile(
-      join(dir, '.migrated-to-kimi-code'),
-      JSON.stringify({ target_path: 'C:\\Users\\Example\\.kimi-code' }),
+      join(dir, '.migrated-to-duck-code'),
+      JSON.stringify({ target_path: 'C:\\Users\\Example\\.duck-code' }),
       'utf-8',
     );
 
     expect(
       shouldSuppressMigration({
         sourceHome: dir,
-        targetHome: 'c:\\Users\\Example\\.kimi-code',
+        targetHome: 'c:\\Users\\Example\\.duck-code',
       }),
     ).toBe(true);
   });

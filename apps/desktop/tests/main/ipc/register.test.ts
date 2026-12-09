@@ -56,7 +56,7 @@ const mocks = vi.hoisted(() => ({
   showOpenDialog: vi.fn(async () => ({ canceled: true, filePaths: [] })),
   showSaveDialog: vi.fn(async () => ({ canceled: true, filePath: undefined })),
   showMessageBox: vi.fn(async (..._args: unknown[]) => ({ response: 0, checkboxChecked: false })),
-  contextMenuLocale: 'en' as 'en' | 'zh',
+  contextMenuLocale: 'en' as const,
   openExternal: vi.fn(async () => undefined),
   showItemInFolder: vi.fn(),
   clipboardWriteText: vi.fn(),
@@ -1229,7 +1229,7 @@ describe('native browser IPC', () => {
     expect(mocks.browserOpenDownload).not.toHaveBeenCalled();
   });
 
-  it('parents download dialogs to the main window and localizes them', async () => {
+  it('parents download dialogs to the main window and uses English dialog strings', async () => {
     const host = { isDestroyed: () => false, webContents: {} };
     mocks.getMainWindow.mockReturnValue(host);
     await handler(IPC.browserOpenDownload)({ sender: host.webContents }, { id: 'download-1', action: 'open' });
@@ -1241,9 +1241,8 @@ describe('native browser IPC', () => {
     await expect(deps.showMessageBox({ cancelId: 1 })).resolves.toBe(1);
     expect(mocks.showMessageBox).toHaveBeenCalledExactlyOnceWith(host, { cancelId: 1 });
     expect(deps.strings().openDialog.open).toBe('Open');
-    mocks.contextMenuLocale = 'zh';
-    expect(deps.strings().openDialog.open).toBe('打开');
     mocks.contextMenuLocale = 'en';
+    expect(deps.strings().openDialog.open).toBe('Open');
     mocks.getMainWindow.mockReturnValue(null);
     await expect(deps.showMessageBox({ cancelId: 1 })).resolves.toBe(1);
     expect(mocks.showMessageBox).toHaveBeenCalledOnce();
@@ -1473,7 +1472,7 @@ describe('prPreview and runtimeEnvironment IPC sender guards', () => {
     expect(await handler(IPC.runtimeEnvironmentGetState)({ sender: {} })).toMatchObject({ available: false });
     expect(await handler(IPC.runtimeEnvironmentSave)({ sender: {} }, { enabled: false, rawJson: '{}' })).toEqual({ status: 'unavailable' });
 
-    const rawJson = JSON.stringify({ KIMI_CODE_BASE_URL: 'https://api.example.com/coding/v1' });
+    const rawJson = JSON.stringify({ DUCK_CODE_BASE_URL: 'https://api.example.com/coding/v1' });
     expect(await handler(IPC.runtimeEnvironmentSave)({ sender: mainWebContents }, { enabled: false, rawJson })).toMatchObject({ status: 'saved' });
     expect(await handler(IPC.runtimeEnvironmentSave)({ sender: mainWebContents }, { enabled: true, rawJson })).toMatchObject({ status: 'relaunching' });
   });

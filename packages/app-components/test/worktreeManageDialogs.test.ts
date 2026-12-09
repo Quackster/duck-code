@@ -22,7 +22,7 @@ const dialogs = useWorktreeManageDialogs();
 let risks: Record<string, Partial<AppWorktreeRisk>>;
 
 function worktree(name: string, overrides: Partial<AppWorktree> = {}): AppWorktree {
-  return appWorktree(name, { workspaceName: 'kimi-code-app', sizeBytes: 1024 * 1024, ...overrides });
+  return appWorktree(name, { workspaceName: 'duck-code-app', sizeBytes: 1024 * 1024, ...overrides });
 }
 
 function seed(items: AppWorktree[]): void {
@@ -160,8 +160,8 @@ describe('batch deletion dialog', () => {
     expect(dialog(msg('worktreeManage.dialogTitleBatch'))).toBeTruthy();
     expect(dialogText()).toContain(msg('worktreeManage.targetList'));
     expect(listItems()).toEqual([
-      `kimi/b kimi-code-app ${msg('worktreeManage.shortUncommitted', { n: 3 })}`,
-      'kimi/a kimi-code-app',
+      `kimi/b duck-code-app ${msg('worktreeManage.shortUncommitted', { n: 3 })}`,
+      'kimi/a duck-code-app',
       'kimi/c demo',
     ]);
     expect(within(dialog()).getByRole('list').classList.contains('is-capped')).toBe(false);

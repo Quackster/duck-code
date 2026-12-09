@@ -6,14 +6,14 @@ import {
   buildManagedAccountProfile,
   fetchManagedAccountProfile,
   fetchManagedWorkspaces,
-  kimiCodeWorkspacesUrl,
+  duckCodeWorkspacesUrl,
   parseManagedWorkspacesPayload,
 } from '../src/managed-workspaces';
 
-describe('kimiCodeWorkspacesUrl', () => {
+describe('duckCodeWorkspacesUrl', () => {
   it('appends /workspaces without adding an extra /v1 segment', () => {
-    vi.stubEnv('KIMI_CODE_BASE_URL', 'https://coding.example.com/coding/v1/');
-    expect(kimiCodeWorkspacesUrl()).toBe('https://coding.example.com/coding/v1/workspaces');
+    vi.stubEnv('DUCK_CODE_BASE_URL', 'https://coding.example.com/coding/v1/');
+    expect(duckCodeWorkspacesUrl()).toBe('https://coding.example.com/coding/v1/workspaces');
   });
 });
 

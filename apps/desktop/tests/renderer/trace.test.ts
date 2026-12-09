@@ -29,8 +29,8 @@ import {
 import { isBenignWindowError, markRendererRunning, reportRendererError } from '../../src/renderer/debug/rendererErrors';
 
 configureTrace({
-  logPrefix: '[kimi-code]',
-  logFilePrefix: 'kimi-code-log',
+  logPrefix: '[duck-code]',
+  logFilePrefix: 'duck-code-log',
   ignoreWindowError: isBenignWindowError,
   onRendererError: reportRendererError,
 });
@@ -337,7 +337,7 @@ describe('renderer error telemetry', () => {
       top_frame: 'index-abc.js:1:77',
       phase: 'boot',
     });
-    expect(console.error).toHaveBeenCalledWith('[kimi-code] window error: Script failed to evaluate', undefined);
+    expect(console.error).toHaveBeenCalledWith('[duck-code] window error: Script failed to evaluate', undefined);
 
     window.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason: new TypeError('rejected boot task') }));
     expect(trackMock).toHaveBeenLastCalledWith('renderer_error', expect.objectContaining({

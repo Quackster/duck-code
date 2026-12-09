@@ -27,7 +27,7 @@ describe('topStackFrame', () => {
     const stack = [
       'TypeError: boom',
       '    at node:internal/process/task_queues:95:5',
-      '    at Object.load (/Applications/Kimi Code.app/Contents/Resources/app.asar/out/app-cf5d5_J1.cjs:1:23456)',
+      '    at Object.load (/Applications/Duck Code.app/Contents/Resources/app.asar/out/app-cf5d5_J1.cjs:1:23456)',
       '    at async Promise.all (index 0)',
     ].join('\n');
     expect(topStackFrame(stack)).toBe('app-cf5d5_J1.cjs:1:23456');

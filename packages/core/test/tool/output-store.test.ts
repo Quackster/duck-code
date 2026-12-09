@@ -48,7 +48,7 @@ describe('memoryOutputStore', () => {
   });
 
   // 来源：PR #3227 的 core 输出保留子集，只验证保留窗口与真实 totalBytes，不涉及 agent spill 元数据。
-  // https://github.com/MoonshotAI/kimi-code/pull/3227
+  // https://github.com/Quackster/duck-code/pull/3227
   it('retains a bounded tail while preserving the true total size', async () => {
     const retained = 1024 * 1024;
     const output = memoryOutputStore().open('retention');
@@ -137,7 +137,7 @@ describe('As a long-running tool caller, I want bounded output retention and saf
 
 describe('FileBody', () => {
   // 来源：PR #3227 的 core 文件恢复子集，验证关闭后仍可读取原始内容，不覆盖 agent 级 spill 文案。
-  // https://github.com/MoonshotAI/kimi-code/pull/3227
+  // https://github.com/Quackster/duck-code/pull/3227
   it('restores bytes, offsets, previews and reads after close and reopen', async () => {
     const directory = await temporaryDirectory();
     const initial = new FileBody(join(directory, 'restart-task.log')).open();

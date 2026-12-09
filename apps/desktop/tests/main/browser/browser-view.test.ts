@@ -29,7 +29,7 @@ const mocks = vi.hoisted(() => {
     clearAuthCache = vi.fn(async () => {});
     getUserAgent = vi.fn(
       () =>
-        'Mozilla/5.0 AppleWebKit/537.36 Chrome/144.0.0.0 Safari/537.36 Electron/43.1.1 Kimi Code/0.0.20',
+        'Mozilla/5.0 AppleWebKit/537.36 Chrome/144.0.0.0 Safari/537.36 Electron/43.1.1 Duck Code/0.0.20',
     );
     setPermissionCheckHandler(handler: (...args: unknown[]) => unknown): void {
       this.permissionCheck(handler);
@@ -290,7 +290,7 @@ const mocks = vi.hoisted(() => {
     showSaveDialogSync: vi.fn((..._args: unknown[]): string | undefined => '/tmp/chosen/download.zip'),
     writeFile: vi.fn(async () => undefined),
     customBrowserUserAgent: vi.fn((): unknown => null),
-    electronUserAgent: vi.fn(() => 'Mozilla/5.0 AppleWebKit/537.36 Chrome/144.0.0.0 Safari/537.36 Electron/43.1.1 Kimi Code/0.0.20'),
+    electronUserAgent: vi.fn(() => 'Mozilla/5.0 AppleWebKit/537.36 Chrome/144.0.0.0 Safari/537.36 Electron/43.1.1 Duck Code/0.0.20'),
     siteAutoplay: {} as Record<string, 'default' | 'allow' | 'block'>,
     getBrowserData: vi.fn(() => ({
       history: [],
@@ -2094,7 +2094,7 @@ describe('browser-view lifecycle', () => {
     });
 
     it('presents the default user agent as Chrome', async () => {
-      mocks.electronUserAgent.mockReturnValue('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) KimiCodeCanary/1.0.4 Chrome/144.0.7559.60 Electron/43.1.1 Safari/537.36');
+      mocks.electronUserAgent.mockReturnValue('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) DuckCodeCanary/1.0.4 Chrome/144.0.7559.60 Electron/43.1.1 Safari/537.36');
       const reduced = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36';
       await navigateBrowser(browserId, 'example.com');
       await flush();
@@ -3714,7 +3714,6 @@ describe('browser-view lifecycle', () => {
   });
 
   it.each([
-    ['zh', '保存下载文件', '保存网页截图'],
     ['en', 'Save download', 'Save page screenshot'],
   ] as const)('localizes native save dialogs in %s', async (locale, downloadTitle, screenshotTitle) => {
     setContextMenuLocale(locale);

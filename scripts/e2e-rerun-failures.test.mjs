@@ -66,10 +66,10 @@ await test('reruns one case in its own project and file, five times, within its 
     '--reporter=list,json',
     '--output=/tmp/e2e-rerun-1/test-results',
   ]);
-  assert.equal(new RegExp(args[1], 'gi').test('/home/runner/work/kimi-code/kimi-code/tests/e2e/scenarios/question/answer.spec.ts'), true);
-  assert.equal(new RegExp(args[1], 'gi').test('D:/a/kimi-code/kimi-code/tests/e2e/scenarios/question/answer.spec.ts'), true);
-  assert.equal(new RegExp(args[1], 'gi').test(String.raw`D:\a\kimi-code\kimi-code\tests\e2e\scenarios\question\answer.spec.ts`), true);
-  assert.equal(new RegExp(args[1], 'gi').test('/home/runner/work/kimi-code/kimi-code/tests/e2e/scenarios/question/other.spec.ts'), false);
+  assert.equal(new RegExp(args[1], 'gi').test('/home/runner/work/duck-code/duck-code/tests/e2e/scenarios/question/answer.spec.ts'), true);
+  assert.equal(new RegExp(args[1], 'gi').test('D:/a/duck-code/duck-code/tests/e2e/scenarios/question/answer.spec.ts'), true);
+  assert.equal(new RegExp(args[1], 'gi').test(String.raw`D:\a\duck-code\duck-code\tests\e2e\scenarios\question\answer.spec.ts`), true);
+  assert.equal(new RegExp(args[1], 'gi').test('/home/runner/work/duck-code/duck-code/tests/e2e/scenarios/question/other.spec.ts'), false);
   assert.equal(args.some(arg => arg.startsWith('--retries') || arg.startsWith('--last-failed') || arg.startsWith('--shard')), false);
 });
 

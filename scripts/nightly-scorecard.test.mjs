@@ -106,7 +106,7 @@ await test('puts each result in one part of the card, and counts the suite pass 
 });
 
 await test('puts what the release artifact jobs ran in a part of its own, out of the E2E pass rates and the unit test counts', () => {
-  const smoke = { suite: 'artifacts', platform: 'linux', shard: null, status: 'failed', errors: [], failures: [{ project: 'cli-packed', file: 'kimi-code.tgz', title: 'starts', status: 'failed', note: 'boom' }] };
+  const smoke = { suite: 'artifacts', platform: 'linux', shard: null, status: 'failed', errors: [], failures: [{ project: 'cli-packed', file: 'duck-code.tgz', title: 'starts', status: 'failed', note: 'boom' }] };
   const installed = { ...e2e('linux', [entry('a', 'failed')]), source: 'e2e-results-artifacts-linux' };
   const released = { schema: 2, suite: 'unit', platform: 'linux', shard: null, status: 'failed', errors: [], failures: [], files: [{ project: 'scenarios', file: 'tests/scenarios/released-sessions.test.ts', passed: 6, failed: 1, skipped: 0 }], source: 'e2e-results-artifacts-linux' };
   assert.deepEqual(

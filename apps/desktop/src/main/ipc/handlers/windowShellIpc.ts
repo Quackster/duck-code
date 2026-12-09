@@ -77,7 +77,7 @@ export function registerWindowShellIpc(): void {
     }
   });
   ipcMain.on(IPC.locale, (_event, locale: unknown) => {
-    if (locale === 'en' || locale === 'zh') {
+    if (locale === 'en') {
       setTrayLocale(locale);
       setMenuLocale(locale);
       setContextMenuLocale(locale);

@@ -58,10 +58,10 @@ function packageVersionChange(pr) {
   const stage = `PR #${pr.number} Desktop package`;
   const before = jsonContent(DESKTOP_PACKAGE, pr.base.sha, stage);
   const after = jsonContent(DESKTOP_PACKAGE, pr.head.sha, stage);
-  if (before.name !== 'kimi-code-app' || after.name !== 'kimi-code-app'
+  if (before.name !== 'duck-code-app' || after.name !== 'duck-code-app'
     || typeof before.version !== 'string' || typeof after.version !== 'string'
     || before.version.length === 0 || after.version.length === 0) {
-    throw new Error(`${stage}: expected readable kimi-code-app versions`);
+    throw new Error(`${stage}: expected readable duck-code-app versions`);
   }
   return { changed: before.version !== after.version, before: before.version, after: after.version };
 }
@@ -72,11 +72,11 @@ function releasePlanChange(pr) {
   if (plan.branch !== pr.base.ref || !Array.isArray(plan.packages)) {
     throw new Error(`${stage}: branch or packages does not match ${pr.base.ref}`);
   }
-  const desktop = plan.packages.filter((pkg) => pkg?.name === 'kimi-code-app');
-  if (desktop.length > 1) throw new Error(`${stage}: duplicate kimi-code-app entries`);
+  const desktop = plan.packages.filter((pkg) => pkg?.name === 'duck-code-app');
+  if (desktop.length > 1) throw new Error(`${stage}: duplicate duck-code-app entries`);
   if (desktop.length === 1 && (desktop[0].path !== 'apps/desktop'
     || typeof desktop[0].version !== 'string' || desktop[0].version.length === 0)) {
-    throw new Error(`${stage}: invalid kimi-code-app entry`);
+    throw new Error(`${stage}: invalid duck-code-app entry`);
   }
   return { changed: desktop.length === 1, version: desktop[0]?.version };
 }

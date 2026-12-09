@@ -62,7 +62,7 @@ describe('migrateMcpStep', () => {
     expect(r.sourceUnreadable).toBe(true);
   });
 
-  it('drops MCP server entries kimi-code\'s schema rejects', async () => {
+  it('drops MCP server entries duck-code\'s schema rejects', async () => {
     await writeFile(
       join(src, 'mcp.json'),
       JSON.stringify({

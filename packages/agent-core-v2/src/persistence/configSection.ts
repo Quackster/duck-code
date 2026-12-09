@@ -13,13 +13,13 @@ import { isPlainObject } from '#/app/config/toml';
 
 export const DATABASE_SECTION = 'database';
 
-export const PERSISTENCE_MINIDB_READMODEL_ENV = 'KIMI_CODE_PERSISTENCE_MINIDB_READMODEL';
+export const PERSISTENCE_MINIDB_READMODEL_ENV = 'DUCK_CODE_PERSISTENCE_MINIDB_READMODEL';
 
 const REMOVED_GLOBAL_SEARCH_CONFIG = [
-  { key: 'global_search', env: 'KIMI_CODE_GLOBAL_SEARCH' },
-  { key: 'search', env: 'KIMI_CODE_SEARCH_WORKER' },
-  { key: 'search_sync_session_cap', env: 'KIMI_CODE_SEARCH_SYNC_SESSION_CAP' },
-  { key: 'search_sync_debounce_ms', env: 'KIMI_CODE_SEARCH_SYNC_DEBOUNCE_MS' },
+  { key: 'global_search', env: 'DUCK_CODE_GLOBAL_SEARCH' },
+  { key: 'search', env: 'DUCK_CODE_SEARCH_WORKER' },
+  { key: 'search_sync_session_cap', env: 'DUCK_CODE_SEARCH_SYNC_SESSION_CAP' },
+  { key: 'search_sync_debounce_ms', env: 'DUCK_CODE_SEARCH_SYNC_DEBOUNCE_MS' },
 ] as const;
 
 export const DatabaseConfigSchema = z.object({

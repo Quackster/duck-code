@@ -5,7 +5,7 @@ import { TIMEOUTS } from '#/fixtures/timeouts';
 import { waitForEvent } from '#/fixtures/wait';
 import { isConversationFrame, turnsFromFrames, type KapFrame, type KapTurn } from '#/kap/frames';
 
-export const WS_BEARER_PROTOCOL_PREFIX = 'kimi-code.bearer.';
+export const WS_BEARER_PROTOCOL_PREFIX = 'duck-code.bearer.';
 
 export interface FrameWaitOptions {
   readonly timeoutMs?: number;

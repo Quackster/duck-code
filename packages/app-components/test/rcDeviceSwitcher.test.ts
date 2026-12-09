@@ -12,7 +12,7 @@ const DEVICES = [
     alias: 'Workstation',
     status: 'online',
     platform: 'darwin',
-    client_version: 'kimi-code-desktop/1.0.4',
+    client_version: 'duck-code-desktop/1.0.4',
     local_base_url: 'http://127.0.0.1:58627',
     created_at: '2026-01-01T00:00:00.000Z',
     updated_at: '2026-01-01T00:00:00.000Z',
@@ -23,7 +23,7 @@ const DEVICES = [
     alias: 'Laptop',
     status: 'online',
     platform: 'linux',
-    client_version: 'kimi-code/2.1.1',
+    client_version: 'duck-code/2.1.1',
     local_base_url: 'http://127.0.0.1:58627',
     created_at: '2026-01-01T00:00:00.000Z',
     updated_at: '2026-01-01T00:00:00.000Z',
@@ -34,7 +34,7 @@ const DEVICES = [
     alias: 'Old box',
     status: 'offline',
     platform: 'win32',
-    client_version: 'kimi-code/2.0.0',
+    client_version: 'duck-code/2.0.0',
     local_base_url: 'http://127.0.0.1:58627',
     created_at: '2026-01-01T00:00:00.000Z',
     updated_at: '2026-01-01T00:00:00.000Z',
@@ -97,7 +97,7 @@ describe('RcDeviceSwitcher', () => {
   });
 
   it('lists online and offline devices with the current one marked', async () => {
-    window.history.replaceState(null, '', '/devices/dev-1/?rc=1&from=kimi_code_desktop');
+    window.history.replaceState(null, '', '/devices/dev-1/?rc=1&from=duck_code_desktop');
     const root = mount();
     await vi.waitFor(() => {
       expect(root.querySelector('.rc-dev-trigger')?.textContent).toContain('Workstation');

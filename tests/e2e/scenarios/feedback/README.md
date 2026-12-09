@@ -1,6 +1,6 @@
 # 反馈
 
-用户给 Kimi Code 提交反馈时，只有用户自己勾选「Submit this conversation」（给回复点踩时是「Also submit this conversation」），这段对话才会随反馈上传；不勾选时，反馈只带用户写的文字。这是隐私上的承诺。给某条回复点赞、点踩，评价要落在这条回复所在的回合和回复上，用户撤销评价时要告诉服务撤回。发反馈要先登录 Kimi 账号，场景用 testkit 的 Kimi 服务替身登录、接住反馈和上传。
+用户给 Duck Code 提交反馈时，只有用户自己勾选「Submit this conversation」（给回复点踩时是「Also submit this conversation」），这段对话才会随反馈上传；不勾选时，反馈只带用户写的文字。这是隐私上的承诺。给某条回复点赞、点踩，评价要落在这条回复所在的回合和回复上，用户撤销评价时要告诉服务撤回。发反馈要先登录 Kimi 账号，场景用 testkit 的 Kimi 服务替身登录、接住反馈和上传。
 
 三类断言（契约、现状、造景）的含义见 [`tests/e2e/README.md`](../../README.md)。
 

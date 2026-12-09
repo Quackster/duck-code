@@ -27,7 +27,7 @@ import { resolveToolRenderer } from '../src/chat/tool-calls/toolRegistry';
 let app: App | null = null;
 let host: HTMLDivElement;
 
-function mount(tool: Partial<ToolCall>, locale: 'en' | 'zh', component: Component = GenericTool) {
+function mount(tool: Partial<ToolCall>, locale: 'en', component: Component = GenericTool) {
   const i18n = createKimiI18n({ locale });
   setKimiClientDeps({
     t: (key: string, params?: Record<string, unknown>) =>
@@ -61,12 +61,12 @@ describe('MCP authorization card', () => {
   it.each(['failed', 'reconnectFailed'] as const)('keeps %s diagnostics behind a closed disclosure', (phase) => {
     const output = ['Provider request failed', 'Reason: invalid_client'];
     const tool: ToolCall = { id: 'call', name: 'mcp__example__authenticate', arg: '{}', status: 'error', output, mcpAuth: { phase, serverName: 'example' } };
-    mount(tool, 'zh', resolveToolRenderer(tool));
+    mount(tool, 'en', resolveToolRenderer(tool));
     const details = host.querySelector('details')!;
     expect(details).not.toBeNull();
     expect(details.open).toBe(false);
     const summary = details.querySelector('summary')!;
-    expect(summary.textContent).toContain('错误详情');
+    expect(summary.textContent).toContain('View error details');
     summary.click();
     expect(details.open).toBe(true);
     expect([...details.querySelectorAll('.op > div')].map(line => line.textContent)).toEqual(output);
@@ -75,7 +75,7 @@ describe('MCP authorization card', () => {
 
   it('omits the error disclosure when no diagnostic was returned', () => {
     const tool: ToolCall = { id: 'call', name: 'mcp__example__authenticate', arg: '{}', status: 'error', output: [], mcpAuth: { phase: 'failed', serverName: 'example' } };
-    mount(tool, 'zh', resolveToolRenderer(tool));
+    mount(tool, 'en', resolveToolRenderer(tool));
     expect(host.querySelector('details')).toBeNull();
   });
 
@@ -87,25 +87,25 @@ describe('MCP authorization card', () => {
     vi.stubGlobal('kimiDesktop', { writeClipboardText: copy });
     try {
       const tool: ToolCall = { id: 'call', name: 'mcp__example__authenticate', arg: '{}', status: 'running', mcpAuth: { serverName: 'example', phase: 'waiting', request } };
-      mount(tool, 'zh', resolveToolRenderer(tool));
+      mount(tool, 'en', resolveToolRenderer(tool));
       expect(open).not.toHaveBeenCalled();
       const link = host.querySelector('a')!;
       expect(link.textContent).toBe(request.authorizationUrl);
       expect(link.href).toBe(request.authorizationUrl);
       expect(link.rel).toContain('noopener');
       const [primary, secondary] = host.querySelectorAll('button');
-      expect(primary!.textContent?.trim()).toBe('打开授权页');
-      expect(secondary!.textContent?.trim()).toBe('复制链接');
+      expect(primary!.textContent?.trim()).toBe('Open authorization page');
+      expect(secondary!.textContent?.trim()).toBe('Copy link');
       primary!.click();
       expect(open).toHaveBeenCalledWith(request.authorizationUrl, '_blank', 'noopener,noreferrer');
       secondary!.click();
       await vi.advanceTimersByTimeAsync(0);
       expect(copy).toHaveBeenCalledExactlyOnceWith(request.authorizationUrl);
-      expect(secondary!.textContent).toContain('已复制');
+      expect(secondary!.textContent).toContain('Copied');
       await vi.advanceTimersByTimeAsync(1000);
       expect(host.querySelector('a, button')).toBeNull();
       expect(host.textContent).not.toContain(request.authorizationUrl);
-      expect(host.textContent).toContain('已过期');
+      expect(host.textContent).toContain('expired');
     } finally {
       open.mockRestore();
       vi.useRealTimers();
@@ -118,7 +118,6 @@ describe('GenericTool computer use row', () => {
 
   it.each([
     ['en', 'Screenshot app'],
-    ['zh', '截取应用画面'],
   ] as const)('passes arg to the label in %s', (locale, label) => {
     mount(tool, locale);
     expect(host.querySelector('.tl-name')?.textContent).toBe(label);
@@ -128,7 +127,6 @@ describe('GenericTool computer use row', () => {
 
   it.each([
     ['en', 'App', 'com.google.Chrome', 'Mode', 'Screenshot'],
-    ['zh', '应用', 'com.google.Chrome', '模式', '截图'],
   ] as const)('shows translated argument fields when expanded in %s', async (locale, appLabel, appValue, modeLabel, modeValue) => {
     mount(tool, locale);
     host.querySelector<HTMLElement>('[aria-expanded="false"]')?.click();
@@ -153,7 +151,6 @@ describe('GenericTool computer use row', () => {
 
   it.each([
     ['en', ['Process ID', '67483', 'Window ID', '120281', 'Include screenshot', 'Yes']],
-    ['zh', ['进程 ID', '67483', '窗口 ID', '120281', '包含截图', '是']],
   ] as const)('translates unlisted tool fields when expanded in %s', async (locale, expected) => {
     mount(realCalls[2]!, locale);
     host.querySelector<HTMLElement>('[aria-expanded="false"]')?.click();
@@ -162,12 +159,12 @@ describe('GenericTool computer use row', () => {
     expect(host.textContent).not.toContain('{"');
   });
 
-  it('translates window tool labels and their remaining argument keys in zh', async () => {
-    mount({ name: 'mcp__kimi-cu__get_window_state', arg: '{"include_text":true,"rect":"r"}' }, 'zh');
-    expect(host.querySelector('.tl-name')?.textContent).toBe('获取窗口状态');
+  it('translates window tool labels and their remaining argument keys', async () => {
+    mount({ name: 'mcp__kimi-cu__get_window_state', arg: '{"include_text":true,"rect":"r"}' }, 'en');
+    expect(host.querySelector('.tl-name')?.textContent).toBe('Get window state');
     host.querySelector<HTMLElement>('[aria-expanded="false"]')?.click();
     await nextTick();
-    expect([...host.querySelectorAll('.gt-fields dt')].map((n) => n.textContent)).toEqual(['包含文本', '区域']);
+    expect([...host.querySelectorAll('.gt-fields dt')].map((n) => n.textContent)).toEqual(['Include text', 'Region']);
   });
 
   it('merges the group header and hides raw args in the mounted activity run', async () => {
@@ -243,7 +240,7 @@ describe('Write and Edit streaming rows', () => {
       arg: `{"path":"/Users/moonshot/project/docs/new.md","${field}":"unfinished`,
       status: 'running',
     } as ToolCall;
-    mount(tool, 'zh', resolveToolRenderer(tool));
+    mount(tool, 'en', resolveToolRenderer(tool));
     expect(host.querySelector('.tl-file')?.textContent).toBe('new.md');
     expect(host.querySelector('.tl-lead')?.textContent).not.toContain('/Users/moonshot');
     expect(host.querySelector('.tl-lead')?.textContent).not.toContain('{"path"');
@@ -252,7 +249,7 @@ describe('Write and Edit streaming rows', () => {
   it('shows only the filename for Read and keeps the full path in its tooltip', async () => {
     const path = '/Users/moonshot/project/docs/new.md';
     const tool = { name: 'Read', arg: JSON.stringify({ path }), status: 'running' } as ToolCall;
-    mount(tool, 'zh', resolveToolRenderer(tool));
+    mount(tool, 'en', resolveToolRenderer(tool));
     await nextTick();
     const button = host.querySelector<HTMLButtonElement>('.tl-file')!;
     expect(button.textContent).toBe('new.md');
@@ -282,8 +279,8 @@ describe('FetchURL row', () => {
     } as ToolCall;
     const renderer = resolveToolRenderer(tool);
     expect(renderer).toBe(WebFetchTool);
-    mount(tool, 'zh', renderer);
-    expect(host.querySelector('.tl-name')?.textContent).toBe('抓取');
+    mount(tool, 'en', renderer);
+    expect(host.querySelector('.tl-name')?.textContent).toBe('Fetch');
     expect(host.querySelector('.tl-lead')?.textContent).toContain('api.npmjs.org/downloads');
     expect(host.querySelector('.tl-lead')?.textContent).not.toContain('{"url"');
   });
@@ -293,9 +290,9 @@ describe('GrepTool result count', () => {
   it('keeps the trailing count out of the truncatable content', () => {
     mount({
       name: 'Grep',
-      arg: JSON.stringify({ pattern: 'tools\\.label\\.(read|write|edit)', path: 'packages/app-i18n/src/locales/zh/tools.ts' }),
-      output: Array.from({ length: 51 }, (_, index) => `packages/app-i18n/src/locales/zh/tools.ts:${index + 1}:match`),
-    }, 'zh', GrepTool);
-    expect(host.querySelector('.tl-lead > .tl-chip')?.textContent).toBe('51 结果');
+      arg: JSON.stringify({ pattern: 'tools\\.label\\.(read|write|edit)', path: 'packages/app-i18n/src/locales/en/tools.ts' }),
+      output: Array.from({ length: 51 }, (_, index) => `packages/app-i18n/src/locales/en/tools.ts:${index + 1}:match`),
+    }, 'en', GrepTool);
+    expect(host.querySelector('.tl-lead > .tl-chip')?.textContent).toBe('51 results');
   });
 });

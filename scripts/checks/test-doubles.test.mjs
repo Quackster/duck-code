@@ -16,7 +16,7 @@ import {
 
 await test('isCheckedFile looks at test sources only and skips the shared kit and the engine harness', () => {
   assert.equal(isCheckedFile('packages/kap-server/test/sessions.test.ts'), true);
-  assert.equal(isCheckedFile('tests/e2e/scenarios/conversation/chinese-prompt-and-reply.spec.ts'), true);
+  assert.equal(isCheckedFile('tests/e2e/scenarios/conversation/basic.spec.ts'), true);
   assert.equal(isCheckedFile('tests/scenarios/support/scenario.ts'), true);
   assert.equal(isCheckedFile('packages/kap-server/src/server.ts'), false);
   assert.equal(isCheckedFile('packages/testkit/test/model.test.ts'), false);
@@ -69,16 +69,16 @@ await test('a hand-written config service counts unless the file is a listed cli
   const stub = [
     "if (req.url === '/coding/v1/client_configs') res.end(JSON.stringify({ name: 'survey_popup', config }));",
     "const resources = `${base}/resource_configs`;",
-    'env: { KIMI_CODE_BASE_URL: `http://127.0.0.1:${port}` },',
-    "vi.stubEnv('KIMI_CODE_BASE_URL', `http://localhost:${cloud.port}/coding/v1`);",
+    'env: { DUCK_CODE_BASE_URL: `http://127.0.0.1:${port}` },',
+    "vi.stubEnv('DUCK_CODE_BASE_URL', `http://localhost:${cloud.port}/coding/v1`);",
   ].join('\n');
   const counts = countLegacyDoubles([
     { file: 'packages/kap-server/test/clientConfigs.test.ts', text: stub },
     { file: 'packages/product/test/client-configs.test.ts', text: stub },
-    { file: 'apps/kimi-code/test/utils/recommended-effort-config.test.ts', text: stub },
+    { file: 'apps/duck-code/test/utils/recommended-effort-config.test.ts', text: stub },
     {
       file: 'packages/kap-server/test/openapi.test.ts',
-      text: "expect(docPaths['/api/v1/client_configs']).toBeUndefined();\nenv: { KIMI_CODE_BASE_URL: services.baseUrl },\nvi.stubEnv('KIMI_CODE_BASE_URL', `${services.origin}/coding/v1`);",
+      text: "expect(docPaths['/api/v1/client_configs']).toBeUndefined();\nenv: { DUCK_CODE_BASE_URL: services.baseUrl },\nvi.stubEnv('DUCK_CODE_BASE_URL', `${services.origin}/coding/v1`);",
     },
   ]);
   assert.deepEqual(counts['kimi-service-stub'], { 'packages/kap-server/test/clientConfigs.test.ts': 4 });
@@ -153,9 +153,9 @@ await test('a hand-written plugin marketplace catalog counts unless the file is 
   const counts = countLegacyDoubles([
     { file: 'packages/kap-server/test/plugins.test.ts', text: stub },
     { file: 'packages/agent-core-v2/test/app/plugin/manager.test.ts', text: stub },
-    { file: 'apps/kimi-code/test/utils/plugin-marketplace.test.ts', text: stub },
+    { file: 'apps/duck-code/test/utils/plugin-marketplace.test.ts', text: stub },
     {
-      file: 'apps/kimi-code/test/tui/commands/plugins-capability.test.ts',
+      file: 'apps/duck-code/test/tui/commands/plugins-capability.test.ts',
       text: "services.pluginMarketplace({ plugins: [entry] });\nawait writeFile(path, JSON.stringify({ plugins: [entry] }));\nreturn new Response(JSON.stringify(CATALOG));",
     },
   ]);
@@ -193,7 +193,7 @@ await test('a hand-built response counts in a test that feeds the models.dev ups
     { file: 'packages/agent-core-v2/test/features/providerCatalog/config/modelsDevImport.test.ts', text: stub },
     { file: 'packages/node-sdk/test/catalog.test.ts', text: "const fetchMock = vi.fn(async () => new Response(JSON.stringify(body)));" },
     {
-      file: 'apps/kimi-code/test/cli/provider.test.ts',
+      file: 'apps/duck-code/test/cli/provider.test.ts',
       text: "const catalog = createModelCatalog();\nsetModelsDevUpstreamForTest({ fetchImpl: catalog.fetch });\nsetModelsDevUpstreamForTest({ fetchImpl: (async () => { throw new Error('offline'); }) as never });",
     },
   ]);

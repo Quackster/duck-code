@@ -13,7 +13,7 @@ import type {
   SessionStatus,
   SessionSummary,
   ThinkingEffort,
-} from "@moonshot-ai/kimi-code-sdk";
+} from "@moonshot-ai/duck-code-sdk";
 import { setTelemetryContext, track, withTelemetryContext } from "@moonshot-ai/kimi-telemetry";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -37,8 +37,8 @@ const sdkFactories = vi.hoisted(() => {
   };
 });
 
-vi.mock("@moonshot-ai/kimi-code-sdk", async (importOriginal) => {
-  const original = await importOriginal<typeof import("@moonshot-ai/kimi-code-sdk")>();
+vi.mock("@moonshot-ai/duck-code-sdk", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@moonshot-ai/duck-code-sdk")>();
   return {
     ...original,
     createKimiHarness: sdkFactories.createKimiHarness,
@@ -284,7 +284,7 @@ const EMPTY_REFRESH_RESULT: RefreshProviderModelsResponse = {
 };
 
 const CHANGED_REFRESH_RESULT: RefreshProviderModelsResponse = {
-  changed: [{ provider_id: "managed:kimi-code", provider_name: "Kimi Code", added: 1, removed: 0 }],
+  changed: [{ provider_id: "managed:duck-code", provider_name: "Duck Code", added: 1, removed: 0 }],
   unchanged: [],
   failed: [],
 };
@@ -292,8 +292,8 @@ const CHANGED_REFRESH_RESULT: RefreshProviderModelsResponse = {
 describe("Model catalog refresh", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.stubEnv("KIMI_CODE_MODEL_CATALOG_REFRESH_ON_START", undefined);
-    vi.stubEnv("KIMI_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS", undefined);
+    vi.stubEnv("DUCK_CODE_MODEL_CATALOG_REFRESH_ON_START", undefined);
+    vi.stubEnv("DUCK_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS", undefined);
   });
 
   afterEach(() => {
@@ -365,8 +365,8 @@ describe("Model catalog refresh", () => {
       onChanged: () => undefined,
       log: () => undefined,
       env: {
-        KIMI_CODE_MODEL_CATALOG_REFRESH_ON_START: "yes",
-        KIMI_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: "0",
+        DUCK_CODE_MODEL_CATALOG_REFRESH_ON_START: "yes",
+        DUCK_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: "0",
       },
     });
 
@@ -380,7 +380,7 @@ describe("Model catalog refresh", () => {
 
   it("logs partial failures and exceptions without suppressing changes or later ticks", async () => {
     const sdk = createFakeHarness();
-    const failed = [{ provider: "managed:kimi-code", reason: "partial failure" }];
+    const failed = [{ provider: "managed:duck-code", reason: "partial failure" }];
     const error = new Error("network down");
     sdk.getConfig.mockResolvedValue({ providers: {} });
     sdk.refreshProviderModels
@@ -393,7 +393,7 @@ describe("Model catalog refresh", () => {
       harness: sdk.harness,
       onChanged,
       log,
-      env: { KIMI_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: "1000" },
+      env: { DUCK_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: "1000" },
     });
 
     await vi.waitFor(() => {
@@ -445,7 +445,7 @@ describe("Model catalog refresh", () => {
       harness: sdk.harness,
       onChanged: () => undefined,
       log: () => undefined,
-      env: { KIMI_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: "2147483648" },
+      env: { DUCK_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: "2147483648" },
     });
 
     await vi.advanceTimersByTimeAsync(999);
@@ -500,7 +500,7 @@ describe("Model catalog refresh", () => {
   });
 });
 
-describe("Kimi runtime (owns shared SDK sessions for Webviews)", () => {
+describe("Duck Code runtime (owns shared SDK sessions for Webviews)", () => {
   it("creates the harness through the SDK factory when none is injected", async () => {
     const runtime = new KimiRuntime({
       version: "0.6.0",
@@ -512,9 +512,9 @@ describe("Kimi runtime (owns shared SDK sessions for Webviews)", () => {
     expect(sdkFactories.createKimiHarness).toHaveBeenCalledWith({
       homeDir: undefined,
       identity: {
-        productName: "kimi-code-vscode",
+        productName: "duck-code-vscode",
         version: "0.6.0",
-        platform: "kimi_code_vscode",
+        platform: "duck_code_vscode",
       },
       uiMode: "vscode",
       clientKind: "vscode",

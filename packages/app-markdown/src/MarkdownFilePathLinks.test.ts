@@ -295,7 +295,7 @@ describe('Markdown file path links with resolveFilePath', () => {
   });
 
   it('decodes the selected variant path from a markdown skill link', async () => {
-    await render('[review](kimi-code://skill/review?path=%2Fwork%2FB%2Freview%2FSKILL.md)', {
+    await render('[review](duck-code://skill/review?path=%2Fwork%2FB%2Freview%2FSKILL.md)', {
       openFile: vi.fn(),
       waitFor: 'a.mention-skill',
     });
@@ -305,7 +305,7 @@ describe('Markdown file path links with resolveFilePath', () => {
     expect(link.dataset.mentionPath).toBe('/work/B/review/SKILL.md');
   });
 
-  async function renderSessionLink(resolveOpenSessionLink?: ResolveOpenSessionLink, text = 'see [Fix login](kimi-code://sessions/session_1)'): Promise<HTMLAnchorElement> {
+  async function renderSessionLink(resolveOpenSessionLink?: ResolveOpenSessionLink, text = 'see [Fix login](duck-code://sessions/session_1)'): Promise<HTMLAnchorElement> {
     app = createApp({ render: () => h(Markdown, { text }) });
     app.use(createKimiI18n({ locale: 'en' }));
     if (resolveOpenSessionLink !== undefined) app.provide(OpenSessionLinkKey, resolveOpenSessionLink);
@@ -345,7 +345,7 @@ describe('Markdown file path links with resolveFilePath', () => {
 
   it('opens sessions from links written in the earlier <workspaceId>/<sessionId> form', async () => {
     const openSessionLink = vi.fn();
-    const link = await renderSessionLink(() => openSessionLink, 'see [Fix login](kimi-code://session/wd_app_0123456789ab/session_1)');
+    const link = await renderSessionLink(() => openSessionLink, 'see [Fix login](duck-code://session/wd_app_0123456789ab/session_1)');
     expect(link.dataset.mentionPath).toBe('session_1');
     click(link);
     expect(openSessionLink).toHaveBeenCalledExactlyOnceWith('session_1');
@@ -353,12 +353,12 @@ describe('Markdown file path links with resolveFilePath', () => {
 
   it('resolves angle-bracketed image sources containing spaces', async () => {
     const prop = vi.fn(async (src: string) => `data:image/png;base64,iVBORw0KGgo=`);
-    app = createApp({ render: () => h(Markdown, { text: '![logo](<KIMI CODE LOGO/Original Logo.png>)', resolveImage: prop }) });
+    app = createApp({ render: () => h(Markdown, { text: '![logo](<DUCK CODE LOGO/Original Logo.png>)', resolveImage: prop }) });
     app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     await vi.waitFor(async () => {
       await nextTick();
-      expect(prop).toHaveBeenCalledWith('KIMI CODE LOGO/Original Logo.png');
+      expect(prop).toHaveBeenCalledWith('DUCK CODE LOGO/Original Logo.png');
     });
   });
 });

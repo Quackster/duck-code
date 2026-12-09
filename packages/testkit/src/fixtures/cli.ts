@@ -47,13 +47,13 @@ export function kimiCliCommand(build?: KimiCliBuild): NodeCommand {
     if (installed !== undefined) return { entry: installed, env: { NODE_PATH: '' } };
     return kimiCliCommand(kimiCliBuild());
   }
-  if (build === 'dist') return { entry: repoPath('apps', 'kimi-code', 'dist', 'main.mjs') };
+  if (build === 'dist') return { entry: repoPath('apps', 'duck-code', 'dist', 'main.mjs') };
   return {
-    entry: repoPath('apps', 'kimi-code', 'src', 'main.ts'),
+    entry: repoPath('apps', 'duck-code', 'src', 'main.ts'),
     imports: [import.meta.resolve('tsx'), pathToFileURL(repoPath('build', 'register-raw-text-loader.mjs')).href],
     env: {
-      TSX_TSCONFIG_PATH: repoPath('apps', 'kimi-code', 'tsconfig.dev.json'),
-      KIMI_CODE_DEV_SERVER: '1',
+      TSX_TSCONFIG_PATH: repoPath('apps', 'duck-code', 'tsconfig.dev.json'),
+      DUCK_CODE_DEV_SERVER: '1',
     },
   };
 }
@@ -62,10 +62,10 @@ export function kimiCliEnv(home: TestHome, set: Readonly<Record<string, string |
   return testEnv({
     set: {
       ...osHomeEnv(home.home),
-      KIMI_CODE_HOME: home.dataDir,
-      KIMI_CODE_BASE_URL: KIMI_SERVICE_URL,
-      KIMI_CODE_NO_AUTO_UPDATE: '1',
-      KIMI_CODE_TRUST_WORKSPACE: '1',
+      DUCK_CODE_HOME: home.dataDir,
+      DUCK_CODE_BASE_URL: KIMI_SERVICE_URL,
+      DUCK_CODE_NO_AUTO_UPDATE: '1',
+      DUCK_CODE_TRUST_WORKSPACE: '1',
       ...set,
     },
   });

@@ -28,7 +28,7 @@ const running: ToolCall = {
 };
 
 function rawFold(): HTMLButtonElement {
-  const fold = [...host.querySelectorAll<HTMLButtonElement>('button.bfold-head')].find((item) => item.textContent?.includes('原始数据'));
+  const fold = [...host.querySelectorAll<HTMLButtonElement>('button.bfold-head')].find((item) => item.textContent?.includes('Raw data'));
   if (fold === undefined) throw new Error('missing raw data fold');
   return fold;
 }
@@ -38,7 +38,7 @@ it('opens the raw data when a result that arrives while the details are open can
   app = createApp({
     render: () => h(BrowserToolDetails, { tool: tool.value, view: browserToolView(tool.value, {}), running: tool.value.status === 'running' }),
   });
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   app.mount(host);
   expect(rawFold().getAttribute('aria-expanded')).toBe('false');
 

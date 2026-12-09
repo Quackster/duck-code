@@ -8,7 +8,7 @@ import { computeWorkdirBucket, oldMd5BucketName } from '../src/sessions/workdir-
 
 const FIXTURES = fileURLToPath(new URL('./fixtures', import.meta.url));
 const SOURCE_HOME = join(FIXTURES, 'multi-workdir', '.kimi');
-const MARKER_PATH = join(SOURCE_HOME, '.migrated-to-kimi-code');
+const MARKER_PATH = join(SOURCE_HOME, '.migrated-to-duck-code');
 const FIXTURE_CONFIG = join(SOURCE_HOME, 'config.toml');
 
 let tgt: string;
@@ -76,7 +76,7 @@ describe('runMigration (end-to-end on multi-workdir fixture)', () => {
       });
 
       expect(report.summary.sessions.sessionsFailed).toHaveLength(1);
-      await expect(readFile(join(src, '.migrated-to-kimi-code'), 'utf-8')).rejects.toThrow();
+      await expect(readFile(join(src, '.migrated-to-duck-code'), 'utf-8')).rejects.toThrow();
     } finally {
       await rm(src, { recursive: true, force: true });
     }
@@ -167,7 +167,7 @@ describe('runMigration (end-to-end on multi-workdir fixture)', () => {
       });
 
       expect(report.summary.config.sourceUnreadable).toBe(true);
-      await expect(readFile(join(src, '.migrated-to-kimi-code'), 'utf-8')).rejects.toThrow();
+      await expect(readFile(join(src, '.migrated-to-duck-code'), 'utf-8')).rejects.toThrow();
     } finally {
       await rm(src, { recursive: true, force: true });
     }
@@ -187,7 +187,7 @@ describe('runMigration (end-to-end on multi-workdir fixture)', () => {
       });
 
       expect(report.summary.mcp.sourceUnreadable).toBe(true);
-      await expect(readFile(join(src, '.migrated-to-kimi-code'), 'utf-8')).rejects.toThrow();
+      await expect(readFile(join(src, '.migrated-to-duck-code'), 'utf-8')).rejects.toThrow();
     } finally {
       await rm(src, { recursive: true, force: true });
     }
@@ -221,7 +221,7 @@ describe('runMigration (end-to-end on multi-workdir fixture)', () => {
       });
 
       expect(report.summary.sessions.sessionsConflicts).toHaveLength(1);
-      await expect(readFile(join(src, '.migrated-to-kimi-code'), 'utf-8')).rejects.toThrow();
+      await expect(readFile(join(src, '.migrated-to-duck-code'), 'utf-8')).rejects.toThrow();
     } finally {
       await rm(src, { recursive: true, force: true });
     }
@@ -232,7 +232,7 @@ describe('runMigration (end-to-end on multi-workdir fixture)', () => {
     try {
       await mkdir(join(src, 'credentials'), { recursive: true });
       await writeFile(
-        join(src, 'credentials', 'kimi-code.json'),
+        join(src, 'credentials', 'duck-code.json'),
         JSON.stringify({
           access_token: 'a',
           refresh_token: 'r',
@@ -249,9 +249,9 @@ describe('runMigration (end-to-end on multi-workdir fixture)', () => {
         target: tgt,
       });
       await expect(
-        readFile(join(tgt, 'credentials', 'kimi-code.json'), 'utf-8'),
+        readFile(join(tgt, 'credentials', 'duck-code.json'), 'utf-8'),
       ).rejects.toThrow();
-      expect(report.notices.oauthLoginsRequiringRelogin).toContain('kimi-code');
+      expect(report.notices.oauthLoginsRequiringRelogin).toContain('duck-code');
     } finally {
       await rm(src, { recursive: true, force: true });
     }

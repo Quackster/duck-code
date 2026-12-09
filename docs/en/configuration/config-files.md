@@ -1,16 +1,16 @@
 # Configuration files
 
-Kimi Code CLI writes all long-term preferences into TOML (plain-text configuration) files under `~/.kimi-code/`: runtime settings live in `config.toml`, and terminal-UI preferences live in a companion `tui.toml`.
+Duck Code CLI writes all long-term preferences into TOML (plain-text configuration) files under `~/.duck-code/`: runtime settings live in `config.toml`, and terminal-UI preferences live in a companion `tui.toml`.
 
 ## Config file location
 
-The CLI reads configuration from `~/.kimi-code/config.toml`, created automatically on first run. To relocate the data directory, override it with the `KIMI_CODE_HOME` environment variable:
+The CLI reads configuration from `~/.duck-code/config.toml`, created automatically on first run. To relocate the data directory, override it with the `DUCK_CODE_HOME` environment variable:
 
 ```sh
-export KIMI_CODE_HOME=/path/to/kimi-home
+export DUCK_CODE_HOME=/path/to/duck-home
 ```
 
-The config file path then becomes `$KIMI_CODE_HOME/config.toml`. Regardless of where the directory lives, the file name is always `config.toml`.
+The config file path then becomes `$DUCK_CODE_HOME/config.toml`. Regardless of where the directory lives, the file name is always `config.toml`.
 
 ::: tip
 TOML field names always use snake_case, for example `default_model` and `max_context_size`. If a key contains `.`, you must quote it (for example `[models."gpt-4.1"]`); otherwise TOML treats `.` as a nested table separator.
@@ -18,26 +18,26 @@ TOML field names always use snake_case, for example `default_model` and `max_con
 
 ### When a section is invalid
 
-If a section fails validation, for example `rules` under `[permission]` is a string instead of a list of rules, Kimi Code ignores what that whole section now says and keeps running. Which values apply depends on when the section broke: if it was already invalid at startup, the section uses its defaults; if you break a section that was valid while Kimi Code is running, it keeps using the last valid version of that section until you fix the file. After a restart, a section that is still invalid uses its defaults. A warning names the section and the key at fault, such as `Ignored invalid config section [permission]: rules[0]: Invalid input: expected object, received string`. The terminal UI prints it in the conversation at startup and when you break the file while it is running; the desktop app and the web UI show it as a notice that stays until you close it.
+If a section fails validation, for example `rules` under `[permission]` is a string instead of a list of rules, Duck Code ignores what that whole section now says and keeps running. Which values apply depends on when the section broke: if it was already invalid at startup, the section uses its defaults; if you break a section that was valid while Duck Code is running, it keeps using the last valid version of that section until you fix the file. After a restart, a section that is still invalid uses its defaults. A warning names the section and the key at fault, such as `Ignored invalid config section [permission]: rules[0]: Invalid input: expected object, received string`. The terminal UI prints it in the conversation at startup and when you break the file while it is running; the desktop app and the web UI show it as a notice that stays until you close it.
 
 ## Complete example
 
 The following example covers the most commonly used configuration fields. You can copy it and adjust as needed:
 
 ```toml
-default_model = "kimi-code/k3"
+default_model = "duck-code/k3"
 default_permission_mode = "manual"
 default_plan_mode = false
 merge_all_available_skills = true
 telemetry = true
 
-[providers."managed:kimi-code"]
+[providers."managed:duck-code"]
 type = "kimi"
 base_url = "https://api.kimi.com/coding/v1"
 api_key = ""
 
-[models."kimi-code/k3"]
-provider = "managed:kimi-code"
+[models."duck-code/k3"]
+provider = "managed:duck-code"
 model = "k3"
 max_context_size = 1048576
 capabilities = [ "thinking", "always_thinking", "image_in", "video_in", "tool_use" ]
@@ -45,14 +45,14 @@ display_name = "K3"
 support_efforts = [ "low", "high", "max" ]
 default_effort = "max"
 
-[models."kimi-code/kimi-for-coding"]
-provider = "managed:kimi-code"
+[models."duck-code/kimi-for-coding"]
+provider = "managed:duck-code"
 model = "kimi-for-coding"
 max_context_size = 262144
 capabilities = [ "thinking", "always_thinking", "image_in", "video_in", "tool_use" ]
 
-[models."kimi-code/kimi-for-coding-highspeed"]
-provider = "managed:kimi-code"
+[models."duck-code/kimi-for-coding-highspeed"]
+provider = "managed:duck-code"
 model = "kimi-for-coding-highspeed"
 max_context_size = 262144
 capabilities = [ "thinking", "always_thinking", "image_in", "video_in", "tool_use" ]
@@ -88,7 +88,7 @@ pattern = "Bash(rm -rf*)"
 [[hooks]]
 event = "PreToolUse"
 matcher = "Bash"
-command = "node ~/.kimi-code/hooks/check-bash.mjs"
+command = "node ~/.duck-code/hooks/check-bash.mjs"
 timeout = 5
 ```
 
@@ -100,11 +100,11 @@ Fields in the config file fall into two categories: **top-level scalars** that d
 | --- | --- | --- | --- |
 | `default_model` | `string` | — | Default model alias; must be defined in `models` |
 | `default_permission_mode` | `string` | `manual` | Default permission mode for new sessions: `manual`, `yolo`, or `auto`. See [the three permission modes](../guides/interaction.md#the-three-permission-modes) |
-| `default_plan_mode` | `boolean` | `false` | Whether new sessions start in [Plan mode](../guides/interaction.md#plan-mode) by default. Not applied in non-interactive mode (`kimi -p`) |
+| `default_plan_mode` | `boolean` | `false` | Whether new sessions start in [Plan mode](../guides/interaction.md#plan-mode) by default. Not applied in non-interactive mode (`duck -p`) |
 | `merge_all_available_skills` | `boolean` | `true` | Whether to merge Agent Skills from all available directories |
 | `extra_skill_dirs` | `array<string>` | — | Extra skill search directories, layered on top of the default directories |
 | `extra_agent_dirs` | `array<string>` | — | Extra custom agent search directories, layered on top of the default directories |
-| `builtin_product_skills` | `boolean` | `true` | Whether the built-in skills that document Kimi Code itself are offered to the model |
+| `builtin_product_skills` | `boolean` | `true` | Whether the built-in skills that document Duck Code itself are offered to the model |
 | `telemetry` | `boolean` | `true` | Whether anonymous telemetry is enabled; disabled only when explicitly set to `false` |
 | `auto_session_title` | `boolean` | `true` | Whether clients may automatically generate session titles; disabled only when explicitly set to `false` |
 | `disable_feedback_survey` | `boolean` | `false` | Turn off the occasional session rating prompt in the CLI and the desktop app |
@@ -185,12 +185,12 @@ max_context_size = 1047576
 Use `[models."<alias>".overrides]` for user overrides that must survive provider-model refreshes. Environment consumers read the effective value: the override when present, otherwise the top-level field.
 
 ```toml
-[models."kimi-code/kimi-for-coding"]
-provider = "managed:kimi-code"
+[models."duck-code/kimi-for-coding"]
+provider = "managed:duck-code"
 model = "kimi-for-coding"
 max_context_size = 262144
 
-[models."kimi-code/kimi-for-coding".overrides]
+[models."duck-code/kimi-for-coding".overrides]
 max_context_size = 131072
 display_name = "Kimi for Coding (custom)"
 ```
@@ -211,7 +211,7 @@ The minimal configuration is one line. A lone `default_model` is a pool with a s
 
 ```toml
 [secondary_model]
-default_model = "kimi-code/kimi-for-coding-highspeed"
+default_model = "duck-code/kimi-for-coding-highspeed"
 ```
 
 | Field | Type | Default | Description |
@@ -230,15 +230,15 @@ Pool aliases reference the current `[models]` table: if a provider is later dele
 
 In the interactive TUI, the [`/secondary-model`](../reference/slash-commands.md) command (alias `/subagent-model`) opens a model selector: the choice is written to `default_model` (when a models table exists and the picked alias is not in it, an entry with an empty description is added), and newly spawned subagents pick up the new default immediately, no session restart needed.
 
-When `[secondary_model]` is configured, subagents only run on models listed in the pool. A lone `default_model` or a `models` table with a single entry pins every subagent to that model. Tower reviewers instead inherit Tower's current model by default; passing the pool alias explicitly keeps the pool model. A pool with two or more entries lets the main agent choose per spawn via the `model` parameter on `Agent`, `AgentSwarm`, and Tower's `tower.spawn` (inside `TowerExec`). The available models, with the default marked `[default]`, are injected into context via a system reminder, keeping tool definitions static when `[secondary_model]` changes mid-session. Pool keys can only reference configured [`[models]`](#models) entries. The `kimi-code/*` aliases below are provisioned by `/login`:
+When `[secondary_model]` is configured, subagents only run on models listed in the pool. A lone `default_model` or a `models` table with a single entry pins every subagent to that model. Tower reviewers instead inherit Tower's current model by default; passing the pool alias explicitly keeps the pool model. A pool with two or more entries lets the main agent choose per spawn via the `model` parameter on `Agent`, `AgentSwarm`, and Tower's `tower.spawn` (inside `TowerExec`). The available models, with the default marked `[default]`, are injected into context via a system reminder, keeping tool definitions static when `[secondary_model]` changes mid-session. Pool keys can only reference configured [`[models]`](#models) entries. The `duck-code/*` aliases below are provisioned by `/login`:
 
 ```toml
 [secondary_model]
-default_model = "kimi-code/kimi-for-coding-highspeed"
+default_model = "duck-code/kimi-for-coding-highspeed"
 [secondary_model.models]
-"kimi-code/k3" = "Pick this for hard problems. Strong at complex reasoning, algorithm design, deep debugging, math, and systematic challenges."
-"kimi-code/kimi-for-coding-highspeed" = "Fast but priced higher. Good for latency-sensitive tasks: daily refactoring, code explanation, small edits, and summaries."
-"kimi-code/kimi-for-coding" = "A balanced coding workhorse. Good for most feature development and code-change tasks."
+"duck-code/k3" = "Pick this for hard problems. Strong at complex reasoning, algorithm design, deep debugging, math, and systematic challenges."
+"duck-code/kimi-for-coding-highspeed" = "Fast but priced higher. Good for latency-sensitive tasks: daily refactoring, code explanation, small edits, and summaries."
+"duck-code/kimi-for-coding" = "A balanced coding workhorse. Good for most feature development and code-change tasks."
 ```
 
 A spawn resolves the subagent's model in this order:
@@ -263,10 +263,10 @@ Binding a pool alias lands the subagent on the bound model's default effort. You
 2. List both the original alias and the variant alias in the pool.
 
 ```toml
-# "kimi-code/k3" is provisioned by /login (default: high); this registers
+# "duck-code/k3" is provisioned by /login (default: high); this registers
 # a max-effort variant of the same model
 [models.k3-max]
-provider = "managed:kimi-code"
+provider = "managed:duck-code"
 model = "k3"
 max_context_size = 1048576
 capabilities = [ "thinking", "always_thinking", "image_in", "video_in", "tool_use" ]
@@ -276,15 +276,15 @@ support_efforts = [ "low", "high", "max" ]
 default_effort = "max"
 
 [secondary_model]
-default_model = "kimi-code/k3"
+default_model = "duck-code/k3"
 [secondary_model.models]
-"kimi-code/k3" = "Default high effort. Good for most implementation, analysis, and multi-turn interaction tasks."
+"duck-code/k3" = "Default high effort. Good for most implementation, analysis, and multi-turn interaction tasks."
 k3-max = "The same model at max thinking effort. Good for the hardest subtasks."
 ```
 
 Two prerequisites:
 
-- The underlying model must declare `support_efforts` (under `managed:kimi-code` only the k3 family currently declares effort levels).
+- The underlying model must declare `support_efforts` (under `managed:duck-code` only the k3 family currently declares effort levels).
 - The variant is a standalone entry and does not inherit fields from the entry it points at: copy `capabilities`, `support_efforts`, and the other metadata over in full, otherwise `default_effort` has no effect (it must be a member of `support_efforts`).
 
 Note the asymmetry between the main agent and pool-bound subagents: for the main agent, a configured global `[thinking].effort` overrides the variant's `default_effort`; for subagents the variant's `default_effort` wins over the global value, and only `[secondary_model].default_effort` outranks it. Value and fallback rules follow the [`[models]` entry's `default_effort`](#models).
@@ -357,9 +357,9 @@ Retries only apply to transient failures: connection errors, timeouts, HTTP 429 
 | `print_wait_ceiling_s` | `integer` | `2147483` | Wall-clock ceiling (seconds) for the print-mode wait/steer loop; no effect outside print mode or with `"exit"` |
 | `print_max_turns` | `integer` | `100000` | Maximum number of new turns triggered by background-task completions in `"steer"` mode; keeps the steering loop bounded |
 
-`keep_alive_on_exit` can be overridden by the `KIMI_CODE_BACKGROUND_KEEP_ALIVE_ON_EXIT` environment variable, `bash_task_timeout_s` by `KIMI_CODE_BACKGROUND_BASH_TASK_TIMEOUT_S`, and `print_background_mode`, `print_wait_ceiling_s`, and `print_max_turns` by `KIMI_CODE_BACKGROUND_PRINT_BACKGROUND_MODE`, `KIMI_CODE_BACKGROUND_PRINT_WAIT_CEILING_S`, and `KIMI_CODE_BACKGROUND_PRINT_MAX_TURNS`; all take higher priority than either configuration section.
+`keep_alive_on_exit` can be overridden by the `DUCK_CODE_BACKGROUND_KEEP_ALIVE_ON_EXIT` environment variable, `bash_task_timeout_s` by `DUCK_CODE_BACKGROUND_BASH_TASK_TIMEOUT_S`, and `print_background_mode`, `print_wait_ceiling_s`, and `print_max_turns` by `DUCK_CODE_BACKGROUND_PRINT_BACKGROUND_MODE`, `DUCK_CODE_BACKGROUND_PRINT_WAIT_CEILING_S`, and `DUCK_CODE_BACKGROUND_PRINT_MAX_TURNS`; all take higher priority than either configuration section.
 
-In print mode (`kimi -p "<prompt>"`), Kimi Code stays alive after the main agent's turn as long as background tasks are still pending: each completion is fed back to the main agent as a synthetic user message, steering it into a new turn (`print_background_mode = "steer"` by default), and the run exits once a turn ends with nothing pending. The loop is bounded by `print_wait_ceiling_s` and `print_max_turns`, both effectively unbounded by default. Background work is never killed by a wall-clock cap in print mode either: background `Bash` tasks default to no timeout (`bash_task_timeout_s = 0`), and subagents run without a timeout (`[subagent] timeout_ms` and `[swarm] timeout_ms` both default to `0` unless explicitly set), so only the model itself stops a task. Set `print_background_mode` to `"drain"` to wait for tasks without feeding results back, or `"exit"` to end the run as soon as the main agent finishes.
+In print mode (`duck -p "<prompt>"`), Duck Code stays alive after the main agent's turn as long as background tasks are still pending: each completion is fed back to the main agent as a synthetic user message, steering it into a new turn (`print_background_mode = "steer"` by default), and the run exits once a turn ends with nothing pending. The loop is bounded by `print_wait_ceiling_s` and `print_max_turns`, both effectively unbounded by default. Background work is never killed by a wall-clock cap in print mode either: background `Bash` tasks default to no timeout (`bash_task_timeout_s = 0`), and subagents run without a timeout (`[subagent] timeout_ms` and `[swarm] timeout_ms` both default to `0` unless explicitly set), so only the model itself stops a task. Set `print_background_mode` to `"drain"` to wait for tasks without feeding results back, or `"exit"` to end the run as soon as the main agent finishes.
 
 ## `subagent`
 
@@ -379,7 +379,7 @@ In print mode (`kimi -p "<prompt>"`), Kimi Code stays alive after the main agent
 | --- | --- | --- | --- |
 | `timeout_ms` | `integer` | `7200000` (2 hours) | Maximum wall-clock time (milliseconds) a single `AgentSwarm` subagent may run; on timeout it is aborted and the aggregated report marks `Subagent timed out.`; `0` means no timeout |
 
-`timeout_ms` can be overridden by the `KIMI_CODE_SWARM_TIMEOUT_MS` environment variable, which takes higher priority than `config.toml`.
+`timeout_ms` can be overridden by the `DUCK_CODE_SWARM_TIMEOUT_MS` environment variable, which takes higher priority than `config.toml`.
 
 ## `mcp`
 
@@ -411,13 +411,13 @@ name = "Acme Dev Agent"
 slug = "acme-dev"        # optional
 ```
 
-Both fields can be set through the `KIMI_CODE_IDENTITY_NAME` and `KIMI_CODE_IDENTITY_SLUG` environment variables, which take higher priority than `config.toml` and are never written back to it, making them convenient for containers and CI, where writing a config file is awkward.
+Both fields can be set through the `DUCK_CODE_IDENTITY_NAME` and `DUCK_CODE_IDENTITY_SLUG` environment variables, which take higher priority than `config.toml` and are never written back to it, making them convenient for containers and CI, where writing a config file is awkward.
 
 A name that contains no ASCII letters or digits (for example a purely Chinese name) leaves nothing to derive a slug from and falls back to `agent`; write `slug` explicitly if you need a specific protocol token.
 
 The identity is resolved once at startup and holds for the life of the process: it is announced to MCP servers and providers when connections are made, so it cannot change midway. Edits to this section take effect on the next start, for new sessions: a resumed session keeps the system prompt it was recorded with, since its past turns already speak under that identity. Likewise, an MCP OAuth authorization keeps the client registration it was granted under; reset that server's authentication to register under the new identity.
 
-This section is read by the `agent-core-v2` engine, which powers every Kimi Code surface.
+This section is read by the `agent-core-v2` engine, which powers every Duck Code surface.
 
 ## `tools`
 
@@ -469,15 +469,15 @@ Both values must be positive integers. A call's `max_chars` overrides the defaul
 
 ## `database`
 
-`database` controls the embedded storage engine behind session indexing. Session indexing uses a single SQLite backend built on Node.js `node:sqlite` (stored at `database/session-index-v4.sqlite`) and is on by default. If the index is unavailable, Kimi Code automatically falls back to reading session files directly.
+`database` controls the embedded storage engine behind session indexing. Session indexing uses a single SQLite backend built on Node.js `node:sqlite` (stored at `database/session-index-v4.sqlite`) and is on by default. If the index is unavailable, Duck Code automatically falls back to reading session files directly.
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `base` | `boolean` | `true` | Use the built-in `node:sqlite` derived read model for session indexing; `false` reads session metadata files directly |
 
-`base` can be overridden by the `KIMI_CODE_PERSISTENCE_MINIDB_READMODEL` environment variable, which takes higher priority than `config.toml`. Set `KIMI_CODE_SESSION_INDEX_WAL=0` to disable SQLite WAL mode (for example on network filesystems) and use rollback-journal mode with full synchronization instead.
+`base` can be overridden by the `DUCK_CODE_PERSISTENCE_MINIDB_READMODEL` environment variable, which takes higher priority than `config.toml`. Set `DUCK_CODE_SESSION_INDEX_WAL=0` to disable SQLite WAL mode (for example on network filesystems) and use rollback-journal mode with full synchronization instead.
 
-The removed global-search keys `global_search`, `search`, `search_sync_session_cap`, and `search_sync_debounce_ms` are ignored with a warning. The same applies to `KIMI_CODE_GLOBAL_SEARCH`, `KIMI_CODE_SEARCH_WORKER`, `KIMI_CODE_SEARCH_SYNC_SESSION_CAP`, and `KIMI_CODE_SEARCH_SYNC_DEBOUNCE_MS` in the environment.
+The removed global-search keys `global_search`, `search`, `search_sync_session_cap`, and `search_sync_debounce_ms` are ignored with a warning. The same applies to `DUCK_CODE_GLOBAL_SEARCH`, `DUCK_CODE_SEARCH_WORKER`, `DUCK_CODE_SEARCH_SYNC_SESSION_CAP`, and `DUCK_CODE_SEARCH_SYNC_DEBOUNCE_MS` in the environment.
 
 ## `watch`
 
@@ -487,11 +487,11 @@ The removed global-search keys `global_search`, `search`, `search_sync_session_c
 | --- | --- | --- | --- |
 | `enabled` | `boolean` | `true` | Attach filesystem watchers; `false` disables every `watch()` for the process |
 
-`enabled` can be overridden by the `KIMI_CODE_WATCH` environment variable, which takes higher priority than `config.toml`.
+`enabled` can be overridden by the `DUCK_CODE_WATCH` environment variable, which takes higher priority than `config.toml`.
 
 ## `workspace trust`
 
-`workspace` groups workspace-related settings in the user-level `config.toml`. Its `require_trust` field controls whether Kimi Code asks for trust confirmation when an untrusted workspace is opened for the first time; confirmation is required by default.
+`workspace` groups workspace-related settings in the user-level `config.toml`. Its `require_trust` field controls whether Duck Code asks for trust confirmation when an untrusted workspace is opened for the first time; confirmation is required by default.
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -503,17 +503,17 @@ require_trust = false
 ```
 
 ::: warning Note
-Disabling the trust requirement loads project-level MCP servers and other trust-gated project configuration without confirmation. Use this setting only when every workspace is already trusted. Permission modes and the `dangerous_command_guard` setting are unchanged, but [project `allow` rules](#permission) loaded from `.kimi-code/local.toml` can suppress tool approval prompts, including sensitive-file and git-control-path guards.
+Disabling the trust requirement loads project-level MCP servers and other trust-gated project configuration without confirmation. Use this setting only when every workspace is already trusted. Permission modes and the `dangerous_command_guard` setting are unchanged, but [project `allow` rules](#permission) loaded from `.duck-code/local.toml` can suppress tool approval prompts, including sensitive-file and git-control-path guards.
 :::
 
-Changes take effect on `/reload`; a running TUI does not show a startup trust prompt retroactively. `KIMI_CODE_TRUST_WORKSPACE=1` remains an independent per-process trust override, and a falsy value does not restore the first-open requirement when `require_trust` is `false`. Existing trust records are preserved and used again if the requirement is re-enabled.
+Changes take effect on `/reload`; a running TUI does not show a startup trust prompt retroactively. `DUCK_CODE_TRUST_WORKSPACE=1` remains an independent per-process trust override, and a falsy value does not restore the first-open requirement when `require_trust` is `false`. Existing trust records are preserved and used again if the requirement is re-enabled.
 
 ## `experimental`
 
 `experimental` stores persistent overrides for Beta and Experimental features, isolated by host profile so CLI and Desktop toggles do not overwrite each other:
 
-- `[experimental.cli]` — shared by the CLI TUI (`kimi`), `kimi web`, and `kimi rc`.
-- `[experimental.desktop]` — shared by the Kimi Code desktop app and its Remote Control web session.
+- `[experimental.cli]` — shared by the CLI TUI (`duck`), `duck web`, and `duck rc`.
+- `[experimental.desktop]` — shared by the Duck Code desktop app and its Remote Control web session.
 
 Within either sub-table, `beta = true` enables all `Beta`-stage features for that profile without overwriting individual boolean entries; `Experimental`-stage features must be enabled individually.
 
@@ -562,9 +562,9 @@ User rules are loaded from the user `config.toml` at session startup. For compat
 
 If the user `config.toml` cannot be read, parsed, or validated, sessions continue with default or last-known-good validated values, and error or warning diagnostics remain visible in config diagnostics and non-interactive outputs. Config writes remain blocked while the file cannot be read or parsed.
 
-Project rules are read from `.kimi-code/local.toml` only in the local environment when the workspace is trusted, with an omitted `scope` defaulting to `project`. Remote project rules are not supported. Project rule changes take effect in a new session and are not hot-reloaded.
+Project rules are read from `.duck-code/local.toml` only in the local environment when the workspace is trusted, with an omitted `scope` defaulting to `project`. Remote project rules are not supported. Project rule changes take effect in a new session and are not hot-reloaded.
 
-You can also set `dangerous_command_guard = false` under `[permission]` to turn off every built-in guard confirmation policy entirely: dangerous commands, access to sensitive files such as `.env` or `id_rsa`, and access to git control paths no longer ask for confirmation in Always Ask and Ask When Needed mode (these policies are never active in Never Ask mode); the default is `true`. An environment variable `KIMI_CODE_DANGEROUS_COMMAND_GUARD=false` overrides the file setting. With all built-in guards off, only `ask` rules you configured yourself can still prompt in Ask When Needed mode; in Always Ask mode, tools that are not auto-approved continue to prompt as before. The hard block that stops `Read`/`Write`/`Edit` from touching secret files stays in effect. Use this switch only for environments that already gate commands outside the agent.
+You can also set `dangerous_command_guard = false` under `[permission]` to turn off every built-in guard confirmation policy entirely: dangerous commands, access to sensitive files such as `.env` or `id_rsa`, and access to git control paths no longer ask for confirmation in Always Ask and Ask When Needed mode (these policies are never active in Never Ask mode); the default is `true`. An environment variable `DUCK_CODE_DANGEROUS_COMMAND_GUARD=false` overrides the file setting. With all built-in guards off, only `ask` rules you configured yourself can still prompt in Ask When Needed mode; in Always Ask mode, tools that are not auto-approved continue to prompt as before. The hard block that stops `Read`/`Write`/`Edit` from touching secret files stays in effect. Use this switch only for environments that already gate commands outside the agent.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -594,7 +594,7 @@ pattern = "Bash"
 ```
 
 ::: tip
-MCP server declarations are configured in `~/.kimi-code/mcp.json` or the project-local `.kimi-code/mcp.json`, not in `config.toml`. The interactive configuration entry point is `/mcp-config`; see [Model Context Protocol](../customization/mcp.md).
+MCP server declarations are configured in `~/.duck-code/mcp.json` or the project-local `.duck-code/mcp.json`, not in `config.toml`. The interactive configuration entry point is `/mcp-config`; see [Model Context Protocol](../customization/mcp.md).
 :::
 
 ## `environments`
@@ -615,7 +615,7 @@ If the environment section is invalid, implicit session creation uses the last v
 | --- | --- | --- | --- |
 | `type` | `string` | Yes | `"ssh"` |
 | `host` | `string` | Yes | SSH host; spawned through the system `ssh`, so `~/.ssh/config` (user, port, key, `ProxyJump`, `ControlMaster`) applies |
-| `remoteBin` | `string` | No | Path to `kimi` on the target; defaults to `~/.kimi-code/bin/kimi` on POSIX and `~/.kimi-code/bin/kimi.exe` on Windows. Supports absolute paths with spaces, `~/` paths under the target account's home, or bare names on the target's `PATH`, such as `kimi` |
+| `remoteBin` | `string` | No | Path to `duck` on the target; defaults to `~/.duck-code/bin/duck` on POSIX and `~/.duck-code/bin/duck.exe` on Windows. Supports absolute paths with spaces, `~/` paths under the target account's home, or bare names on the target's `PATH`, such as `duck` |
 | `defaultCwd` | `string` | No | Working-directory prefill when binding a session; not validated locally |
 
 ### Docker entries
@@ -625,19 +625,19 @@ If the environment section is invalid, implicit session creation uses the last v
 | `type` | `string` | Yes | `"docker"` |
 | `container` | `string` | Yes | Running container name or id; attached with `docker exec` |
 | `context` | `string` | No | Docker context (for example `orbstack`) |
-| `remoteBin` | `string` | No | Path to `kimi` inside the container; defaults to `~/.kimi-code/bin/kimi` under the container user's home. The launcher runs through `docker exec … sh -c`, so a leading `~` is expanded by the container's shell |
+| `remoteBin` | `string` | No | Path to `duck` inside the container; defaults to `~/.duck-code/bin/duck` under the container user's home. The launcher runs through `docker exec … sh -c`, so a leading `~` is expanded by the container's shell |
 | `defaultCwd` | `string` | No | Working-directory prefill when binding a session |
 
 ### Command entries
 
-The generic launcher form, for any environment the built-in launchers do not cover (OrbStack machines, `kubectl exec`, Apple Container, managed sandboxes). The command and `args` describe how to reach the target: the launcher must run the arguments that follow it on the target, as `ssh host`, `kubectl exec -i pod --` and `docker exec -i container` do. Kimi Code appends `<remoteBin> exec-server` to `args`, unless `args` already invokes `exec-server`.
+The generic launcher form, for any environment the built-in launchers do not cover (OrbStack machines, `kubectl exec`, Apple Container, managed sandboxes). The command and `args` describe how to reach the target: the launcher must run the arguments that follow it on the target, as `ssh host`, `kubectl exec -i pod --` and `docker exec -i container` do. Duck Code appends `<remoteBin> exec-server` to `args`, unless `args` already invokes `exec-server`.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `command` | `string` | Yes | Launcher executable: a name resolved against `PATH`, or an absolute path. A resolution landing inside the working directory is refused, so a project cannot shadow the launcher with a same-named binary |
-| `args` | `array<string>` | No | Launcher arguments that reach the target. When an argument already invokes `exec-server` (for example `--command "~/.kimi-code/bin/kimi exec-server"`), nothing is appended and the arguments run as written |
+| `args` | `array<string>` | No | Launcher arguments that reach the target. When an argument already invokes `exec-server` (for example `--command "~/.duck-code/bin/duck exec-server"`), nothing is appended and the arguments run as written |
 | `env` | `table<string, string>` | No | Environment for the launcher process on your machine; never propagated into commands running on the target |
-| `remoteBin` | `string` | No | Path to `kimi` on the target, appended after `args`; defaults to `~/.kimi-code/bin/kimi`. Use a plain path without spaces or shell metacharacters. `~` only expands when the launcher runs the arguments through a shell on the target, as ssh does; launchers that pass arguments straight through, such as `kubectl exec` and `docker exec`, need an absolute path |
+| `remoteBin` | `string` | No | Path to `duck` on the target, appended after `args`; defaults to `~/.duck-code/bin/duck`. Use a plain path without spaces or shell metacharacters. `~` only expands when the launcher runs the arguments through a shell on the target, as ssh does; launchers that pass arguments straight through, such as `kubectl exec` and `docker exec`, need an absolute path |
 | `defaultCwd` | `string` | No | Working-directory prefill when binding a session |
 
 ```toml
@@ -657,18 +657,18 @@ container = "myapp-dev"
 command = "sandbox"
 args = ["ssh", "i-1234567890", "--"]
 env = { SANDBOX_TOKEN = "..." }
-defaultCwd = "/home/me/kimi-code"
+defaultCwd = "/home/me/duck-code"
 
 [environments.k8s]
 command = "kubectl"
 args = ["exec", "-i", "dev-pod", "--"]
-remoteBin = "/root/.kimi-code/bin/kimi"
+remoteBin = "/root/.duck-code/bin/duck"
 defaultCwd = "/workspace"
 ```
 
 ## `tui.toml`
 
-Alongside `config.toml`, the CLI keeps terminal-UI and client preferences in a companion `tui.toml` in the same directory (`~/.kimi-code/tui.toml`, or `$KIMI_CODE_HOME/tui.toml` when overridden). It is created with defaults on first run, and the interactive commands `/config`, `/theme`, and `/editor` write to it for you, so you rarely need to edit it by hand. If the file is malformed, the CLI falls back to defaults and shows a notice instead of failing to start.
+Alongside `config.toml`, the CLI keeps terminal-UI and client preferences in a companion `tui.toml` in the same directory (`~/.duck-code/tui.toml`, or `$DUCK_CODE_HOME/tui.toml` when overridden). It is created with defaults on first run, and the interactive commands `/config`, `/theme`, and `/editor` write to it for you, so you rarely need to edit it by hand. If the file is malformed, the CLI falls back to defaults and shows a notice instead of failing to start.
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -698,7 +698,7 @@ Model, cwd, git branch, permission mode, plan mode, context usage, session id, v
 </details>
 
 ```toml
-# ~/.kimi-code/tui.toml
+# ~/.duck-code/tui.toml
 theme = "auto" # "auto" | "dark" | "light" | custom theme name
 # tui_mode = "fullscreen" # "fullscreen" | "regular"
 copy_on_select = true # fullscreen only: false copies only when you press Ctrl-C
@@ -725,16 +725,16 @@ thinking = "grouped" # "grouped" | "ungrouped"
 
 # [status_line]
 # items = ["mode", "goal", "model", "tasks", "cwd", "git", "tips"]
-# command = "~/.kimi-code/statusline.sh"
+# command = "~/.duck-code/statusline.sh"
 ```
 
 Changes apply on the next start, or immediately with `/reload-tui` (which reloads only `tui.toml`); `/reload` reloads both `config.toml` and `tui.toml`.
 
 ## Project-local configuration
 
-In addition to the user-level files under `~/.kimi-code`, Kimi Code reads a project-local configuration file at `<project-root>/.kimi-code/local.toml`. It holds settings that are specific to one project checkout and typically should not be shared with teammates.
+In addition to the user-level files under `~/.duck-code`, Duck Code reads a project-local configuration file at `<project-root>/.duck-code/local.toml`. It holds settings that are specific to one project checkout and typically should not be shared with teammates.
 
-Earlier versions of [`/add-dir`](../reference/slash-commands.md) wrote remembered directories to this file; current versions write them to the workspace registry in `~/.kimi-code/projects.json` instead, and `local.toml` is now a read-only legacy field that nothing writes to. Implicit workspaces are entered by directory in the terminal, and their sessions still merge `additional_dir` into the additional directories. Explicitly created managed workspaces no longer read it. To move legacy entries into the registry, use the import action in the client's create/edit workspace dialog. This action is backed by the local server's `GET /api/v1/workspaces/project-config-dirs`; imported entries are registry-managed and removals take effect immediately.
+Earlier versions of [`/add-dir`](../reference/slash-commands.md) wrote remembered directories to this file; current versions write them to the workspace registry in `~/.duck-code/projects.json` instead, and `local.toml` is now a read-only legacy field that nothing writes to. Implicit workspaces are entered by directory in the terminal, and their sessions still merge `additional_dir` into the additional directories. Explicitly created managed workspaces no longer read it. To move legacy entries into the registry, use the import action in the client's create/edit workspace dialog. This action is backed by the local server's `GET /api/v1/workspaces/project-config-dirs`; imported entries are registry-managed and removals take effect immediately.
 
 ### `[workspace]`
 
@@ -749,23 +749,23 @@ The `[workspace]` table groups project-level workspace settings:
 additional_dir = ["/absolute/path/to/shared"]
 ```
 
-Because directories are stored as absolute paths, which are specific to your machine, we recommend adding `.kimi-code/local.toml` to your project's `.gitignore` so it is not committed.
+Because directories are stored as absolute paths, which are specific to your machine, we recommend adding `.duck-code/local.toml` to your project's `.gitignore` so it is not committed.
 
-Besides `local.toml`, the project `.kimi-code/` directory can also hold `mcp.json` (project MCP servers), which is gated by workspace trust: it only takes effect after you trust the project in the startup prompt. See [Model Context Protocol](../customization/mcp.md).
+Besides `local.toml`, the project `.duck-code/` directory can also hold `mcp.json` (project MCP servers), which is gated by workspace trust: it only takes effect after you trust the project in the startup prompt. See [Model Context Protocol](../customization/mcp.md).
 
 ## Organization-managed policy
 
-IT administrators can enforce organization-wide configuration, instructions, hooks, MCP servers, managed plugins, and allow/deny constraints from an OS-level administrator directory (for example, deployed through MDM, a device-management tool that pushes files to employee machines). Kimi Code only reads from this directory and never writes to it. See [Organization-managed policy](./managed-policy.md) for the full field and behavior reference.
+IT administrators can enforce organization-wide configuration, instructions, hooks, MCP servers, managed plugins, and allow/deny constraints from an OS-level administrator directory (for example, deployed through MDM, a device-management tool that pushes files to employee machines). Duck Code only reads from this directory and never writes to it. See [Organization-managed policy](./managed-policy.md) for the full field and behavior reference.
 
 The managed root directory depends on the platform:
 
 | Platform | Default directory |
 | --- | --- |
-| macOS | `/Library/Application Support/Kimi/Code/` |
-| Linux | `/etc/kimi/code/` |
-| Windows | `C:\Program Files\Kimi\Code\` |
+| macOS | `/Library/Application Support/Duck/Code/` |
+| Linux | `/etc/duck/code/` |
+| Windows | `C:\Program Files\Duck\Code\` |
 
-This path is fixed per operating system and cannot be changed through environment variables or user configuration, preventing regular users from redirecting lookups to an empty directory to bypass enforcement. When the directory does not exist, Kimi Code behaves exactly as before.
+This path is fixed per operating system and cannot be changed through environment variables or user configuration, preventing regular users from redirecting lookups to an empty directory to bypass enforcement. When the directory does not exist, Duck Code behaves exactly as before.
 
 ### Managed files
 
@@ -792,7 +792,7 @@ Servers in `mcp.json` join session startup as the read-only `managed` source, ev
 ```toml
 [models]
 allowed_providers = ["kimi"]
-allowed_models = ["kimi-code/*"]
+allowed_models = ["duck-code/*"]
 denied_models = ["*/legacy-*"]
 
 [permission]
@@ -841,4 +841,4 @@ When the managed `config.toml` sets `default_model` or `default_permission_mode`
 
 - [Providers and models](./providers.md) — connection examples for each provider type (Kimi, Claude, OpenAI, Gemini)
 - [Config overrides](./overrides.md) — priority rules for CLI options, config file, and environment variables
-- [Environment variables](./env-vars.md) — complete list of runtime variables like `KIMI_CODE_HOME`
+- [Environment variables](./env-vars.md) — complete list of runtime variables like `DUCK_CODE_HOME`

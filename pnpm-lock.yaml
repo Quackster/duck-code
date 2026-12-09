@@ -5,8 +5,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  kimi-code>@tailwindcss/vite: 4.1.18
-  kimi-code>tailwindcss: 4.1.18
+  duck-code>@tailwindcss/vite: 4.1.18
+  duck-code>tailwindcss: 4.1.18
   ssh2@1.17.0>cpu-features: '-'
   ssh2@1.17.0>nan: '-'
   zod: 4.3.6
@@ -180,15 +180,15 @@ importers:
       '@moonshot-ai/app-ui':
         specifier: workspace:*
         version: link:../../packages/app-ui
+      '@moonshot-ai/duck-code-oauth':
+        specifier: workspace:^
+        version: link:../../packages/oauth
+      '@moonshot-ai/duck-code-sdk':
+        specifier: workspace:^
+        version: link:../../packages/node-sdk
       '@moonshot-ai/kap-server':
         specifier: workspace:^
         version: link:../../packages/kap-server
-      '@moonshot-ai/kimi-code-oauth':
-        specifier: workspace:^
-        version: link:../../packages/oauth
-      '@moonshot-ai/kimi-code-sdk':
-        specifier: workspace:^
-        version: link:../../packages/node-sdk
       '@moonshot-ai/testkit':
         specifier: workspace:^
         version: link:../../packages/testkit
@@ -289,7 +289,7 @@ importers:
         specifier: 4.3.6
         version: 4.3.6
 
-  apps/kimi-code:
+  apps/duck-code:
     devDependencies:
       '@moonshot-ai/acp-server':
         specifier: workspace:^
@@ -297,18 +297,18 @@ importers:
       '@moonshot-ai/agent-core-v2':
         specifier: workspace:^
         version: link:../../packages/agent-core-v2
+      '@moonshot-ai/duck-code-oauth':
+        specifier: workspace:^
+        version: link:../../packages/oauth
+      '@moonshot-ai/duck-code-product':
+        specifier: workspace:^
+        version: link:../../packages/product
+      '@moonshot-ai/duck-code-sdk':
+        specifier: workspace:^
+        version: link:../../packages/node-sdk
       '@moonshot-ai/kap-server':
         specifier: workspace:^
         version: link:../../packages/kap-server
-      '@moonshot-ai/kimi-code-oauth':
-        specifier: workspace:^
-        version: link:../../packages/oauth
-      '@moonshot-ai/kimi-code-product':
-        specifier: workspace:^
-        version: link:../../packages/product
-      '@moonshot-ai/kimi-code-sdk':
-        specifier: workspace:^
-        version: link:../../packages/node-sdk
       '@moonshot-ai/kimi-telemetry':
         specifier: workspace:^
         version: link:../../packages/telemetry
@@ -498,10 +498,10 @@ importers:
       '@fontsource-variable/inter':
         specifier: 5.2.8
         version: 5.2.8
-      '@moonshot-ai/kimi-code-oauth':
+      '@moonshot-ai/duck-code-oauth':
         specifier: workspace:^
         version: link:../../packages/oauth
-      '@moonshot-ai/kimi-code-sdk':
+      '@moonshot-ai/duck-code-sdk':
         specifier: workspace:^
         version: link:../../packages/node-sdk
       '@moonshot-ai/kimi-telemetry':
@@ -723,7 +723,7 @@ importers:
       '@moonshot-ai/core':
         specifier: workspace:^
         version: link:../core
-      '@moonshot-ai/kimi-code-oauth':
+      '@moonshot-ai/duck-code-oauth':
         specifier: workspace:^
         version: link:../oauth
       '@moonshot-ai/tree-sitter-bash':
@@ -1042,7 +1042,7 @@ importers:
       '@fontsource-variable/schibsted-grotesk':
         specifier: ^5.3.0
         version: 5.3.0
-      '@moonshot-ai/kimi-code-product':
+      '@moonshot-ai/duck-code-product':
         specifier: workspace:^
         version: link:../product
       '@noble/hashes':
@@ -1248,10 +1248,10 @@ importers:
       '@moonshot-ai/core':
         specifier: workspace:^
         version: link:../core
-      '@moonshot-ai/kimi-code-oauth':
+      '@moonshot-ai/duck-code-oauth':
         specifier: workspace:^
         version: link:../oauth
-      '@moonshot-ai/kimi-code-product':
+      '@moonshot-ai/duck-code-product':
         specifier: workspace:^
         version: link:../product
       '@moonshot-ai/remote-control':
@@ -1378,10 +1378,10 @@ importers:
       '@moonshot-ai/core':
         specifier: workspace:^
         version: link:../core
-      '@moonshot-ai/kimi-code-oauth':
+      '@moonshot-ai/duck-code-oauth':
         specifier: workspace:^
         version: link:../oauth
-      '@moonshot-ai/kimi-code-product':
+      '@moonshot-ai/duck-code-product':
         specifier: workspace:^
         version: link:../product
       '@moonshot-ai/klient':
@@ -1440,7 +1440,7 @@ importers:
       '@moonshot-ai/agent-core-v2':
         specifier: workspace:^
         version: link:../agent-core-v2
-      '@moonshot-ai/kimi-code-oauth':
+      '@moonshot-ai/duck-code-oauth':
         specifier: workspace:^
         version: link:../oauth
       semver:
@@ -1462,7 +1462,7 @@ importers:
       '@moonshot-ai/agent-core-v2':
         specifier: workspace:^
         version: link:../agent-core-v2
-      '@moonshot-ai/kimi-code-oauth':
+      '@moonshot-ai/duck-code-oauth':
         specifier: workspace:^
         version: link:../oauth
       https-proxy-agent:

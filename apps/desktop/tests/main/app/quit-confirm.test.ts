@@ -188,12 +188,9 @@ describe('busySessionsUrl', () => {
 });
 
 describe('quitConfirmStrings', () => {
-  it('provides zh and en copy with cancel and quit buttons', () => {
-    expect(quitConfirmStrings('zh')).toMatchObject({ cancel: '取消', quit: '退出' });
-    expect(quitConfirmStrings('zh').title).toContain('Kimi Code');
+  it('provides English copy with cancel and quit buttons', () => {
     expect(quitConfirmStrings('en')).toMatchObject({ cancel: 'Cancel', quit: 'Quit' });
-    expect(quitConfirmStrings('en').title).toContain('Kimi Code');
-    expect(quitConfirmStrings('zh').detailRemoteControl).not.toContain('重启后需手动开启');
+    expect(quitConfirmStrings('en').title).toContain('Duck Code');
     expect(quitConfirmStrings('en').detailRemoteControl).not.toContain('turn it on again');
   });
 });
@@ -333,15 +330,6 @@ describe('shouldBlockQuit', () => {
     await shouldBlockQuit(null);
     const options = mocks.showMessageBox.mock.calls[0]![0] as { buttons: string[] };
     expect(options.buttons).toEqual(['Cancel', 'Quit']);
-  });
-
-  it('uses the zh copy for a zh system locale by default', async () => {
-    setQuitConfirmLocale(null);
-    stubQuitFetch([{ id: 's1' }]);
-    mocks.showMessageBox.mockResolvedValue({ response: 0 });
-    await shouldBlockQuit(null);
-    const options = mocks.showMessageBox.mock.calls[0]![0] as { buttons: string[] };
-    expect(options.buttons).toEqual(['取消', '退出']);
   });
 
   it('blocks the quit when remote control is on even without busy sessions', async () => {
@@ -659,7 +647,7 @@ describe('confirmUpdateRestart', () => {
 
     const options = mocks.showMessageBox.mock.calls[0]![1] as Record<string, unknown>;
     expect(options).toMatchObject({
-      message: 'Restart and update Kimi Code?',
+      message: 'Restart and update Duck Code?',
       detail: 'These sessions are still in progress and will be interrupted by the restart:\n• Fix login bug\n• Write tests',
       buttons: ['Cancel', 'Restart & Update'],
       checkboxLabel: 'Continue these sessions after restart',
@@ -690,18 +678,18 @@ describe('confirmUpdateRestart', () => {
     expect(detail.split('\n').slice(1)).toEqual(['• Task a', '• Task b', '• Task c', 'and 2 more']);
   });
 
-  it('uses the zh copy for the update prompt', async () => {
-    setQuitConfirmLocale('zh');
-    stubQuitFetch(['a', 'b', 'c', 'd'].map((id) => running(id, `任务 ${id}`)));
+  it('uses the English copy for the update prompt', async () => {
+    setQuitConfirmLocale('en');
+    stubQuitFetch(['a', 'b', 'c', 'd'].map((id) => running(id, `Task ${id}`)));
     mocks.showMessageBox.mockResolvedValue({ response: 0 });
     await confirmUpdateRestart(null);
     const options = mocks.showMessageBox.mock.calls[0]![0] as Record<string, unknown>;
     expect(options).toMatchObject({
-      message: '重启并更新 Kimi Code？',
-      buttons: ['取消', '重启并更新'],
-      checkboxLabel: '重启后继续这些会话',
+      message: 'Restart and update Duck Code?',
+      buttons: ['Cancel', 'Restart & Update'],
+      checkboxLabel: 'Continue these sessions after restart',
     });
-    expect(options['detail']).toContain('以及其他 1 个会话');
+    expect(options['detail']).toContain('and 1 more');
   });
 
   it('offers no checkbox when only background work is running', async () => {

@@ -57,7 +57,7 @@ describe('migrateOneSession (tiny-hello-world fixture)', () => {
     expect(second.outcome).toBe('already-migrated');
   });
 
-  it('reports conflict when an unrelated kimi-code session occupies the dir', async () => {
+  it('reports conflict when an unrelated duck-code session occupies the dir', async () => {
     const first = await migrateOneSession({
       source: { uuid: 'tiny-uuid', sessionDir: join(FIXTURES, 'tiny-hello-world'), contextPath: join(join(FIXTURES, 'tiny-hello-world'), 'context.jsonl') },
       workdirPath: '/Users/me/proj',

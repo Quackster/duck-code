@@ -80,7 +80,7 @@ const DEFAULT_API_PREFIX = '/api/v1';
 const DEFAULT_CONTROL_ACK_TIMEOUT_MS = 5_000;
 
 export const DEFAULT_PROMPT_CONTROLS = {
-  model: 'kimi-code/kimi-for-coding',
+  model: 'duck-code/kimi-for-coding',
   thinking: 'off' as PromptThinking,
   permission_mode: 'manual' as PromptPermissionMode,
   plan_mode: false,

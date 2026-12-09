@@ -54,7 +54,7 @@ function mount(tool: Parameters<typeof ref<ToolCall>>[0]) {
   app = createApp({
     setup: () => () => h(AskUserTool, { tool: current.value }),
   });
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   app.provide(IconResolverKey, name => ({ render: () => h('svg', { 'data-icon': name }) }));
   app.mount(host);
   return current;
@@ -84,9 +84,9 @@ describe('background AskUserQuestion row', () => {
     await nextTick();
 
     expect(host.querySelector('.tool-line')?.classList.contains('open')).toBe(false);
-    expect(host.querySelector('.tl-name')?.textContent).toBe('后台提问');
+    expect(host.querySelector('.tl-name')?.textContent).toBe('Background question');
     expect(host.querySelector('.tl-dim')?.textContent).toBe(QUESTION);
-    expect(host.querySelector('.tl-faint')?.textContent).toBe('等待回答');
+    expect(host.querySelector('.tl-faint')?.textContent).toBe('Waiting for an answer');
     expect(host.textContent).not.toContain('task_id');
     expect(host.textContent).not.toContain('status: running');
     expect(host.textContent).not.toContain('next_step');
@@ -123,7 +123,7 @@ describe('background AskUserQuestion row', () => {
     });
     await nextTick();
     expect(host.querySelector('.tool-line')?.classList.contains('open')).toBe(true);
-    expect(host.querySelector('.tl-name')?.textContent).toBe('用户回答收集');
+    expect(host.querySelector('.tl-name')?.textContent).toBe('Collected your answers');
     expect(host.querySelector('.rc-answer')?.textContent).toBe('当前 worktree');
   });
 });

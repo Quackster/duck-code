@@ -2,7 +2,6 @@ export const MODEL_SWITCH_CONFIRM_CONFIG_NAME = 'model_switch_confirm';
 
 export interface ModelSwitchLocalizedString {
   en?: string;
-  zh?: string;
 }
 
 export type ModelSwitchSessionType = 'old' | 'new' | 'all';
@@ -34,10 +33,8 @@ export function parseModelSwitchLocalizedString(raw: unknown): ModelSwitchLocali
   if (typeof raw !== 'object' || raw === null) return null;
   const record = raw as Record<string, unknown>;
   if (record['en'] !== undefined && typeof record['en'] !== 'string') return null;
-  if (record['zh'] !== undefined && typeof record['zh'] !== 'string') return null;
   return {
     en: typeof record['en'] === 'string' ? record['en'] : undefined,
-    zh: typeof record['zh'] === 'string' ? record['zh'] : undefined,
   };
 }
 
@@ -103,18 +100,10 @@ export function upstreamModelIdFromConfigModels(
   return typeof model === 'string' ? model : undefined;
 }
 
-export function resolveModelSwitchHint(
-  rule: ModelSwitchRule | undefined,
-  locale: 'en' | 'zh',
-): string | undefined {
-  if (rule?.hint === undefined) return undefined;
-  return (locale === 'zh' ? rule.hint.zh : undefined) ?? rule.hint.en;
+export function resolveModelSwitchHint(rule: ModelSwitchRule | undefined): string | undefined {
+  return rule?.hint?.en;
 }
 
-export function resolveModelSwitchWarning(
-  rule: ModelSwitchRule | undefined,
-  locale: 'en' | 'zh',
-): string | undefined {
-  if (rule?.warning === undefined) return undefined;
-  return (locale === 'zh' ? rule.warning.zh : undefined) ?? rule.warning.en;
+export function resolveModelSwitchWarning(rule: ModelSwitchRule | undefined): string | undefined {
+  return rule?.warning?.en;
 }

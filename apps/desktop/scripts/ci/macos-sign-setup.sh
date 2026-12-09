@@ -5,7 +5,7 @@
 #
 #   source apps/desktop/scripts/ci/macos-sign-setup.sh
 #
-# (Translated from the kimi-code repo's .github/actions/macos-keychain-setup
+# (Translated from the duck-code repo's .github/actions/macos-keychain-setup
 # composite action; the GitHub Actions workflow uses the composite actions
 # directly and does not depend on this script.)
 #

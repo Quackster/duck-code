@@ -56,7 +56,7 @@ test('takes a stopped turn as stopped when the one-time fullscreen notice lands 
     '● Watching the logs',
     '  Interrupted by user',
     '',
-    '  Kimi Code now starts in fullscreen by default.',
+    '  Duck Code now starts in fullscreen by default.',
     "  To keep the conversation in your terminal's scrollback, choose Regular in /settings → TUI mode.",
     '',
   ];

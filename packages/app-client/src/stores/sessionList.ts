@@ -1127,7 +1127,7 @@ export const useSessionListStore = defineStore('kimi.sessionList', () => {
   async function loadAllSessions(): Promise<void> {
     if (sessionsFullyLoaded.value) return;
     const result = await listAllSessionsGlobal().catch((err) => {
-      logWarn('[kimi-code] loadAllSessions failed; search covers only loaded sessions', err);
+      logWarn('[duck-code] loadAllSessions failed; search covers only loaded sessions', err);
       return null;
     });
     if (result === null) return;

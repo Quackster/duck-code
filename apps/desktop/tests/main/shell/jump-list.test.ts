@@ -20,7 +20,7 @@ import {
 
 describe('parseLaunchArgs', () => {
   it('returns no action for a plain launch', () => {
-    expect(parseLaunchArgs(['C:\\Apps\\Kimi Code\\Kimi Code.exe'])).toEqual({ newChat: false });
+    expect(parseLaunchArgs(['C:\\Apps\\Duck Code\\Duck Code.exe'])).toEqual({ newChat: false });
     expect(parseLaunchArgs(['electron', '.'])).toEqual({ newChat: false });
   });
 
@@ -102,7 +102,7 @@ describe('quoteWindowsCommandLineArg', () => {
 });
 
 describe('buildJumpListCategories', () => {
-  const exec = 'C:\\Apps\\Kimi Code\\Kimi Code.exe';
+  const exec = 'C:\\Apps\\Duck Code\\Duck Code.exe';
 
   it('always carries the New Chat task, even with no workspaces', () => {
     expect(buildJumpListCategories([], 'en', exec)).toEqual([
@@ -118,11 +118,11 @@ describe('buildJumpListCategories', () => {
   it('lists workspaces in a custom category ahead of the tasks, quoting roots', () => {
     const categories = buildJumpListCategories(
       [{ name: 'kimi', root: 'D:\\My Projects\\kimi' }],
-      'zh',
+      'en',
       exec,
     );
     expect(categories).toHaveLength(2);
-    expect(categories[0]).toMatchObject({ type: 'custom', name: '最近' });
+    expect(categories[0]).toMatchObject({ type: 'custom', name: 'Recent' });
     expect(categories[0]!.items).toEqual([
       {
         type: 'task',
@@ -135,7 +135,7 @@ describe('buildJumpListCategories', () => {
       },
     ]);
     expect(categories[1]).toMatchObject({ type: 'tasks' });
-    expect(categories[1]!.items![0]).toMatchObject({ title: '新建会话', args: '--new-chat' });
+    expect(categories[1]!.items![0]).toMatchObject({ title: 'New Session', args: '--new-chat' });
   });
 
   it('escapes a drive-root workspace for Windows command-line parsing', () => {

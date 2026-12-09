@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { isManagedKimiCodeBaseUrl } from '@moonshot-ai/kimi-code-oauth';
+import { isManagedDuckCodeBaseUrl } from '@moonshot-ai/duck-code-oauth';
 
 import { ILogService, type LogContext } from '#/_base/log/log';
 import { isAbortError } from '#/_base/utils/abort';
@@ -180,7 +180,7 @@ export class AgentLoopRequestObserver implements LoopLlmRunObserver {
     const { source, model } = request;
     if (source.type !== 'turn' || source.step === undefined) return;
     this.attribution.noteModel(this.scopeContext.agentId, source.turnId, source.step, {
-      model: model.spec.name, provider: model.protocol, isKfc: isManagedKimiCodeBaseUrl(model.endpoint.baseUrl),
+      model: model.spec.name, provider: model.protocol, isKfc: isManagedDuckCodeBaseUrl(model.endpoint.baseUrl),
     });
   }
 
@@ -267,7 +267,7 @@ export class AgentLoopRequestObserver implements LoopLlmRunObserver {
     if (event.type !== 'llm.retry') return;
     if (event.reason === 'backoff') {
       if (infiniteRetry) {
-        this.log.warn('llm request failed; retrying indefinitely (KIMI_CODE_INFINITE_RETRY)', {
+        this.log.warn('llm request failed; retrying indefinitely (DUCK_CODE_INFINITE_RETRY)', {
           model: request.model.spec.name,
           ...request.logFields,
           attempt: event.failedAttempt,

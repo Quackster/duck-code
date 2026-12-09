@@ -103,7 +103,7 @@ describe('browser reference editor inventory', () => {
     expect(state.doc.firstChild!.firstChild!.type.name).toBe('browser_reference');
     expect(attachmentInventory(state).orderedIds).toEqual(['screenshot']);
     expect(browserReferenceInventory(state).references.get('ref-a')?.comment).toBe('改文字');
-    expect(docToText(state.doc)).toContain('kimi-code-composer://browser-references/ref-a');
+    expect(docToText(state.doc)).toContain('duck-code-composer://browser-references/ref-a');
     expect(undo(state, (tr) => { state = state.apply(tr); })).toBe(true);
     expect(activeBrowserReferenceIds(state.doc).size).toBe(0);
     expect(attachmentInventory(state).orderedIds).toEqual([]);

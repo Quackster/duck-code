@@ -1,13 +1,13 @@
 export default {
-  noticeTitle: 'New Kimi Code CLI sessions are hidden from Desktop by default',
+  noticeTitle: 'New Duck Code CLI sessions are hidden from Desktop by default',
   noticeMessage:
-    'Sessions created in Kimi Code CLI (including VS Code / ACP) after this update no longer appear in Desktop automatically. Your existing sessions remain visible. To use command-line Kimi Code CLI sessions in Desktop, import them from the bottom of the "List options" menu in the sidebar.',
+    'Sessions created in Duck Code CLI (including VS Code / ACP) after this update no longer appear in Desktop automatically. Your existing sessions remain visible. To use command-line Duck Code CLI sessions in Desktop, import them from the bottom of the "List options" menu in the sidebar.',
   noticeConfirm: 'Got it',
   menuImport: 'Import Sessions',
-  dialogTitle: 'Import Kimi Code CLI sessions',
+  dialogTitle: 'Import Duck Code CLI sessions',
   dialogSubtitle: 'Select sessions to continue using in Desktop. Imported sessions are grouped by directory.',
   searchPlaceholder: 'Search title or directory, or paste a session ID / link',
-  emptyNothingToImport: 'No Kimi Code CLI sessions to import',
+  emptyNothingToImport: 'No Duck Code CLI sessions to import',
   emptyNoMatch: 'No matching sessions',
   untitled: 'New Session',
   selectedCount: '{n} selected',

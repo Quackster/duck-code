@@ -1,6 +1,6 @@
 import { readApiErrorMessage } from './api-error';
 import { isRecord } from './utils';
-import { kimiCodeBaseUrl } from './managed-usage';
+import { duckCodeBaseUrl } from './managed-usage';
 
 export interface SubmitFeedbackBody {
   readonly session_id?: string;
@@ -26,8 +26,8 @@ export interface FetchSubmitFeedbackError {
 
 export type FetchSubmitFeedbackResult = FetchSubmitFeedbackOk | FetchSubmitFeedbackError;
 
-export function kimiCodeFeedbackUrl(baseUrl?: string): string {
-  return `${(baseUrl ?? kimiCodeBaseUrl()).replace(/\/+$/, '')}/feedback`;
+export function duckCodeFeedbackUrl(baseUrl?: string): string {
+  return `${(baseUrl ?? duckCodeBaseUrl()).replace(/\/+$/, '')}/feedback`;
 }
 
 export type FeedbackAction = 'update' | 'upload_url' | 'upload_complete';

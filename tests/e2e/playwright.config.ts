@@ -5,7 +5,6 @@ import type { SurfaceOptions } from './support/scenario';
 
 const SCENARIOS = ['scenarios/**/*.spec.ts', 'self-test/**/*.spec.ts'];
 const INSECURE_ORIGIN_SMOKE = [
-  'scenarios/conversation/chinese-prompt-and-reply.spec.ts',
   'scenarios/files/attached-file-is-the-one-the-model-opens.spec.ts',
   'scenarios/files/attached-image-reaches-the-model.spec.ts',
   'scenarios/approval/new-session-asks-again.spec.ts',

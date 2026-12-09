@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.duck.code.desktop</id>
+  <name>Duck Code</name>
+  <summary>Everything you love about Duck Code, now on desktop</summary>
+  <developer id="io.github.quackster">
+    <name>Quackster</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <launchable type="desktop-id">duck-code.desktop</launchable>
+  <url type="homepage">https://github.com/Quackster/duck-code</url>
+  <icon type="stock">duck-code</icon>
+  <categories>
+    <category>Development</category>
+  </categories>
+  <keywords>
+    <keyword>duck</keyword>
+    <keyword>code</keyword>
+    <keyword>coding</keyword>
+    <keyword>agent</keyword>
+  </keywords>
+  <description>
+    <p>Duck Code Desktop — Everything you love about Duck Code, now on desktop.</p>
+  </description>
+  <releases>
+    <release version="@APP_VERSION@" date="@RELEASE_DATE@"/>
+  </releases>
+</component>

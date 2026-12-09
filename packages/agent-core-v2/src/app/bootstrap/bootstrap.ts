@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 
 import { join } from 'pathe';
 
-import type { KimiHostIdentity } from '@moonshot-ai/kimi-code-oauth';
+import type { KimiHostIdentity } from '@moonshot-ai/duck-code-oauth';
 
 import { SyncDescriptor } from '#/_base/di/descriptors';
 import { createDecorator, type ServiceIdentifier } from '#/_base/di/instantiation';
@@ -50,7 +50,7 @@ export function resolveExperimentalSurface(
   explicit?: ExperimentalSurface,
 ): ExperimentalSurface {
   if (explicit !== undefined) return explicit;
-  if (identity?.platform === 'kimi_code_desktop') return 'desktop';
+  if (identity?.platform === 'duck_code_desktop') return 'desktop';
   if (identity?.userAgentSuffix === 'web') return 'web';
   return 'tui';
 }
@@ -61,7 +61,7 @@ export function resolveExperimentalProfile(
   explicit?: ExperimentalProfile,
 ): ExperimentalProfile {
   if (explicit !== undefined) return explicit;
-  if (identity?.platform === 'kimi_code_desktop' || surface === 'desktop') return 'desktop';
+  if (identity?.platform === 'duck_code_desktop' || surface === 'desktop') return 'desktop';
   return 'cli';
 }
 
@@ -210,7 +210,7 @@ export function resolveKimiHome(
   env: NodeJS.ProcessEnv = process.env,
   osHomeDir: string = homedir(),
 ): string {
-  return homeDir ?? env['KIMI_CODE_HOME'] ?? join(osHomeDir, '.kimi-code');
+  return homeDir ?? env['DUCK_CODE_HOME'] ?? join(osHomeDir, '.duck-code');
 }
 
 export function resolveConfigPath(input: {

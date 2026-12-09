@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
-  KIMI_CODE_PROVIDER_NAME,
-  resolveKimiCodeOAuthKey,
-  resolveKimiCodeOAuthRef,
+  DUCK_CODE_PROVIDER_NAME,
+  resolveDuckCodeOAuthKey,
+  resolveDuckCodeOAuthRef,
   type ManagedKimiConfigShape,
-} from '../src/managed-kimi-code';
+} from '../src/managed-duck-code';
 import { refreshProviderModels } from '../src/refreshProviderModels';
 
 type FetchMock = (
@@ -51,18 +51,18 @@ function makeRefreshHost(initial: ManagedKimiConfigShape): {
 }
 
 describe('refreshProviderModels', () => {
-  it('refreshes managed Kimi Code against environment endpoints over persisted config', async () => {
+  it('refreshes managed Duck Code against environment endpoints over persisted config', async () => {
     const configuredBaseUrl = 'https://api.configured.example.test/coding/v1';
     const envBaseUrl = 'https://api.env.example.test/coding/v1';
     const envOauthHost = 'https://auth.env.example.test';
-    const configuredOauthKey = resolveKimiCodeOAuthKey({ baseUrl: configuredBaseUrl });
-    const envOauthRef = resolveKimiCodeOAuthRef({
+    const configuredOauthKey = resolveDuckCodeOAuthKey({ baseUrl: configuredBaseUrl });
+    const envOauthRef = resolveDuckCodeOAuthRef({
       oauthHost: envOauthHost,
       baseUrl: envBaseUrl,
     });
     const config: ManagedKimiConfigShape = {
       providers: {
-        [KIMI_CODE_PROVIDER_NAME]: {
+        [DUCK_CODE_PROVIDER_NAME]: {
           type: 'kimi',
           baseUrl: configuredBaseUrl,
           apiKey: '',
@@ -74,18 +74,18 @@ describe('refreshProviderModels', () => {
         },
       },
       models: {
-        'kimi-code/kimi-for-coding': {
-          provider: KIMI_CODE_PROVIDER_NAME,
+        'duck-code/kimi-for-coding': {
+          provider: DUCK_CODE_PROVIDER_NAME,
           model: 'kimi-for-coding',
           maxContextSize: 262144,
           capabilities: ['thinking', 'tool_use'],
         },
       },
-      defaultModel: 'kimi-code/kimi-for-coding',
+      defaultModel: 'duck-code/kimi-for-coding',
       telemetry: true,
     };
-    vi.stubEnv('KIMI_CODE_BASE_URL', envBaseUrl);
-    vi.stubEnv('KIMI_CODE_OAUTH_HOST', envOauthHost);
+    vi.stubEnv('DUCK_CODE_BASE_URL', envBaseUrl);
+    vi.stubEnv('DUCK_CODE_OAUTH_HOST', envOauthHost);
     const resolveOAuthToken = vi.fn(async (_providerName, oauthRef) => {
       expect(oauthRef).toEqual(envOauthRef);
       return 'env-access-token';
@@ -116,9 +116,9 @@ describe('refreshProviderModels', () => {
     });
 
     expect(result.failed).toEqual([]);
-    expect(result.unchanged).toEqual([KIMI_CODE_PROVIDER_NAME]);
+    expect(result.unchanged).toEqual([DUCK_CODE_PROVIDER_NAME]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(resolveOAuthToken).toHaveBeenCalledWith(KIMI_CODE_PROVIDER_NAME, envOauthRef);
+    expect(resolveOAuthToken).toHaveBeenCalledWith(DUCK_CODE_PROVIDER_NAME, envOauthRef);
   });
 
   it('can refresh only the managed OAuth provider without fetching third-party registries', async () => {
@@ -126,13 +126,13 @@ describe('refreshProviderModels', () => {
     const registryUrl = 'https://registry.example.test/v1/models/api.json';
     const config: ManagedKimiConfigShape = {
       providers: {
-        [KIMI_CODE_PROVIDER_NAME]: {
+        [DUCK_CODE_PROVIDER_NAME]: {
           type: 'kimi',
           baseUrl,
           apiKey: '',
           oauth: {
             storage: 'file',
-            key: resolveKimiCodeOAuthKey({ baseUrl }),
+            key: resolveDuckCodeOAuthKey({ baseUrl }),
           },
         },
         custom: {
@@ -143,8 +143,8 @@ describe('refreshProviderModels', () => {
         },
       },
       models: {
-        'kimi-code/kimi-for-coding': {
-          provider: KIMI_CODE_PROVIDER_NAME,
+        'duck-code/kimi-for-coding': {
+          provider: DUCK_CODE_PROVIDER_NAME,
           model: 'kimi-for-coding',
           maxContextSize: 262144,
           capabilities: ['thinking', 'tool_use'],
@@ -158,7 +158,7 @@ describe('refreshProviderModels', () => {
           displayName: 'Custom M1',
         },
       },
-      defaultModel: 'kimi-code/kimi-for-coding',
+      defaultModel: 'duck-code/kimi-for-coding',
       telemetry: true,
     };
     const host = makeRefreshHost(config);
@@ -195,15 +195,15 @@ describe('refreshProviderModels', () => {
     expect(result.failed).toEqual([]);
     expect(result.changed).toEqual([
       {
-        providerId: KIMI_CODE_PROVIDER_NAME,
-        providerName: 'Kimi Code',
+        providerId: DUCK_CODE_PROVIDER_NAME,
+        providerName: 'Duck Code',
         added: 0,
         removed: 0,
       },
     ]);
     expect(result.unchanged).toEqual([]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(host.current().models?.['kimi-code/kimi-for-coding']?.displayName).toBe('Fresh Kimi');
+    expect(host.current().models?.['duck-code/kimi-for-coding']?.displayName).toBe('Fresh Kimi');
     expect(host.current().models?.['custom/m1']?.displayName).toBe('Custom M1');
   });
 
@@ -941,21 +941,21 @@ describe('refreshProviderModels', () => {
   it('forces default thinking on when the refreshed default model cannot disable thinking', async () => {
     const host = makeRefreshHost({
       providers: {
-        [KIMI_CODE_PROVIDER_NAME]: {
+        [DUCK_CODE_PROVIDER_NAME]: {
           type: 'kimi',
           apiKey: '',
-          oauth: { storage: 'file', key: 'oauth/kimi-code' },
+          oauth: { storage: 'file', key: 'oauth/duck-code' },
         },
       },
       models: {
-        'kimi-code/kimi-deep-coder': {
-          provider: KIMI_CODE_PROVIDER_NAME,
+        'duck-code/kimi-deep-coder': {
+          provider: DUCK_CODE_PROVIDER_NAME,
           model: 'kimi-deep-coder',
           maxContextSize: 262144,
           capabilities: ['thinking', 'tool_use'],
         },
       },
-      defaultModel: 'kimi-code/kimi-deep-coder',
+      defaultModel: 'duck-code/kimi-deep-coder',
       thinking: { enabled: false },
       telemetry: true,
     } as unknown as ManagedKimiConfigShape);
@@ -985,18 +985,18 @@ describe('refreshProviderModels', () => {
     });
 
     expect(result.failed).toEqual([]);
-    expect(host.current().models?.['kimi-code/kimi-deep-coder']?.capabilities).toEqual([
+    expect(host.current().models?.['duck-code/kimi-deep-coder']?.capabilities).toEqual([
       'thinking',
       'always_thinking',
       'tool_use',
     ]);
-    expect(host.current().defaultModel).toBe('kimi-code/kimi-deep-coder');
+    expect(host.current().defaultModel).toBe('duck-code/kimi-deep-coder');
     expect(host.current().thinking?.enabled).toBe(true);
   });
 
   it('refreshes a hand-configured API-key provider pointing at the managed endpoint', async () => {
     const baseUrl = 'https://api.managed.example.test/coding/v1';
-    vi.stubEnv('KIMI_CODE_BASE_URL', baseUrl);
+    vi.stubEnv('DUCK_CODE_BASE_URL', baseUrl);
     const userAliasModel = {
       provider: 'my-kimi',
       model: 'kimi-for-coding',
@@ -1081,7 +1081,7 @@ describe('refreshProviderModels', () => {
 
   it('resolves the API key from the provider env sub-table when api_key is empty', async () => {
     const baseUrl = 'https://api.managed.example.test/coding/v1';
-    vi.stubEnv('KIMI_CODE_BASE_URL', baseUrl);
+    vi.stubEnv('DUCK_CODE_BASE_URL', baseUrl);
     const host = makeRefreshHost({
       providers: {
         'my-kimi': {
@@ -1129,7 +1129,7 @@ describe('refreshProviderModels', () => {
   });
 
   it('matches the managed endpoint even with a trailing slash on the configured baseUrl', async () => {
-    vi.stubEnv('KIMI_CODE_BASE_URL', 'https://api.managed.example.test/coding/v1');
+    vi.stubEnv('DUCK_CODE_BASE_URL', 'https://api.managed.example.test/coding/v1');
     const host = makeRefreshHost({
       providers: {
         'my-kimi': {
@@ -1166,7 +1166,7 @@ describe('refreshProviderModels', () => {
   });
 
   it('does not refresh API-key providers pointing at non-managed endpoints', async () => {
-    vi.stubEnv('KIMI_CODE_BASE_URL', 'https://api.managed.example.test/coding/v1');
+    vi.stubEnv('DUCK_CODE_BASE_URL', 'https://api.managed.example.test/coding/v1');
     const host = makeRefreshHost({
       providers: {
         gateway: {
@@ -1198,27 +1198,27 @@ describe('refreshProviderModels', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('refreshes a hand-written managed:kimi-code provider that uses an API key instead of OAuth', async () => {
+  it('refreshes a hand-written managed:duck-code provider that uses an API key instead of OAuth', async () => {
     const baseUrl = 'https://api.managed.example.test/coding/v1';
-    vi.stubEnv('KIMI_CODE_BASE_URL', baseUrl);
+    vi.stubEnv('DUCK_CODE_BASE_URL', baseUrl);
     const host = makeRefreshHost({
       providers: {
-        [KIMI_CODE_PROVIDER_NAME]: {
+        [DUCK_CODE_PROVIDER_NAME]: {
           type: 'kimi',
           baseUrl,
           apiKey: 'sk-distributed-key',
         },
       },
       models: {
-        'kimi-code/kimi-for-coding': {
-          provider: KIMI_CODE_PROVIDER_NAME,
+        'duck-code/kimi-for-coding': {
+          provider: DUCK_CODE_PROVIDER_NAME,
           model: 'kimi-for-coding',
           maxContextSize: 262144,
           capabilities: ['tool_use'],
           displayName: 'Old Kimi',
         },
       },
-      defaultModel: 'kimi-code/kimi-for-coding',
+      defaultModel: 'duck-code/kimi-for-coding',
       telemetry: true,
     } as unknown as ManagedKimiConfigShape);
 
@@ -1252,26 +1252,26 @@ describe('refreshProviderModels', () => {
     expect(result.failed).toEqual([]);
     expect(result.changed).toEqual([
       {
-        providerId: KIMI_CODE_PROVIDER_NAME,
-        providerName: KIMI_CODE_PROVIDER_NAME,
+        providerId: DUCK_CODE_PROVIDER_NAME,
+        providerName: DUCK_CODE_PROVIDER_NAME,
         added: 0,
         removed: 0,
       },
     ]);
     expect(resolveOAuthToken).not.toHaveBeenCalled();
-    expect(host.current().providers[KIMI_CODE_PROVIDER_NAME]).toEqual({
+    expect(host.current().providers[DUCK_CODE_PROVIDER_NAME]).toEqual({
       type: 'kimi',
       baseUrl,
       apiKey: 'sk-distributed-key',
     });
     expect(host.current().services).toBeUndefined();
-    expect(host.current().models?.['kimi-code/kimi-for-coding']?.displayName).toBe('Fresh Kimi');
-    expect(host.current().defaultModel).toBe('kimi-code/kimi-for-coding');
+    expect(host.current().models?.['duck-code/kimi-for-coding']?.displayName).toBe('Fresh Kimi');
+    expect(host.current().defaultModel).toBe('duck-code/kimi-for-coding');
   });
 
   it('reports a failed refresh and keeps config when the managed endpoint rejects the API key', async () => {
     const baseUrl = 'https://api.managed.example.test/coding/v1';
-    vi.stubEnv('KIMI_CODE_BASE_URL', baseUrl);
+    vi.stubEnv('DUCK_CODE_BASE_URL', baseUrl);
     const host = makeRefreshHost({
       providers: {
         'my-kimi': {
@@ -1317,7 +1317,7 @@ describe('refreshProviderModels', () => {
 
   it('skips the API-key refresh when the managed endpoint returns no models', async () => {
     const baseUrl = 'https://api.managed.example.test/coding/v1';
-    vi.stubEnv('KIMI_CODE_BASE_URL', baseUrl);
+    vi.stubEnv('DUCK_CODE_BASE_URL', baseUrl);
     const host = makeRefreshHost({
       providers: {
         'my-kimi': {
@@ -1360,7 +1360,7 @@ describe('refreshProviderModels', () => {
 
   it('writes defaultProvider back when refreshing the provider it points at', async () => {
     const baseUrl = 'https://api.managed.example.test/coding/v1';
-    vi.stubEnv('KIMI_CODE_BASE_URL', baseUrl);
+    vi.stubEnv('DUCK_CODE_BASE_URL', baseUrl);
     const host = makeRefreshHost({
       providers: {
         'my-kimi': {
@@ -1417,7 +1417,7 @@ describe('refreshProviderModels', () => {
 
   it('leaves registry-sourced providers at the managed base URL to the registry branch', async () => {
     const baseUrl = 'https://api.managed.example.test/coding/v1';
-    vi.stubEnv('KIMI_CODE_BASE_URL', baseUrl);
+    vi.stubEnv('DUCK_CODE_BASE_URL', baseUrl);
     const registryUrl = 'https://registry.example.test/v1/models/api.json';
     const host = makeRefreshHost({
       providers: {

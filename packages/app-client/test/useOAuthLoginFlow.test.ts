@@ -10,7 +10,7 @@ import { noopProductTracker, setProductTracker } from '../src/contracts';
 
 const pendingStart: OAuthLoginStartResult = {
   flowId: 'oauth_1',
-  provider: 'kimi-code',
+  provider: 'duck-code',
   status: 'pending',
   verificationUri: 'https://example.com/device',
   verificationUriComplete: 'https://example.com/device?code=ABCD',
@@ -58,7 +58,7 @@ describe('useOAuthLoginFlow', () => {
     const callbacks = makeCallbacks({
       onStartOAuthLogin: vi.fn(async () => ({
         flowId: 'oauth_1',
-        provider: 'kimi-code',
+        provider: 'duck-code',
         status: 'authenticated' as const,
       })),
     });
@@ -88,7 +88,7 @@ describe('useOAuthLoginFlow', () => {
         if (fail) return { error: 'Device authorization failed (HTTP 404): unknown' };
         return {
           flowId: 'oauth_1',
-          provider: 'kimi-code',
+          provider: 'duck-code',
           status: 'pending' as const,
           verificationUri: 'https://example.test/device',
           verificationUriComplete: 'https://example.test/device?user_code=ABCD-EFGH',
@@ -442,7 +442,7 @@ describe('autoOpen driver', () => {
     const callbacks = makeCallbacks({
       onStartOAuthLogin: vi.fn(async () => ({
         flowId: 'oauth_1',
-        provider: 'kimi-code',
+        provider: 'duck-code',
         status: 'authenticated' as const,
       })),
     });
@@ -514,7 +514,7 @@ describe('oauth_login_step tracking', () => {
     const callbacks = makeCallbacks({
       onStartOAuthLogin: vi.fn(async () => ({
         flowId: 'oauth_1',
-        provider: 'kimi-code',
+        provider: 'duck-code',
         status: 'authenticated' as const,
       })),
     });

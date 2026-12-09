@@ -77,8 +77,8 @@ function normalizePortableHome(value: string): string {
   if (value.includes('\0')) {
     throw new RuntimeEnvironmentValidationError({
       code: 'invalid-home',
-      message: 'Invalid path for KIMI_CODE_HOME',
-      field: 'KIMI_CODE_HOME',
+      message: 'Invalid path for DUCK_CODE_HOME',
+      field: 'DUCK_CODE_HOME',
     });
   }
   const portable = normalizePortableHomeSyntax(value);
@@ -88,8 +88,8 @@ function normalizePortableHome(value: string): string {
   if (!isAbsolute(value)) {
     throw new RuntimeEnvironmentValidationError({
       code: 'invalid-home',
-      message: 'Invalid path for KIMI_CODE_HOME',
-      field: 'KIMI_CODE_HOME',
+      message: 'Invalid path for DUCK_CODE_HOME',
+      field: 'DUCK_CODE_HOME',
     });
   }
   return value;
@@ -111,7 +111,7 @@ export function resolveRuntimeEnvironmentOverrides(
   for (const key of RUNTIME_ENVIRONMENT_KEYS) {
     const value = overrides[key];
     if (value === undefined) continue;
-    resolved[key] = key === 'KIMI_CODE_HOME' ? expandRuntimeHome(value, homeDir) : value;
+    resolved[key] = key === 'DUCK_CODE_HOME' ? expandRuntimeHome(value, homeDir) : value;
   }
   return resolved;
 }
@@ -138,7 +138,7 @@ export function normalizeOverridesObject(
     if (rawItem === undefined || rawItem === null) continue;
     if (typeof rawItem !== 'string') {
       throw new RuntimeEnvironmentValidationError({
-        code: key === 'KIMI_CODE_HOME' ? 'invalid-home' : 'invalid-url',
+        code: key === 'DUCK_CODE_HOME' ? 'invalid-home' : 'invalid-url',
         message: `Expected string value for ${key}`,
         field: key,
       });
@@ -146,7 +146,7 @@ export function normalizeOverridesObject(
     const trimmed = rawItem.trim();
     if (trimmed === '') continue;
     overrides[key] =
-      key === 'KIMI_CODE_HOME' ? normalizePortableHome(trimmed) : normalizeEndpoint(trimmed, key);
+      key === 'DUCK_CODE_HOME' ? normalizePortableHome(trimmed) : normalizeEndpoint(trimmed, key);
   }
   if (requireNonEmpty && Object.keys(overrides).length === 0) {
     throw new RuntimeEnvironmentValidationError({

@@ -69,9 +69,9 @@ async function startClientServer(
 ): Promise<StartedClient> {
   const server = await startServer({
     hostIdentity: {
-      productName: clientKind === 'desktop' ? 'kimi-code-desktop' : 'kimi-code-cli',
+      productName: clientKind === 'desktop' ? 'duck-code-desktop' : 'duck-code-cli',
       version: '0.0.0-test',
-      platform: clientKind === 'desktop' ? 'kimi_code_desktop' : 'kimi_code_cli',
+      platform: clientKind === 'desktop' ? 'duck_code_desktop' : 'duck_code_cli',
     },
     clientKind,
     homeDir,
@@ -80,7 +80,7 @@ async function startClientServer(
     logLevel: 'silent',
     telemetry: false,
     skipInstanceRegistry: true,
-    env: { ...process.env, KIMI_CODE_GLOBAL_SEARCH: '1', KIMI_DISABLE_TELEMETRY: '1' },
+    env: { ...process.env, DUCK_CODE_GLOBAL_SEARCH: '1', KIMI_DISABLE_TELEMETRY: '1' },
   });
   const client = new KapClient({
     origin: () => `http://127.0.0.1:${server.port}`,

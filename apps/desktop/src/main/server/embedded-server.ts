@@ -8,7 +8,7 @@ import {
 import {
   installGlobalProxyDispatcher,
   resolveKimiHome,
-} from '@moonshot-ai/kimi-code-sdk';
+} from '@moonshot-ai/duck-code-sdk';
 
 import {
   DESKTOP_CLIENT_KIND,
@@ -55,7 +55,7 @@ export async function startDesktopServer(
   const homeDir = resolveKimiHome();
   const host = resolveDesktopHostIdentity(homeDir);
 
-  process.env['KIMI_CODE_REGION_MARKER'] = 'off';
+  process.env['DUCK_CODE_REGION_MARKER'] = 'off';
 
   const browserHost = createDesktopBrowserHost(browserAgentControl, browserSubagentControl, { collect: collectBrowserDialogReminder });
   const browserTestToken = opts.debugEndpoints === true ? process.env['KIMI_BROWSER_TEST_TOKEN'] : undefined;

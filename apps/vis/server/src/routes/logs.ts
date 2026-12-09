@@ -1,15 +1,15 @@
 import { Hono } from 'hono';
 import { join } from 'node:path';
 
-import { KIMI_CODE_HOME } from '../config';
+import { DUCK_CODE_HOME } from '../config';
 import { discoverLogFiles, readLogs } from '../lib/log-reader';
 import { readSessionDetail } from '../lib/session-store';
 
-const SESSION_LOG_REL = ['logs', 'kimi-code.log'] as const;
-const GLOBAL_LOG_REL = ['logs', 'global', 'kimi-code.log'] as const;
-const HOME_GLOBAL_LOG_REL = ['logs', 'kimi-code.log'] as const;
+const SESSION_LOG_REL = ['logs', 'duck-code.log'] as const;
+const GLOBAL_LOG_REL = ['logs', 'global', 'duck-code.log'] as const;
+const HOME_GLOBAL_LOG_REL = ['logs', 'duck-code.log'] as const;
 
-export function logsRoute(home: string = KIMI_CODE_HOME): Hono {
+export function logsRoute(home: string = DUCK_CODE_HOME): Hono {
   const r = new Hono();
   r.get('/:id/logs', async (c) => {
     const id = c.req.param('id');

@@ -710,7 +710,7 @@ describe('LLMRequester service migration coverage', () => {
               type: 'kimi',
               apiKey: 'test-key',
               baseUrl: 'https://api.example/v1',
-              model: 'kimi-code',
+              model: 'duck-code',
             },
             modelCapabilities: {
               image_in: true,

@@ -3,15 +3,15 @@ import * as vscode from "vscode";
 import {
   BusinessMembershipRevokedError,
   describeManagedOAuthFailure,
-  KIMI_CODE_OAUTH_KEY,
+  DUCK_CODE_OAUTH_KEY,
   KIMI_REGION_PROFILES,
   kimiRegionProfile,
   OAuthAccessDeniedError,
   OAuthWorkspaceSwitchError,
   type KimiRegion,
   type ManagedAccountProfile,
-} from "@moonshot-ai/kimi-code-oauth";
-import { resolveKimiHome } from "@moonshot-ai/kimi-code-sdk";
+} from "@moonshot-ai/duck-code-oauth";
+import { resolveKimiHome } from "@moonshot-ai/duck-code-sdk";
 import { track } from "@moonshot-ai/kimi-telemetry";
 
 import { Events, Methods } from "../../shared/bridge";
@@ -138,7 +138,7 @@ function regionForLogin(): KimiRegion | undefined {
   const homeDir = resolveKimiHome();
   const oauth = readPersistedKimiOAuthRef(homeDir);
   if (oauth !== undefined) {
-    if (oauth.key === KIMI_CODE_OAUTH_KEY) return "mainland-cn";
+    if (oauth.key === DUCK_CODE_OAUTH_KEY) return "mainland-cn";
     if (
       oauth.oauthHost !== undefined &&
       oauth.oauthHost.replace(/\/+$/, "") === KIMI_REGION_PROFILES.global.oauthHost
@@ -296,7 +296,7 @@ export const authHandlers: Record<string, Handler<any, any>> = {
           ctx.runtime.clearKnownWorkspaces();
           return {
             kind: "error",
-            message: "Not logged in to Kimi Code.",
+            message: "Not logged in to Duck Code.",
           };
         }
         if (switched.profile !== undefined) {

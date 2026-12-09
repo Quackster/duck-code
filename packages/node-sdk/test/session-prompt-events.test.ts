@@ -89,8 +89,8 @@ async function removeTempDir(dir: string): Promise<void> {
 
 describe('Session.prompt events', () => {
   it('continues notifying sessions after disabling and restarting with identical prompt and tools', async () => {
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_FLAG', '0');
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_NOTIFY_USER', '');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_FLAG', '0');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_NOTIFY_USER', '');
     const homeDir = await makeTempDir();
     const workDir = await makeTempDir();
     const notify = (id: string) =>
@@ -290,7 +290,7 @@ describe('Session.prompt events', () => {
           reason: 'completed',
         }),
       );
-      expect(systemPromptOf(model.requests()[0])).toContain('You are Kimi Code CLI');
+      expect(systemPromptOf(model.requests()[0])).toContain('You are Duck Code CLI');
       expect(systemPromptOf(model.requests()[0])).toContain('Available skills');
     } finally {
       await harness.close();

@@ -206,9 +206,9 @@ describe('browser tool view', () => {
   });
 
   it('renders typed text, key chords, options and checkbox state as request facts', () => {
-    const typed = viewOf(tool('page.visual.type_text', { tabId: 't', text: 'kimi code', replace: true }));
+    const typed = viewOf(tool('page.visual.type_text', { tabId: 't', text: 'duck code', replace: true }));
     expect(section(typed, 'request').facts).toEqual([
-      { key: 'text', value: { type: 'text', text: 'kimi code' } },
+      { key: 'text', value: { type: 'text', text: 'duck code' } },
       { key: 'replace', value: { type: 'bool', value: true } },
     ]);
     const pressed = viewOf(tool('page.visual.press_key', { tabId: 't', keys: ['ControlOrMeta', 'A'] }));

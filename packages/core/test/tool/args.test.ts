@@ -75,7 +75,7 @@ describe('tool args validation', () => {
   });
 
   // 来源：Issue #819，固定当前 required/additionalProperties 文案；合法字段提示仍属后续改进。
-  // https://github.com/MoonshotAI/kimi-code/issues/819
+  // https://github.com/Quackster/duck-code/issues/819
   it('keeps required and additionalProperties messages', () => {
     expect(validate({ type: 'object', required: ['a'] }, {})).toContain(
       "must have required property 'a'",
@@ -93,8 +93,8 @@ describe('tool args validation', () => {
   });
 
   // 基线：Issue #2118 / PR #2500 的 coerceTypes 尚未合入，这里只固定当前严格类型校验。
-  // https://github.com/MoonshotAI/kimi-code/issues/2118
-  // https://github.com/MoonshotAI/kimi-code/pull/2500
+  // https://github.com/Quackster/duck-code/issues/2118
+  // https://github.com/Quackster/duck-code/pull/2500
   it('does not implicitly coerce numeric strings in the current validator', () => {
     expect(validate({ type: 'integer' }, 3)).toBeNull();
     expect(validate({ type: 'integer' }, '3')).toContain('must be integer');

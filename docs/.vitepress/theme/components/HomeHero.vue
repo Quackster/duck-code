@@ -1,33 +1,17 @@
 <script setup lang="ts">
-import { useData, withBase } from 'vitepress'
-import { computed } from 'vue'
+import { withBase } from 'vitepress'
 import KimiLogo from './KimiLogo.vue'
 
-const { lang } = useData()
-
-const isZh = computed(() => lang.value.startsWith('zh'))
-
-const copy = computed(() => isZh.value
-  ? {
-      titleLead: 'Kimi',
-      titleAccent: 'Code',
-      titleTail: ' CLI',
-      tagline: 'The Starting Point for Next-Gen Agents',
-      primaryText: '开始使用',
-      primaryHref: '/zh/guides/getting-started',
-      secondaryText: '在 GitHub 查看',
-      secondaryHref: 'https://github.com/MoonshotAI/kimi-code',
-    }
-  : {
-      titleLead: 'Kimi',
-      titleAccent: 'Code',
-      titleTail: ' CLI',
-      tagline: 'The Starting Point for Next-Gen Agents',
-      primaryText: 'Get started',
-      primaryHref: '/en/guides/getting-started',
-      secondaryText: 'View on GitHub',
-      secondaryHref: 'https://github.com/MoonshotAI/kimi-code',
-    })
+const copy = {
+  titleLead: 'Duck',
+  titleAccent: 'Code',
+  titleTail: ' CLI',
+  tagline: 'The Starting Point for Next-Gen Agents',
+  primaryText: 'Get started',
+  primaryHref: '/en/guides/getting-started',
+  secondaryText: 'View on GitHub',
+  secondaryHref: 'https://github.com/Quackster/duck-code',
+}
 </script>
 
 <template>

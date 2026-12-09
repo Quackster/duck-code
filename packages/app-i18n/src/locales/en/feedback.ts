@@ -18,7 +18,7 @@ export default {
   dropTitle: 'Drop to add to feedback',
   dropHint: 'Images and videos, up to 5 files',
   dropFull: 'Remove an attachment before adding more',
-  dataUse: 'The feedback content you select and submit will be used to identify issues and improve Kimi Code.',
+  dataUse: 'The feedback content you select and submit will be used to identify issues and improve Duck Code.',
   submitGlobal: 'Submit',
   resubmit: 'Resubmit',
   submittingGlobal: 'Submitting…',

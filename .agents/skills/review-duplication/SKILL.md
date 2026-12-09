@@ -1,48 +1,48 @@
 ---
 name: review-duplication
-description: 在 Kimi Code 实现前查找可复用的接口，在提 PR 前自查或评审 PR 时识别重复实现。
+description: Find reusable interfaces before implementing in Duck Code, and identify duplicate implementations during pre-PR self-review or PR review.
 ---
 
-# 检查重复实现
+# Check for Duplicate Implementations
 
-单独使用时，从用户指定的能力或代码入手。用于 PR 评审时，以相对 base 的代码 diff 为入口，复审从上次评审后的代码改动入手。检查对象是源码中的实现，文档正文和其中的代码示例不计入重复。可以跨包取证，意见应落在本次改动引入、触发或放大的问题上。
+When used standalone, start from the capability or code the user specifies. During PR review, use the code diff against base as the entry point, and start re-review from code changes since the last review. The subject is implementations in source code; documentation prose and code examples inside it do not count as duplication. Evidence may cross packages, and comments should land on problems introduced, triggered, or amplified by this change.
 
-## 1. 提取核心逻辑
+## 1. Extract the core logic
 
-用调用方的语言说清新代码负责什么，接受哪些输入，承诺什么结果。把业务名换成可搜索的线索，例如协议路径、字段名、底层 API、数据结构或组件交互。即使 `jscpd` 没有命中，也可以通过这些线索找到写法不同的平行实现。
+Describe in the caller's language what the new code is responsible for, which inputs it accepts, and what results it promises. Replace business names with searchable clues, such as protocol paths, field names, underlying APIs, data structures, or component interactions. Even when `jscpd` finds nothing, these clues can locate parallel implementations written differently.
 
-## 2. 定位职责，追踪依赖
+## 2. Locate ownership and trace dependencies
 
-先判断这项能力最可能由谁维护，再从定义追到实际调用方。以根 `AGENTS.md` 的项目地图和相关包的公开导出为起点。例如：
+First determine who most likely maintains this capability, then trace from the definition to actual callers. Start from the project map in the root `AGENTS.md` and the public exports of the relevant packages. For example:
 
-- 会话与协议先区分服务端实现、客户端操作和测试驱动。测试驱动查 `packages/testkit`，KAP 服务端查 `packages/kap-server`，桌面与 Web 的会话逻辑查 `packages/app-core`。
-- 组件先区分终端和图形界面。TUI 查 `apps/kimi-code/src/tui` 和 `packages/pi-tui`；桌面与 Web 的产品组件查 `packages/app-components`，基础组件查 `packages/app-ui`。
-- 配置、服务或通用算法从消费方的 import 追到所属领域，核对谁解释配置、谁维护状态、谁提供接口。
+- For sessions and protocols, first distinguish server-side implementation, client operations, and test drivers. Test drivers live in `packages/testkit`, the KAP server in `packages/kap-server`, and desktop and web session logic in `packages/app-core`.
+- For components, first distinguish terminal and graphical UI. TUI lives in `apps/duck-code/src/tui` and `packages/pi-tui`; product components for desktop and web live in `packages/app-components`, and base components in `packages/app-ui`.
+- For configuration, services, or general algorithms, trace from the consumer's import to the owning domain, and check who interprets the configuration, who maintains state, and who provides the interface.
 
-遇到新增的第三方 import，搜索仓库里同一依赖的其他用法，判断项目是否已有封装。遇到手写算法，检查目标包的 `package.json`、导出和运行环境，确认现有依赖或标准库的 API 是否覆盖所需行为。依赖仅出现在其他工作区或 lockfile 里，还需核实目标包能否直接使用它。
+When a new third-party import appears, search the repository for other uses of the same dependency and determine whether the project already has a wrapper. For hand-written algorithms, check the target package's `package.json`, exports, and runtime environment, and confirm whether an existing dependency or standard-library API covers the required behavior. If the dependency appears only in other workspaces or the lockfile, also verify whether the target package can use it directly.
 
-## 3. 搜索并对读候选实现
+## 3. Search and compare candidate implementations side by side
 
-线索明确时，直接用 `rg` 查符号、API 或字段名。扩大搜索时，依次尝试同义命名、同一底层调用，以及测试名称和断言中描述的行为。按 KC 的约定，契约词汇可从最近的 `AGENTS.md` 指向的设计或协议文档中补充，结论回到代码和调用方核实。
+When clues are clear, use `rg` directly to search symbols, APIs, or field names. To broaden the search, try synonymous naming, the same underlying call, and the behavior described in test names and assertions. Per KC conventions, contract vocabulary can be supplemented from the design or protocol docs pointed to by the nearest `AGENTS.md`; verify conclusions back in code and callers.
 
-跨包调查时，优先将定位候选实现的工作交给可用的只读子 agent。交代改动位置、要查的职责、搜索线索和包边界，请它返回候选符号、文件位置和实际调用方。若多个候选需要逐条比较，可再委派只读对照，给出同一组输入，请它说明行为差异和可以复用的部分。当前环境无法委派时，直接完成同样的搜索和对读。
+For cross-package investigation, prefer delegating candidate location to an available read-only subagent. Give it the change location, the responsibility to find, search clues, and package boundaries, and ask it to return candidate symbols, file locations, and actual callers. If multiple candidates need item-by-item comparison, delegate another read-only comparison with the same set of inputs and ask it to explain behavioral differences and reusable parts. When delegation is unavailable, do the same search and comparison directly.
 
-## 4. 验证复用是否合适
+## 4. Verify whether reuse is appropriate
 
-对照相同输入下的结果，以及调用方依赖的边界行为，例如分页、取消、异常上报和资源释放。再核对适用的局部约定：错误是否走同一上报路径，状态是否已有 store 或服务负责，UI 是否使用所在端的主题和组件。指出这些差异对调用方的具体影响。
+Compare results for the same inputs and boundary behaviors callers depend on, such as pagination, cancellation, error reporting, and resource release. Then check applicable local conventions: whether errors go through the same reporting path, whether a store or service already owns state, and whether the UI uses the theme and components of its surface. Point out the concrete impact of these differences on callers.
 
-检查依赖方向和公开入口，判断可以直接复用、需要扩展已有接口，还是两处各有独立契约。例如 testkit 需要启动产品代码时，应由调用方注入入口。两处恰好调用相同的底层 API，也可能需要不同的生命周期。
+Check dependency direction and public entry points to decide whether to reuse directly, extend an existing interface, or keep two independent contracts. For example, when testkit needs to start product code, the caller should inject the entry point. Two places that happen to call the same underlying API may still need different lifecycles.
 
-## 5. 向用户报告，等用户决定
+## 5. Report to the user and wait for a decision
 
-发现重复时，先只读核实，在当前对话中把同一原因的调用点合并汇报。无论来自代码对读还是 jscpd 命中，都说明：
+When duplication is found, verify read-only first, then report call sites with the same cause together in the current conversation. Whether from code comparison or a jscpd hit, state:
 
-- 两端的仓库相对路径、行号和符号，以及它们共同承担的职责。
-- 两处行为是否一致。若有差异，给出触发条件、受影响的调用方和后果；尚未核实的地方明确标出。
-- 建议怎么处理、理由和主要代价。例如直接复用已有接口、扩展接口，或因调用方契约不同而保留两处实现。指出推荐哪一种，并请用户决定。
+- The repository-relative paths, line numbers, and symbols on both sides, and the responsibility they share.
+- Whether the two behaviors are consistent. If they differ, give the trigger conditions, affected callers, and consequences; clearly mark anything not yet verified.
+- How you suggest handling it, the rationale, and the main cost. For example, reuse an existing interface directly, extend the interface, or keep both implementations because caller contracts differ. State which you recommend and ask the user to decide.
 
-收到用户明确选择后才执行相应改动。等待期间不自行重构、提交修复或调整检测规则来放行。
+Only make the corresponding change after the user makes an explicit choice. While waiting, do not refactor on your own, commit fixes, or adjust detection rules to let it pass.
 
-例如，若冷恢复测试用一次 GET 读取完整历史，可以这样反馈：“历史超过一页时，这个断言只验证了当前页。现有 `packages/testkit/src/kap/harness.ts` 的 `KapHarness.turns()` 会沿 `before_ordinal` 取完各页。让子进程驱动也能调用这段分页逻辑，并用跨两页的历史验证恢复结果。” 正式评审时补上该次 diff 的调用点和行号。
+For example, if a cold-recovery test reads the full history with one GET, you can report: "When history exceeds one page, this assertion only verifies the current page. The existing `KapHarness.turns()` in `packages/testkit/src/kap/harness.ts` follows `before_ordinal` to fetch every page. Let the subprocess driver also call this pagination logic, and verify recovery with history spanning two pages." In a formal review, add the call sites and line numbers from that diff.
 
-实现前单独调用时，列出候选接口、覆盖的需求和仍需新增的部分即可。
+When used standalone before implementation, just list candidate interfaces, requirements already covered, and parts that still need to be added.

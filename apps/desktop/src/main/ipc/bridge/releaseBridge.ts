@@ -18,7 +18,7 @@ export type UpdateStatus = {
   percent?: number;
   message?: string;
   releaseDate?: string;
-  releaseNotes?: { zh?: string; en?: string };
+  releaseNotes?: { en?: string };
 };
 
 const UPDATE_STATES = new Set(['idle', 'available', 'downloading', 'downloaded', 'error']);
@@ -102,11 +102,8 @@ function asUpdateStatus(value: unknown): UpdateStatus | null {
     status.releaseDate = candidate.releaseDate;
   }
   if (typeof candidate.releaseNotes === 'object' && candidate.releaseNotes !== null && !Array.isArray(candidate.releaseNotes)) {
-    const notes = candidate.releaseNotes as { zh?: unknown; en?: unknown };
+    const notes = candidate.releaseNotes as { en?: unknown };
     status.releaseNotes = {};
-    if (typeof notes.zh === 'string') {
-      status.releaseNotes.zh = notes.zh;
-    }
     if (typeof notes.en === 'string') {
       status.releaseNotes.en = notes.en;
     }

@@ -1,51 +1,44 @@
-# 文档写作与评审
+# Documentation writing and review
 
-## 排版
+## Formatting
 
-- **中英文混排的空格**：中文字符与英文单词、数字、行内代码或链接之间加一个空格。例外：全角标点前不加空格。
-  - ✓ 在 TypeScript 中使用 `class` 关键字
-  - ✗ 在TypeScript中使用`class`关键字
-  - ✓ 详见 [配置文件](../../../../docs/zh/configuration/config-files.md)。
-  - ✗ 详见[配置文件](../../../../docs/zh/configuration/config-files.md)。
-- **全角标点**：中文文本里用全角标点：`，。；：？！（）`，不用 `, . ; : ? ! ( )`。
-- **键盘快捷键**：修饰键和按键之间用连字符（`Ctrl-C`、`Ctrl-D`、`Shift-Tab`、`Alt-V`），不用加号。例外：照录的应用输出（例如产品自己输出的 `Press Ctrl+C again to exit` 提示）保持原样。
-- **代码块语言**：围栏代码块一律标注语言（例如 ` ```sh `、` ```toml `、` ```json `、` ```ts `）。例外：自然语言示例（用户提示词）可以不标语言。
-- **callout 容器标题**：callout 容器（`::: tip`、`::: warning`、`::: info`、`::: danger`）用简短的类别标题。详细说明写在块的内容里，不要写在标题里。
-  - 中文：tip 用 `提示`，warning 用 `注意`，info 用 `说明`，danger 用 `警告`。
-  - 英文：不加标题，或者用简短的词，例如 warning 用 `Note`。
-  - ✓ `::: tip 提示` + 以要点开头的内容
-  - ✓ `::: warning 注意` + 内容 `部分 \`.agents\` 资源不受 \`KIMI_CODE_HOME\` 影响。...`
-  - ✗ `::: warning 不影响 .agents`（标题太长，应该写进内容）
-  - ✗ `::: tip .agents 路径独立于 KIMI_CODE_HOME`（标题太长）
-- **版本信息块**：说明版本变化的 callout 容器用 `::: info`，并带类别标题（英文：Added/Changed/Removed；中文：新增/变更/移除）。内容要写成完整的句子。
-  - ✓ `::: info 新增` + 内容 `新增于 0.2.0。`
-  - ✗ `::: info 新增于 0.2.0`（标题太长）
-  - ✓ `::: info Changed` + 内容 `Renamed in 0.2.0. ...`
-  - ✗ `::: info Renamed in 0.2.0`（标题太长）
-- **callout 容器语法**：独立的 callout 容器用 `:::`。`::::` 只能用作嵌套容器的外层围栏，而且必须正确闭合；未闭合或不匹配的 `::::` 会破坏页面渲染。不需要嵌套时，改用 callout 容器里的 `>` 引用块来写次要说明。
+- **Keyboard shortcuts**: join modifiers and keys with a hyphen (`Ctrl-C`, `Ctrl-D`, `Shift-Tab`, `Alt-V`), not a plus sign. Exception: application output quoted verbatim (for example, the product’s own `Press Ctrl+C again to exit` prompt) stays as-is.
+- **Code block language**: always mark fenced code blocks with a language (for example, ` ```sh `, ` ```toml `, ` ```json `, ` ```ts `). Exception: natural-language examples such as user prompts may omit the language.
+- **Callout titles**: callout containers (`::: tip`, `::: warning`, `::: info`, `::: danger`) use a short category title. Put the detailed explanation in the block body, not in the title.
+  - English: omit the title, or use a short word, for example `Note` for a warning.
+  - ✓ `::: tip` + content that starts with a bullet
+  - ✓ `::: warning Note` + content `Some \`.agents\` resources are not affected by \`DUCK_CODE_HOME\`. ...`
+  - ✗ `::: warning Does not affect .agents` (the title is too long; it belongs in the body)
+  - ✗ `::: tip .agents path is independent of DUCK_CODE_HOME` (the title is too long)
+- **Version information blocks**: callouts that describe version changes use `::: info` with a category title (`Added` / `Changed` / `Removed`). Write the content as full sentences.
+  - ✓ `::: info Added` + content `Added in 0.2.0.`
+  - ✗ `::: info Added in 0.2.0` (the title is too long)
+  - ✓ `::: info Changed` + content `Renamed in 0.2.0. ...`
+  - ✗ `::: info Renamed in 0.2.0` (the title is too long)
+- **Callout container syntax**: use `:::` for standalone callout containers. `::::` is only for the outer fence of a nested container, and it must be closed correctly; an unclosed or mismatched `::::` breaks page rendering. When you don’t need nesting, use a `>` blockquote inside the callout for secondary notes.
 
-## 写作风格
+## Writing style
 
-- **自然叙述**：像写文章一样组织内容，引导读者顺畅地读下去。
-- **避免碎片化**：不要把每个要点都变成小标题，改用段落之间的过渡。这条适用于叙述性内容，也就是以连贯文字展开的解释、动机和逐步推理。
-- **全局视角**：「Getting Started」只介绍核心概念；详细用法放到后面的页面。
-- **逐步深入**：Guides → Customization → Configuration → Reference，信息逐步加深。
-- **不加导航用的 callout 容器**：VitePress 会自动提供上一页/下一页导航；不要在页面末尾加 `::: tip 接下来` 块。有紧密相关的后续页面时，可以加一个 `## Next steps` 小节，见 [页面结构](#页面结构)。
-- **一段一个要点**：每段只讲一个要点。以 3–4 句为目标；一段超过 5 句就拆开。
-- **先地图，后细节**：每个页面和每个主要章节，开头都先用一句「地图」句说明这一部分讲什么、和前文有什么关系，再展开细节。读者深入之前，应该先知道自己在哪儿。
+- **Natural narrative**: organize content the way you would write an article, guiding the reader smoothly from one point to the next.
+- **Avoid fragmentation**: don’t turn every point into a subheading; use transitions between paragraphs instead. This applies to narrative content — explanations, motivation, and step-by-step reasoning written as connected prose.
+- **Global view**: “Getting Started” introduces only the core concepts; put detailed usage on later pages.
+- **Progressively deeper**: Guides → Customization → Configuration → Reference, with information deepening at each step.
+- **No navigation callouts**: VitePress provides previous/next navigation automatically; don’t add a `::: tip Next` block at the end of a page. When a closely related follow-up page exists, add a `## Next steps` section instead, see [Page structure](#page-structure).
+- **One point per paragraph**: each paragraph makes a single point. Aim for 3–4 sentences; split a paragraph that runs longer than 5 sentences.
+- **Map first, then details**: start each page and each major section with a “map” sentence that says what this part covers and how it relates to what came before, then expand into details. Readers should know where they are before they go deeper.
 
-  > ❌ 直接跳进细节：「Credential resolution has three steps: first read `api_key`…」
+  > ❌ Jumping straight into details: “Credential resolution has three steps: first read `api_key`…”
   >
-  > ✓ 先地图，后细节：「Provider credentials follow a separate resolution path from ordinary runtime parameters — the CLI reads only from `config.toml` and never falls back to shell environment variables. The priority order is:…」
+  > ✓ Map first, then details: “Provider credentials follow a separate resolution path from ordinary runtime parameters — the CLI reads only from `config.toml` and never falls back to shell environment variables. The priority order is:…”
 
-- **并列内容需要格式化**：这条和「避免碎片化」相对应，区别在于你手上是哪一类内容。同一类的多个条目（文件说明、配置字段解释、注意事项）写成一段段没有视觉区分的段落，会迫使读者去辨认形式，而不是理解意思。修正方法：
-  - 每个条目都是「名称 + 一句话」时，用无序列表：`- **Name**: description`
-  - 有多个维度（名称 + 类型 + 说明）时，用表格
-  - 每个条目都超过两句话时，用 `###` 小标题
+- **Parallel content needs formatting**: this is the counterpart of “Avoid fragmentation”; the difference is what kind of content you have. Several items of the same kind (file descriptions, configuration field explanations, caveats) written as paragraphs without visual differentiation force readers to decode the form instead of understanding the meaning. Fixes:
+  - When every item is “name + one sentence”, use an unordered list: `- **Name**: description`
+  - When there are multiple dimensions (name + type + description), use a table
+  - When every item runs longer than two sentences, use a `###` subheading
 
-### 示例：好写法与坏写法
+### Example: good writing versus bad writing
 
-大纲提示词：
+Outline prompt:
 
 ```
 * Install and upgrade
@@ -53,7 +46,7 @@
   * Install, upgrade, uninstall steps
 ```
 
-**坏写法**（机械地转换成标题）：
+**Bad writing** (mechanically converted into headings):
 
 ```markdown
 ## Install and upgrade
@@ -72,14 +65,14 @@
 ...
 ```
 
-**好写法**（自然叙述）：
+**Good writing** (natural narrative):
 
 ```markdown
 ## Install and upgrade
 
-Kimi Code CLI requires Node.js 24.15.0 or later. We recommend using pnpm for installation and management.
+Duck Code CLI requires Node.js 24.15.0 or later. We recommend using pnpm for installation and management.
 
-If you haven't installed pnpm yet, please refer to the pnpm installation docs first. Install Kimi Code CLI:
+If you haven't installed pnpm yet, please refer to the pnpm installation docs first. Install Duck Code CLI:
 
 (code block)
 
@@ -92,35 +85,35 @@ Upgrade to the latest version:
 (code block)
 ```
 
-## 格式选择
+## Format choices
 
-按内容本身的结构选格式，不要选看起来最周全的那种。
+Choose the format based on the structure of the content itself, not the one that looks most comprehensive.
 
-**有序列表**：必须按顺序进行的步骤（安装、配置、迁移）。不要在步骤里嵌套子列表。
+**Ordered lists**: steps that must happen in order (installation, configuration, migration). Don’t nest sublists inside steps.
 
-**无序列表**：没有先后依赖的并列条目。格式：`- **Name**: one-sentence description`。
+**Unordered lists**: parallel items with no ordering dependency. Format: `- **Name**: one-sentence description`.
 
-**表格**：需要对比或查阅的多维度参考内容（配置字段的名称 + 类型 + 是否必填 + 说明；键盘快捷键；平台对比）。单元格内容需要换行才能读清时，避免用表格。
+**Tables**: multi-dimensional reference content that readers compare or look up (configuration field name + type + required + description; keyboard shortcuts; platform comparisons). When a cell needs line breaks to be readable, avoid a table.
 
-**段落文字**：解释、动机、注意事项，以及其他适合用连贯句子自然展开的内容。不要只为了增加视觉上的结构，就把段落文字改成列表。
+**Paragraphs**: explanations, motivation, caveats, and other content that unfolds naturally in connected sentences. Don’t turn paragraphs into lists just to add visual structure.
 
-## 交叉引用
+## Cross-references
 
-读者从来不会只读一个页面。完整的理解通常分散在好几个页面里。只要链接有帮助，就加上。
+Readers never read only one page. Complete understanding is usually spread across several pages. Add a link whenever it helps.
 
-**以下情况一定要加链接**：
-1. 本页提到的某个概念在另一个页面有完整解释：第一次提到时就链接过去，不要等到第二次或第三次。相关内容在某个具体章节时，优先链接到锚点（`#section`），而不是页面顶部。
-2. 本页只给了简要概述，而另一个页面有完整的字段参考或示例：从概述链接到详细内容。
-3. 本页靠后的章节依赖本页前面定义的概念：用 `[term](#anchor)` 链回去，让读者不用来回滚动。
+**Always add a link in these cases**:
+1. A concept mentioned on this page is fully explained on another page: link the first time it is mentioned, not the second or third. When the relevant content lives in a specific section, prefer linking to the anchor (`#section`) rather than the top of the page.
+2. This page gives only a brief overview while another page has the full field reference or examples: link from the overview to the details.
+3. A later section of this page depends on a concept defined earlier on the page: link back with `[term](#anchor)` so readers don’t have to scroll back and forth.
 
-**不要这样写**：
-- 「See related documentation」：到底是哪份文档？读者会直接跳过这种话。
-- 只在页面底部的「Next steps」列表里放链接：读到一半卡住的读者，不会滚到页尾去找链接。
-- 第一次提到时不加链接，第二次或第三次提到时才加：第一次提到时，正是读者最想点链接的时候。
+**Don’t write**:
+- “See related documentation”: which documentation? Readers skip this kind of sentence.
+- Links only in a “Next steps” list at the bottom of the page: a reader who gets stuck halfway won’t scroll to the footer to look for a link.
+- No link on the first mention, then a link on the second or third: the first mention is exactly when the reader most wants to click.
 
-**行内链接与「Next steps」**：行内链接服务于读到一半需要补充信息的读者。页面结尾的「Next steps」小节，服务于读完整页、想顺着往下读的读者。两者各有用处，谁也替代不了谁。
+**Inline links and “Next steps”**: inline links serve readers who need more information halfway through. The “Next steps” section at the end of a page serves readers who finished the page and want to keep going. Each has its purpose; neither replaces the other.
 
-## 页面结构
+## Page structure
 
 ```
 # Title (noun phrase, no period)
@@ -143,50 +136,49 @@ Body…
 - [Page name](/path) — one sentence describing what the reader can do there
 ```
 
-**横幅位置规则**：横幅必须放在所有开头内容（开头的句子、引用块、图示）之后、第一个 `##` 之前。横幅绝不能是页面上的第一项内容。
+**Banner placement rule**: a banner must come after all opening content (opening sentences, blockquotes, diagrams) and before the first `##`. A banner must never be the first item on the page.
 
-## 内容完整性
+## Content completeness
 
-**默认做法：全部保留**。编辑页面时，原有内容的每一块都要有明确的去向：要么保留，要么有意删掉并写明理由。
+**Default: keep everything**. When editing a page, every block of existing content needs a clear destination: either keep it, or remove it deliberately with a stated reason.
 
-**可以删减内容的正当理由**：
-- 过于底层 / 纯属实现细节，用户永远不需要据此做任何操作
-- 另一个页面已经讲得更完整，而且本页链接到了那个页面
-- 内容含糊或疑似过时：把它标出来，而不是悄悄删掉
+**Valid reasons to remove content**:
+- It is too low-level / purely an implementation detail that users never need to act on
+- Another page already explains it more completely, and this page links to that page
+- The content is vague or looks outdated: flag it instead of silently deleting it
 
-**不成立的理由**：
-- 「看起来不重要」：这是猜测，不是理由
-- 「我对这块不太确定」：去查清楚，而不是删掉
-- 「页面越来越长了」：调整结构，不要删减
+**Invalid reasons**:
+- “It doesn’t look important”: that’s a guess, not a reason
+- “I’m not sure about this part”: find out, don’t delete it
+- “The page is getting long”: adjust the structure, don’t cut content
 
-如果删减了内容，在 PR 描述或提交说明里明确写出来。不要在文档正文里写删减说明。
+If you remove content, state it explicitly in the PR description or commit message. Don’t write removal notes in the page body.
 
-## 检查清单
+## Checklist
 
-任何文档改动在标记为可以评审之前，都要先过一遍这份清单。
+Every documentation change goes through this checklist before it is marked ready for review.
 
-### 格式
+### Formatting
 
-| 问题 | 修正方法 |
+| Problem | Fix |
 |---|---|
-| `::::` 未闭合或不匹配 | 闭合围栏；如果不需要嵌套，换成 `:::` |
-| callout 容器互相嵌套 | 把内层的改成 `>` 引用块 |
-| 横幅在第一个 `##` 之前，但也在开头内容之前 | 移到开头的句子 / 引用块 / 图示之后 |
-| 步骤写成了无序列表 | 改成有序列表 |
-| 多维度的对比写成了段落文字 | 改成表格 |
-| 技术术语第一次出现时没有解释 | 在括号里加一句通俗的解释 |
-| 交叉引用写成「see …」，却没有链接 | 加行内链接；优先链接到章节锚点，而不只是页面顶部 |
-| 概念依赖前文的定义，却没有回链 | 加上 `[term](#anchor)` |
-| 改了 zh 却没改 en（或者反过来） | 两个语言版本都更新 |
-| 代码块没有语言标记 | 加上语言（例如 `sh`、`toml`、`json`）；例外：自然语言的提示词示例可以不加标记 |
+| `::::` unclosed or mismatched | Close the fence; if you don’t need nesting, switch to `:::` |
+| Callout containers nested inside each other | Change the inner one to a `>` blockquote |
+| Banner comes before the first `##` but also before the opening content | Move it after the opening sentences / blockquote / diagram |
+| Steps written as an unordered list | Change to an ordered list |
+| Multi-dimensional comparison written as prose | Change to a table |
+| Technical term appears for the first time without explanation | Add a plain-language explanation in parentheses |
+| Cross-reference says “see …” without a link | Add an inline link; prefer a section anchor over just the page top |
+| A concept depends on an earlier definition but has no back-link | Add `[term](#anchor)` |
+| Code block has no language marker | Add a language (for example `sh`, `toml`, `json`); exception: natural-language prompt examples may omit it |
 
-### Kimi 相关的一致性
+### Kimi consistency
 
-发布之前，确认下面这些值和文档其他部分一致：
+Before publishing, confirm these values match the rest of the documentation:
 
-- **Base URL**：与 [Kimi 平台规则](../../../../docs/AGENTS.md#kimi-平台规则) 里的表格一致
-- **升级命令**：与对应语言的入门指南一致（[中文](../../../../docs/zh/guides/getting-started.md) / [English](../../../../docs/en/guides/getting-started.md)）
-- **模型 ID**：用 `kimi-for-coding`，不用带版本号的模型名
-- **登录命令**：`/login`，不是 `/setup`
-- **产品全称**：**Kimi Code CLI** 或 **Kimi Code for VS Code**，绝不能写成「Kimi CLI」
-- **平台 URL**：Kimi Code 平台用 `api.kimi.com/coding/…`；Open Platform 用 `api.moonshot.cn/v1`，两者绝不能混用
+- **Base URL**: match the table in [Kimi Platform Rules](../../../../docs/AGENTS.md#kimi-platform-rules)
+- **Upgrade command**: match the getting-started guide ([getting-started](../../../../docs/en/guides/getting-started.md))
+- **Model ID**: use `kimi-for-coding`, not versioned model names
+- **Login command**: `/login`, not `/setup`
+- **Full product name**: **Duck Code CLI** or **Duck Code for VS Code**, never “Kimi CLI”
+- **Platform URLs**: the Duck Code platform uses `api.kimi.com/coding/…`; Open Platform uses `api.moonshot.cn/v1`; never mix the two

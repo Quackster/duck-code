@@ -159,7 +159,7 @@ export function pendingPromptTurn(message: AppMessage, no: number, options: Conv
   return withAttachments(
     {
       id: message.id,
-      clientMetadata: snapshot === undefined ? undefined : [{ kimi_code_composer: snapshot }],
+      clientMetadata: snapshot === undefined ? undefined : [{ duck_code_composer: snapshot }],
       role: 'user',
       no,
       text: skill === undefined ? message.content.flatMap((part) => (part.type === 'text' ? [part.text] : [])).join('\n') : skill.args ?? '',

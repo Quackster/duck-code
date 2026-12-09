@@ -315,7 +315,7 @@ describe('fake Kimi services: device sign-in', () => {
     const page = await fetch(`${device.verification_uri_complete}&source=desktop`);
     expect(page.status).toBe(200);
     expect(page.headers.get('content-type')).toMatch(/^text\/html/);
-    expect(await page.text()).toContain('Signed in to Kimi Code');
+    expect(await page.text()).toContain('Signed in to Duck Code');
 
     const granted = await pollToken(services, device.device_code);
     expect(granted.status).toBe(200);
@@ -323,7 +323,7 @@ describe('fake Kimi services: device sign-in', () => {
       access_token: 'signed-in-2',
       refresh_token: 'testkit-refresh-token-2',
       expires_in: 3600,
-      scope: 'kimi-code',
+      scope: 'duck-code',
       token_type: 'Bearer',
     });
     expect(services.requests().map((request) => request.endpoint)).toEqual(['device-authorization', 'token', 'sign-in-page', 'token']);
@@ -676,7 +676,7 @@ function relayTrack(relay: RemoteControlRelay): RemoteControlRelay {
 }
 
 function relaySocket(relay: RemoteControlRelay, path: string, token = 'refresh'): Promise<{ socket: WebSocket; messages: unknown[] }> {
-  const socket = new WebSocket(`${relay.origin.replace('http', 'ws')}${path}`, [`kimi-code.bearer.${token}`]);
+  const socket = new WebSocket(`${relay.origin.replace('http', 'ws')}${path}`, [`duck-code.bearer.${token}`]);
   const messages: unknown[] = [];
   socket.on('message', (data: Buffer) => messages.push(JSON.parse(data.toString('utf8'))));
   return new Promise((resolve, reject) => {
@@ -691,7 +691,7 @@ function nextMessage(socket: WebSocket): Promise<unknown> {
 
 function register(socket: WebSocket, deviceId: string): Promise<unknown> {
   const reply = nextMessage(socket);
-  socket.send(JSON.stringify({ type: 'register', payload: { device_id: deviceId, client_version: 'kimi-code/test' } }));
+  socket.send(JSON.stringify({ type: 'register', payload: { device_id: deviceId, client_version: 'duck-code/test' } }));
   return reply;
 }
 
@@ -727,7 +727,7 @@ describe('fake Remote Control relay', () => {
     const relay = relayTrack(await startRemoteControlRelay());
     const hold = relay.holdNextRegistration();
     const { socket } = await relaySocket(relay, '/v1/remote/create');
-    socket.send(JSON.stringify({ type: 'register', payload: { device_id: 'device-1', client_version: 'kimi-code/test' } }));
+    socket.send(JSON.stringify({ type: 'register', payload: { device_id: 'device-1', client_version: 'duck-code/test' } }));
 
     await hold.reached();
 
@@ -740,7 +740,7 @@ describe('fake Remote Control relay', () => {
     relay.register(registrationRejected('DEVICE_LIMIT_REACHED', 'too many devices'));
     const hold = relay.holdNextRegistration();
     const { socket } = await relaySocket(relay, '/v1/remote/create');
-    socket.send(JSON.stringify({ type: 'register', payload: { device_id: 'device-1', client_version: 'kimi-code/test' } }));
+    socket.send(JSON.stringify({ type: 'register', payload: { device_id: 'device-1', client_version: 'duck-code/test' } }));
     await hold.reached();
 
     socket.close();
@@ -826,7 +826,7 @@ describe('fake Kimi services: plugin marketplace', () => {
     const response = await services.fetch(archive.url);
 
     expect(archive).toEqual({
-      url: `${services.origin}/kimi-code/plugins/demo-1.0.0.zip`,
+      url: `${services.origin}/duck-code/plugins/demo-1.0.0.zip`,
       sha256: createHash('sha256').update(bytes).digest('hex'),
       size: bytes.length,
     });
@@ -862,7 +862,7 @@ describe('fake Kimi services: plugin marketplace', () => {
     const services = track(createKimiServices());
     services.pluginArchive('unused.zip', new Uint8Array([1]));
 
-    const response = await services.fetch(`${services.origin}/kimi-code/plugins/missing.zip`);
+    const response = await services.fetch(`${services.origin}/duck-code/plugins/missing.zip`);
 
     expect(response.status).toBe(404);
     expect(() => services.verify()).toThrow(/names no archive the test published[\s\S]*"unused.zip" was never downloaded/);

@@ -16,7 +16,7 @@ coverage/
 .kimi-stash-dir
 plugins/cdn/
 .worktrees/
-.kimi-code/local.toml
+.duck-code/local.toml
 .kimi-sandbox/
 .vscode/
 !apps/vscode/.vscode/
@@ -44,7 +44,7 @@ handover.md
 *-demo.html
 *-demos.html
 
-# desktop (kimi-code-app) local signing & test outputs
+# desktop (duck-code-app) local signing & test outputs
 .env
 .ci-signing/
 mac_keys

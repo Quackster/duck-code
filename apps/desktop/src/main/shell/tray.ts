@@ -128,7 +128,7 @@ export function dockBadgeText(attention: TrayAttention): string {
   return total > 0 ? String(total) : '';
 }
 
-export type TrayLocale = 'en' | 'zh';
+export type TrayLocale = 'en';
 
 interface TrayStrings {
   pending: string;
@@ -145,53 +145,27 @@ interface TrayStrings {
   itemQuestionsSuffix: (n: number) => string;
 }
 
-const TRAY_STRINGS: Record<TrayLocale, TrayStrings> = {
-  zh: {
-    pending: '待处理',
-    openApp: '打开 Kimi Code',
-    exportDiagnostics: '导出诊断信息…',
-    openLogsFolder: '打开日志文件夹',
-    quit: '退出',
-    unnamedSession: '未命名会话',
-    moreOverflow: (rest) => `还有 ${rest} 条待处理…`,
-    unreadPart: (n) => `${n} 条未读`,
-    approvalsPart: (n) => `${n} 个待批准`,
-    questionsPart: (n) => `${n} 个待回答`,
-    itemApprovalsSuffix: (n) => `${n} 待批准`,
-    itemQuestionsSuffix: (n) => `${n} 待回答`,
-  },
-  en: {
-    pending: 'Pending',
-    openApp: 'Open Kimi Code',
-    exportDiagnostics: 'Export Diagnostics…',
-    openLogsFolder: 'Open Logs Folder',
-    quit: 'Quit',
-    unnamedSession: 'Untitled session',
-    moreOverflow: (rest) => `${rest} more…`,
-    unreadPart: (n) => `${n} unread`,
-    approvalsPart: (n) => `${n} to approve`,
-    questionsPart: (n) => `${n} to answer`,
-    itemApprovalsSuffix: (n) => `${n} to approve`,
-    itemQuestionsSuffix: (n) => `${n} to answer`,
-  },
+const TRAY_STRINGS: TrayStrings = {
+  pending: 'Pending',
+  openApp: 'Open Duck Code',
+  exportDiagnostics: 'Export Diagnostics…',
+  openLogsFolder: 'Open Logs Folder',
+  quit: 'Quit',
+  unnamedSession: 'Untitled session',
+  moreOverflow: (rest) => `${rest} more…`,
+  unreadPart: (n) => `${n} unread`,
+  approvalsPart: (n) => `${n} to approve`,
+  questionsPart: (n) => `${n} to answer`,
+  itemApprovalsSuffix: (n) => `${n} to approve`,
+  itemQuestionsSuffix: (n) => `${n} to answer`,
 };
 
-function osTrayLocale(): TrayLocale {
-  try {
-    return app.getLocale().toLowerCase().startsWith('zh') ? 'zh' : 'en';
-  } catch {
-    return 'en';
-  }
-}
-
-let trayLocale: TrayLocale | null = null;
-
 function effectiveTrayLocale(): TrayLocale {
-  return trayLocale ?? osTrayLocale();
+  return 'en';
 }
 
-export function trayAttentionSummary(attention: TrayAttention, locale: TrayLocale): string {
-  const strings = TRAY_STRINGS[locale];
+export function trayAttentionSummary(attention: TrayAttention, _locale: TrayLocale): string {
+  const strings = TRAY_STRINGS;
   const parts: string[] = [];
   if (attention.unread > 0) parts.push(strings.unreadPart(attention.unread));
   if (attention.approvals > 0) parts.push(strings.approvalsPart(attention.approvals));
@@ -199,8 +173,8 @@ export function trayAttentionSummary(attention: TrayAttention, locale: TrayLocal
   return parts.join(' · ');
 }
 
-export function trayAttentionItemLabel(item: TrayAttentionItem, locale: TrayLocale): string {
-  const strings = TRAY_STRINGS[locale];
+export function trayAttentionItemLabel(item: TrayAttentionItem, _locale: TrayLocale): string {
+  const strings = TRAY_STRINGS;
   const title = item.title.replace(/\s+/g, ' ').trim();
   const clipped =
     title === '' ? strings.unnamedSession : title.length > 32 ? `${title.slice(0, 32)}…` : title;
@@ -211,7 +185,7 @@ export function trayAttentionItemLabel(item: TrayAttentionItem, locale: TrayLoca
 }
 
 function buildTrayMenu(actions: TrayActions, attention: TrayAttention, locale: TrayLocale): Menu {
-  const strings = TRAY_STRINGS[locale];
+  const strings = TRAY_STRINGS;
   const pendingCount = attention.unread + attention.approvals + attention.questions;
   const template: MenuItemConstructorOptions[] = [];
   if (attention.items.length > 0) {
@@ -326,7 +300,7 @@ function renderTray(): void {
   }
   app.dock?.setBadge(dockBadgeText(lastAttention));
   const summary = trayAttentionSummary(lastAttention, locale);
-  tray.setToolTip(summary === '' ? 'Kimi Code' : `Kimi Code — ${summary}`);
+  tray.setToolTip(summary === '' ? 'Duck Code' : `Duck Code — ${summary}`);
   tray.setContextMenu(buildTrayMenu(trayActions, lastAttention, locale));
 }
 
@@ -337,10 +311,6 @@ export function setTrayAttention(attention: TrayAttention): void {
 }
 
 export function setTrayLocale(locale: TrayLocale): void {
-  if (locale === trayLocale) {
-    return;
-  }
-  trayLocale = locale;
   setRuntimeLocale(locale);
   renderTray();
   syncTaskbarAttention();

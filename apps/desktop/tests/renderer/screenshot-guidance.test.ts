@@ -12,7 +12,7 @@ const action = vi.fn();
 const getGuide = vi.fn();
 const frames: FrameRequestCallback[] = [];
 const initial: ScreenshotGuidance = {
-  captureId: 'capture-id', locale: 'zh', platform: 'darwin', appName: 'Kimi Code Preview',
+  captureId: 'capture-id', locale: 'en', platform: 'darwin', appName: 'Duck Code Preview',
   kind: 'permission', phase: 'idle', canRequest: false, canRevealApp: true,
   settingsOpened: false, notice: 'none', reason: 'screen-access:denied',
 };
@@ -51,34 +51,34 @@ afterEach(() => {
 });
 
 describe('screenshot guidance', () => {
-  it.each(['zh', 'en'] as const)('omits technical errors and the audio hint in %s', async (locale) => {
-    receive({ ...initial, locale });
+  it('omits technical errors and the audio hint', async () => {
+    receive({ ...initial, locale: 'en' });
     await flush();
-    for (const text of ['screen-access:denied', '错误详情', 'Error details', '仅用于截图，不录制音频', 'Used for screenshots only. No audio recorded']) {
+    for (const text of ['screen-access:denied', 'Error details', 'Used for screenshots only. No audio recorded']) {
       expect(document.body.textContent).not.toContain(text);
     }
-    button(locale === 'zh' ? '遇到问题' : 'Get help').click();
+    button('Get help').click();
     await flush();
     expect(document.querySelector('.screenshot-guide details')).toBeNull();
     expect(document.body.textContent).not.toContain('screen-access:denied');
-    expect(document.body.textContent).not.toContain(locale === 'zh' ? '错误详情' : 'Error details');
+    expect(document.body.textContent).not.toContain('Error details');
   });
 
   it('shows a compact introduction with one primary action and keeps troubleshooting out of the first screen', async () => {
-    expect(document.body.textContent).toContain('Kimi Code Preview');
-    expect(document.body.textContent).not.toContain('隐私与安全性');
-    expect(document.body.textContent).not.toContain('错误详情');
+    expect(document.body.textContent).toContain('Duck Code Preview');
+    expect(document.body.textContent).not.toContain('Privacy & Security');
+    expect(document.body.textContent).not.toContain('Error details');
     expect(document.querySelector('.screenshot-guide__steps')).toBeNull();
     expect(document.querySelectorAll('.ui-dialog__foot button')).toHaveLength(2);
     expect(document.querySelectorAll('.ui-button--primary')).toHaveLength(1);
-    button('打开系统设置').click();
+    button('Open settings').click();
     await flush();
     expect(action).toHaveBeenCalledWith('capture-id', 'settings');
     expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1);
     receive({ ...initial, settingsOpened: true, notice: 'settings-failed' });
     await flush();
-    expect(document.querySelector('[role="status"]')?.textContent).toContain('设置路径');
-    button('检查权限').click();
+    expect(document.querySelector('[role="status"]')?.textContent).toContain('settings path');
+    button('Check access').click();
     await flush();
     expect(action).toHaveBeenCalledWith('capture-id', 'check');
   });
@@ -86,25 +86,25 @@ describe('screenshot guidance', () => {
   it('offers requesting access only for first use', async () => {
     receive({ ...initial, canRequest: true });
     await flush();
-    button('开启权限').click();
+    button('Allow access').click();
     await flush();
     expect(action).toHaveBeenCalledWith('capture-id', 'request');
-    expect([...document.querySelectorAll('button')].some((el) => el.textContent === '重启应用')).toBe(false);
+    expect([...document.querySelectorAll('button')].some((el) => el.textContent === 'Restart App')).toBe(false);
   });
 
   it('requires explicit restart confirmation with the interruption warning', async () => {
-    button('遇到问题').click();
+    button('Get help').click();
     await flush();
-    button('重启应用').click();
-    await flush();
-    expect(action).not.toHaveBeenCalled();
-    expect(document.body.textContent).toContain('中断正在运行的任务和终端');
-    button('返回').click();
+    button('Restart App').click();
     await flush();
     expect(action).not.toHaveBeenCalled();
-    button('重启应用').click();
+    expect(document.body.textContent).toContain('interrupts running tasks and terminals');
+    button('Back').click();
     await flush();
-    button('重启应用').click();
+    expect(action).not.toHaveBeenCalled();
+    button('Restart App').click();
+    await flush();
+    button('Restart App').click();
     await flush();
     expect(action).toHaveBeenCalledWith('capture-id', 'restart');
   });
@@ -112,7 +112,7 @@ describe('screenshot guidance', () => {
   it('removes the guide and allows painting before continuing capture', async () => {
     receive({ ...initial, phase: 'ready' });
     await flush();
-    button('继续截图').click();
+    button('Continue screenshot').click();
     await flush();
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(action).not.toHaveBeenCalled();
@@ -134,9 +134,9 @@ describe('screenshot guidance', () => {
     receive({ ...initial, platform: 'win32', kind: 'capture', canRevealApp: false });
     await flush();
     expect(document.body.textContent).toContain('Win + Shift + S');
-    expect(document.body.textContent).not.toContain('隐私与安全性');
-    expect(document.body.textContent).not.toContain('重启应用');
-    button('重试').click();
+    expect(document.body.textContent).not.toContain('Privacy & Security');
+    expect(document.body.textContent).not.toContain('Restart App');
+    button('Retry').click();
     await flush();
     expect(action).toHaveBeenCalledWith('capture-id', 'check');
   });
@@ -144,7 +144,7 @@ describe('screenshot guidance', () => {
   it('disables repeated checks while remaining cancellable', async () => {
     receive({ ...initial, phase: 'checking' });
     await flush();
-    expect(button('正在检查…').disabled).toBe(true);
+    expect(button('Checking…').disabled).toBe(true);
     document.querySelector<HTMLButtonElement>('.ui-dialog__close')!.click();
     await flush();
     expect(action).toHaveBeenCalledWith('capture-id', 'cancel');
@@ -159,46 +159,46 @@ describe('screenshot guidance', () => {
     receive({ ...initial, phase: 'ready' });
     resolve(initial);
     await flush();
-    expect(button('继续截图')).toBeDefined();
+    expect(button('Continue screenshot')).toBeDefined();
   });
 
   it('keeps a rejected action visible and recoverable', async () => {
     action.mockRejectedValueOnce(new Error('IPC unavailable'));
-    button('打开系统设置').click();
+    button('Open settings').click();
     await flush();
-    expect(document.querySelector('[role="status"]')?.textContent).toContain('操作未完成');
-    expect(button('打开系统设置').disabled).toBe(false);
+    expect(document.querySelector('[role="status"]')?.textContent).toContain('Action incomplete');
+    expect(button('Open settings').disabled).toBe(false);
   });
 
   it('shows settings and recovery only on the help screen and can return without canceling', async () => {
-    button('遇到问题').click();
+    button('Get help').click();
     await flush();
-    expect(document.body.textContent).toContain('隐私与安全性');
-    expect(document.body.textContent).not.toContain('错误详情');
-    button('在 Finder 中显示应用').click();
+    expect(document.body.textContent).toContain('Privacy & Security');
+    expect(document.body.textContent).not.toContain('Error details');
+    button('Show App in Finder').click();
     await flush();
     expect(action).toHaveBeenCalledWith('capture-id', 'reveal');
-    button('返回').click();
+    button('Back').click();
     await flush();
-    expect(document.body.textContent).not.toContain('隐私与安全性');
+    expect(document.body.textContent).not.toContain('Privacy & Security');
     expect(action).not.toHaveBeenCalledWith('capture-id', 'cancel');
     receive({ ...initial, phase: 'ready' });
     await flush();
     expect(document.querySelectorAll('.ui-dialog__foot button')).toHaveLength(1);
-    expect(button('继续截图')).toBeDefined();
+    expect(button('Continue screenshot')).toBeDefined();
   });
 
   it('resets help when a new capture starts and keeps restricted access free of recovery actions', async () => {
-    button('遇到问题').click();
+    button('Get help').click();
     await flush();
     receive({ ...initial, captureId: 'next-capture' });
     await flush();
-    expect(document.body.textContent).not.toContain('隐私与安全性');
+    expect(document.body.textContent).not.toContain('Privacy & Security');
     receive({ ...initial, captureId: 'restricted-capture', kind: 'restricted' });
     await flush();
-    expect(document.body.textContent).toContain('设备管理员');
+    expect(document.body.textContent).toContain('administrator');
     expect(document.querySelectorAll('.ui-dialog__foot button')).toHaveLength(1);
-    button('关闭').click();
+    button('Close').click();
     await flush();
     expect(action).toHaveBeenCalledWith('restricted-capture', 'cancel');
   });

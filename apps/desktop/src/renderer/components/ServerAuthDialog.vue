@@ -43,7 +43,7 @@ function onKeydown(e: KeyboardEvent): void {
     :close-on-esc="false"
   >
     <i18n-t keypath="serverAuth.hint" tag="p" class="server-auth-hint">
-      <template #env><code>KIMI_CODE_PASSWORD</code></template>
+      <template #env><code>DUCK_CODE_PASSWORD</code></template>
     </i18n-t>
     <Input
       ref="inputRef"

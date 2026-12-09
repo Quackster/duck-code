@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resolveKimiRegionDetailed } from '@moonshot-ai/kimi-code-oauth';
+import { resolveKimiRegionDetailed } from '@moonshot-ai/duck-code-oauth';
 
 import {
   resetUnexpectedErrorHandler,
@@ -60,7 +60,7 @@ function baseOptions(
       resolveKimiRegionDetailed({
         env,
         homeDir: dir === '' ? undefined : dir,
-        readMarker: env['KIMI_CODE_REGION_MARKER'] !== 'off',
+        readMarker: env['DUCK_CODE_REGION_MARKER'] !== 'off',
       }),
     deviceId: 'dev',
     appName: 'test-app',
@@ -74,9 +74,9 @@ describe('CloudAppender', () => {
 
   beforeEach(() => {
     homeDir = mkdtempSync(join(tmpdir(), 'cloud-appender-'));
-    vi.stubEnv('KIMI_CODE_OAUTH_HOST', undefined);
+    vi.stubEnv('DUCK_CODE_OAUTH_HOST', undefined);
     vi.stubEnv('KIMI_OAUTH_HOST', undefined);
-    vi.stubEnv('KIMI_CODE_HOME', homeDir);
+    vi.stubEnv('DUCK_CODE_HOME', homeDir);
   });
 
   afterEach(() => {
@@ -120,7 +120,7 @@ describe('CloudAppender', () => {
   });
 
   it('sends to the global collector when the env pins the global region', async () => {
-    vi.stubEnv('KIMI_CODE_OAUTH_HOST', 'https://auth.kimi.ai');
+    vi.stubEnv('DUCK_CODE_OAUTH_HOST', 'https://auth.kimi.ai');
     const requests: CapturedRequest[] = [];
     const appender = new CloudAppender(
       baseOptions({
@@ -165,7 +165,7 @@ describe('CloudAppender', () => {
     const appender = new CloudAppender(
       baseOptions({
         homeDir,
-        bootstrapEnv: { KIMI_CODE_REGION_MARKER: 'off' },
+        bootstrapEnv: { DUCK_CODE_REGION_MARKER: 'off' },
         fetchImpl: makeFetch((req) => {
           requests.push(req);
           return okResponse();
@@ -180,9 +180,9 @@ describe('CloudAppender', () => {
     expect(requests[0]?.url).toBe('https://telemetry-logs.kimi.com/v1/event');
   });
 
-  it('honors KIMI_CODE_REGION_MARKER=off so embedded servers ignore the install marker', async () => {
+  it('honors DUCK_CODE_REGION_MARKER=off so embedded servers ignore the install marker', async () => {
     writeFileSync(join(homeDir, 'region'), 'global\n');
-    vi.stubEnv('KIMI_CODE_REGION_MARKER', 'off');
+    vi.stubEnv('DUCK_CODE_REGION_MARKER', 'off');
     const requests: CapturedRequest[] = [];
     const appender = new CloudAppender(
       baseOptions({

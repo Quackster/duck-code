@@ -124,7 +124,7 @@ export function useWorkspaceFiles() {
       store.commitFileTreeChildren(sessionId, key, seq, path, items);
     } catch (err) {
       if (store.isFileTreeSeqCurrent(sessionId, key, seq)) {
-        logWarn('[kimi-code] loadFileTreeChildren failed for', path, err);
+        logWarn('[duck-code] loadFileTreeChildren failed for', path, err);
         store.failFileTreeLoad(sessionId, path);
       }
     } finally {

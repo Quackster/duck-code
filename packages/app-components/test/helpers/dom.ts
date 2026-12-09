@@ -241,7 +241,7 @@ export async function settle(rounds = 4): Promise<void> {
   }
 }
 
-export function translator(locale: 'en' | 'zh' = 'en') {
+export function translator(locale: 'en' = 'en') {
   const i18n = createKimiI18n({ locale });
   return (key: string, params?: Record<string, unknown>, plural?: number): string => {
     if (plural !== undefined) return i18n.global.t(key, params ?? {}, plural);
@@ -254,7 +254,7 @@ export const msg = translator('en');
 export const iconStub = (name: string) => ({ render: () => h('svg', { 'data-icon': name }) });
 
 export interface RenderOptions {
-  locale?: 'en' | 'zh';
+  locale?: 'en';
   i18n?: KimiI18n;
   plugins?: Plugin[];
   provide?: Array<[InjectionKey<unknown> | string, unknown]>;

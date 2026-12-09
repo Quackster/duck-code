@@ -1,7 +1,7 @@
 import {
-  KIMI_CODE_PROVIDER_NAME,
-  kimiCodeBaseUrl,
-} from '@moonshot-ai/kimi-code-oauth';
+  DUCK_CODE_PROVIDER_NAME,
+  duckCodeBaseUrl,
+} from '@moonshot-ai/duck-code-oauth';
 import { IOAuthService } from '#/features/auth/auth';
 import { SERVICES_SECTION, type ServicesConfig } from '#/features/web/config/configSection';
 import { IAgentIdentity } from '#/app/agentIdentity/agentIdentity';
@@ -47,7 +47,7 @@ export class WebFetchService implements IWebFetchService {
     const tokenProvider =
       fetchConfig.oauth === undefined
         ? undefined
-        : this.oauth.resolveTokenProvider(KIMI_CODE_PROVIDER_NAME, fetchConfig.oauth);
+        : this.oauth.resolveTokenProvider(DUCK_CODE_PROVIDER_NAME, fetchConfig.oauth);
     return new MoonshotFetchURLProvider({
       baseUrl: fetchConfig.baseUrl,
       tokenProvider,
@@ -60,18 +60,18 @@ export class WebFetchService implements IWebFetchService {
   }
 
   private fromManagedOAuth(): UrlFetcher | undefined {
-    const provider = this.providers.getProviderConfig(KIMI_CODE_PROVIDER_NAME);
+    const provider = this.providers.getProviderConfig(DUCK_CODE_PROVIDER_NAME);
     if (provider === undefined || !isOAuthCatalogVendor(provider.type) || provider.oauth === undefined) {
       return undefined;
     }
     const tokenProvider = this.oauth.resolveTokenProvider(
-      KIMI_CODE_PROVIDER_NAME,
+      DUCK_CODE_PROVIDER_NAME,
       provider.oauth,
     );
     if (tokenProvider === undefined) {
       return undefined;
     }
-    const baseUrl = `${(provider.baseUrl ?? kimiCodeBaseUrl()).replace(/\/+$/, '')}/fetch`;
+    const baseUrl = `${(provider.baseUrl ?? duckCodeBaseUrl()).replace(/\/+$/, '')}/fetch`;
     return new MoonshotFetchURLProvider({
       baseUrl,
       tokenProvider,

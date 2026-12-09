@@ -35,14 +35,14 @@ import {
   fetchCreateFeedbackUploadUrl,
   fetchSubmitFeedback,
   fetchUpdateFeedback,
-  KIMI_CODE_PROVIDER_NAME,
-  kimiCodeFeedbackUrl,
+  DUCK_CODE_PROVIDER_NAME,
+  duckCodeFeedbackUrl,
   OAuthUnauthorizedError,
-  resolveKimiCodeRuntimeAuth,
+  resolveDuckCodeRuntimeAuth,
   type FetchSubmitFeedbackError,
   type ManagedKimiOAuthRef,
   type SubmitFeedbackBody,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 import type { z } from 'zod';
 
 import { ErrorCode, type ErrorCode as FeedbackErrorCode } from '../../protocol/error-codes';
@@ -158,7 +158,7 @@ export function classifyFeedbackUploadError(error: unknown): FeedbackUploadFailu
 
 export async function requireFeedbackToken(core: Scope, oauthRef?: ManagedKimiOAuthRef): Promise<string> {
   const oauth = core.accessor.get(IOAuthService);
-  const tokenProvider = oauth.resolveTokenProvider(KIMI_CODE_PROVIDER_NAME, oauthRef);
+  const tokenProvider = oauth.resolveTokenProvider(DUCK_CODE_PROVIDER_NAME, oauthRef);
   if (tokenProvider === undefined) {
     throw new FeedbackError(ErrorCode.AUTH_TOKEN_MISSING, 'Sign in to Kimi to send feedback.');
   }
@@ -173,12 +173,12 @@ export async function requireFeedbackToken(core: Scope, oauthRef?: ManagedKimiOA
 }
 
 export async function openFeedbackGateway(core: Scope, resolveProxy?: FeedbackProxyResolver): Promise<FeedbackGateway> {
-  const provider = core.accessor.get(IProviderCatalogService).getProviderConfig(KIMI_CODE_PROVIDER_NAME);
-  const auth = resolveKimiCodeRuntimeAuth({
+  const provider = core.accessor.get(IProviderCatalogService).getProviderConfig(DUCK_CODE_PROVIDER_NAME);
+  const auth = resolveDuckCodeRuntimeAuth({
     configuredBaseUrl: provider?.baseUrl,
     configuredOAuthRef: provider?.oauth,
   });
-  const override = core.accessor.get(IBootstrapService).getEnv('KIMI_CODE_FEEDBACK_BASE_URL');
+  const override = core.accessor.get(IBootstrapService).getEnv('DUCK_CODE_FEEDBACK_BASE_URL');
   const url = feedbackUrl(override ?? auth.baseUrl);
   return new FeedbackGateway(url, await requireFeedbackToken(core, auth.oauthRef), resolveProxy, isProxyConfigured(process.env));
 }
@@ -434,7 +434,7 @@ export async function readFeedbackFile(filename: string, path: string, signal?: 
 }
 
 function feedbackUrl(base?: string): URL {
-  const url = new URL(kimiCodeFeedbackUrl(base));
+  const url = new URL(duckCodeFeedbackUrl(base));
   const loopback = url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]';
   if (
     (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) ||

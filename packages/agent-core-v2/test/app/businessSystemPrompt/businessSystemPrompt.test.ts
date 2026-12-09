@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { KIMI_CODE_PROVIDER_NAME, OAuthUnauthorizedError } from '@moonshot-ai/kimi-code-oauth';
+import { DUCK_CODE_PROVIDER_NAME, OAuthUnauthorizedError } from '@moonshot-ai/duck-code-oauth';
 import { createKimiServices } from '@moonshot-ai/testkit/services';
 
 import { DisposableStore } from '#/_base/di/lifecycle';
@@ -170,7 +170,7 @@ describe('BusinessSystemPromptService', () => {
         reg.definePartialInstance(IConfigService, { ready: Promise.resolve() });
         reg.definePartialInstance(IProviderCatalogService, {
           ready: Promise.resolve(),
-          getProviderConfig: (name) => name === KIMI_CODE_PROVIDER_NAME ? provider : undefined,
+          getProviderConfig: (name) => name === DUCK_CODE_PROVIDER_NAME ? provider : undefined,
         });
         reg.definePartialInstance(IOAuthService, {
           onDidChangeIdentity: identityEvents.event,
@@ -179,9 +179,9 @@ describe('BusinessSystemPromptService', () => {
         });
         reg.definePartialInstance(IBootstrapService, {
           clientIdentity: {
-            productName: 'kimi-code-cli',
+            productName: 'duck-code-cli',
             version: 'test',
-            platform: 'kimi_code_cli',
+            platform: 'duck_code_cli',
           },
           args: { requestHeaders: { 'x-host': 'test' } },
           getEnv: () => undefined,
@@ -293,7 +293,7 @@ describe('BusinessSystemPromptService', () => {
     await vi.waitFor(() => expect(getAccessToken).toHaveBeenCalledTimes(1));
     expect(startupSettled).toBe(false);
 
-    identityEvents.fire({ provider: KIMI_CODE_PROVIDER_NAME, kind: 'logged_out' });
+    identityEvents.fire({ provider: DUCK_CODE_PROVIDER_NAME, kind: 'logged_out' });
 
     await expect(service.startupReady).resolves.toBeUndefined();
     expect(startupSettled).toBe(true);
@@ -339,7 +339,7 @@ describe('BusinessSystemPromptService', () => {
     await expect(service.captureForNewSession()).resolves.toBe('old identity');
     await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(2));
 
-    identityEvents.fire({ provider: KIMI_CODE_PROVIDER_NAME, kind: 'authenticated' });
+    identityEvents.fire({ provider: DUCK_CODE_PROVIDER_NAME, kind: 'authenticated' });
     await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(3));
     stale.resolve(response('stale value'));
 
@@ -355,7 +355,7 @@ describe('BusinessSystemPromptService', () => {
     const service = createService();
     await service.startupReady;
 
-    identityEvents.fire({ provider: KIMI_CODE_PROVIDER_NAME, kind: 'logged_out' });
+    identityEvents.fire({ provider: DUCK_CODE_PROVIDER_NAME, kind: 'logged_out' });
 
     await expect(service.captureForNewSession()).resolves.toBeUndefined();
   });
@@ -372,7 +372,7 @@ describe('BusinessSystemPromptService', () => {
 
   it('does not warn when logged out or re-login is required, but warns on real failures', async () => {
     getAccessToken.mockRejectedValue(
-      new OAuthUnauthorizedError('No token for "managed:kimi-code". Run /login to authenticate.'),
+      new OAuthUnauthorizedError('No token for "managed:duck-code". Run /login to authenticate.'),
     );
     const loggedOut = createService();
     await loggedOut.startupReady;
@@ -391,9 +391,9 @@ describe('BusinessSystemPromptService', () => {
     const desktop = {
       _serviceBrand: undefined,
       clientIdentity: {
-        productName: 'kimi-code-desktop',
+        productName: 'duck-code-desktop',
         version: 'test',
-        platform: 'kimi_code_desktop',
+        platform: 'duck_code_desktop',
       },
       args: { requestHeaders: {} },
       getEnv: () => undefined,

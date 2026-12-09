@@ -31,7 +31,7 @@ let home = '';
 beforeEach(async () => {
   vi.clearAllMocks();
   home = await mkdtemp(join(tmpdir(), 'kimi-incident-home-'));
-  vi.stubEnv('KIMI_CODE_HOME', home);
+  vi.stubEnv('DUCK_CODE_HOME', home);
   vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
   vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
 });

@@ -154,19 +154,19 @@ describe('server-v2 GET /api/v1/auth', () => {
   it('surfaces managed_provider.unauthenticated without a cached token', async () => {
     await boot(
       [
-        '[providers."managed:kimi-code"]',
+        '[providers."managed:duck-code"]',
         'type = "kimi"',
         'base_url = "https://example.test/v1"',
         '',
-        '[providers."managed:kimi-code".oauth]',
+        '[providers."managed:duck-code".oauth]',
         'storage = "file"',
-        'key = "oauth/kimi-code"',
+        'key = "oauth/duck-code"',
         '',
       ].join('\n'),
     );
     const summary = await getAuth();
     expect(summary.managed_provider).toEqual({
-      name: 'managed:kimi-code',
+      name: 'managed:duck-code',
       status: 'unauthenticated',
     });
     expect(summary.models_ready).toBe(false);

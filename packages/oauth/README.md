@@ -1,8 +1,8 @@
-# @moonshot-ai/kimi-code-oauth
+# @moonshot-ai/duck-code-oauth
 
-OAuth toolkit for Kimi Code managed authentication.
+OAuth toolkit for Duck Code managed authentication.
 
-Part of the [Kimi Code](https://github.com/MoonshotAI/kimi-code) monorepo.
+Part of the [Duck Code](https://github.com/Quackster/duck-code) monorepo.
 
 See the main repository for documentation, issues, and contribution guidelines.
 

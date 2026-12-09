@@ -19,14 +19,14 @@ export default defineConfig({
   sourcemap: false,
   plugins: [rawTextPlugin()],
   alias: {
-    '@moonshot-ai/kimi-code-sdk': resolve(root, '../../packages/node-sdk/src/index.ts'),
+    '@moonshot-ai/duck-code-sdk': resolve(root, '../../packages/node-sdk/src/index.ts'),
     '@moonshot-ai/kimi-telemetry': resolve(root, '../../packages/telemetry/src/index.ts'),
     '@moonshot-ai/migration-legacy': resolve(root, '../../packages/migration-legacy/src/index.ts'),
-    '@moonshot-ai/kimi-code-oauth/provider-credential': resolve(
+    '@moonshot-ai/duck-code-oauth/provider-credential': resolve(
       root,
       '../../packages/oauth/src/provider-credential.ts',
     ),
-    '@moonshot-ai/kimi-code-oauth': resolve(root, '../../packages/oauth/src/index.ts'),
+    '@moonshot-ai/duck-code-oauth': resolve(root, '../../packages/oauth/src/index.ts'),
   },
   define: {
     __EXTENSION_VERSION__: JSON.stringify(pkg.version),

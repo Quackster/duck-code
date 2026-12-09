@@ -1,6 +1,6 @@
 
 import type { AppModel, AppProvider } from '../api/types';
-import { MANAGED_KIMI_CODE_PROVIDER_ID } from '../api/types';
+import { MANAGED_DUCK_CODE_PROVIDER_ID } from '../api/types';
 import { effortLabel } from './modelThinking';
 
 export function modelDisplayName(
@@ -30,5 +30,5 @@ export function providerDisplayName(
 ): string {
   const displayName = providers?.find((provider) => provider.id === providerId)?.displayName;
   if (displayName !== undefined && displayName !== '') return displayName;
-  return providerId === MANAGED_KIMI_CODE_PROVIDER_ID ? t('providers.kimiSubscription') : providerId;
+  return providerId === MANAGED_DUCK_CODE_PROVIDER_ID ? t('providers.kimiSubscription') : providerId;
 }

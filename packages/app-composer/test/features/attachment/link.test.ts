@@ -30,13 +30,13 @@ const FOLDER: AttachmentAttrs = { attId: 'def67890', name: 'src/', kind: 'folder
 
 describe('attachment link — serialize', () => {
   it('serializes file/folder attachments as Markdown links with the private scheme', () => {
-    expect(link(FILE)).toBe('[a.ts](kimi-code-composer://attachments/abc12345)');
-    expect(link(FOLDER)).toBe('[src/](kimi-code-composer://attachments/def67890)');
+    expect(link(FILE)).toBe('[a.ts](duck-code-composer://attachments/abc12345)');
+    expect(link(FOLDER)).toBe('[src/](duck-code-composer://attachments/def67890)');
   });
 
   it('escapes the label like any link label', () => {
-    expect(link({ attId: 'x', name: 'a[b].md', kind: 'file' })).toBe('[a\\[b\\].md](kimi-code-composer://attachments/x)');
-    expect(link({ attId: 'x', name: 'a%20b.md', kind: 'file' })).toBe('[a%2520b.md](kimi-code-composer://attachments/x)');
+    expect(link({ attId: 'x', name: 'a[b].md', kind: 'file' })).toBe('[a\\[b\\].md](duck-code-composer://attachments/x)');
+    expect(link({ attId: 'x', name: 'a%20b.md', kind: 'file' })).toBe('[a%2520b.md](duck-code-composer://attachments/x)');
   });
 });
 
@@ -86,10 +86,10 @@ describe('attachment link — parse/serialize round-trip', () => {
   });
 
   it('rejects an empty attId tail and non-attachment links', () => {
-    expect(parseAttachmentLinks('[x](kimi-code-composer://attachments/)')).toEqual([]);
+    expect(parseAttachmentLinks('[x](duck-code-composer://attachments/)')).toEqual([]);
     expect(parseAttachmentLinks('[a.ts](src/a.ts)')).toEqual([]);
-    expect(parseAttachmentLinks('[deploy](kimi-code://skill/deploy)')).toEqual([]);
-    expect(parseAttachmentLinks('![a.ts](kimi-code-composer://attachments/abc12345)')).toEqual([]);
+    expect(parseAttachmentLinks('[deploy](duck-code://skill/deploy)')).toEqual([]);
+    expect(parseAttachmentLinks('![a.ts](duck-code-composer://attachments/abc12345)')).toEqual([]);
   });
 
   it('parses links line by line, rebased onto the original offsets', () => {
@@ -314,7 +314,7 @@ describe('rewriteAttachmentLinksForSubmit', () => {
   });
 
   it('never touches mention links or plain text', () => {
-    const text = '[a.ts](src/a.ts) [deploy](kimi-code://skill/deploy) 普通 (文本)';
+    const text = '[a.ts](src/a.ts) [deploy](duck-code://skill/deploy) 普通 (文本)';
     expect(rewriteAttachmentLinksForSubmit(text, { fileAttIds: ['aaaaaaaa'], mediaAttIds: [] })).toBe(text);
   });
 
@@ -353,7 +353,7 @@ describe('stripAttachmentLinks', () => {
   });
 
   it('never touches mention links or other text', () => {
-    const text = '[a.ts](src/a.ts) [deploy](kimi-code://skill/deploy) 普通 (文本)';
+    const text = '[a.ts](src/a.ts) [deploy](duck-code://skill/deploy) 普通 (文本)';
     expect(stripAttachmentLinks(text)).toBe(text);
   });
 
@@ -383,7 +383,7 @@ describe('removeAttachmentLinks (the bare work-mode command match)', () => {
   });
 
   it('never touches mention links or other text', () => {
-    const text = '/btw [a.ts](src/a.ts) [deploy](kimi-code://skill/deploy) 普通 (文本)';
+    const text = '/btw [a.ts](src/a.ts) [deploy](duck-code://skill/deploy) 普通 (文本)';
     expect(removeAttachmentLinks(text)).toBe(text);
     expect(removeAttachmentLinks('hello world')).toBe('hello world');
   });
@@ -410,7 +410,7 @@ describe('offsetAttachmentLinkIndices (the steer merge renumbering)', () => {
   });
 
   it('never touches mention links or other text', () => {
-    const text = '[a.ts](src/a.ts) [deploy](kimi-code://skill/deploy) 普通 (文本)';
+    const text = '[a.ts](src/a.ts) [deploy](duck-code://skill/deploy) 普通 (文本)';
     expect(offsetAttachmentLinkIndices(text, 3)).toBe(text);
   });
 

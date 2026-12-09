@@ -135,7 +135,7 @@ describe('composerTextDoc — mentions', () => {
     expect(serializeMention({ kind: 'folder', name: 'src', path: 'src' })).toBe('[src](src/)');
     expect(serializeMention({ kind: 'folder', name: 'src', path: 'src/' })).toBe('[src](src/)');
     expect(serializeMention({ kind: 'skill', name: 'translator', path: '' })).toBe(
-      '[translator](kimi-code://skill/translator)',
+      '[translator](duck-code://skill/translator)',
     );
   });
 
@@ -201,7 +201,7 @@ describe('composerTextDoc — mentions', () => {
     const refs = collectSkillMentions(doc);
     expect(refs).toHaveLength(1);
     expect(refs[0]!.name).toBe('goal');
-    expect(docToText(doc)).toBe('use [a.ts](a.ts) and [goal](kimi-code://skill/goal) now');
+    expect(docToText(doc)).toBe('use [a.ts](a.ts) and [goal](duck-code://skill/goal) now');
   });
 
   it('clipboard serialization keeps the pill link form', () => {
@@ -402,23 +402,23 @@ describe('composerTextDoc — inlineRunEndOffset (token-scan upper bound)', () =
 
 describe('composerTextDoc — classifyMentionHref (message-side pill routing)', () => {
   it('classifies skill links', () => {
-    expect(classifyMentionHref('kimi-code://skill/write-goal')).toBe('skill');
+    expect(classifyMentionHref('duck-code://skill/write-goal')).toBe('skill');
   });
   it('rejects a skill link with an empty name (no round-trip, dead pill)', () => {
-    expect(classifyMentionHref('kimi-code://skill/')).toBeNull();
+    expect(classifyMentionHref('duck-code://skill/')).toBeNull();
   });
   it('classifies session links that carry a single session segment', () => {
-    expect(classifyMentionHref('kimi-code://sessions/session_1')).toBe('session');
+    expect(classifyMentionHref('duck-code://sessions/session_1')).toBe('session');
   });
   it('rejects session links without exactly one non-empty segment', () => {
     for (const href of [
-      'kimi-code://sessions/',
-      'kimi-code://sessions/session_1/',
-      'kimi-code://sessions/wd_app_0123456789ab/session_1',
-      'kimi-code://sessions/a%2Fb',
-      'kimi-code://sessions/session_1?x=1',
-      'kimi-code://sessions/session_1#top',
-      'kimi-code://session/session_1',
+      'duck-code://sessions/',
+      'duck-code://sessions/session_1/',
+      'duck-code://sessions/wd_app_0123456789ab/session_1',
+      'duck-code://sessions/a%2Fb',
+      'duck-code://sessions/session_1?x=1',
+      'duck-code://sessions/session_1#top',
+      'duck-code://session/session_1',
     ]) {
       expect(classifyMentionHref(href), href).toBeNull();
     }
@@ -465,7 +465,7 @@ describe('composerTextDoc — classifyMentionHref (message-side pill routing)', 
   it('returns null for non-skill URI schemes (not workspace files)', () => {
     expect(classifyMentionHref('ftp://host/path')).toBeNull();
     expect(classifyMentionHref('vscode://file/x')).toBeNull();
-    expect(classifyMentionHref('kimi-code://other/x')).toBeNull();
+    expect(classifyMentionHref('duck-code://other/x')).toBeNull();
   });
   it('treats Windows drive paths as files/folders, not schemes', () => {
     expect(classifyMentionHref('C:\\Users\\a.ts')).toBe('file');
@@ -529,12 +529,12 @@ describe('composerTextDoc — mention revival (textToDoc reviveMentions)', () =>
   });
 
   it('revives folder and skill forms', () => {
-    const doc = textToDoc('[apps](apps/) and [goal](kimi-code://skill/goal)', { reviveMentions: true });
+    const doc = textToDoc('[apps](apps/) and [goal](duck-code://skill/goal)', { reviveMentions: true });
     const para = doc.firstChild!;
     expect(para.child(0).attrs.kind).toBe('folder');
     expect(para.child(0).attrs.path).toBe('apps/');
     expect(para.child(2).attrs).toEqual({ kind: 'skill', name: 'goal', path: '' });
-    expect(docToText(doc)).toBe('[apps](apps/) and [goal](kimi-code://skill/goal)');
+    expect(docToText(doc)).toBe('[apps](apps/) and [goal](duck-code://skill/goal)');
   });
 
   it('revives the legacy angle-bracket form and re-serializes it canonically', () => {
@@ -582,18 +582,18 @@ describe('composerTextDoc — mention revival (textToDoc reviveMentions)', () =>
   });
 
   it('takes a revived skill’s identity from the link TARGET, not the label', () => {
-    const doc = textToDoc('[发布](kimi-code://skill/deploy)', { reviveMentions: true });
+    const doc = textToDoc('[发布](duck-code://skill/deploy)', { reviveMentions: true });
     const pill = doc.firstChild?.firstChild;
     expect(pill?.type.name).toBe('mention');
     expect(pill?.attrs).toEqual({ kind: 'skill', name: 'deploy', path: '' });
-    expect(docToText(doc)).toBe('[deploy](kimi-code://skill/deploy)');
+    expect(docToText(doc)).toBe('[deploy](duck-code://skill/deploy)');
     expect(collectSkillMentions(doc)[0]?.name).toBe('deploy');
   });
 
   it('round-trips a session mention: the label is the title and the path is the session id', () => {
     const attrs = { kind: 'session', name: '修复 [登录] 跳转', path: 'session_1' } as const;
     const wire = serializeMention(attrs);
-    expect(wire).toBe('[修复 \\[登录\\] 跳转](kimi-code://sessions/session_1)');
+    expect(wire).toBe('[修复 \\[登录\\] 跳转](duck-code://sessions/session_1)');
     const doc = textToDoc(`see ${wire} now`, { reviveMentions: true });
     expect(doc.firstChild?.child(1).attrs).toEqual(attrs);
     expect(docToText(doc)).toBe(`see ${wire} now`);
@@ -601,7 +601,7 @@ describe('composerTextDoc — mention revival (textToDoc reviveMentions)', () =>
   });
 
   it('leaves session links with a malformed target as literal text', () => {
-    for (const bad of ['[x](kimi-code://sessions/wd/session_1)', '[x](kimi-code://sessions/)', '[x](kimi-code://session/session_1)', '[x](kimi-code://session/wd/a/b)']) {
+    for (const bad of ['[x](duck-code://sessions/wd/session_1)', '[x](duck-code://sessions/)', '[x](duck-code://session/session_1)', '[x](duck-code://session/wd/a/b)']) {
       const doc = textToDoc(bad, { reviveMentions: true });
       expect(doc.firstChild?.firstChild?.isText).toBe(true);
       expect(docToText(doc)).toBe(bad);
@@ -609,59 +609,59 @@ describe('composerTextDoc — mention revival (textToDoc reviveMentions)', () =>
   });
 
   it('still reads the earlier <workspaceId>/<sessionId> session links and writes them in the current form', () => {
-    const legacy = '[修复登录](kimi-code://session/wd_app_0123456789ab/session_1)';
-    expect(classifyMentionHref('kimi-code://session/wd_app_0123456789ab/session_1')).toBe('session');
+    const legacy = '[修复登录](duck-code://session/wd_app_0123456789ab/session_1)';
+    expect(classifyMentionHref('duck-code://session/wd_app_0123456789ab/session_1')).toBe('session');
     expect(parseMentionLinks(legacy)[0]?.attrs).toEqual({ kind: 'session', name: '修复登录', path: 'session_1' });
     const doc = textToDoc(legacy, { reviveMentions: true });
     expect(doc.firstChild?.firstChild?.attrs).toMatchObject({ kind: 'session', path: 'session_1' });
-    expect(docToText(doc)).toBe('[修复登录](kimi-code://sessions/session_1)');
+    expect(docToText(doc)).toBe('[修复登录](duck-code://sessions/session_1)');
   });
 
   it('turns bare session addresses into session links titled by the resolver', () => {
     const title = (sessionId: string) => (sessionId === 's_1' ? 'Fix [login]' : `Title ${sessionId}`);
-    expect(linkBareSessionUrls('see kimi-code://sessions/s_1.', title)).toBe('see [Fix \\[login\\]](kimi-code://sessions/s_1).');
-    expect(linkBareSessionUrls('(kimi-code://sessions/s_2)\nkimi-code://sessions/s_3', title))
-      .toBe('([Title s_2](kimi-code://sessions/s_2))\n[Title s_3](kimi-code://sessions/s_3)');
-    const doc = textToDoc(linkBareSessionUrls('kimi-code://sessions/s_1', title), { reviveMentions: true });
+    expect(linkBareSessionUrls('see duck-code://sessions/s_1.', title)).toBe('see [Fix \\[login\\]](duck-code://sessions/s_1).');
+    expect(linkBareSessionUrls('(duck-code://sessions/s_2)\nduck-code://sessions/s_3', title))
+      .toBe('([Title s_2](duck-code://sessions/s_2))\n[Title s_3](duck-code://sessions/s_3)');
+    const doc = textToDoc(linkBareSessionUrls('duck-code://sessions/s_1', title), { reviveMentions: true });
     expect(doc.firstChild?.firstChild?.attrs).toMatchObject({ kind: 'session', name: 'Fix [login]', path: 's_1' });
   });
 
   it('leaves session addresses inside links and malformed addresses untouched', () => {
     const title = () => 'Title';
     for (const text of [
-      '[Alpha](kimi-code://sessions/s_1)',
-      '[kimi-code://sessions/s_1](https://example.com)',
-      '![shot](kimi-code://sessions/s_1)',
-      'kimi-code://sessions/s_1/turns',
-      'kimi-code://sessions/s_1?x=1',
-      'kimi-code://sessions/s_1#top',
-      'kimi-code://sessions/s%2F1',
-      'xkimi-code://sessions/s_1',
-      'kimi-code://sessions/',
-      'kimi-code://session/s_1',
+      '[Alpha](duck-code://sessions/s_1)',
+      '[duck-code://sessions/s_1](https://example.com)',
+      '![shot](duck-code://sessions/s_1)',
+      'duck-code://sessions/s_1/turns',
+      'duck-code://sessions/s_1?x=1',
+      'duck-code://sessions/s_1#top',
+      'duck-code://sessions/s%2F1',
+      'xduck-code://sessions/s_1',
+      'duck-code://sessions/',
+      'duck-code://session/s_1',
     ]) {
       expect(linkBareSessionUrls(text, title), text).toBe(text);
     }
   });
 
   it('decodes url-encoded skill names from the target', () => {
-    const matches = parseMentionLinks('[label](kimi-code://skill/write%20goal)');
+    const matches = parseMentionLinks('[label](duck-code://skill/write%20goal)');
     expect(matches[0]?.attrs).toEqual({ kind: 'skill', name: 'write goal', path: '' });
   });
 
   it('decodes a skill name with a literal % triplet exactly once (round trip)', () => {
     const attrs = { kind: 'skill', name: 'review%20draft', path: '' } as const;
     const wire = serializeMention(attrs);
-    expect(wire).toBe('[review%2520draft](kimi-code://skill/review%2520draft)');
-    expect(parseMentionLinks(wire)).toEqual([{ start: 0, end: wire.length, attrs, rawDest: 'kimi-code://skill/review%2520draft' }]);
+    expect(wire).toBe('[review%2520draft](duck-code://skill/review%2520draft)');
+    expect(parseMentionLinks(wire)).toEqual([{ start: 0, end: wire.length, attrs, rawDest: 'duck-code://skill/review%2520draft' }]);
   });
 
   it('percent-encodes parens in skill names (CommonMark bare destinations require balanced parens)', () => {
     const attrs = { kind: 'skill', name: 'x(1', path: '' } as const;
     const wire = serializeMention(attrs);
-    expect(wire).toBe('[x(1](kimi-code://skill/x%281)');
-    expect(parseMentionLinks(wire)).toEqual([{ start: 0, end: wire.length, attrs, rawDest: 'kimi-code://skill/x%281' }]);
-    expect(parseMentionLinks('[y(z)](kimi-code://skill/y(z))')[0]?.attrs).toEqual({
+    expect(wire).toBe('[x(1](duck-code://skill/x%281)');
+    expect(parseMentionLinks(wire)).toEqual([{ start: 0, end: wire.length, attrs, rawDest: 'duck-code://skill/x%281' }]);
+    expect(parseMentionLinks('[y(z)](duck-code://skill/y(z))')[0]?.attrs).toEqual({
       kind: 'skill',
       name: 'y(z)',
       path: '',
@@ -737,11 +737,11 @@ describe('composerTextDoc — unescapeRenderedLinkText (rendered-surface label d
 
 describe('composerTextDoc — parseMentionLinks (message-side pillify)', () => {
   it('finds all mention links with their ranges', () => {
-    const text = 'a [x.ts](src/x.ts) b [dir](dir/) c [goal](kimi-code://skill/goal)';
+    const text = 'a [x.ts](src/x.ts) b [dir](dir/) c [goal](duck-code://skill/goal)';
     const matches = parseMentionLinks(text);
     expect(matches.map((m) => m.attrs.kind)).toEqual(['file', 'folder', 'skill']);
     expect(text.slice(matches[0]!.start, matches[0]!.end)).toBe('[x.ts](src/x.ts)');
-    expect(text.slice(matches[2]!.start, matches[2]!.end)).toBe('[goal](kimi-code://skill/goal)');
+    expect(text.slice(matches[2]!.start, matches[2]!.end)).toBe('[goal](duck-code://skill/goal)');
   });
 
   it('skips non-mention bracket text', () => {
@@ -768,7 +768,7 @@ describe('composerTextDoc — parseMentionLinks (message-side pillify)', () => {
   });
 
   it('never spans a line boundary — parsing is per line, matching textToDoc exactly', () => {
-    expect(parseMentionLinks('[foo\nbar](kimi-code://skill/deploy)')).toEqual([]);
+    expect(parseMentionLinks('[foo\nbar](duck-code://skill/deploy)')).toEqual([]);
     expect(parseMentionLinks('a [x](y)\nb [dir](z/)')).toEqual([
       { start: 2, end: 8, attrs: { kind: 'file', name: 'x', path: 'y' }, rawDest: 'y' },
       { start: 11, end: 20, attrs: { kind: 'folder', name: 'dir', path: 'z/' }, rawDest: 'z/' },
@@ -828,13 +828,13 @@ describe('composerTextDoc — parseMentionLinks (message-side pillify)', () => {
   });
 
   it('reports mention ranges as UTF-16 offsets into the original text (emoji/CJK)', () => {
-    const text = '🍱看 [x](a/b.txt) 和 [发布](kimi-code://skill/deploy)';
+    const text = '🍱看 [x](a/b.txt) 和 [发布](duck-code://skill/deploy)';
     const matches = parseMentionLinks(text);
     expect(matches).toHaveLength(2);
     expect(matches[0]!.start).toBe(4);
     expect(text.slice(matches[0]!.start, matches[0]!.end)).toBe('[x](a/b.txt)');
     expect(matches[0]!.attrs).toEqual({ kind: 'file', name: 'x', path: 'a/b.txt' });
-    expect(text.slice(matches[1]!.start, matches[1]!.end)).toBe('[发布](kimi-code://skill/deploy)');
+    expect(text.slice(matches[1]!.start, matches[1]!.end)).toBe('[发布](duck-code://skill/deploy)');
     expect(matches[1]!.attrs).toEqual({ kind: 'skill', name: 'deploy', path: '' });
     const crlf = parseMentionLinks('a\r\n[x](y)');
     expect(crlf).toHaveLength(1);
@@ -859,9 +859,9 @@ describe('composerTextDoc — splitMentionSegments (message-side segmentation)',
   });
 
   it('handles mentions at the boundaries and back to back (no empty text runs)', () => {
-    expect(splitMentionSegments('[x](y)[g](kimi-code://skill/g) tail')).toEqual([
+    expect(splitMentionSegments('[x](y)[g](duck-code://skill/g) tail')).toEqual([
       { type: 'mention', attrs: { kind: 'file', name: 'x', path: 'y' }, rawDest: 'y' },
-      { type: 'mention', attrs: { kind: 'skill', name: 'g', path: '' }, rawDest: 'kimi-code://skill/g' },
+      { type: 'mention', attrs: { kind: 'skill', name: 'g', path: '' }, rawDest: 'duck-code://skill/g' },
       { type: 'text', value: ' tail' },
     ]);
     expect(splitMentionSegments('pre [x](y)')).toEqual([
@@ -877,8 +877,8 @@ describe('composerTextDoc — splitMentionSegments (message-side segmentation)',
   });
 
   it('keeps a cross-line link label verbatim, and newlines inside the text runs', () => {
-    expect(splitMentionSegments('[foo\nbar](kimi-code://skill/deploy)')).toEqual([
-      { type: 'text', value: '[foo\nbar](kimi-code://skill/deploy)' },
+    expect(splitMentionSegments('[foo\nbar](duck-code://skill/deploy)')).toEqual([
+      { type: 'text', value: '[foo\nbar](duck-code://skill/deploy)' },
     ]);
     expect(splitMentionSegments('[x](y)\n[z](w)')).toEqual([
       { type: 'mention', attrs: { kind: 'file', name: 'x', path: 'y' }, rawDest: 'y' },
@@ -906,7 +906,7 @@ describe('composerTextDoc — extendToTextblock (Cmd-Shift-Arrow line selection)
   }
 
   it('moves the head to the paragraph end from before an attachment pill', () => {
-    const text = '[a.pdf](kimi-code-composer://attachments/ab12cd34) rest';
+    const text = '[a.pdf](duck-code-composer://attachments/ab12cd34) rest';
     const state = stateOf(text, 1);
     let applied: EditorState | undefined;
     const ok = extendToTextblock(false)(state, (tr) => (applied = state.apply(tr)));
@@ -917,7 +917,7 @@ describe('composerTextDoc — extendToTextblock (Cmd-Shift-Arrow line selection)
   });
 
   it('moves the head to the paragraph start', () => {
-    const state = stateOf('[a.pdf](kimi-code-composer://attachments/ab12cd34) rest', 5);
+    const state = stateOf('[a.pdf](duck-code-composer://attachments/ab12cd34) rest', 5);
     let applied: EditorState | undefined;
     extendToTextblock(true)(state, (tr) => (applied = state.apply(tr)));
     expect(applied!.selection.head).toBe(1);

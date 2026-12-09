@@ -44,8 +44,8 @@ describe('/api/v1/meta experimental_flags', () => {
   });
 
   beforeEach(() => {
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_FLAG', '0');
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_NOTIFY_USER', undefined);
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_FLAG', '0');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_NOTIFY_USER', undefined);
   });
 
   afterAll(async () => {
@@ -95,8 +95,8 @@ describe('/api/v1/meta experimental_flags', () => {
     expect(flags['notify_user']).toBe(true);
   });
 
-  it('reflects a flag enabled via its KIMI_CODE_EXPERIMENTAL_* env var', async () => {
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_NOTIFY_USER', '1');
+  it('reflects a flag enabled via its DUCK_CODE_EXPERIMENTAL_* env var', async () => {
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_NOTIFY_USER', '1');
     const base = await boot();
     const flags = await getMetaFlags(base);
     expect(flags['notify_user']).toBe(true);
@@ -117,7 +117,7 @@ describe('/api/v1/meta experimental_flags', () => {
   });
 
   it('keeps an env-forced flag on when the config section disables it', async () => {
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_NOTIFY_USER', '1');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_NOTIFY_USER', '1');
     const base = await boot();
 
     const res = await authedFetch(server as RunningServer, base, '/api/v1/config', {
@@ -138,7 +138,7 @@ describe('/api/v1/meta experimental_flags', () => {
       profile: 'cli',
       enabled: false,
       source: 'default',
-      env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+      env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
     });
     const initialIds = (initialBody.data.experimental_features ?? []).map((f) => f.id);
     expect(initialIds).toContain('context_inspector');
@@ -249,15 +249,15 @@ describe('/api/v1/meta legacy master env tower migration', () => {
     }
   });
 
-  it('migrates KIMI_CODE_EXPERIMENTAL_FLAG=1 on an existing installation so tower assembles on startup', async () => {
+  it('migrates DUCK_CODE_EXPERIMENTAL_FLAG=1 on an existing installation so tower assembles on startup', async () => {
     migratedHome = await mkdtemp(join(tmpdir(), 'kimi-server-v2-meta-tower-mig-'));
     await writeFile(join(migratedHome, 'config.toml'), 'default_model = "kimi-k2"\n', 'utf-8');
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_FLAG', '1');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_FLAG', '1');
 
     migratedServer = await startServer({
       hostIdentity: {
         ...TEST_HOST_IDENTITY,
-        platform: 'kimi_code_desktop',
+        platform: 'duck_code_desktop',
       },
       host: '127.0.0.1',
       port: 0,

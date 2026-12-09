@@ -426,7 +426,7 @@ describe('AgentPermissionPolicyService chain', () => {
     'pwd',
     'whoami',
     'alias',
-    'kimi --version',
+    'duck --version',
     'node --version',
     'python3 --version',
     'ip addr',

@@ -1,11 +1,11 @@
 
-import { app, nativeTheme } from 'electron';
+import { nativeTheme } from 'electron';
 
 export function dataUrl(html: string): string {
   return `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
 }
 
-export type ScreenLocale = 'en' | 'zh';
+export type ScreenLocale = 'en';
 export type ScreenAction = 'retry-connection' | 'export-diagnostics' | 'open-logs-folder' | 'restart-app';
 export type StartupStage = 'preparing' | 'server' | 'loading';
 
@@ -33,57 +33,29 @@ const SCREEN_PALETTE = {
   },
 } as const;
 
-const SCREEN_STRINGS: Record<ScreenLocale, { title: string; logLabel: string }> = {
-  zh: {
-    title: '无法启动本地服务',
-    logLabel: '日志目录：',
-  },
-  en: {
-    title: 'Failed to start the local server',
-    logLabel: 'Logs folder: ',
-  },
+const SCREEN_STRINGS: { title: string; logLabel: string } = {
+  title: 'Failed to start the local server',
+  logLabel: 'Logs folder: ',
 };
 
-const WAITING_STRINGS: Record<ScreenLocale, { title: string; body: string }> = {
-  zh: {
-    title: '正在完成更新…',
-    body: '正在安装新版本，通常需要几分钟。完成后将自动打开，请勿关闭窗口。',
-  },
-  en: {
-    title: 'Finishing the update…',
-    body: 'Kimi Code is installing the new version. This usually takes a few minutes — the app will start automatically when it is done.',
-  },
+const WAITING_STRINGS: { title: string; body: string } = {
+  title: 'Finishing the update…',
+  body: 'Duck Code is installing the new version. This usually takes a few minutes — the app will start automatically when it is done.',
 };
 
-const UPDATE_TIMEOUT_STRINGS: Record<ScreenLocale, { title: string; body: string; logLabel: string }> = {
-  zh: {
-    title: '更新耗时超出预期',
-    body: '新版本尚未安装完成，请稍后重试；若多次失败，请重启应用。',
-    logLabel: '日志目录：',
-  },
-  en: {
-    title: 'The update is taking longer than expected',
-    body: 'The new version has not finished installing yet. Wait a moment and retry; if it keeps failing, restart the app.',
-    logLabel: 'Logs folder: ',
-  },
+const UPDATE_TIMEOUT_STRINGS: { title: string; body: string; logLabel: string } = {
+  title: 'The update is taking longer than expected',
+  body: 'The new version has not finished installing yet. Wait a moment and retry; if it keeps failing, restart the app.',
+  logLabel: 'Logs folder: ',
 };
 
-const STARTUP_STRINGS: Record<
-  ScreenLocale,
-  { title: string; stages: Record<StartupStage, string>; slowTitle: string; slowBody: string }
-> = {
-  zh: {
-    title: '正在启动 Kimi Code…',
-    stages: {
-      preparing: '正在准备运行环境',
-      server: '正在启动本地服务',
-      loading: '正在加载界面',
-    },
-    slowTitle: '启动时间比平时长',
-    slowBody: '可以继续等待，或导出诊断信息发给我们',
-  },
-  en: {
-    title: 'Starting Kimi Code…',
+const STARTUP_STRINGS: {
+  title: string;
+  stages: Record<StartupStage, string>;
+  slowTitle: string;
+  slowBody: string;
+} = {
+    title: 'Starting Duck Code…',
     stages: {
       preparing: 'Preparing the environment',
       server: 'Starting the local server',
@@ -91,30 +63,18 @@ const STARTUP_STRINGS: Record<
     },
     slowTitle: 'Startup is taking longer than usual',
     slowBody: 'You can keep waiting, or export diagnostics and send them to us',
-  },
 };
 
-const ACTION_STRINGS: Record<ScreenLocale, Record<ScreenAction, string>> = {
-  zh: {
-    'retry-connection': '重试连接',
-    'export-diagnostics': '导出诊断信息',
-    'open-logs-folder': '打开日志文件夹',
-    'restart-app': '重启应用',
-  },
-  en: {
-    'retry-connection': 'Retry connection',
-    'export-diagnostics': 'Export diagnostics',
-    'open-logs-folder': 'Open logs folder',
-    'restart-app': 'Restart app',
-  },
+const ACTION_STRINGS: Record<ScreenAction, string> = {
+  'retry-connection': 'Retry connection',
+  'export-diagnostics': 'Export diagnostics',
+  'open-logs-folder': 'Open logs folder',
+  'restart-app': 'Restart app',
 };
+
 
 export function screenLocale(): ScreenLocale {
-  try {
-    return app.getLocale().toLowerCase().startsWith('zh') ? 'zh' : 'en';
-  } catch {
-    return 'en';
-  }
+  return 'en';
 }
 
 function prefersDark(): boolean {
@@ -151,7 +111,7 @@ export function startupStageForStep(step: string): StartupStage | null {
 }
 
 export function startupStageText(stage: StartupStage): string {
-  return STARTUP_STRINGS[screenLocale()].stages[stage];
+  return STARTUP_STRINGS.stages[stage];
 }
 
 function escapeHtml(value: string): string {
@@ -163,7 +123,7 @@ function folderList(folders: readonly string[]): string {
 }
 
 function actionLinks(locale: ScreenLocale, actions: readonly ScreenAction[]): string {
-  const strings = ACTION_STRINGS[locale];
+  const strings = ACTION_STRINGS;
   const links = actions.map((action) => `<a class="action" href="${SCREEN_ACTION_PREFIX}${action}">${strings[action]}</a>`);
   return `<nav class="actions">${links.join('')}</nav>`;
 }
@@ -211,7 +171,7 @@ function screenStyle(): string {
 
 export function startupHtml(options: { icon: string | null; stage: StartupStage; slowAfterMs: number }): string {
   const locale = screenLocale();
-  const strings = STARTUP_STRINGS[locale];
+  const strings = STARTUP_STRINGS;
   const icon = options.icon === null ? '' : `<img class="icon" src="${options.icon}" alt="">`;
   return `<!doctype html><meta charset="utf-8">${screenStyle()}
     ${icon}
@@ -231,7 +191,7 @@ export function startupHtml(options: { icon: string | null; stage: StartupStage;
 
 export function errorHtml(message: string, logFolders: readonly string[]): string {
   const locale = screenLocale();
-  const strings = SCREEN_STRINGS[locale];
+  const strings = SCREEN_STRINGS;
   return `<!doctype html><meta charset="utf-8">${screenStyle()}
     <h1>${strings.title}</h1>
     <p>${escapeHtml(message)}</p>
@@ -240,7 +200,7 @@ export function errorHtml(message: string, logFolders: readonly string[]): strin
 }
 
 export function waitingHtml(): string {
-  const strings = WAITING_STRINGS[screenLocale()];
+  const strings = WAITING_STRINGS;
   return `<!doctype html><meta charset="utf-8">${screenStyle()}
     <div class="spinner" role="status" aria-label="${strings.title}"></div>
     <h1>${strings.title}</h1>
@@ -249,7 +209,7 @@ export function waitingHtml(): string {
 
 export function updateTimeoutHtml(logFolders: readonly string[]): string {
   const locale = screenLocale();
-  const strings = UPDATE_TIMEOUT_STRINGS[locale];
+  const strings = UPDATE_TIMEOUT_STRINGS;
   return `<!doctype html><meta charset="utf-8">${screenStyle()}
     <h1>${strings.title}</h1>
     <p>${strings.body}</p>

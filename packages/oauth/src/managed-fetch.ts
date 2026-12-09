@@ -1,5 +1,5 @@
 import { readApiErrorDetails } from './api-error';
-import { parseKimiCodeCustomHeaders } from './identity';
+import { parseDuckCodeCustomHeaders } from './identity';
 
 export interface ManagedEndpointFetchOptions {
   readonly timeoutMs?: number;
@@ -28,7 +28,7 @@ export async function fetchManagedJson(
   try {
     const res = await fetchImpl(url, {
       headers: {
-        ...parseKimiCodeCustomHeaders(),
+        ...parseDuckCodeCustomHeaders(),
         ...opts.headers,
         Authorization: `Bearer ${accessToken}`,
         Accept: 'application/json',

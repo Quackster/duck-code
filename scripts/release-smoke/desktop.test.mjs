@@ -13,17 +13,17 @@ import {
   startupSteps,
 } from './desktop.mjs';
 
-const CANARY = 'kimi-code-desktop@1.7.0-canary.20261208135902-08327d6';
+const CANARY = 'duck-code-desktop@1.7.0-canary.20261208135902-08327d6';
 
 await test('newestCanary picks the highest Desktop canary version that is not a draft, as the publish guard orders them', () => {
   const newest = { tagName: CANARY, isDraft: false };
   const releases = [
-    { tagName: 'kimi-code-desktop@1.8.0', isDraft: false },
-    { tagName: '@moonshot-ai/kimi-code@2.10.0-canary.20261209020426-ea66aaf', isDraft: false },
-    { tagName: 'kimi-code-desktop@1.9.0-canary.20261209135902-1234567', isDraft: true },
-    { tagName: 'kimi-code-desktop@1.6.3-canary.20261209010000-abcdef0', isDraft: false },
+    { tagName: 'duck-code-desktop@1.8.0', isDraft: false },
+    { tagName: '@moonshot-ai/duck-code@2.10.0-canary.20261209020426-ea66aaf', isDraft: false },
+    { tagName: 'duck-code-desktop@1.9.0-canary.20261209135902-1234567', isDraft: true },
+    { tagName: 'duck-code-desktop@1.6.3-canary.20261209010000-abcdef0', isDraft: false },
     newest,
-    { tagName: 'kimi-code-desktop@1.7.0-canary.20261208032407-e449759', isDraft: false },
+    { tagName: 'duck-code-desktop@1.7.0-canary.20261208032407-e449759', isDraft: false },
   ];
   assert.equal(newestCanary(releases), newest);
   assert.equal(newestCanary(releases.slice(0, 3)), undefined);
@@ -33,11 +33,11 @@ await test('newestCanary picks the highest Desktop canary version that is not a 
 await test('canaryVersion reads the version and commit from a Desktop canary tag only', () => {
   assert.deepEqual(canaryVersion(CANARY), { version: '1.7.0-canary.20261208135902-08327d6', sha: '08327d6' });
   for (const tag of [
-    'kimi-code-desktop@1.7.0',
-    '@moonshot-ai/kimi-code@1.7.0-canary.20261208135902-08327d6',
-    'kimi-code-desktop@1.7.0-preview.20261208135902-08327d6',
-    'kimi-code-desktop@1.7.0-canary.20261208-08327d6',
-    'kimi-code-desktop@1.7.0-canary.20261208135902-08327d60000000000000000000000000000000',
+    'duck-code-desktop@1.7.0',
+    '@moonshot-ai/duck-code@1.7.0-canary.20261208135902-08327d6',
+    'duck-code-desktop@1.7.0-preview.20261208135902-08327d6',
+    'duck-code-desktop@1.7.0-canary.20261208-08327d6',
+    'duck-code-desktop@1.7.0-canary.20261208135902-08327d60000000000000000000000000000000',
     `${CANARY}-extra`,
     undefined,
   ]) assert.equal(canaryVersion(tag), undefined);
@@ -48,10 +48,10 @@ await test('assetPattern and installerKind match the assets a canary release car
   assert.equal(assetPattern('win32'), '*-win-x64.exe');
   assert.equal(assetPattern('linux'), '*-linux-x86_64.AppImage');
   assert.throws(() => assetPattern('freebsd'), /No Desktop release asset for freebsd/);
-  assert.equal(installerKind('/work/KimiCodeCanary-1.7.0-mac-arm64.zip'), 'zip');
-  assert.equal(installerKind('KimiCodeCanary-1.7.0-win-x64.EXE'), 'exe');
-  assert.equal(installerKind('KimiCodeCanary-1.7.0-linux-x86_64.AppImage'), 'appimage');
-  for (const file of ['KimiCodeCanary-1.7.0-mac-arm64.zip.blockmap', 'KimiCodeCanary-1.7.0-linux-amd64.deb', 'app']) {
+  assert.equal(installerKind('/work/DuckCodeCanary-1.7.0-mac-arm64.zip'), 'zip');
+  assert.equal(installerKind('DuckCodeCanary-1.7.0-win-x64.EXE'), 'exe');
+  assert.equal(installerKind('DuckCodeCanary-1.7.0-linux-x86_64.AppImage'), 'appimage');
+  for (const file of ['DuckCodeCanary-1.7.0-mac-arm64.zip.blockmap', 'DuckCodeCanary-1.7.0-linux-amd64.deb', 'app']) {
     assert.throws(() => installerKind(file), /Unsupported installer/);
   }
 });

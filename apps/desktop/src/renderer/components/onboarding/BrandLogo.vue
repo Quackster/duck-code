@@ -34,7 +34,7 @@ onBeforeUnmount(() => clearTimeout(blinkTimer));
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     role="img"
-    aria-label="Kimi Code"
+    aria-label="Duck Code"
     @click="blinkOnce"
   >
     <rect class="bl-tile bl-tile-light" width="120" height="120" rx="27" fill="black" />

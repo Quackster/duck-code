@@ -243,27 +243,28 @@ describe('runWhenInitialized', () => {
 
 describe('createTrayLocaleSync', () => {
   it('is a no-op without the bridge (web fallback)', () => {
-    const stop = createTrayLocaleSync(undefined, ref('zh'));
+    const stop = createTrayLocaleSync(undefined, ref('en'));
     expect(() => stop()).not.toThrow();
   });
 
   it('pushes the mapped locale immediately and on change', async () => {
-    const locale = ref('zh');
+    const locale = ref('en');
     const bridge = { setLocale: vi.fn() };
     const stop = createTrayLocaleSync(bridge, locale);
     expect(bridge.setLocale).toHaveBeenCalledTimes(1);
-    expect(bridge.setLocale).toHaveBeenLastCalledWith('zh');
-
-    locale.value = 'en';
-    await nextTick();
     expect(bridge.setLocale).toHaveBeenLastCalledWith('en');
 
     locale.value = 'fr';
     await nextTick();
     expect(bridge.setLocale).toHaveBeenLastCalledWith('en');
 
+    locale.value = 'de';
+    await nextTick();
+    expect(bridge.setLocale).toHaveBeenLastCalledWith('en');
+    expect(bridge.setLocale).toHaveBeenCalledTimes(3);
+
     stop();
-    locale.value = 'zh';
+    locale.value = 'ja';
     await nextTick();
     expect(bridge.setLocale).toHaveBeenCalledTimes(3);
   });

@@ -22,7 +22,7 @@ const PROBE_TIMEOUT_MS = 1_000;
 
 const WINDOWS_PIPE_DIR = '\\\\.\\pipe\\';
 
-const WINDOWS_LIVENESS_PREFIX = 'kimi-code-live-';
+const WINDOWS_LIVENESS_PREFIX = 'duck-code-live-';
 
 let processLivenessState: 'uninitialized' | 'ready' | 'unavailable' = 'uninitialized';
 

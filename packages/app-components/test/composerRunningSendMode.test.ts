@@ -114,7 +114,7 @@ afterEach(() => {
   vi.resetModules();
 });
 
-async function mountFreshComposer(locale: 'zh' | 'en' = 'zh') {
+async function mountFreshComposer(locale: 'en' = 'en') {
   const { initClientApi } = await import('@moonshot-ai/app-client/client');
   initClientApi(createFakeKimiWebApi());
   const [{ default: Composer }, { useAppDialogs, useRunningSendMode }] = await Promise.all([
@@ -164,15 +164,15 @@ function pressKey(el: Element, init: KeyboardEventInit): void {
 describe('Composer running send mode and first-time steer tip', () => {
   it('steers by default while running, shows the tip once, and deep-links Settings to agent tab', async () => {
     const warnSpy = vi.spyOn(console, 'warn');
-    const { setDraft, submits, steers, dialogs } = await mountFreshComposer('zh');
+    const { setDraft, submits, steers, dialogs } = await mountFreshComposer('en');
     clientState.activity!.value = 'running';
     clientState.working!.value = true;
     await nextTick();
     dialogs.showSettings.value = false;
     dialogs.settingsInitialTab.value = undefined;
 
-    const input = host.querySelector('[aria-label="消息输入框"]')!;
-    expect(input.getAttribute('aria-placeholder')).toContain('输入会立即插入运行中的回合');
+    const input = host.querySelector('[aria-label="Message input"]')!;
+    expect(input.getAttribute('aria-placeholder')).toContain('inject into the running turn');
     expect(host.querySelector('.composer-tip')).toBeNull();
 
     setDraft('改成用 TypeScript');
@@ -186,11 +186,11 @@ describe('Composer running send mode and first-time steer tip', () => {
 
     const tip = host.querySelector('.composer-tip');
     expect(tip).not.toBeNull();
-    expect(tip?.textContent).toContain('运行中发送现默认立即插入当前回合');
+    expect(tip?.textContent).toContain('Messages sent while running now steer into the current turn by default');
     expect(storage.get('kimi-web.running-send-steer-tip-seen')).toBe('1');
 
     const settingsBtn = tip!.querySelector<HTMLButtonElement>('.composer-tip-link')!;
-    expect(settingsBtn.textContent).toBe('设置');
+    expect(settingsBtn.textContent).toBe('Settings');
     settingsBtn.click();
     await nextTick();
 
@@ -409,7 +409,7 @@ describe('Composer running send mode and first-time steer tip', () => {
   });
 
   it('shows the compact ESC stop label when interruptArmed is active', async () => {
-    const { interruptArmed } = await mountFreshComposer('zh');
+    const { interruptArmed } = await mountFreshComposer('en');
     clientState.activity!.value = 'running';
     clientState.working!.value = true;
     await nextTick();

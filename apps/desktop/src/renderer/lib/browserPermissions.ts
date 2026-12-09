@@ -55,7 +55,7 @@ export function useBrowserPermissionDialog(browserId: string, visible: () => boo
     setOpenId(request.requestId);
     native.browserOverlayOpenDialog({
       dialogId: request.requestId, title: t('browser.sites.permissionTitle'),
-      message: t('browser.sites.permissionRequest', { origin: request.origin, permissions: request.permissions.map(item => t(`browser.sites.permissions.${item}`)).join(locale().startsWith('zh') ? '、' : ', ') }),
+      message: t('browser.sites.permissionRequest', { origin: request.origin, permissions: request.permissions.map(item => t(`browser.sites.permissions.${item}`)).join(', ') }),
       confirmLabel: t('browser.sites.allowOnce'), cancelLabel: t('browser.sites.block'), closeLabel: t('browser.sites.block'),
       auxiliary: { label: t('browser.sites.allowAlways') }, variant: 'primary', preserveFocus: appUiHasFocus(), dismissible: false,
       boundary: { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height) },

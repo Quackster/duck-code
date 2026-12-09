@@ -49,7 +49,7 @@ describe('toolArgsError', () => {
   });
 
   // 来源：Issue #3665 的 core 本地校验子集，只验证顶层 oneOf，不推断上游为何产生空参数。
-  // https://github.com/MoonshotAI/kimi-code/issues/3665
+  // https://github.com/Quackster/duck-code/issues/3665
   it('validates top-level oneOf schemas and their required branches', () => {
     const tool = schemaTool({
       oneOf: [

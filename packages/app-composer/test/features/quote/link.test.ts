@@ -46,12 +46,12 @@ describe('quote link — serialize/parse round-trip', () => {
   });
 
   it('rejects an empty tail and the other link families', () => {
-    expect(parseQuoteLinks('[x](kimi-code-composer://quote/)')).toEqual([]);
+    expect(parseQuoteLinks('[x](duck-code-composer://quote/)')).toEqual([]);
     expect(parseQuoteLinks('[a.ts](src/a.ts)')).toEqual([]);
-    expect(parseQuoteLinks('[f](kimi-code-composer://attachments/abc12345)')).toEqual([]);
-    expect(parseQuoteLinks('[deploy](kimi-code://skill/deploy)')).toEqual([]);
+    expect(parseQuoteLinks('[f](duck-code-composer://attachments/abc12345)')).toEqual([]);
+    expect(parseQuoteLinks('[deploy](duck-code://skill/deploy)')).toEqual([]);
     expect(parseQuoteLinks('![x](src/a.ts)')).toEqual([]);
-    expect(parseQuoteLinks('![x](kimi-code-composer://quote/)')).toEqual([]);
+    expect(parseQuoteLinks('![x](duck-code-composer://quote/)')).toEqual([]);
   });
 
   it('parses the image form (a `!` typed against the pill), `!` inside the span', () => {

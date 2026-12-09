@@ -1,8 +1,8 @@
 !ifndef KIMI_PROTOCOL_REGISTRY_KEY
-  !define KIMI_PROTOCOL_REGISTRY_KEY "Software\Classes\kimi-code"
+  !define KIMI_PROTOCOL_REGISTRY_KEY "Software\Classes\duck-code"
 !endif
 !ifndef KIMI_PROTOCOL_DESCRIPTION
-  !define KIMI_PROTOCOL_DESCRIPTION "URL:Kimi Code Protocol"
+  !define KIMI_PROTOCOL_DESCRIPTION "URL:Duck Code Protocol"
 !endif
 
 !macro registerKimiProtocol ROOT

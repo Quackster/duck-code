@@ -23,11 +23,11 @@ vi.mock('@moonshot-ai/app-components', async () => {
 });
 
 const models: AppModel[] = [
-  { id: 'kimi/k2.5', provider: 'managed:kimi-code', model: 'k2.5', displayName: 'Kimi K2.5', maxContextSize: 262144, supportEfforts: ['low', 'high'] },
+  { id: 'kimi/k2.5', provider: 'managed:duck-code', model: 'k2.5', displayName: 'Kimi K2.5', maxContextSize: 262144, supportEfforts: ['low', 'high'] },
   { id: 'openrouter/gpt', provider: 'openrouter', model: 'gpt', displayName: 'GPT-5.1', maxContextSize: 400 * 1024 },
 ];
 
-function menuConfig(providerModels: AppModel[], activeProvider = 'managed:kimi-code'): BrowserOverlayConfig {
+function menuConfig(providerModels: AppModel[], activeProvider = 'managed:duck-code'): BrowserOverlayConfig {
   return {
     kind: 'menu',
     requestId: 1,
@@ -43,7 +43,7 @@ function menuConfig(providerModels: AppModel[], activeProvider = 'managed:kimi-c
       recentModels: [models[0]!],
       providerModels,
       providers: [
-        { id: 'managed:kimi-code', label: 'Kimi Subscription' },
+        { id: 'managed:duck-code', label: 'Kimi Subscription' },
         { id: 'openrouter', label: 'openrouter' },
       ],
       activeProvider,
@@ -148,7 +148,7 @@ describe('browser overlay model menu anchoring', () => {
 
     offsetTop = 438;
     offsetHeight = 314;
-    emitConfig(menuConfig([models[0]!, models[1]!], 'managed:kimi-code'));
+    emitConfig(menuConfig([models[0]!, models[1]!], 'managed:duck-code'));
     await nextTick();
     await nextTick();
 

@@ -1,7 +1,7 @@
 const ANCHOR_ROWS = 6;
 const MIN_ANCHOR_ROWS = 2;
 const CUT_SHORT = '…';
-const FULLSCREEN_DEFAULT_NOTICE = 'Kimi Code now starts in fullscreen by default.';
+const FULLSCREEN_DEFAULT_NOTICE = 'Duck Code now starts in fullscreen by default.';
 
 export const TURN_STOPPED = 'Interrupted by user';
 

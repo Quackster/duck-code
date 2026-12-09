@@ -115,7 +115,7 @@ describe('sent message selection clipboard', () => {
     expect(payload.attachments).toHaveLength(1);
     expect(copy.plain).toContain('First comment');
     expect(copy.plain).toContain('Second comment');
-    expect(copy.plain).not.toContain('kimi-code-composer://');
+    expect(copy.plain).not.toContain('duck-code-composer://');
   });
 
   it('retains a rich missing reference without binding it to an unrelated capture', () => {

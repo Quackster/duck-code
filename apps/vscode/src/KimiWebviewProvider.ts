@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { v4 as randomUUID } from "uuid";
-import type { KimiHarness } from "@moonshot-ai/kimi-code-sdk";
+import type { KimiHarness } from "@moonshot-ai/duck-code-sdk";
 import { Events } from "../shared/bridge";
 import { BridgeHandler } from "./bridge-handler";
 
@@ -58,7 +58,7 @@ export class KimiWebviewProvider implements vscode.WebviewViewProvider {
   createPanel(): vscode.WebviewPanel {
     const webviewId = `panel_${randomUUID()}`;
 
-    const panel = vscode.window.createWebviewPanel("kimiPanel", "Kimi Code", vscode.ViewColumn.One, {
+    const panel = vscode.window.createWebviewPanel("kimiPanel", "Duck Code", vscode.ViewColumn.One, {
       enableScripts: true,
       retainContextWhenHidden: true,
       localResourceRoots: [this.extensionUri],
@@ -168,7 +168,7 @@ export class KimiWebviewProvider implements vscode.WebviewViewProvider {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="${csp}">
-  <title>Kimi Code</title>
+  <title>Duck Code</title>
 </head>
 <body data-baseuri="${baseUri}" data-webviewid="${webviewId}">
   <div id="root"></div>

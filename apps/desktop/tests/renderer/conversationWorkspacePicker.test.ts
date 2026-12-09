@@ -92,7 +92,7 @@ vi.mock('@moonshot-ai/app-components', async (importOriginal) => {
         h('div', { 'data-test-composer': '' }, props.sessionSubmitBlockedReason),
     },
     ConversationToc: stub,
-    KimiCodeWordmark: stub,
+    DuckCodeWordmark: stub,
     KimiMascotPeek: { setup: (_: unknown, { expose }: { expose: (api: unknown) => void }) => { expose({ playEntrance: vi.fn() }); return () => null; } },
     OpenInMenu: stub,
     WorkspaceRecentSessions: stub,
@@ -149,7 +149,7 @@ function mountPane(component: unknown) {
         onInterrupt,
       }),
   });
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   app.provide(IconResolverKey, (name: string) => ({ render: () => h('svg', { 'data-icon': name }) }));
   app.provide(ModelDisplayKey, (alias: string | undefined) => alias);
   app.provide(SubagentEffortKey, () => undefined);
@@ -193,7 +193,7 @@ describe.each([['desktop', DesktopConversationPane]])('%s ConversationPane proje
     const { el } = mountPane(Pane);
     await nextTick();
     const composer = () => el.querySelector('[data-test-composer]');
-    expect(composer()?.textContent).toBe('正在检查信任状态…');
+    expect(composer()?.textContent).toBe('Checking project trust…');
 
     mockTrustReadPending.value = false;
     await nextTick();
@@ -277,13 +277,13 @@ describe('desktop ConversationPane worktree create flow', () => {
 
     const row = el.querySelector<HTMLElement>('.ws-pill-row')!;
     expect([...row.children].map((child) => child.className.split(' ')[0])).toEqual(['ws-anchor', 'wce']);
-    expect(row.querySelector('.wce-chip-name')?.textContent).toBe('本地');
+    expect(row.querySelector('.wce-chip-name')?.textContent).toBe('Local');
     expect(row.querySelector('.wsb')).toBeNull();
 
     store.selectEnvironment('worktree');
     await nextTick();
     expect([...row.children].map((child) => child.className.split(' ')[0])).toEqual(['ws-anchor', 'wce', 'wsb']);
-    expect(row.querySelector('.wce-chip-name')?.textContent).toBe('工作树');
+    expect(row.querySelector('.wce-chip-name')?.textContent).toBe('Worktree');
     expect(row.querySelector('.wsb-chip-name')?.textContent).toBe('main');
   });
 

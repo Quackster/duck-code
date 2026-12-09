@@ -154,7 +154,7 @@ jobs:
     with:
       sha: ${{ needs.candidate.outputs.sha }}
       retention-days: 7
-      upload-artifact-prefix: kimi-code-app
+      upload-artifact-prefix: duck-code-app
       pnpm-cache-restore-only: ${{ needs.desktop-release.outputs.cli-planned == 'true' }}
     secrets:
       APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
@@ -186,7 +186,7 @@ jobs:
       - name: Download installer artifacts
         uses: actions/download-artifact@v8
         with:
-          pattern: kimi-code-app-*
+          pattern: duck-code-app-*
           path: dist-desktop-release
           merge-multiple: true
 
@@ -257,12 +257,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Generate Kimi Code built-in catalog
+      - name: Generate Duck Code built-in catalog
         shell: bash
         run: |
-          CATALOG_FILE="$RUNNER_TEMP/kimi-code-built-in-catalog.json"
-          node apps/kimi-code/scripts/update-catalog.mjs --out "$CATALOG_FILE"
-          echo "KIMI_CODE_BUILT_IN_CATALOG_FILE=$CATALOG_FILE" >> "$GITHUB_ENV"
+          CATALOG_FILE="$RUNNER_TEMP/duck-code-built-in-catalog.json"
+          node apps/duck-code/scripts/update-catalog.mjs --out "$CATALOG_FILE"
+          echo "DUCK_CODE_BUILT_IN_CATALOG_FILE=$CATALOG_FILE" >> "$GITHUB_ENV"
 
       - name: Build publishable npm workspaces and their dependencies
         shell: bash
@@ -284,14 +284,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # NPM_TOKEN is not needed with Trusted Publishing (OIDC)
 
-      - name: Resolve Kimi Code native release
+      - name: Resolve Duck Code native release
         if: steps.changesets.outputs.published == 'true'
         id: kimi-release
-        run: node apps/kimi-code/scripts/native/resolve-release.mjs
+        run: node apps/duck-code/scripts/native/resolve-release.mjs
         env:
           CHANGESETS_PUBLISHED_PACKAGES: ${{ steps.changesets.outputs.publishedPackages }}
 
-      - name: Set Kimi Code release title
+      - name: Set Duck Code release title
         if: steps.kimi-release.outputs.should_publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -303,7 +303,7 @@ jobs:
             echo 'Published CLI tag does not match the planned native build' >&2
             exit 1
           fi
-          gh release edit "$RELEASE_TAG" --title "Kimi Code CLI ${RELEASE_VERSION}"
+          gh release edit "$RELEASE_TAG" --title "Duck Code CLI ${RELEASE_VERSION}"
 
   native-artifacts:
     name: Native release artifact
@@ -315,7 +315,7 @@ jobs:
     uses: ./.github/workflows/_native-build.yml
     with:
       sha: ${{ needs.candidate.outputs.sha }}
-      upload-artifact-prefix: kimi-code-native
+      upload-artifact-prefix: duck-code-native
       retention-days: 7
       sign-macos: true
       sign-windows: true
@@ -346,7 +346,7 @@ jobs:
           ref: ${{ needs.candidate.outputs.sha }}
       - uses: actions/download-artifact@v8
         with:
-          name: kimi-code-native-${{ matrix.target }}
+          name: duck-code-native-${{ matrix.target }}
           path: dist-compressed
       - name: Compress and checksum the signed binary
         working-directory: dist-compressed
@@ -354,12 +354,12 @@ jobs:
           TARGET: ${{ matrix.target }}
           TAG: ${{ needs.candidate.outputs.cli-tag }}
         run: |
-          sha256sum --check "kimi-code-${TARGET}.zip.sha256"
-          node ../apps/kimi-code/scripts/native/produce-manifest.mjs . "$TAG"
+          sha256sum --check "duck-code-${TARGET}.zip.sha256"
+          node ../apps/duck-code/scripts/native/produce-manifest.mjs . "$TAG"
           mv manifest.json "manifest-${TARGET}.json"
       - uses: actions/upload-artifact@v7
         with:
-          name: kimi-code-native-compressed-${{ matrix.target }}
+          name: duck-code-native-compressed-${{ matrix.target }}
           compression-level: 0
           if-no-files-found: error
           retention-days: 7
@@ -390,12 +390,12 @@ jobs:
       - name: Download native artifacts
         uses: actions/download-artifact@v8
         with:
-          pattern: kimi-code-native-*
+          pattern: duck-code-native-*
           path: dist-native-release
           merge-multiple: true
 
       - name: Merge the six platform manifests
-        run: node apps/kimi-code/scripts/native/merge-platform-manifests.mjs dist-native-release "$RELEASE_TAG"
+        run: node apps/duck-code/scripts/native/merge-platform-manifests.mjs dist-native-release "$RELEASE_TAG"
 
       - name: Verify previously published CLI before retrying the upload
         id: retry
@@ -410,7 +410,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$RELEASE_TAG" dist-native-release/kimi-code-* --clobber
+          gh release upload "$RELEASE_TAG" dist-native-release/duck-code-* --clobber
           gh release upload "$RELEASE_TAG" dist-native-release/manifest.json --clobber
 
   deploy-docs:

@@ -101,16 +101,16 @@ export function resolveSshExecutable(
 
 export function defaultShellEnv(
   platform: NodeJS.Platform,
-  locale: string,
+  _locale: string,
   env: NodeJS.ProcessEnv,
 ): Record<string, string> {
   const clean: Record<string, string> = {};
   for (const [key, value] of Object.entries(env)) {
-    if (key === 'KIMI_CODE_REGION_MARKER') continue;
+    if (key === 'DUCK_CODE_REGION_MARKER') continue;
     if (typeof value === 'string') clean[key] = value;
   }
   if (platform !== 'win32' && clean['LANG'] === undefined && clean['LC_ALL'] === undefined) {
-    clean['LANG'] = locale.toLowerCase().startsWith('zh') ? 'zh_CN.UTF-8' : 'en_US.UTF-8';
+    clean['LANG'] = 'en_US.UTF-8';
   }
   return clean;
 }

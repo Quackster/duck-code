@@ -43,7 +43,7 @@ function mount(modelValue = 'a'): void {
         onSelect: (value: Selection) => selected.push(value),
       }),
   });
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   app.mount(host);
 }
 
@@ -72,7 +72,7 @@ describe('SecondaryModelPicker follow default model', () => {
     mount();
     await openMenu();
 
-    option('跟随默认模型').click();
+    option('Follow default model').click();
     await nextTick();
 
     expect(selected).toEqual([{ model: null }]);
@@ -89,7 +89,7 @@ describe('SecondaryModelPicker follow default model', () => {
 
     await key('ArrowLeft');
     await key('Home');
-    expect(option('跟随默认模型').classList.contains('is-kb-active')).toBe(true);
+    expect(option('Follow default model').classList.contains('is-kb-active')).toBe(true);
 
     await key('ArrowRight');
     expect(document.querySelector('.sm-picker__flyout')).toBeNull();

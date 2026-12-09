@@ -12,14 +12,13 @@ import {
   type WorktreeRemovalProgressItem,
 } from '../src/lib/worktreeManage';
 
-function translator(locale: 'en' | 'zh') {
+function translator(locale: 'en') {
   const i18n = createKimiI18n({ locale });
   return (key: string, params?: Record<string, unknown>): string =>
     params === undefined ? i18n.global.t(key) : i18n.global.t(key, params);
 }
 
 const en = translator('en');
-const zh = translator('zh');
 
 const MB = 1024 * 1024;
 const GB = 1024 * MB;
@@ -29,7 +28,7 @@ function target(name: string, overrides: Partial<WorktreeDeleteTarget> = {}): Wo
     path: `/wt/${name}`,
     name,
     branch: `kimi/${name}`,
-    projectName: 'kimi-code-app',
+    projectName: 'duck-code-app',
     sessionCount: 0,
     risk: { uncommittedFiles: 0, unpushedCommits: 0 },
     ...overrides,
@@ -103,8 +102,8 @@ describe('batch deletion dialog', () => {
     const rows = worktreeDeleteRows(targets, false, en);
     expect(rows[0]).toMatchObject({ key: 'target', text: 'Worktrees to delete', trailing: '3 total' });
     expect(rows[0]?.items).toEqual([
-      { key: '/wt/dirty', name: 'kimi/dirty', nameIsDirectory: false, meta: 'kimi-code-app', loss: '3 uncommitted files' },
-      { key: '/wt/one', name: 'kimi/one', nameIsDirectory: false, meta: 'kimi-code-app', loss: '1 uncommitted file' },
+      { key: '/wt/dirty', name: 'kimi/dirty', nameIsDirectory: false, meta: 'duck-code-app', loss: '3 uncommitted files' },
+      { key: '/wt/one', name: 'kimi/one', nameIsDirectory: false, meta: 'duck-code-app', loss: '1 uncommitted file' },
       { key: '/wt/clean', name: 'kimi/clean', nameIsDirectory: false, meta: 'demo', loss: '' },
     ]);
     expect(rows.slice(1).map((row) => [row.key, row.text])).toEqual([
@@ -181,7 +180,6 @@ describe('failure wording', () => {
     ['in_use', 'Deletion failed: directory in use', en],
     ['session_busy', 'Deletion failed: session is running', en],
     ['unknown', 'Deletion failed', en],
-    ['in_use', '删除失败：目录被占用', zh],
   ] as const)('words %s as "%s"', (reason, text, t) => {
     expect(worktreeFailureText(reason, t)).toBe(text);
   });
@@ -207,9 +205,7 @@ describe('removal progress and receipts', () => {
   it.each([
     ['Worktree kimi/a deleted; branch retained', en, [item('a', 'deleted', false)]],
     ['Worktree kimi/a and its local branch deleted', en, [item('a', 'deleted', true)]],
-    ['已删除 kimi/a 及本地分支', zh, [item('a', 'deleted', true)]],
     ['3 Worktrees deleted; branches retained', en, [item('a', 'deleted', false), item('b', 'deleted', false), item('c', 'deleted')]],
-    ['已删除 3 个工作树，分支已保留', zh, [item('a', 'deleted', false), item('b', 'deleted', false), item('c', 'deleted')]],
     ['2 Worktrees and local branches deleted', en, [item('a', 'deleted', true), item('b', 'deleted', true)]],
     ['2 Worktrees deleted; 1 local branch deleted', en, [item('a', 'deleted', true), item('b', 'deleted', false)]],
     ['2 Worktrees deleted; 1 deletion failed', en, [item('a', 'deleted'), item('b', 'deleted'), item('c', 'failed')]],

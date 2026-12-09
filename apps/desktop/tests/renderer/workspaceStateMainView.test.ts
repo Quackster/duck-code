@@ -366,13 +366,13 @@ describe('mainView ↔ URL binding (session admin page)', () => {
 describe('back and forward between sessions', () => {
   it('keeps the remote control query and goes back to the device link it was opened from', async () => {
     const { rawState, ws } = await createBoundState({
-      initialPath: '/devices/dev-1/sessions/s1?rc=1&from=kimi_code_desktop',
+      initialPath: '/devices/dev-1/sessions/s1?rc=1&from=duck_code_desktop',
       sessions: [pooledSession('s1'), pooledSession('s2')],
       activeSessionId: 's1',
     });
 
     await ws.selectSession('s2');
-    expect(`${window.location.pathname}${window.location.search}`).toBe('/sessions/s2?rc=1&from=kimi_code_desktop');
+    expect(`${window.location.pathname}${window.location.search}`).toBe('/sessions/s2?rc=1&from=duck_code_desktop');
     await goBack();
 
     await vi.waitFor(() => expect(rawState.activeSessionId).toBe('s1'));

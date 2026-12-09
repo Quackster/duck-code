@@ -390,19 +390,19 @@ describe('child process environment', () => {
 
   it('isolates the CLI from the host and points Kimi services at a host the guard blocks', async () => {
     const home = await createTestHome('testkit-cli-env');
-    const restore = isolateProcessEnv({ set: { KIMI_CODE_EXPERIMENTAL_FLAG: '1', OPENAI_API_KEY: 'sk-real' } });
+    const restore = isolateProcessEnv({ set: { DUCK_CODE_EXPERIMENTAL_FLAG: '1', OPENAI_API_KEY: 'sk-real' } });
     try {
       const env = kimiCliEnv(home, { COLUMNS: '100' });
       expect(env).toMatchObject({
         ...osHomeEnv(home.home),
-        KIMI_CODE_HOME: home.dataDir,
-        KIMI_CODE_BASE_URL: KIMI_SERVICE_URL,
-        KIMI_CODE_NO_AUTO_UPDATE: '1',
+        DUCK_CODE_HOME: home.dataDir,
+        DUCK_CODE_BASE_URL: KIMI_SERVICE_URL,
+        DUCK_CODE_NO_AUTO_UPDATE: '1',
         COLUMNS: '100',
       });
-      expect(env).not.toHaveProperty('KIMI_CODE_EXPERIMENTAL_FLAG');
+      expect(env).not.toHaveProperty('DUCK_CODE_EXPERIMENTAL_FLAG');
       expect(env).not.toHaveProperty('OPENAI_API_KEY');
-      expect(existsSync(repoPath('apps', 'kimi-code', 'src', 'main.ts'))).toBe(true);
+      expect(existsSync(repoPath('apps', 'duck-code', 'src', 'main.ts'))).toBe(true);
       expect(kimiServiceStubs()).toEqual([
         { method: 'POST', url: `${KIMI_SERVICE_URL}/client_configs`, status: 404 },
         { method: 'POST', url: `${KIMI_SERVICE_URL}/resource_configs`, status: 404 },
@@ -419,8 +419,8 @@ describe('child process environment', () => {
     expect(kimiCliBuild('source')).toBe('source');
     expect(kimiCliBuild('dist')).toBe('dist');
     expect(() => kimiCliBuild('built')).toThrow('TESTKIT_CLI_BUILD must be "source" or "dist", got "built"');
-    expect(kimiCliCommand('source')).toMatchObject({ entry: repoPath('apps', 'kimi-code', 'src', 'main.ts'), env: { KIMI_CODE_DEV_SERVER: '1' } });
-    expect(kimiCliCommand('dist')).toEqual({ entry: repoPath('apps', 'kimi-code', 'dist', 'main.mjs') });
+    expect(kimiCliCommand('source')).toMatchObject({ entry: repoPath('apps', 'duck-code', 'src', 'main.ts'), env: { DUCK_CODE_DEV_SERVER: '1' } });
+    expect(kimiCliCommand('dist')).toEqual({ entry: repoPath('apps', 'duck-code', 'dist', 'main.mjs') });
     const restore = isolateProcessEnv({ set: { [CLI_BUILD_ENV]: 'dist' } });
     try {
       expect(kimiCliCommand()).toEqual(kimiCliCommand('dist'));
@@ -440,8 +440,8 @@ describe('child process environment', () => {
     const restore = isolateProcessEnv({ set: { [CLI_ENTRY_ENV]: entry } });
     try {
       expect(kimiCliCommand()).toEqual({ entry, env: { NODE_PATH: '' } });
-      expect(kimiCliCommand('source')).toMatchObject({ entry: repoPath('apps', 'kimi-code', 'src', 'main.ts') });
-      expect(kimiCliCommand('dist')).toEqual({ entry: repoPath('apps', 'kimi-code', 'dist', 'main.mjs') });
+      expect(kimiCliCommand('source')).toMatchObject({ entry: repoPath('apps', 'duck-code', 'src', 'main.ts') });
+      expect(kimiCliCommand('dist')).toEqual({ entry: repoPath('apps', 'duck-code', 'dist', 'main.mjs') });
     } finally {
       restore();
     }
@@ -455,7 +455,7 @@ describe('child process environment', () => {
     expect(() => installedKimiCliEntry({ [CLI_ENTRY_ENV]: entry, [CLI_BUILD_ENV]: 'dist' })).toThrow(`Set ${CLI_ENTRY_ENV} or ${CLI_BUILD_ENV}, not both`);
     expect(() => installedKimiCliEntry({ [CLI_ENTRY_ENV]: 'dist/main.mjs' })).toThrow('must be an absolute path');
     expect(() => installedKimiCliEntry({ [CLI_ENTRY_ENV]: join(installed, 'missing.mjs') })).toThrow('which does not exist');
-    expect(() => installedKimiCliEntry({ [CLI_ENTRY_ENV]: repoPath('apps', 'kimi-code', 'package.json') })).toThrow('points inside the repository');
+    expect(() => installedKimiCliEntry({ [CLI_ENTRY_ENV]: repoPath('apps', 'duck-code', 'package.json') })).toThrow('points inside the repository');
     expect(() => installedKimiCliEntry({ [CLI_ENTRY_ENV]: repoPath() })).toThrow('points inside the repository');
   });
 });
@@ -610,7 +610,7 @@ describe('testEnv', () => {
     const env = testEnv({
       base: {
         PATH: '/usr/bin',
-        KIMI_CODE_EXPERIMENTAL_FLAG: '1',
+        DUCK_CODE_EXPERIMENTAL_FLAG: '1',
         KIMI_MODEL_NAME: 'real',
         OPENAI_API_KEY: 'sk-real',
         GH_TOKEN: 'YOUR_GITHUB_TOKEN',
@@ -623,12 +623,12 @@ describe('testEnv', () => {
 
   it('keeps listed variables and applies overrides, including removals', () => {
     const env = testEnv({
-      base: { KIMI_CODE_HOME: '/data', KIMI_SHELL_PATH: '/bin/zsh' },
+      base: { DUCK_CODE_HOME: '/data', KIMI_SHELL_PATH: '/bin/zsh' },
       keep: ['KIMI_SHELL_PATH'],
-      set: { KIMI_CODE_HOME: '/tmp/home', KIMI_DISABLE_TELEMETRY: undefined },
+      set: { DUCK_CODE_HOME: '/tmp/home', KIMI_DISABLE_TELEMETRY: undefined },
     });
     expect(env['KIMI_SHELL_PATH']).toBe('/bin/zsh');
-    expect(env['KIMI_CODE_HOME']).toBe('/tmp/home');
+    expect(env['DUCK_CODE_HOME']).toBe('/tmp/home');
     expect(env).not.toHaveProperty('KIMI_DISABLE_TELEMETRY');
   });
 
@@ -717,9 +717,9 @@ describe('useKimiServices', () => {
   const services = useKimiServices();
 
   it('points the product at the fake Kimi services so their requests stay on this machine', async () => {
-    expect(process.env['KIMI_CODE_BASE_URL']).toBe(services().baseUrl);
+    expect(process.env['DUCK_CODE_BASE_URL']).toBe(services().baseUrl);
 
-    const response = await fetch(`${process.env['KIMI_CODE_BASE_URL']}/client_configs`, {
+    const response = await fetch(`${process.env['DUCK_CODE_BASE_URL']}/client_configs`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ name: 'survey_popup' }),
@@ -732,7 +732,7 @@ describe('useKimiServices', () => {
   it('answers a scripted reply inside the test that scripted it', async () => {
     services().pluginMarketplace({ plugins: [] });
 
-    const response = await fetch(`${process.env['KIMI_CODE_BASE_URL']}/plugins/marketplace`);
+    const response = await fetch(`${process.env['DUCK_CODE_BASE_URL']}/plugins/marketplace`);
 
     expect(response.status).toBe(200);
   });
@@ -744,7 +744,7 @@ describe('useKimiServices', () => {
   });
 
   it('starts every test with no scripted replies and no recorded requests', async () => {
-    const response = await fetch(`${process.env['KIMI_CODE_BASE_URL']}/plugins/marketplace`);
+    const response = await fetch(`${process.env['DUCK_CODE_BASE_URL']}/plugins/marketplace`);
 
     expect(response.status).toBe(404);
     expect(services().requests().map((request) => request.endpoint)).toEqual(['plugin-marketplace']);
@@ -847,7 +847,7 @@ describe('useIsolatedTestProcess', () => {
 
   it('keeps product and git settings of the machine out of the test', () => {
     expect(Object.keys(process.env).filter((key) => key.startsWith('KIMI_') && !(key in TEST_ENV_DEFAULTS))).toEqual([]);
-    expect(process.env['KIMI_CODE_HOME']).toBeUndefined();
+    expect(process.env['DUCK_CODE_HOME']).toBeUndefined();
     expect(process.env['GIT_CONFIG_NOSYSTEM']).toBe('1');
     for (const [key, value] of Object.entries(TEST_ENV_DEFAULTS)) expect(process.env[key]).toBe(value);
   });
@@ -1058,11 +1058,11 @@ describe('createTestHome', () => {
       expect(await productRecords(home)).toEqual([]);
       const session = join(home.dataDir, 'sessions', 'wm_1', 'session_062f87fe-8ae5-4768-864b-3dbdca8414a1');
       const written = [
-        join(home.dataDir, 'logs', 'kimi-code.log'),
+        join(home.dataDir, 'logs', 'duck-code.log'),
         join(home.dataDir, 'logs', 'incidents', 'incident.json'),
         join(session, 'agents', 'main', 'wire.jsonl'),
         join(session, 'agents', 'agent-1', 'wire.jsonl'),
-        join(session, 'logs', 'kimi-code.log'),
+        join(session, 'logs', 'duck-code.log'),
         join(session, 'state.json'),
         join(session, 'agents', 'main', 'file-history', 'blob@v1'),
         join(session, 'presence', '1234.json'),
@@ -1080,11 +1080,11 @@ describe('createTestHome', () => {
       const sessionSnapshot = join(snapshots, 'sessions', 'wm_1', 'session_062f87fe-8ae5-4768-864b-3dbdca8414a1');
       const records = await productRecords(home);
       expect(records).toEqual([
+        { name: 'product-log-duck-code.log', path: join(snapshots, 'logs', 'duck-code.log') },
         { name: 'product-log-incidents/incident.json', path: join(snapshots, 'logs', 'incidents', 'incident.json') },
-        { name: 'product-log-kimi-code.log', path: join(snapshots, 'logs', 'kimi-code.log') },
         { name: 'product-session-062f87fe/agents/agent-1/wire.jsonl', path: join(sessionSnapshot, 'agents', 'agent-1', 'wire.jsonl') },
         { name: 'product-session-062f87fe/agents/main/wire.jsonl', path: join(sessionSnapshot, 'agents', 'main', 'wire.jsonl') },
-        { name: 'product-session-062f87fe/logs/kimi-code.log', path: join(sessionSnapshot, 'logs', 'kimi-code.log') },
+        { name: 'product-session-062f87fe/logs/duck-code.log', path: join(sessionSnapshot, 'logs', 'duck-code.log') },
         { name: 'product-session-062f87fe/state.json', path: join(sessionSnapshot, 'state.json') },
       ]);
       for (const record of records) expect('path' in record && (await readFile(record.path, 'utf8'))).toBe('{}\n');

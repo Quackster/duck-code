@@ -67,7 +67,7 @@ export function parseDraftOverridesPreview(rawJson: string): RuntimeEnvironmentO
     if (typeof item !== 'string') return null;
     const val = item.trim();
     if (val === '') continue;
-    result[key] = key === 'KIMI_CODE_HOME' ? (normalizePortableHomeSyntax(val) ?? val) : val;
+    result[key] = key === 'DUCK_CODE_HOME' ? (normalizePortableHomeSyntax(val) ?? val) : val;
   }
   return result;
 }

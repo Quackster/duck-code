@@ -9,9 +9,9 @@ import { getIcon, type IconName } from '@moonshot-ai/app-ui/icons';
 import ModelQuickMenu from '../src/composer/ModelQuickMenu.vue';
 
 const kimiModels: AppModel[] = [
-  { id: 'kimi/k2.5', provider: 'managed:kimi-code', model: 'k2.5', displayName: 'Kimi K2.5', maxContextSize: 262144, capabilities: ['thinking', 'tool_use', 'image_in'], supportEfforts: ['low', 'high'], defaultEffort: 'high' },
-  { id: 'kimi/turbo', provider: 'managed:kimi-code', model: 'turbo', displayName: 'Kimi K2 Turbo', maxContextSize: 262144, capabilities: ['tool_use'] },
-  { id: 'kimi/thinking', provider: 'managed:kimi-code', model: 'thinking', displayName: 'Kimi K2 Thinking', maxContextSize: 262144, capabilities: ['always_thinking', 'tool_use'] },
+  { id: 'kimi/k2.5', provider: 'managed:duck-code', model: 'k2.5', displayName: 'Kimi K2.5', maxContextSize: 262144, capabilities: ['thinking', 'tool_use', 'image_in'], supportEfforts: ['low', 'high'], defaultEffort: 'high' },
+  { id: 'kimi/turbo', provider: 'managed:duck-code', model: 'turbo', displayName: 'Kimi K2 Turbo', maxContextSize: 262144, capabilities: ['tool_use'] },
+  { id: 'kimi/thinking', provider: 'managed:duck-code', model: 'thinking', displayName: 'Kimi K2 Thinking', maxContextSize: 262144, capabilities: ['always_thinking', 'tool_use'] },
 ];
 
 const otherModels: AppModel[] = [
@@ -32,10 +32,10 @@ function initialState(overrides: Partial<QuickModelMenuPayload> = {}): QuickMode
     recentModels: [kimiModels[0]!, otherModels[0]!, otherModels[1]!],
     providerModels: kimiModels,
     providers: [
-      { id: 'managed:kimi-code', label: 'Kimi 订阅' },
+      { id: 'managed:duck-code', label: 'Kimi 订阅' },
       { id: 'openrouter', label: 'openrouter' },
     ],
-    activeProvider: 'managed:kimi-code',
+    activeProvider: 'managed:duck-code',
     activeProviderLabel: 'Kimi 订阅',
     currentModelId: 'kimi/k2.5',
     currentEffort: 'high',
@@ -65,7 +65,7 @@ function mountMenu(state: QuickModelMenuPayload, maxHeight = 480): void {
         onDismiss: () => { dismissed += 1; },
       }),
   });
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   app.provide(IconResolverKey, (name) => getIcon(name as IconName)?.component);
   app.mount(host);
 }
@@ -95,7 +95,7 @@ describe('ModelQuickMenu states', () => {
   it('renders recent models as two-line rows and repeats the current provider group as single-line rows', () => {
     mountMenu(initialState());
     const labels = [...host.querySelectorAll('.mqm-body > .mqm-label')].map((el) => el.textContent?.trim());
-    expect(labels).toEqual(['最近使用', 'Kimi 订阅']);
+    expect(labels).toEqual(['Recently used', 'Kimi 订阅']);
     const recentRows = rows('.mqm-recent-scroll .mqm-row');
     expect(recentRows).toHaveLength(3);
     expect(recentRows.every((row) => row.classList.contains('mqm-row--two-line'))).toBe(true);
@@ -108,7 +108,7 @@ describe('ModelQuickMenu states', () => {
   });
 
   it('names providers from the supplied labels when the provider catalog is not loaded', async () => {
-    mountMenu(initialState({ providers: [{ id: 'managed:kimi-code', label: 'Kimi 订阅' }, { id: 'openrouter', label: 'My Router' }] }));
+    mountMenu(initialState({ providers: [{ id: 'managed:duck-code', label: 'Kimi 订阅' }, { id: 'openrouter', label: 'My Router' }] }));
     expect(rows('.mqm-recent-scroll .mqm-row')[1]?.querySelector('.mqm-provider')?.textContent).toBe('My Router');
     host.querySelector<HTMLElement>('[data-row-key="recent:openrouter/sonnet"]')!.dispatchEvent(new MouseEvent('mouseenter'));
     await vi.advanceTimersByTimeAsync(501);
@@ -123,7 +123,7 @@ describe('ModelQuickMenu states', () => {
 
   it('hides the recent section entirely when empty', () => {
     mountMenu(initialState({ recentModels: [] }));
-    expect(host.textContent).not.toContain('最近使用');
+    expect(host.textContent).not.toContain('Recently used');
     expect(host.querySelector('.mqm-body > .mqm-label')?.textContent?.trim()).toBe('Kimi 订阅');
   });
 
@@ -137,10 +137,10 @@ describe('ModelQuickMenu states', () => {
     await nextTick();
     const card = host.querySelector('.mqm-hover-card');
     expect(card?.textContent).toContain('Claude Sonnet 4.5');
-    expect(card?.textContent).toContain('200K 上下文');
-    expect(card?.textContent).toContain('图片理解');
-    expect(card?.textContent).toContain('工具调用');
-    expect(card?.textContent).toContain('思考');
+    expect(card?.textContent).toContain('200K context');
+    expect(card?.textContent).toContain('Vision');
+    expect(card?.textContent).toContain('Tool use');
+    expect(card?.textContent).toContain('Thinking');
   });
 
   it('keeps the provider submenu open after choosing a provider and closes it when toggled again', async () => {
@@ -148,7 +148,7 @@ describe('ModelQuickMenu states', () => {
     host.querySelector<HTMLElement>('[data-row-key="action:provider"]')!.click();
     await nextTick();
     const flyout = host.querySelector('.mqm-flyout')!;
-    expect(flyout.textContent).toContain('供应商');
+    expect(flyout.textContent).toContain('Provider');
     const options = [...flyout.querySelectorAll<HTMLElement>('.mqm-row')];
     expect(options.map((el) => el.textContent?.trim())).toEqual(['Kimi 订阅', 'openrouter']);
     options[1]!.click();
@@ -166,7 +166,7 @@ describe('ModelQuickMenu states', () => {
     const longLabel = 'openai-compatible-chat-completions-gateway';
     mountMenu(initialState({
       providers: [
-        { id: 'managed:kimi-code', label: 'Kimi 订阅' },
+        { id: 'managed:duck-code', label: 'Kimi 订阅' },
         { id: 'long-provider', label: longLabel },
       ],
       activeProvider: 'long-provider',
@@ -239,7 +239,7 @@ describe('ModelQuickMenu states', () => {
   it('disables the thinking submenu when the current model does not support thinking', async () => {
     mountMenu(initialState({ currentModelId: 'kimi/turbo' }));
     const effortRow = host.querySelector<HTMLElement>('[data-row-key="action:effort"]')!;
-    expect(effortRow.textContent).toContain('不支持');
+    expect(effortRow.textContent).toContain('Unsupported');
     expect(effortRow.getAttribute('aria-disabled')).toBe('true');
     effortRow.click();
     await nextTick();
@@ -251,7 +251,7 @@ describe('ModelQuickMenu states', () => {
     host.querySelector<HTMLElement>('[data-row-key="action:effort"]')!.click();
     await nextTick();
     const flyout = host.querySelector('.mqm-flyout')!;
-    expect(flyout.textContent).toContain('强度越高，思考越深入');
+    expect(flyout.textContent).toContain('Higher effort thinks deeper');
     const options = [...flyout.querySelectorAll<HTMLElement>('.mqm-row')];
     expect(options.map((el) => el.textContent?.trim())).toEqual(['Off', 'Low', 'High']);
     options[1]!.click();
@@ -281,7 +281,7 @@ describe('ModelQuickMenu states', () => {
     root.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
     await nextTick();
     expect(host.querySelector('.mqm-flyout .mqm-row.is-active')?.textContent?.trim()).toBe('Off');
-    expect(desc()).toBe('强度越高，思考越深入，但耗时更长、Token 消耗更多');
+    expect(desc()).toBe('Higher effort thinks deeper, but takes longer and uses more tokens');
   });
 
   it('filters search results into two-line rows with highlights and shows the empty state when nothing matches', async () => {
@@ -305,7 +305,7 @@ describe('ModelQuickMenu states', () => {
     input.value = 'nonexistent-model';
     input.dispatchEvent(new Event('input'));
     await nextTick();
-    expect(host.textContent).toContain('没有匹配的模型');
+    expect(host.textContent).toContain('No matching models');
   });
 
   it('requires choosing an effort in the search result submenu, then exits search and emits a staged selection', async () => {
@@ -319,7 +319,7 @@ describe('ModelQuickMenu states', () => {
     expect(actions).toEqual([]);
     const flyout = host.querySelector('.mqm-flyout')!;
     expect(flyout.textContent).toContain('Claude Sonnet 4.5');
-    expect(flyout.textContent).toContain('思考强度');
+    expect(flyout.textContent).toContain('Thinking');
     expect(flyout.querySelectorAll('.mqm-row svg')).toHaveLength(0);
     const options = [...flyout.querySelectorAll<HTMLElement>('.mqm-row')];
     options.at(-1)!.click();
@@ -434,7 +434,7 @@ describe('ModelQuickMenu states', () => {
     const menu = host.querySelector<HTMLElement>('.mqm')!;
     expect(menu.style.maxHeight).toBe('480px');
     expect(menu.querySelectorAll(':scope > .mqm-body > .mqm-recent-scroll > .mqm-row')).toHaveLength(3);
-    expect(menu.querySelector(':scope > .mqm-body > .mqm-label')?.textContent?.trim()).toBe('最近使用');
+    expect(menu.querySelector(':scope > .mqm-body > .mqm-label')?.textContent?.trim()).toBe('Recently used');
     expect(menu.querySelectorAll(':scope > .mqm-body > .mqm-provider-scroll > .mqm-row')).toHaveLength(3);
     expect(menu.querySelector(':scope .mqm-provider-scroll [data-row-key^="recent:"]')).toBeNull();
     expect(menu.querySelector(':scope > .mqm-actions')).not.toBeNull();
@@ -453,7 +453,7 @@ describe('ModelQuickMenu states', () => {
 
     const manyModels = Array.from({ length: 10 }, (_, i) => ({
       id: `kimi/m${i}`,
-      provider: 'managed:kimi-code',
+      provider: 'managed:duck-code',
       model: `m${i}`,
       displayName: `Model ${i}`,
       maxContextSize: 128 * 1024,

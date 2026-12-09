@@ -64,8 +64,7 @@ const changelogText = computed(() => {
   if (notes === undefined) {
     return '';
   }
-  const primary = locale.value.toLowerCase().startsWith('zh') ? notes.zh : notes.en;
-  return (primary ?? notes.zh ?? notes.en ?? '').trim();
+  return (notes.en ?? '').trim();
 });
 
 function versionProps(): { version?: string } {

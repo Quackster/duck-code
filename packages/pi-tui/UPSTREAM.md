@@ -55,7 +55,7 @@ If a `keep` card has no matching behavior left, mark it `absorbed` (do not delet
 
 Done when all of the following hold:
 
-1. The behavior cannot live in `apps/kimi-code/src/tui`.
+1. The behavior cannot live in `apps/duck-code/src/tui`.
 2. A new intent card is in this file (decision / why not in the app).
 3. A test fails without the change and passes with it.
 4. Reconstructing the fork shows a per-file diff this card explains.

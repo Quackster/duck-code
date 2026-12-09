@@ -50,12 +50,12 @@ describe('session fork rollback', () => {
       {
         homeDir,
         clientIdentity: stubClientIdentity,
-        env: { ...process.env, KIMI_CODE_PERSISTENCE_MINIDB_READMODEL: '1' },
+        env: { ...process.env, DUCK_CODE_PERSISTENCE_MINIDB_READMODEL: '1' },
         args: { clientKind: 'cli' },
       },
       logSeed({
         level: 'off',
-        globalLogPath: join(homeDir, 'logs/kimi-code.log'),
+        globalLogPath: join(homeDir, 'logs/duck-code.log'),
         globalMaxBytes: 1024 * 1024,
         globalFiles: 1,
         sessionMaxBytes: 1024 * 1024,

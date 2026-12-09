@@ -5,14 +5,14 @@ import type { AppModel } from '../src/api/types';
 const catalog: AppModel[] = [
   {
     id: 'k2-cheap',
-    provider: 'managed:kimi-code',
+    provider: 'managed:duck-code',
     model: 'kimi-k2-cheap',
     displayName: 'Kimi K2 Cheap',
     maxContextSize: 100_000,
   },
   {
     id: 'k2',
-    provider: 'managed:kimi-code',
+    provider: 'managed:duck-code',
     model: 'kimi-k2',
     maxContextSize: 250_000,
   },
@@ -61,8 +61,8 @@ describe('subagentEffortSuffix', () => {
 describe('providerDisplayName', () => {
   const t = (key: string) => `t:${key}`;
 
-  it('labels the managed Kimi Code provider as the Kimi subscription', () => {
-    expect(providerDisplayName('managed:kimi-code', t)).toBe('t:providers.kimiSubscription');
+  it('labels the managed Duck Code provider as the Kimi subscription', () => {
+    expect(providerDisplayName('managed:duck-code', t)).toBe('t:providers.kimiSubscription');
   });
 
   it('shows the provider display name when one is set', () => {

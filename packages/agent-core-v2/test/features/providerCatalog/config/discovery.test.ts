@@ -1,4 +1,4 @@
-import { KIMI_CODE_PROVIDER_NAME } from '@moonshot-ai/kimi-code-oauth';
+import { DUCK_CODE_PROVIDER_NAME } from '@moonshot-ai/duck-code-oauth';
 import { describe, expect, it, vi } from 'vitest';
 
 import { SyncDescriptor } from '#/_base/di/descriptors';
@@ -405,10 +405,10 @@ describe('refreshProviderModels write behavior', () => {
     const { host, discovery } = await createHost(
       {
         providers: {
-          [KIMI_CODE_PROVIDER_NAME]: {
+          [DUCK_CODE_PROVIDER_NAME]: {
             type: 'kimi',
             baseUrl: 'https://api.example.test/v1',
-            oauth: { storage: 'file', key: 'oauth/kimi-code' },
+            oauth: { storage: 'file', key: 'oauth/duck-code' },
           },
         },
         models: {},
@@ -499,7 +499,7 @@ describe('refreshProviderModels write behavior', () => {
 
   it('refreshes a hand-configured API-key provider at the managed endpoint', async () => {
     const baseUrl = 'https://api.managed.example.test/coding/v1';
-    vi.stubEnv('KIMI_CODE_BASE_URL', baseUrl);
+    vi.stubEnv('DUCK_CODE_BASE_URL', baseUrl);
     const fetchMock = vi.fn(
       async () =>
         new Response(
@@ -565,7 +565,7 @@ describe('refreshProviderModels write behavior', () => {
 
   it('clears a stale defaultModel whose alias upstream dropped', async () => {
     const baseUrl = 'https://api.managed.example.test/coding/v1';
-    vi.stubEnv('KIMI_CODE_BASE_URL', baseUrl);
+    vi.stubEnv('DUCK_CODE_BASE_URL', baseUrl);
     const fetchMock = vi.fn(
       async () =>
         new Response(
@@ -611,7 +611,7 @@ describe('refreshProviderModels write behavior', () => {
 
   it('leaves the subagent model pool untouched when a refresh drops its default alias', async () => {
     const baseUrl = 'https://api.managed.example.test/coding/v1';
-    vi.stubEnv('KIMI_CODE_BASE_URL', baseUrl);
+    vi.stubEnv('DUCK_CODE_BASE_URL', baseUrl);
     const fetchMock = vi.fn(
       async () =>
         new Response(
@@ -652,7 +652,7 @@ describe('refreshProviderModels write behavior', () => {
 
   it('leaves the whole pool untouched even when a refresh drops a non-default entry', async () => {
     const baseUrl = 'https://api.managed.example.test/coding/v1';
-    vi.stubEnv('KIMI_CODE_BASE_URL', baseUrl);
+    vi.stubEnv('DUCK_CODE_BASE_URL', baseUrl);
     const fetchMock = vi.fn(
       async () =>
         new Response(
@@ -846,16 +846,16 @@ describe('refreshProviderModels api_key_env credentials', () => {
 
 describe('refreshProviderModels defaultModel self-heal', () => {
   const managedProviders = {
-    [KIMI_CODE_PROVIDER_NAME]: {
+    [DUCK_CODE_PROVIDER_NAME]: {
       type: 'kimi',
       baseUrl: 'https://api.example.test/v1',
-      oauth: { storage: 'file', key: 'oauth/kimi-code' },
+      oauth: { storage: 'file', key: 'oauth/duck-code' },
     },
   };
 
   const managedModels = {
-    'kimi-code/kimi-k2': {
-      provider: KIMI_CODE_PROVIDER_NAME,
+    'duck-code/kimi-k2': {
+      provider: DUCK_CODE_PROVIDER_NAME,
       model: 'kimi-k2',
       maxContextSize: 131072,
       capabilities: ['thinking', 'tool_use'],
@@ -901,12 +901,12 @@ describe('refreshProviderModels defaultModel self-heal', () => {
       expect(result.failed).toEqual([]);
       expect(result.unchanged).toEqual([]);
       expect(result.changed).toEqual([
-        { provider_id: KIMI_CODE_PROVIDER_NAME, provider_name: 'Kimi Code', added: 0, removed: 0 },
+        { provider_id: DUCK_CODE_PROVIDER_NAME, provider_name: 'Duck Code', added: 0, removed: 0 },
       ]);
       expect(replaceSections).toHaveBeenCalledTimes(1);
-      expect(config.get<string>('defaultModel')).toBe('kimi-code/kimi-k2');
+      expect(config.get<string>('defaultModel')).toBe('duck-code/kimi-k2');
       expect(config.get('thinking')).toEqual({ enabled: true });
-      expect(models.listModelRecords()['kimi-code/kimi-k2']).toBeDefined();
+      expect(models.listModelRecords()['duck-code/kimi-k2']).toBeDefined();
       expect(events.published).toEqual([
         expect.objectContaining({ type: 'event.model_catalog.changed' }),
       ]);
@@ -917,15 +917,15 @@ describe('refreshProviderModels defaultModel self-heal', () => {
 
   it('keeps a default model the user selected while the catalog fetch was in flight', async () => {
     const twoModels = {
-      'kimi-code/kimi-k2': {
-        provider: KIMI_CODE_PROVIDER_NAME,
+      'duck-code/kimi-k2': {
+        provider: DUCK_CODE_PROVIDER_NAME,
         model: 'kimi-k2',
         maxContextSize: 131072,
         capabilities: ['thinking', 'tool_use'],
         displayName: 'Kimi K2',
       },
-      'kimi-code/kimi-k3': {
-        provider: KIMI_CODE_PROVIDER_NAME,
+      'duck-code/kimi-k3': {
+        provider: DUCK_CODE_PROVIDER_NAME,
         model: 'kimi-k3',
         maxContextSize: 131072,
         capabilities: ['thinking', 'tool_use'],
@@ -944,7 +944,7 @@ describe('refreshProviderModels defaultModel self-heal', () => {
         'fetch',
         vi.fn(
           async () => {
-            await config.set('defaultModel', 'kimi-code/kimi-k3');
+            await config.set('defaultModel', 'duck-code/kimi-k3');
             return new Response(
               JSON.stringify({
                 data: [
@@ -972,12 +972,12 @@ describe('refreshProviderModels defaultModel self-heal', () => {
 
       expect(result).toEqual({
         changed: [],
-        unchanged: [KIMI_CODE_PROVIDER_NAME],
+        unchanged: [DUCK_CODE_PROVIDER_NAME],
         failed: [],
       });
       expect(replaceSections).not.toHaveBeenCalled();
       expect(events.published).toEqual([]);
-      expect(config.get<string>('defaultModel')).toBe('kimi-code/kimi-k3');
+      expect(config.get<string>('defaultModel')).toBe('duck-code/kimi-k3');
     } finally {
       host.dispose();
     }
@@ -989,7 +989,7 @@ describe('refreshProviderModels defaultModel self-heal', () => {
       {
         providers: managedProviders,
         models: managedModels,
-        defaultModel: 'kimi-code/kimi-k2',
+        defaultModel: 'duck-code/kimi-k2',
         thinking: { enabled: true },
       },
       stubOAuthService(stubTokenProvider(['access-token'])),
@@ -1000,12 +1000,12 @@ describe('refreshProviderModels defaultModel self-heal', () => {
 
       expect(result).toEqual({
         changed: [],
-        unchanged: [KIMI_CODE_PROVIDER_NAME],
+        unchanged: [DUCK_CODE_PROVIDER_NAME],
         failed: [],
       });
       expect(replaceSections).not.toHaveBeenCalled();
       expect(events.published).toEqual([]);
-      expect(config.get<string>('defaultModel')).toBe('kimi-code/kimi-k2');
+      expect(config.get<string>('defaultModel')).toBe('duck-code/kimi-k2');
     } finally {
       host.dispose();
     }
@@ -1028,7 +1028,7 @@ describe('refreshProviderModels defaultModel self-heal', () => {
 
       expect(result).toEqual({
         changed: [],
-        unchanged: [KIMI_CODE_PROVIDER_NAME],
+        unchanged: [DUCK_CODE_PROVIDER_NAME],
         failed: [],
       });
       expect(replaceSections).not.toHaveBeenCalled();

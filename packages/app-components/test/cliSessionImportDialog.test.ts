@@ -149,7 +149,7 @@ describe('CliSessionImportDialog', () => {
           onTrack: (event, payload) => events.push({ event, payload }),
         }),
     });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     return { listImportableSessions, importSessions, listSessions, events };
   }
@@ -168,9 +168,9 @@ describe('CliSessionImportDialog', () => {
 
   it('groups candidates by directory in recency order with tri-state selection, search, and link lookup', async () => {
     mountDialog([
-      candidate('s1', '修复 Windows Enter', '/Users/test/dev/kimi-code', 20),
-      candidate('s2', '调整 /model 排队', '/Users/test/dev/kimi-code', 120),
-      candidate('s3', '排查子代理', '/Users/test/dev/kimi-code', 180),
+      candidate('s1', '修复 Windows Enter', '/Users/test/dev/duck-code', 20),
+      candidate('s2', '调整 /model 排队', '/Users/test/dev/duck-code', 120),
+      candidate('s3', '排查子代理', '/Users/test/dev/duck-code', 180),
       candidate('m1', '写周报', '/Users/test/dev/mira', 10),
       candidate('m2', '整理表格', '/Users/test/dev/mira', 60),
     ]);
@@ -180,28 +180,28 @@ describe('CliSessionImportDialog', () => {
 
     expect(dirRows().map((row) => row.textContent)).toEqual([
       expect.stringContaining('mira'),
-      expect.stringContaining('kimi-code'),
+      expect.stringContaining('duck-code'),
     ]);
     const kimiRow = dirRows()[1]!;
-    expect(kimiRow.textContent).toContain('~/dev/kimi-code');
+    expect(kimiRow.textContent).toContain('~/dev/duck-code');
     expect(kimiRow.textContent).not.toContain('3');
     expect(sessionRows()[0]!.querySelector('.cli-import-dialog__session-title')!.textContent!.trim()).toBe('写周报');
     expect(sessionRows()[0]!.querySelector('.cli-import-dialog__session-time')!.textContent).toBe('10m');
     expect(submitButton().disabled).toBe(true);
-    expect(document.body.textContent).toContain('未选择会话');
+    expect(document.body.textContent).toContain('No sessions selected');
 
     const dirCheckbox = kimiRow.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
     dirCheckbox.click();
     await nextTick();
-    expect(document.body.textContent).toContain('已选 3 项');
+    expect(document.body.textContent).toContain('3 selected');
     expect(submitButton().disabled).toBe(false);
-    expect(submitButton().textContent).toContain('导入（3）');
+    expect(submitButton().textContent).toContain('Import (3)');
 
     const s2Row = document.querySelector<HTMLElement>('[data-session-id="s2"]')!;
     s2Row.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
     await nextTick();
     expect(dirCheckbox.indeterminate).toBe(true);
-    expect(document.body.textContent).toContain('已选 2 项');
+    expect(document.body.textContent).toContain('2 selected');
 
     vi.useFakeTimers();
     const searchInput = document.querySelector<HTMLInputElement>('.cli-import-dialog__search-input')!;
@@ -214,7 +214,7 @@ describe('CliSessionImportDialog', () => {
     expect(dirRows()).toHaveLength(1);
     expect(dirRows()[0]!.textContent).toContain('mira');
 
-    searchInput.value = 'kimi-code://sessions/s3';
+    searchInput.value = 'duck-code://sessions/s3';
     searchInput.dispatchEvent(new Event('input'));
     await vi.advanceTimersByTimeAsync(200);
     await nextTick();
@@ -225,18 +225,18 @@ describe('CliSessionImportDialog', () => {
     searchInput.dispatchEvent(new Event('input'));
     await vi.advanceTimersByTimeAsync(200);
     await nextTick();
-    expect(document.body.textContent).toContain('未找到匹配的会话');
+    expect(document.body.textContent).toContain('No matching sessions');
   });
 
   it('collapses and expands a directory from its name while the group checkbox keeps selecting its sessions', async () => {
     mountDialog([
-      candidate('s1', '修复 Windows Enter', '/Users/test/dev/kimi-code', 20),
-      candidate('s2', '调整 /model 排队', '/Users/test/dev/kimi-code', 120),
+      candidate('s1', '修复 Windows Enter', '/Users/test/dev/duck-code', 20),
+      candidate('s2', '调整 /model 排队', '/Users/test/dev/duck-code', 120),
       candidate('m1', '写周报', '/Users/test/dev/mira', 10),
     ]);
     await store.openDialog();
     await vi.waitFor(() => expect(sessionRows()).toHaveLength(3));
-    const kimiRow = dirRows().find((row) => row.textContent?.includes('kimi-code'))!;
+    const kimiRow = dirRows().find((row) => row.textContent?.includes('duck-code'))!;
     const toggle = kimiRow.querySelector<HTMLButtonElement>('.cli-import-dialog__dir-meta')!;
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
 
@@ -244,11 +244,11 @@ describe('CliSessionImportDialog', () => {
     await nextTick();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(sessionRows().map((row) => row.dataset['sessionId'])).toEqual(['m1']);
-    expect(document.body.textContent).toContain('未选择会话');
+    expect(document.body.textContent).toContain('No sessions selected');
 
     kimiRow.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
     await nextTick();
-    expect(document.body.textContent).toContain('已选 2 项');
+    expect(document.body.textContent).toContain('2 selected');
 
     toggle.click();
     await nextTick();
@@ -258,8 +258,8 @@ describe('CliSessionImportDialog', () => {
 
   it('imports selected sessions, refreshes each imported project once through the session list, opens the newest one, and tracks counts', async () => {
     const candidates = [
-      candidate('s1', '旧会话', '/Users/test/dev/kimi-code', 120),
-      { ...candidate('s2', '更旧的会话', '/Users/test/dev/kimi-code', 180), workspaceId: 'wd_s1' },
+      candidate('s1', '旧会话', '/Users/test/dev/duck-code', 120),
+      { ...candidate('s2', '更旧的会话', '/Users/test/dev/duck-code', 180), workspaceId: 'wd_s1' },
       candidate('m1', '新会话', '/Users/test/dev/mira', 5),
     ];
     const getSession = vi.fn(async (): Promise<AppSession> => {
@@ -295,14 +295,14 @@ describe('CliSessionImportDialog', () => {
 
   it('imports sessions selected before a search even while the search hides them', async () => {
     const { importSessions } = mountDialog([
-      candidate('s1', '修复 Windows Enter', '/Users/test/dev/kimi-code', 20),
-      candidate('s2', '调整 /model 排队', '/Users/test/dev/kimi-code', 30),
+      candidate('s1', '修复 Windows Enter', '/Users/test/dev/duck-code', 20),
+      candidate('s2', '调整 /model 排队', '/Users/test/dev/duck-code', 30),
       candidate('m1', '写周报', '/Users/test/dev/mira', 10),
     ]);
     await store.openDialog();
     await vi.waitFor(() => expect(sessionRows()).toHaveLength(3));
     dirRows()
-      .find((row) => row.textContent?.includes('kimi-code'))!
+      .find((row) => row.textContent?.includes('duck-code'))!
       .querySelector<HTMLInputElement>('input[type="checkbox"]')!
       .click();
     await nextTick();
@@ -316,7 +316,7 @@ describe('CliSessionImportDialog', () => {
     expect(sessionRows().map((row) => row.dataset['sessionId'])).toEqual(['m1']);
     sessionRows()[0]!.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
     await nextTick();
-    expect(submitButton().textContent).toContain('导入（3）');
+    expect(submitButton().textContent).toContain('Import (3)');
     vi.useRealTimers();
 
     submitButton().click();
@@ -331,8 +331,8 @@ describe('CliSessionImportDialog', () => {
     { label: 'stays on the current session when every import is archived', ids: ['a1'], opened: [] },
   ])('$label', async ({ ids, opened }) => {
     const candidates = [
-      { ...candidate('a1', '已归档的会话', '/Users/test/dev/kimi-code', 1), archived: true },
-      candidate('s1', '进行中的会话', '/Users/test/dev/kimi-code', 30),
+      { ...candidate('a1', '已归档的会话', '/Users/test/dev/duck-code', 1), archived: true },
+      candidate('s1', '进行中的会话', '/Users/test/dev/duck-code', 30),
     ];
     const { events } = mountDialog(candidates);
     await store.openDialog();
@@ -361,7 +361,7 @@ describe('CliSessionImportDialog', () => {
       sessionCount: 1,
     };
     workspacesStore().applyWorkspaceList([existing], workspacesStore().removalCheckpoint());
-    const candidates = [candidate('w1', '旧会话', '/Users/test/dev/kimi-code', 20)];
+    const candidates = [candidate('w1', '旧会话', '/Users/test/dev/duck-code', 20)];
     const listWorkspaces = vi.fn(async (): Promise<AppWorkspace[]> => {
       throw new Error('daemon restarting');
     });
@@ -388,15 +388,15 @@ describe('CliSessionImportDialog', () => {
     await nextTick();
 
     const empty = document.querySelector('.cli-import-dialog__empty')!.textContent;
-    expect(empty).toContain('加载会话失败');
-    expect(empty).not.toContain('没有可导入的');
+    expect(empty).toContain('Failed to load sessions. Please try again later.');
+    expect(empty).not.toContain('No Duck Code CLI sessions to import');
   });
 
   it('shows the nothing-to-import empty state when there are no candidates', async () => {
     mountDialog([]);
     await store.openDialog();
     await vi.waitFor(() =>
-      expect(document.body.textContent).toContain('没有可导入的 Kimi Code CLI 会话'),
+      expect(document.body.textContent).toContain('No Duck Code CLI sessions to import'),
     );
   });
 
@@ -416,7 +416,7 @@ describe('CliSessionImportDialog', () => {
 
     p1.resolve({
       total: 3,
-      groups: [groupOf('/Users/test/dev/kimi-code', [candidate('s1', '第一条', '/Users/test/dev/kimi-code', 5)], 3)],
+      groups: [groupOf('/Users/test/dev/duck-code', [candidate('s1', '第一条', '/Users/test/dev/duck-code', 5)], 3)],
       nextCursor: 'cursor-1',
     });
     await opening;
@@ -427,7 +427,7 @@ describe('CliSessionImportDialog', () => {
     const dirCheckbox = dirRows()[0]!.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
     dirCheckbox.click();
     await nextTick();
-    expect(document.body.textContent).toContain('已选 1 项');
+    expect(document.body.textContent).toContain('1 selected');
 
     const moreButton = document.querySelector<HTMLButtonElement>('.cli-import-dialog__more-button')!;
     moreButton.click();
@@ -443,9 +443,9 @@ describe('CliSessionImportDialog', () => {
     p2.resolve({
       total: 3,
       groups: [
-        groupOf('/Users/test/dev/kimi-code', [
-          candidate('s2', '第二条', '/Users/test/dev/kimi-code', 20),
-          candidate('s3', '第三条', '/Users/test/dev/kimi-code', 40),
+        groupOf('/Users/test/dev/duck-code', [
+          candidate('s2', '第二条', '/Users/test/dev/duck-code', 20),
+          candidate('s3', '第三条', '/Users/test/dev/duck-code', 40),
         ], 3),
       ],
     });
@@ -456,6 +456,6 @@ describe('CliSessionImportDialog', () => {
     expect(sessionRows().map((row) => row.dataset['sessionId'])).toEqual(['s1', 's2', 's3']);
     expect(dirCheckbox.indeterminate).toBe(true);
     expect(document.querySelector('.cli-import-dialog__more-button')).toBeNull();
-    expect(document.body.textContent).toContain('已选 1 项');
+    expect(document.body.textContent).toContain('1 selected');
   });
 });

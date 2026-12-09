@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import { KIMI_REGION_PROFILES, type KimiRegion } from '@moonshot-ai/kimi-code-oauth';
+import { KIMI_REGION_PROFILES, type KimiRegion } from '@moonshot-ai/duck-code-oauth';
 import { z } from 'zod';
 
 import { readJsonFile, writeJsonFile } from '#/shared/node/json-file';

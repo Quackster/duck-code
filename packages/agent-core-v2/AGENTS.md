@@ -1,21 +1,21 @@
 # packages/agent-core-v2
 
-本文件补充根目录的 `AGENTS.md`，只管 `packages/agent-core-v2`。
+This file supplements the root `AGENTS.md` and covers only `packages/agent-core-v2`.
 
-## 结构
+## Structure
 
-- 引擎是 DI × Scope 架构。`LifecycleScope` 有三个层级：`App`、`Session`、`Agent`（`src/app/scopes.ts`）。
-- L3 单元层提供 `Service` 和 `Fiber` 单元、集合贡献点，以及 `src/features/` 里的 Feature 接缝。
-- `ProjectInstance` 和 `Program` 图在运行时通过 `IProjectInstanceManager` 实例化；App 作用域的 `ISessionManager` 通过 `Program` 为每个项目创建会话控制器。
+- The engine uses a DI × Scope architecture. `LifecycleScope` has three levels: `App`, `Session`, `Agent` (`src/app/scopes.ts`).
+- The L3 unit layer provides `Service` and `Fiber` units, collection contribution points, and the Feature seams under `src/features/`.
+- `ProjectInstance` and the `Program` graph are instantiated at runtime through `IProjectInstanceManager`; the App-scoped `ISessionManager` creates a session controller for each project through `Program`.
 
-## 远程执行（`src/remote`）
+## Remote execution (`src/remote`)
 
-- `src/remote` 是远程执行栈：本地 `ExecBridge`（ssh、docker 和 `command` 启动器）和轻量的 `kimi exec-server` 执行器之间，用一套自成一体、按行分帧的 NDJSON RPC 通信（codex exec-server 方言）；另有一个 provider，把声明的目标注册为 `Environment`。
-- fs 和 process 的 RPC 存根是 `src/os/backends/remote` 下的一个 OS 后端，与 `node-local` 并列。
-- 这套栈导出为 `@moonshot-ai/agent-core-v2/remote` 和 `@moonshot-ai/agent-core-v2/remote/server`。
-- 执行器保持轻量：`src/remote/server` 只能导入 node 内置模块、相对路径模块、`#/remote/protocol`、`#/os/interface`、`#/_base/execEnv`，以及它所适配的 node-local `hostFsService` 和 `hostProcessService`。
-- CLI 只通过 SDK 的轻量子路径 `@moonshot-ai/kimi-code-sdk/exec-server` 访问执行器，在 `apps/kimi-code/src/cli/exec-server.ts` 里动态加载。
+- `src/remote` is the remote execution stack: between the local `ExecBridge` (ssh, docker, and `command` launchers) and the lightweight `duck exec-server` executor, it communicates over a self-contained, line-framed NDJSON RPC (the codex exec-server dialect); there is also a provider that registers declared targets as `Environment`s.
+- The fs and process RPC stubs are an OS backend under `src/os/backends/remote`, alongside `node-local`.
+- The stack is exported as `@moonshot-ai/agent-core-v2/remote` and `@moonshot-ai/agent-core-v2/remote/server`.
+- The executor stays lightweight: `src/remote/server` may only import Node built-in modules, relative-path modules, `#/remote/protocol`, `#/os/interface`, `#/_base/execEnv`, and the node-local `hostFsService` and `hostProcessService` it adapts.
+- The CLI accesses the executor only through the SDK's lightweight subpath `@moonshot-ai/duck-code-sdk/exec-server`, loaded dynamically in `apps/duck-code/src/cli/exec-server.ts`.
 
-## 导入边界
+## Import boundaries
 
-`pnpm lint` 会运行 `scripts/check-import-boundaries.mjs`，检查包内的导入边界（也可以单独跑 `pnpm --filter @moonshot-ai/agent-core-v2 lint:imports`）。除了上面执行器的规则，它还管着 `src/remote/askpass.ts`、`src/os/backends/remote`、`src/environment`、`src/remote/declaration` 和 `src/human` 的边界，并禁止引擎代码导入 `src/remote/server`。违反时，报错信息会写明哪些导入是允许的；具体规则以这个脚本为准。
+`pnpm lint` runs `scripts/check-import-boundaries.mjs`, which checks import boundaries within the package (you can also run `pnpm --filter @moonshot-ai/agent-core-v2 lint:imports` on its own). In addition to the executor rules above, it governs the boundaries of `src/remote/askpass.ts`, `src/os/backends/remote`, `src/environment`, `src/remote/declaration`, and `src/human`, and forbids engine code from importing `src/remote/server`. On violation, the error message states which imports are allowed; this script is the source of truth for the specific rules.

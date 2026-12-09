@@ -155,7 +155,7 @@ export function usePromptPipeline(rawState: ExtendedState, deps: PromptPipelineD
   }
 
   function heldPromptSnapshot(held: AppWorktreeHeldPrompt): PromptEnvelope['snapshot'] {
-    return held.metadata?.['kimi_code_composer'] as PromptEnvelope['snapshot'];
+    return held.metadata?.['duck_code_composer'] as PromptEnvelope['snapshot'];
   }
 
   function heldPromptMessage(sid: string, held: AppWorktreeHeldPrompt): AppMessage {

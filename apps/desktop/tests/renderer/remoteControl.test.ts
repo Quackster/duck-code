@@ -18,7 +18,7 @@ const DEVICE: RcDevice = {
   alias: 'Workstation',
   status: 'online',
   platform: 'darwin',
-  client_version: 'Kimi Code/1.0.0',
+  client_version: 'Duck Code/1.0.0',
   local_base_url: 'http://127.0.0.1:58627',
   created_at: '2026-01-01T00:00:00.000Z',
   updated_at: '2026-01-01T00:00:00.000Z',

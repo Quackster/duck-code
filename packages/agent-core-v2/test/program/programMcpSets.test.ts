@@ -81,7 +81,7 @@ describe('ProgramMcpSets', () => {
   let spawn: MockInstance<HostProcessService['spawn']>;
 
   beforeEach(() => {
-    vi.stubEnv('KIMI_CODE_WATCH', 'false');
+    vi.stubEnv('DUCK_CODE_WATCH', 'false');
     disposables = new DisposableStore();
     tempDirs = [];
     homeDir = tempDir('kimi-mcp-sets-home-');
@@ -126,7 +126,7 @@ describe('ProgramMcpSets', () => {
 
   const userFile = () => join(homeDir, 'mcp.json');
   const checkoutFile = (dir: string) => join(dir, '.mcp.json');
-  const workDirFile = (dir: string) => join(dir, '.kimi-code', 'mcp.json');
+  const workDirFile = (dir: string) => join(dir, '.duck-code', 'mcp.json');
 
   function createSets(overrides: Partial<ProgramDependencies> = {}): ProgramMcpSets {
     const environment = Object.assign(

@@ -1,4 +1,4 @@
-import { app, BaseWindow, clipboard, Menu } from 'electron';
+import { BaseWindow, clipboard, Menu } from 'electron';
 import type { MenuItemConstructorOptions, WebContents } from 'electron';
 
 import { IPC } from '../ipc/ipc-channels';
@@ -23,25 +23,7 @@ interface ContextMenuStrings {
   services: string;
 }
 
-const CONTEXT_MENU_STRINGS: Record<TrayLocale, ContextMenuStrings> = {
-  zh: {
-    lookUp: '查找“{selection}”',
-    undo: '撤销',
-    redo: '重做',
-    cut: '剪切',
-    copy: '拷贝',
-    paste: '粘贴',
-    pasteAndMatchStyle: '粘贴并匹配样式',
-    selectAll: '全选',
-    inspectElement: '检查元素',
-    annotateElement: '标注',
-    openLinkTab: '在新标签页打开',
-    openLinkWindow: '在新窗口打开',
-    copyLink: '复制链接',
-    copyHighlight: '复制选中文字的链接',
-    services: '服务',
-  },
-  en: {
+const CONTEXT_MENU_STRINGS: ContextMenuStrings = {
     lookUp: 'Look Up “{selection}”',
     undo: 'Undo',
     redo: 'Redo',
@@ -57,25 +39,13 @@ const CONTEXT_MENU_STRINGS: Record<TrayLocale, ContextMenuStrings> = {
     copyLink: 'Copy Link Address',
     copyHighlight: 'Copy Link to Highlight',
     services: 'Services',
-  },
 };
 
-let contextMenuLocale: TrayLocale | null = null;
-
 export function effectiveContextMenuLocale(): TrayLocale {
-  if (contextMenuLocale !== null) {
-    return contextMenuLocale;
-  }
-  try {
-    return app.getLocale().toLowerCase().startsWith('zh') ? 'zh' : 'en';
-  } catch {
-    return 'en';
-  }
+  return 'en';
 }
 
-export function setContextMenuLocale(locale: TrayLocale): void {
-  contextMenuLocale = locale;
-}
+export function setContextMenuLocale(_locale: TrayLocale): void {}
 
 const SELECTION_PREVIEW_MAX = 48;
 
@@ -125,12 +95,12 @@ function writeClipboardText(text: string): void {
 
 export function browserMenuTemplate(
   info: BrowserContextInfo,
-  locale: TrayLocale,
+  _locale: TrayLocale,
   inspectElement: () => void,
   annotateElement?: () => void,
   openLink?: (url: string, target: 'tab' | 'window') => void,
 ): MenuItemConstructorOptions[] {
-  const strings = CONTEXT_MENU_STRINGS[locale];
+  const strings = CONTEXT_MENU_STRINGS;
   const link = info.linkURL;
   const web = link !== undefined && /^https?:\/\//i.test(link);
   const localFileLink = link !== undefined && /^file:/i.test(link) && /^file:/i.test(info.pageURL ?? '');
@@ -144,7 +114,7 @@ export function browserMenuTemplate(
     ] : []),
     {
       role: 'copy',
-      label: locale === 'zh' ? '复制' : strings.copy,
+      label: strings.copy,
       enabled: info.editFlags.canCopy || info.selectionText.length > 0,
     },
     {
@@ -169,12 +139,12 @@ export function browserMenuTemplate(
 
 export function editableMenuTemplate(
   info: EditableContextInfo,
-  locale: TrayLocale,
+  _locale: TrayLocale,
   isMac: boolean,
   showDefinition: () => void,
   forwardEdit: (command: 'undo' | 'redo') => void,
 ): MenuItemConstructorOptions[] {
-  const strings = CONTEXT_MENU_STRINGS[locale];
+  const strings = CONTEXT_MENU_STRINGS;
   const hasSelection = info.selectionText.trim().length > 0;
   return [
     ...(isMac
@@ -203,11 +173,11 @@ export function editableMenuTemplate(
 
 export function selectionMenuTemplate(
   selectionText: string,
-  locale: TrayLocale,
+  _locale: TrayLocale,
   isMac: boolean,
   showDefinition: () => void,
 ): MenuItemConstructorOptions[] {
-  const strings = CONTEXT_MENU_STRINGS[locale];
+  const strings = CONTEXT_MENU_STRINGS;
   return [
     { role: 'copy', label: strings.copy },
     ...(isMac

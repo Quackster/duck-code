@@ -9,7 +9,7 @@ import {
   ensureLocalFontsIfPermitted,
   fontFamilyKind,
   fontModes,
-  kimiCodeFontFamilies,
+  duckCodeFontFamilies,
   localFontSearchNames,
   systemFontKeyword,
   useFontPrefs,
@@ -72,13 +72,13 @@ const isMonoTarget = MONO_TARGETS.includes(props.target);
 const MODE_DESCRIPTION_KEYS: Record<FontMode, string> = {
   same: followSource === 'code' ? 'settings.fontModeSameCodeDesc' : 'settings.fontModeSameUiDesc',
   system: isMonoTarget ? 'settings.fontModeSystemCodeDesc' : 'settings.fontModeSystemDesc',
-  kimi: isMonoTarget ? 'settings.fontModeKimiCodeDesc' : 'settings.fontModeKimiDesc',
+  kimi: isMonoTarget ? 'settings.fontModeDuckCodeDesc' : 'settings.fontModeKimiDesc',
   custom: 'settings.fontModeCustomDesc',
 };
 function modeDescription(value: FontMode): string {
   const description = t(MODE_DESCRIPTION_KEYS[value]);
   if (value !== 'system' || !isWindowsDesktop) return description;
-  return `${description}${locale.value === 'zh' ? '' : ' '}${t('settings.fontModeSystemWindowsDesc')}`;
+  return `${description} ${t('settings.fontModeSystemWindowsDesc')}`;
 }
 const modeOptions = computed(() =>
   fontModes(props.target).map((value) => ({
@@ -260,7 +260,7 @@ function setFamilies(next: readonly string[]): void {
 }
 
 function prefillFamilies(from: FontMode): string[] {
-  if (from === 'kimi') return kimiCodeFontFamilies(props.target);
+  if (from === 'kimi') return duckCodeFontFamilies(props.target);
   if (from === 'same') {
     return effectiveFontPrefs(fontPrefs.value, props.target).families.filter((family) => family !== systemKeyword);
   }
@@ -522,7 +522,7 @@ function onSize(value: number | null): void {
                 >
                   <template v-for="(f, i) in visibleFamilyMatches" :key="f">
                     <div v-if="i === 0 && bundledMatches.length > 0" class="fs-menu-label" role="presentation">
-                      {{ t('settings.fontsKimiCode') }}
+                      {{ t('settings.fontsDuckCode') }}
                     </div>
                     <template v-if="i === bundledMatches.length">
                       <div v-if="i > 0" class="fs-menu-separator" role="separator" />

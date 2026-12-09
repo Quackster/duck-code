@@ -19,9 +19,9 @@ describe('isTuiStubOrMissing', () => {
 
   it('returns true when content is byte-equal to default render', async () => {
     const defaultRender =
-      '# ~/.kimi-code/tui.toml\n' +
-      '# Terminal UI preferences for kimi-code.\n' +
-      '# Agent/runtime settings stay in ~/.kimi-code/config.toml.\n' +
+      '# ~/.duck-code/tui.toml\n' +
+      '# Terminal UI preferences for duck-code.\n' +
+      '# Agent/runtime settings stay in ~/.duck-code/config.toml.\n' +
       '\n' +
       'theme = "auto" # "auto" | "dark" | "light"\n' +
       '\n' +

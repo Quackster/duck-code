@@ -2,7 +2,7 @@ import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { createKimiHarness } from '@moonshot-ai/kimi-code-sdk';
+import { createKimiHarness } from '@moonshot-ai/duck-code-sdk';
 
 import { smokeIdentityFromEnv } from './runtime-smoke-helpers';
 
@@ -16,21 +16,21 @@ async function main(): Promise<void> {
   }
 
   await harness.setConfig({
-    defaultModel: 'kimi-code/kimi-for-coding',
+    defaultModel: 'duck-code/kimi-for-coding',
     thinking: { enabled: true },
     defaultPermissionMode: 'manual',
     defaultPlanMode: false,
     providers: {
-      'managed:kimi-code': {
+      'managed:duck-code': {
         type: 'kimi',
         baseUrl: 'https://api.kimi.com/coding/v1',
         apiKey: '',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
     },
     models: {
-      'kimi-code/kimi-for-coding': {
-        provider: 'managed:kimi-code',
+      'duck-code/kimi-for-coding': {
+        provider: 'managed:duck-code',
         model: 'kimi-for-coding',
         maxContextSize: 262144,
         capabilities: ['image_in', 'thinking', 'video_in'],
@@ -47,12 +47,12 @@ async function main(): Promise<void> {
       moonshotSearch: {
         baseUrl: 'https://api.kimi.com/coding/v1/search',
         apiKey: '',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
       moonshotFetch: {
         baseUrl: 'https://api.kimi.com/coding/v1/fetch',
         apiKey: '',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
     },
   });
@@ -60,11 +60,11 @@ async function main(): Promise<void> {
   const configPath = join(homeDir, 'config.toml');
   const text = await readFile(configPath, 'utf-8');
   for (const expected of [
-    'default_model = "kimi-code/kimi-for-coding"',
+    'default_model = "duck-code/kimi-for-coding"',
     'default_permission_mode = "manual"',
-    '[providers."managed:kimi-code"]',
-    '[providers."managed:kimi-code".oauth]',
-    '[models."kimi-code/kimi-for-coding"]',
+    '[providers."managed:duck-code"]',
+    '[providers."managed:duck-code".oauth]',
+    '[models."duck-code/kimi-for-coding"]',
     '[services.moonshot_search]',
   ]) {
     if (!text.includes(expected)) {
@@ -73,10 +73,10 @@ async function main(): Promise<void> {
   }
 
   const reloaded = await harness.getConfig({ reload: true });
-  if (reloaded.defaultModel !== 'kimi-code/kimi-for-coding') {
+  if (reloaded.defaultModel !== 'duck-code/kimi-for-coding') {
     throw new Error('reloaded config did not preserve defaultModel');
   }
-  if (reloaded.providers['managed:kimi-code']?.oauth?.key !== 'oauth/kimi-code') {
+  if (reloaded.providers['managed:duck-code']?.oauth?.key !== 'oauth/duck-code') {
     throw new Error('reloaded config did not preserve provider oauth');
   }
 

@@ -62,7 +62,7 @@ let host: HTMLDivElement;
 let mountedProps: { turns: ChatTurn[]; sessionId: string; working: boolean; turnRetry: ChatTurnRetry | null } | null =
   null;
 
-function mount(turnRetry: ChatTurnRetry | null, locale: 'zh' | 'en' = 'zh', working = true): void {
+function mount(turnRetry: ChatTurnRetry | null, locale: 'en' = 'en', working = true): void {
   const props = reactive({
     turns: [userTurn],
     sessionId: 's1',
@@ -140,10 +140,10 @@ describe('ChatPane retry indicator', () => {
 
     expect(host.querySelector('.sending-placeholder')?.classList.contains('sending-placeholder--retry')).toBe(true);
     expect(renderedRetry()).toEqual({
-      label: '正在重试（2/10） · 5s',
+      label: 'Retrying (2/10) · 5s',
       reason: '429 · request reached user+model max RPM: 50',
     });
-    expect(await hoverRetry()).toBe('rate_limit · HTTP 429\nrequest reached user+model max RPM: 50\n第 2/10 次尝试 · 4200ms 后重试');
+    expect(await hoverRetry()).toBe('rate_limit · HTTP 429\nrequest reached user+model max RPM: 50\nAttempt 2/10 · retrying in 4200ms');
   });
 
   it('cleans provider, APIStatusError and duplicate HTTP prefixes from 429 slow down JSON', async () => {
@@ -171,8 +171,8 @@ describe('ChatPane retry indicator', () => {
       errorMessage: '{"error":{"message":"Overloaded: backend anthropic failure","type":"overloaded_error"}}',
     });
     await nextTick();
-    expect(renderedRetry()).toEqual({ label: '正在重试（2/10） · 8s', reason: '529 · Overloaded: backend anthropic failure' });
-    expect(await hoverRetry()).toBe('overloaded · HTTP 529\nOverloaded: backend anthropic failure\n第 2/10 次尝试 · 8000ms 后重试');
+    expect(renderedRetry()).toEqual({ label: 'Retrying (2/10) · 8s', reason: '529 · Overloaded: backend anthropic failure' });
+    expect(await hoverRetry()).toBe('overloaded · HTTP 529\nOverloaded: backend anthropic failure\nAttempt 2/10 · retrying in 8000ms');
 
     app?.unmount();
     mount({ nextAttempt: 2, maxAttempts: 10, delayMs: 4000, statusCode: 503, errorName: 'overloaded' }, 'en');
@@ -190,15 +190,15 @@ describe('ChatPane retry indicator', () => {
   it('shows only the status code on the main line when a 500 has an empty message', async () => {
     mount({ nextAttempt: 1, maxAttempts: 10, delayMs: 500, statusCode: 500, errorName: 'status', errorMessage: '   ' });
     await nextTick();
-    expect(renderedRetry()).toEqual({ label: '正在重试（1/10） · 1s', reason: '500' });
-    expect(await hoverRetry()).toBe('status · HTTP 500\n（无详细错误信息）\n第 1/10 次尝试 · 500ms 后重试');
+    expect(renderedRetry()).toEqual({ label: 'Retrying (1/10) · 1s', reason: '500' });
+    expect(await hoverRetry()).toBe('status · HTTP 500\n(No detailed error message)\nAttempt 1/10 · retrying in 500ms');
   });
 
   it('shows raw connection and timeout messages without an HTTP status code', async () => {
     mount({ nextAttempt: 2, maxAttempts: 10, delayMs: 1500, errorName: 'connection', errorMessage: 'fetch failed' });
     await nextTick();
-    expect(renderedRetry()).toEqual({ label: '正在重试（2/10） · 2s', reason: 'fetch failed' });
-    expect(await hoverRetry()).toBe('connection\nfetch failed\n第 2/10 次尝试 · 1500ms 后重试');
+    expect(renderedRetry()).toEqual({ label: 'Retrying (2/10) · 2s', reason: 'fetch failed' });
+    expect(await hoverRetry()).toBe('connection\nfetch failed\nAttempt 2/10 · retrying in 1500ms');
 
     app?.unmount();
     mount({ nextAttempt: 3, maxAttempts: 10, delayMs: 4100, errorName: 'TypeError', errorMessage: 'fetch failed' }, 'en');
@@ -229,20 +229,20 @@ describe('ChatPane retry indicator', () => {
     const row = host.querySelector('.sending-placeholder--retry .working-indicator');
     const reasonEl = host.querySelector<HTMLElement>('.sending-retry-reason')!;
     expect(row?.querySelector('.wi-face')).not.toBeNull();
-    expect(row?.querySelector('.wi-label')?.textContent).toBe('正在重试（2/10） · 8s');
+    expect(row?.querySelector('.wi-label')?.textContent).toBe('Retrying (2/10) · 8s');
     expect(reasonEl.parentElement).toBe(row);
     expect(reasonEl.textContent).toBe(`429 · ${longMessage}`);
 
     Object.defineProperty(reasonEl, 'clientWidth', { value: 92, configurable: true });
     Object.defineProperty(reasonEl, 'scrollWidth', { value: 680, configurable: true });
     expect(reasonEl.scrollWidth).toBeGreaterThan(reasonEl.clientWidth);
-    expect(await hoverRetry()).toBe(`rate_limit · HTTP 429\n${longMessage}\n第 2/10 次尝试 · 8000ms 后重试`);
+    expect(await hoverRetry()).toBe(`rate_limit · HTTP 429\n${longMessage}\nAttempt 2/10 · retrying in 8000ms`);
   });
 
   it('shows the immediate retry state when delayMs is zero', async () => {
     mount({ nextAttempt: 2, maxAttempts: 10, delayMs: 0, statusCode: 429, errorName: 'rate_limit', errorMessage: 'slow down' });
     await nextTick();
-    expect(renderedRetry()).toEqual({ label: '正在重试（2/10） · 正在重新请求…', reason: '429 · slow down' });
+    expect(renderedRetry()).toEqual({ label: 'Retrying (2/10) · Sending…', reason: '429 · slow down' });
 
     app?.unmount();
     mount({ nextAttempt: 2, maxAttempts: 10, delayMs: 0, statusCode: 429, errorName: 'rate_limit', errorMessage: 'slow down' }, 'en');
@@ -261,27 +261,27 @@ describe('ChatPane retry indicator', () => {
     };
     mount(retry);
     await nextTick();
-    expect(renderedRetry().label).toBe('正在重试（2/10） · 8s');
+    expect(renderedRetry().label).toBe('Retrying (2/10) · 8s');
 
     await vi.advanceTimersByTimeAsync(2000);
     await nextTick();
-    expect(renderedRetry().label).toBe('正在重试（2/10） · 6s');
+    expect(renderedRetry().label).toBe('Retrying (2/10) · 6s');
 
     if (mountedProps) mountedProps.turnRetry = { ...retry };
     await nextTick();
-    expect(renderedRetry().label).toBe('正在重试（2/10） · 6s');
+    expect(renderedRetry().label).toBe('Retrying (2/10) · 6s');
 
     await vi.advanceTimersByTimeAsync(6000);
     await nextTick();
-    expect(renderedRetry().label).toBe('正在重试（2/10） · 正在重新请求…');
+    expect(renderedRetry().label).toBe('Retrying (2/10) · Sending…');
 
     await vi.advanceTimersByTimeAsync(5000);
     await nextTick();
-    expect(renderedRetry().label).toBe('正在重试（2/10） · 正在重新请求…');
+    expect(renderedRetry().label).toBe('Retrying (2/10) · Sending…');
 
     if (mountedProps) mountedProps.turnRetry = { ...retry, nextAttempt: 3, delayMs: 4000 };
     await nextTick();
-    expect(renderedRetry().label).toBe('正在重试（3/10） · 4s');
+    expect(renderedRetry().label).toBe('Retrying (3/10) · 4s');
   });
 
   it('keeps the live-region status stable while the visual countdown ticks', async () => {
@@ -298,7 +298,7 @@ describe('ChatPane retry indicator', () => {
     const liveRegion = host.querySelector<HTMLElement>('.sending-placeholder .working-indicator')!;
     expect(liveRegion.getAttribute('role')).toBe('status');
     const label = liveRegion.querySelector<HTMLElement>('.wi-label')!;
-    expect(label.childNodes[0]?.textContent).toBe('正在重试（2/10）');
+    expect(label.childNodes[0]?.textContent).toBe('Retrying (2/10)');
     const initialAccessible = `${label.childNodes[0]?.textContent}${liveRegion.querySelector('.sending-retry-reason')?.textContent ?? ''}`;
 
     for (let step = 0; step < 3; step += 1) {
@@ -308,12 +308,12 @@ describe('ChatPane retry indicator', () => {
       expect(ticking?.textContent).toBe(` · ${7 - step}s`);
       const accessible = `${label.childNodes[0]?.textContent}${liveRegion.querySelector('.sending-retry-reason')?.textContent ?? ''}`;
       expect(accessible).toBe(initialAccessible);
-      expect(renderedRetry().label).toBe(`正在重试（2/10） · ${7 - step}s`);
+      expect(renderedRetry().label).toBe(`Retrying (2/10) · ${7 - step}s`);
     }
   });
 
   it('does not show the retry reason or tooltip once the turn is no longer working', async () => {
-    mount({ nextAttempt: 2, maxAttempts: 10, delayMs: 4000, statusCode: 429, errorName: 'rate_limit' }, 'zh', false);
+    mount({ nextAttempt: 2, maxAttempts: 10, delayMs: 4000, statusCode: 429, errorName: 'rate_limit' }, 'en', false);
     await nextTick();
     expect(host.querySelector('.sending-retry-reason')).toBeNull();
     const target = host.querySelector<HTMLElement>('.sending-placeholder .working-indicator')!;

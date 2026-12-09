@@ -39,7 +39,7 @@ function tool(operation: string, args: Record<string, unknown>, output: string |
   };
 }
 
-function mount(target: ToolCall, context: BrowserToolContext = {}, locale: 'zh' | 'en' = 'zh'): HTMLElement {
+function mount(target: ToolCall, context: BrowserToolContext = {}, locale: 'en' = 'en'): HTMLElement {
   app = createApp({
     render: () => h(BrowserToolDetails, { tool: target, view: browserToolView(target, context), running: target.status === 'running' }),
   });
@@ -70,10 +70,10 @@ describe('browser tool details', () => {
     root.querySelector<HTMLButtonElement>('button.burl-toggle')!.click();
     await nextTick();
     expect(root.textContent).toContain(token);
-    expect(root.textContent).toContain('可后退');
-    expect(root.textContent).not.toContain('可前进');
+    expect(root.textContent).toContain('Can go back');
+    expect(root.textContent).not.toContain('Can go forward');
     expect(root.textContent).not.toContain('browser-388b');
-    await toggle(root, '其他字段');
+    await toggle(root, 'Other fields');
     expect(root.textContent).toContain('tab.browserId');
     expect(root.textContent).toContain('browser-388b');
     expect(root.textContent).toContain('snapshotId');
@@ -98,7 +98,7 @@ describe('browser tool details', () => {
     const target = tool('tab.get_state', { tabId: 'panel-tab-3' }, result);
     const root = mount(target);
     expect(root.textContent).not.toContain(result);
-    await toggle(root, '原始数据');
+    await toggle(root, 'Raw data');
     expect(root.textContent).toContain(target.arg);
     expect(root.textContent).toContain(result);
   });
@@ -113,7 +113,7 @@ describe('browser tool details', () => {
 
   it('opens the raw data and says so when the result cannot be parsed', () => {
     const root = mount(tool('tab.get_state', { tabId: 'panel-tab-3' }, 'Tool execution was interrupted'));
-    expect(root.textContent).toContain('无法解析结果');
+    expect(root.textContent).toContain('The result could not be parsed. The raw data is shown below.');
     expect(root.textContent).toContain('Tool execution was interrupted');
   });
 
@@ -137,14 +137,14 @@ describe('browser tool details', () => {
     const root = mount(tool('page.elements.snapshot', { tabId: 'panel-tab-3' }, output));
     expect(root.querySelectorAll('tbody tr')).toHaveLength(300);
     expect(root.textContent).toContain('Item 300');
-    expect(root.textContent).toContain('屏幕外');
-    expect([...root.querySelectorAll('th')].map((cell) => cell.textContent)).toEqual(['引用', '角色', '名称', '状态']);
+    expect(root.textContent).toContain('Offscreen');
+    expect([...root.querySelectorAll('th')].map((cell) => cell.textContent)).toEqual(['Ref', 'Role', 'Name', 'State']);
   });
 
   it('renders every text block with its id, kind and continuation markers', () => {
     const output = ['ok: true', 'operation: page.text.snapshot', 'text:', '  snapshotId: t1', '  blocks[2]{id,kind,text,part,continued}:', '    b1,heading,Nagasaki in one day,1,false', '    b2,paragraph,A long paragraph that,2,true', '  truncated: true', '  nextCursor: cursor-2'].join('\n');
     const root = mount(tool('page.text.snapshot', { tabId: 'panel-tab-3' }, output));
-    for (const expected of ['b1', 'heading', 'Nagasaki in one day', 'b2', 'paragraph', 'A long paragraph that', '第 2 部分', '未完', 'cursor-2']) {
+    for (const expected of ['b1', 'heading', 'Nagasaki in one day', 'b2', 'paragraph', 'A long paragraph that', 'Part 2', 'Continues', 'cursor-2']) {
       expect(root.textContent).toContain(expected);
     }
   });
@@ -162,11 +162,11 @@ describe('browser tool details', () => {
     const result = JSON.stringify({ ok: false, operation: 'page.element.click', error: { code: 'STALE_ELEMENT', message: 'The element snapshot is stale.' } });
     const root = mount(tool('page.element.click', { tabId: 'panel-tab-3', snapshotId: 's', ref: 'e1' }, result, { status: 'error' }));
     expect(root.textContent).toContain('STALE_ELEMENT');
-    expect(root.textContent).toContain('元素快照已失效');
+    expect(root.textContent).toContain('The element snapshot is stale. The page changed after it was read.');
     expect(root.textContent).toContain('The element snapshot is stale.');
   });
 
-  it.each(['zh', 'en'] as const)('has a %s label for everything it renders', async (locale) => {
+  it.each(['en', 'en'] as const)('has a %s label for everything it renders', async (locale) => {
     const candidate = { ref: 'e1', tagName: 'div', role: 'generic', name: 'Next', id: 'next', classes: ['a'], clickable: true, disabled: false, evidence: 'pointer', bounds: { x: 1, y: 2, width: 3, height: 4 } };
     const cases: Array<[string, Record<string, unknown>, Record<string, unknown>]> = [
       ['page.wait_for', { tabId: 't', condition: { kind: 'element', locator: { role: 'button', name: 'Save', exact: true }, state: 'visible' }, timeoutMs: 1, stableForMs: 1 }, { wait: { matched: true, elapsedMs: 5, evidence: { kind: 'text', value: 'x', count: 1, scanTruncated: false } } }],
@@ -197,8 +197,8 @@ describe('browser tool details', () => {
     const shot = { media: { kind: 'image' as const, url: 'data:image/png;base64,AAAA' }, width: 800, height: 600 };
     for (const [operation, args, body] of cases) {
       const root = mount(tool(operation, args, JSON.stringify({ ok: true, operation, ...body }), { media: shot.media }), { element: 'Target', page: 'Page', previousTab: { ...TAB, title: 'Old', url: 'https://old.example/', loading: true }, shot }, locale);
-      await toggle(root, locale === 'zh' ? '其他字段' : 'Other fields');
-      await toggle(root, locale === 'zh' ? '原始数据' : 'Raw data');
+      await toggle(root, 'Other fields');
+      await toggle(root, 'Raw data');
       expect(root.textContent, operation).not.toMatch(/tools\.[a-zA-Z.]+/);
       app?.unmount();
       app = null;

@@ -3,10 +3,10 @@ import { frontmatterMetadata } from './frontmatterMetadata';
 
 describe('frontmatterMetadata', () => {
   it('preserves field order, dates, Chinese values and tags', () => {
-    expect(frontmatterMetadata('created: 2026-09-09\nstatus: 待研究\ntags: [kimi-code, browser, research]')).toEqual([
+    expect(frontmatterMetadata('created: 2026-09-09\nstatus: 待研究\ntags: [duck-code, browser, research]')).toEqual([
       { key: 'created', value: '2026-09-09', tags: null },
       { key: 'status', value: '待研究', tags: null },
-      { key: 'tags', value: '- kimi-code\n- browser\n- research', tags: ['kimi-code', 'browser', 'research'] },
+      { key: 'tags', value: '- duck-code\n- browser\n- research', tags: ['duck-code', 'browser', 'research'] },
     ]);
   });
 

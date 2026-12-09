@@ -3,9 +3,9 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { DEFAULT_KIMI_CODE_OAUTH_HOST } from '#/constants';
-import { KIMI_CODE_OAUTH_KEY } from '#/managed-kimi-code';
-import { DEFAULT_KIMI_CODE_BASE_URL } from '#/managed-usage';
+import { DEFAULT_DUCK_CODE_OAUTH_HOST } from '#/constants';
+import { DUCK_CODE_OAUTH_KEY } from '#/managed-duck-code';
+import { DEFAULT_DUCK_CODE_BASE_URL } from '#/managed-usage';
 import { KIMI_REGION_CACHE_FILENAME, type KimiRegionCacheRecord } from '#/region-cache';
 import { detectKimiRegionFromLocalSignals } from '#/region-local';
 import {
@@ -28,8 +28,8 @@ import { createTempWorkDir, type TempDirHandle } from './helpers';
 
 describe('KIMI_REGION_PROFILES', () => {
   it('keeps the mainland-cn profile aligned with the shared defaults', () => {
-    expect(KIMI_REGION_PROFILES['mainland-cn'].oauthHost).toBe(DEFAULT_KIMI_CODE_OAUTH_HOST);
-    expect(KIMI_REGION_PROFILES['mainland-cn'].baseUrl).toBe(DEFAULT_KIMI_CODE_BASE_URL);
+    expect(KIMI_REGION_PROFILES['mainland-cn'].oauthHost).toBe(DEFAULT_DUCK_CODE_OAUTH_HOST);
+    expect(KIMI_REGION_PROFILES['mainland-cn'].baseUrl).toBe(DEFAULT_DUCK_CODE_BASE_URL);
     expect(KIMI_REGION_PROFILES['mainland-cn'].relayOrigin).toBe('https://code-rc.kimi.com');
   });
 
@@ -64,30 +64,27 @@ describe('resolveKimiRegion', () => {
 
   it('detects region from consistent local signals and falls back on ambiguity', () => {
     expect(
-      detectKimiRegionFromLocalSignals({ timeZone: 'Asia/Shanghai', locale: 'zh-Hans-CN' }),
+      detectKimiRegionFromLocalSignals({ timeZone: 'Asia/Shanghai' }),
     ).toEqual({ region: 'mainland-cn', confident: true });
     expect(
-      detectKimiRegionFromLocalSignals({ timeZone: 'America/New_York', locale: 'en-US' }),
+      detectKimiRegionFromLocalSignals({ timeZone: 'America/New_York' }),
     ).toEqual({ region: 'global', confident: true });
-    expect(detectKimiRegionFromLocalSignals({ timeZone: 'Asia/Taipei', locale: 'zh-Hant-TW' })).toEqual({
+    expect(detectKimiRegionFromLocalSignals({ timeZone: 'Asia/Taipei' })).toEqual({
       region: 'global',
       confident: true,
     });
-    expect(detectKimiRegionFromLocalSignals({ timeZone: 'UTC', locale: 'zh-CN' })).toEqual({
+    expect(detectKimiRegionFromLocalSignals({ timeZone: 'UTC' })).toEqual({
       region: 'mainland-cn',
-      confident: true,
+      confident: false,
     });
     expect(detectKimiRegionFromLocalSignals({})).toEqual({
       region: 'mainland-cn',
       confident: false,
     });
-    expect(
-      detectKimiRegionFromLocalSignals({ timeZone: 'Asia/Shanghai', locale: 'en-US' }),
-    ).toEqual({ region: 'mainland-cn', confident: false });
   });
 
-  it('resolves a known env oauth host, KIMI_CODE_OAUTH_HOST first', () => {
-    expect(resolveKimiRegion({ env: { KIMI_CODE_OAUTH_HOST: 'https://auth.kimi.ai' } })).toBe(
+  it('resolves a known env oauth host, DUCK_CODE_OAUTH_HOST first', () => {
+    expect(resolveKimiRegion({ env: { DUCK_CODE_OAUTH_HOST: 'https://auth.kimi.ai' } })).toBe(
       'global',
     );
     expect(resolveKimiRegion({ env: { KIMI_OAUTH_HOST: 'https://auth.kimi.ai' } })).toBe(
@@ -96,7 +93,7 @@ describe('resolveKimiRegion', () => {
     expect(
       resolveKimiRegion({
         env: {
-          KIMI_CODE_OAUTH_HOST: 'https://auth.kimi.com',
+          DUCK_CODE_OAUTH_HOST: 'https://auth.kimi.com',
           KIMI_OAUTH_HOST: 'https://auth.kimi.ai',
         },
       }),
@@ -106,7 +103,7 @@ describe('resolveKimiRegion', () => {
   it('treats an unknown env host as a custom environment and falls back to cn', async () => {
     expect(
       resolveKimiRegion({
-        env: { KIMI_CODE_OAUTH_HOST: 'https://auth.internal.example.com' },
+        env: { DUCK_CODE_OAUTH_HOST: 'https://auth.internal.example.com' },
         configuredOAuthHost: 'https://auth.kimi.ai',
         homeDir: await markerDir('global\n'),
       }),
@@ -142,7 +139,7 @@ describe('resolveKimiRegion', () => {
       ref: { key: 'global', oauthHost: 'https://auth.kimi.ai' },
     };
     const noSignals = () => ({});
-    const nySignals = () => ({ timeZone: 'America/New_York', locale: 'en-US' });
+    const nySignals = () => ({ timeZone: 'America/New_York' });
     const globalCacheRecord: KimiRegionCacheRecord = {
       version: 1,
       authState: 'logged-out',
@@ -182,7 +179,7 @@ describe('resolveKimiRegion', () => {
     expect(
       decideKimiRegion({
         auth: loggedInGlobal,
-        env: { KIMI_CODE_OAUTH_HOST: 'https://auth.kimi.com' },
+        env: { DUCK_CODE_OAUTH_HOST: 'https://auth.kimi.com' },
         signals: noSignals,
       }),
     ).toEqual({
@@ -192,9 +189,8 @@ describe('resolveKimiRegion', () => {
 
     const dir = await markerDir();
     let auth: KimiRegionAuthRead = { status: 'unreadable' };
-    let signals: { readonly timeZone?: string; readonly locale?: string } = {
+    let signals: { readonly timeZone?: string } = {
       timeZone: 'America/New_York',
-      locale: 'en-US',
     };
     let collections = 0;
     const collectSignals = () => {
@@ -230,7 +226,7 @@ describe('resolveKimiRegion', () => {
       source: 'local-signals',
     });
 
-    signals = { timeZone: 'Asia/Shanghai', locale: 'zh-Hans-CN' };
+    signals = { timeZone: 'Asia/Shanghai' };
     expect(resolver.current()).toEqual({ region: 'global', source: 'local-signals' });
     expect(collections).toBe(1);
 
@@ -246,7 +242,7 @@ describe('resolveKimiRegion', () => {
     expect(resolver.current()).toEqual({ region: 'global', source: 'login' });
     await expect(readFile(cacheFile, 'utf-8')).rejects.toThrow();
 
-    auth = { status: 'logged-in', ref: { key: KIMI_CODE_OAUTH_KEY } };
+    auth = { status: 'logged-in', ref: { key: DUCK_CODE_OAUTH_KEY } };
     expect(resolver.current()).toEqual({ region: 'mainland-cn', source: 'login' });
 
     auth = { status: 'logged-out' };
@@ -255,7 +251,7 @@ describe('resolveKimiRegion', () => {
     expect(collections).toBe(2);
     await expect(readFile(cacheFile, 'utf-8')).rejects.toThrow();
 
-    signals = { timeZone: 'America/New_York', locale: 'en-US' };
+    signals = { timeZone: 'America/New_York' };
     expect(resolver.current()).toEqual({ region: 'mainland-cn', source: 'fallback' });
     expect(collections).toBe(2);
 
@@ -291,7 +287,7 @@ describe('resolveKimiRegion', () => {
     expect(collections).toBe(4);
 
     const baseUrlEnv = createKimiRegionResolver({
-      env: { KIMI_CODE_BASE_URL: 'https://api.example.com/coding/v1' },
+      env: { DUCK_CODE_BASE_URL: 'https://api.example.com/coding/v1' },
       homeDir: dir,
       readAuth: () => auth,
       collectSignals,
@@ -300,7 +296,7 @@ describe('resolveKimiRegion', () => {
     expect(collections).toBe(4);
 
     const envPinned = createKimiRegionResolver({
-      env: { KIMI_CODE_OAUTH_HOST: 'https://auth.kimi.ai' },
+      env: { DUCK_CODE_OAUTH_HOST: 'https://auth.kimi.ai' },
       homeDir: dir,
       readAuth: () => auth,
     });
@@ -313,16 +309,16 @@ describe('resolveKimiRegion', () => {
     ).toBe('mainland-cn');
   });
 
-  it('honors KIMI_CODE_HOME when homeDir is not passed explicitly', async () => {
+  it('honors DUCK_CODE_HOME when homeDir is not passed explicitly', async () => {
     const dir = await markerDir('global');
-    expect(resolveKimiRegion({ env: { KIMI_CODE_HOME: dir } })).toBe('global');
+    expect(resolveKimiRegion({ env: { DUCK_CODE_HOME: dir } })).toBe('global');
   });
 
   it('env beats persisted login beats marker', async () => {
     const dir = await markerDir('global');
     expect(
       resolveKimiRegion({
-        env: { KIMI_CODE_OAUTH_HOST: 'https://auth.kimi.com' },
+        env: { DUCK_CODE_OAUTH_HOST: 'https://auth.kimi.com' },
         configuredOAuthHost: 'https://auth.kimi.ai',
         homeDir: dir,
       }),
@@ -339,7 +335,7 @@ describe('resolveKimiRegion', () => {
   it('treats the persisted default-slot key as explicit mainland-cn, beating the marker', async () => {
     const dir = await markerDir('global');
     expect(
-      resolveKimiRegion({ env: {}, configuredOAuthKey: KIMI_CODE_OAUTH_KEY, homeDir: dir }),
+      resolveKimiRegion({ env: {}, configuredOAuthKey: DUCK_CODE_OAUTH_KEY, homeDir: dir }),
     ).toBe('mainland-cn');
   });
 
@@ -349,7 +345,7 @@ describe('resolveKimiRegion', () => {
 
   it('lets an unknown scoped key fall through to the marker', async () => {
     const dir = await markerDir('global');
-    const key = 'oauth/kimi-code-env-0123456789abcdef';
+    const key = 'oauth/duck-code-env-0123456789abcdef';
     expect(
       resolveKimiRegion({
         env: {},
@@ -369,14 +365,14 @@ describe('resolveKimiRegion', () => {
       resolveKimiRegion({
         env: {},
         configuredOAuthHost: 'https://auth.kimi.ai',
-        configuredOAuthKey: KIMI_CODE_OAUTH_KEY,
+        configuredOAuthKey: DUCK_CODE_OAUTH_KEY,
       }),
     ).toBe('global');
     expect(
       resolveKimiRemoteControlAuth({
         env: {},
         configuredOAuthHost: 'https://auth.kimi.ai',
-        configuredOAuthKey: 'oauth/kimi-code-env-0123456789abcdef',
+        configuredOAuthKey: 'oauth/duck-code-env-0123456789abcdef',
       }).relayOrigin,
     ).toBe('https://code-rc.kimi.ai');
   });
@@ -395,14 +391,14 @@ describe('kimiRegionLoginHosts', () => {
   });
 
   it('yields to env overrides', () => {
-    expect(kimiRegionLoginHosts('global', { KIMI_CODE_OAUTH_HOST: 'https://auth.x.com' })).toBe(
+    expect(kimiRegionLoginHosts('global', { DUCK_CODE_OAUTH_HOST: 'https://auth.x.com' })).toBe(
       undefined,
     );
     expect(kimiRegionLoginHosts('global', { KIMI_OAUTH_HOST: 'https://auth.x.com' })).toBe(
       undefined,
     );
     expect(
-      kimiRegionLoginHosts('global', { KIMI_CODE_BASE_URL: 'https://api.x.com/coding/v1' }),
+      kimiRegionLoginHosts('global', { DUCK_CODE_BASE_URL: 'https://api.x.com/coding/v1' }),
     ).toBe(undefined);
   });
 });

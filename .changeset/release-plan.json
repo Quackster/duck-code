@@ -12,14 +12,14 @@
   ],
   "packages": [
     {
-      "name": "kimi-code-app",
+      "name": "duck-code-app",
       "path": "apps/desktop",
       "version": "1.6.1",
       "private": true
     },
     {
-      "name": "@moonshot-ai/kimi-code",
-      "path": "apps/kimi-code",
+      "name": "@moonshot-ai/duck-code",
+      "path": "apps/duck-code",
       "version": "2.9.1",
       "private": false
     },

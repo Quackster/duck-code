@@ -1,4 +1,4 @@
-import { KIMI_CODE_PROVIDER_NAME } from '@moonshot-ai/kimi-code-oauth';
+import { DUCK_CODE_PROVIDER_NAME } from '@moonshot-ai/duck-code-oauth';
 import type { AuthSummary } from './authLegacy';
 import { IOAuthService } from './auth';
 import { IConfigService } from '#/app/config/config';
@@ -14,7 +14,7 @@ import type { ProviderConfig } from '#/features/providerCatalog/catalog/provider
 
 import { IAuthLegacyService } from './authLegacy';
 
-const MANAGED_PROVIDER_NAME = KIMI_CODE_PROVIDER_NAME;
+const MANAGED_PROVIDER_NAME = DUCK_CODE_PROVIDER_NAME;
 
 export class AuthLegacyService implements IAuthLegacyService {
   declare readonly _serviceBrand: undefined;

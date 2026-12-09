@@ -1217,13 +1217,13 @@ describe('browser overlay model menu', () => {
     vi.clearAllMocks();
   });
 
-  const model = { id: 'managed:kimi-code/k3', provider: 'managed:kimi-code', model: 'k3', displayName: 'K3', maxContextSize: 262144, supportEfforts: ['low', 'high'] };
+  const model = { id: 'managed:duck-code/k3', provider: 'managed:duck-code', model: 'k3', displayName: 'K3', maxContextSize: 262144, supportEfforts: ['low', 'high'] };
   const modelMenu = {
     models: [model],
     recentModels: [model],
     providerModels: [model],
-    providers: [{ id: 'managed:kimi-code', label: 'Kimi 订阅' }],
-    activeProvider: 'managed:kimi-code',
+    providers: [{ id: 'managed:duck-code', label: 'Kimi 订阅' }],
+    activeProvider: 'managed:duck-code',
     activeProviderLabel: 'Kimi 订阅',
     currentModelId: model.id,
     currentEffort: 'high',

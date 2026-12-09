@@ -15,9 +15,9 @@ const dirs = [];
 const sha = 'a'.repeat(40);
 const otherSha = 'b'.repeat(40);
 const branch = 'release/test';
-const name = desktop ? 'kimi-code-app' : '@moonshot-ai/kimi-code';
-const path = desktop ? 'apps/desktop' : 'apps/kimi-code';
-const tag = desktop ? `kimi-code-desktop@1.0.1` : `${name}@1.0.1`;
+const name = desktop ? 'duck-code-app' : '@moonshot-ai/duck-code';
+const path = desktop ? 'apps/desktop' : 'apps/duck-code';
+const tag = desktop ? `duck-code-desktop@1.0.1` : `${name}@1.0.1`;
 
 function fixture(overrides = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'release-test-'));
@@ -137,7 +137,7 @@ test('prepares a draft and retries an interrupted release from the same SHA', ()
   assert.equal(run(f, 'prepare').status, 0);
   assert.equal(f.state().tags[tag], sha);
   assert.equal(f.state().releases[tag].draft, true);
-  assert.equal(f.state().releases[tag].title, 'Kimi Code Desktop 1.0.1');
+  assert.equal(f.state().releases[tag].title, 'Duck Code Desktop 1.0.1');
   assert.match(f.state().releases[tag].notes, /Fix a bug/);
   assert.ok(f.state().releases[tag].notes.includes(`/releases/download/${tag}/Windows-Bash-Sources.tar`));
   assert.doesNotMatch(f.state().releases[tag].notes, /Old notes/);
@@ -152,7 +152,7 @@ test('prepares a draft and retries an interrupted release from the same SHA', ()
 });
 
 function addCliToPlan(f) {
-  const cli = { name: '@moonshot-ai/kimi-code', path: 'apps/kimi-code', version: '2.0.0', private: false };
+  const cli = { name: '@moonshot-ai/duck-code', path: 'apps/duck-code', version: '2.0.0', private: false };
   mkdirSync(join(f.dir, cli.path), { recursive: true });
   writeFileSync(join(f.dir, cli.path, 'package.json'), JSON.stringify(cli));
   const planFile = join(f.dir, '.changeset/release-plan.json');
@@ -167,7 +167,7 @@ void test('native asset recovery requires the exact npm version and remote tag, 
   const { cli, planFile } = addCliToPlan(f);
   writeFileSync(planFile, JSON.stringify({ branch, packages: [cli] }));
   const releaseTag = `${cli.name}@${cli.version}`;
-  const files = ['kimi-code-linux-x64.zip', 'manifest.json'];
+  const files = ['duck-code-linux-x64.zip', 'manifest.json'];
   const dist = join(f.dir, 'dist-native-release');
   mkdirSync(dist);
   for (const file of [...files, 'manifest-linux-x64.json']) writeFileSync(join(dist, file), file);
@@ -260,13 +260,13 @@ void test('workflow release titles use product names and full versions', () => {
   const workflow = (name) => readFileSync(fileURLToPath(new URL(`../.github/workflows/${name}`, import.meta.url)), 'utf8');
   const stable = workflow('release.yml');
   assert.match(stable, /RELEASE_VERSION: \$\{\{ steps\.kimi-release\.outputs\.version \}\}/);
-  assert.match(stable, /gh release edit "\$RELEASE_TAG" --title "Kimi Code CLI \$\{RELEASE_VERSION\}"/);
+  assert.match(stable, /gh release edit "\$RELEASE_TAG" --title "Duck Code CLI \$\{RELEASE_VERSION\}"/);
   const canary = workflow('canary-release.yml');
-  assert.equal(canary.split('--title "Kimi Code CLI ${CANARY_VERSION}"').length - 1, 2);
+  assert.equal(canary.split('--title "Duck Code CLI ${CANARY_VERSION}"').length - 1, 2);
   assert.doesNotMatch(canary, /--title "\$CANARY_TAG"/);
   const desktop = workflow('desktop-build.yml');
-  assert.match(desktop, /--title "Kimi Code Desktop \$\{version\}"/);
-  assert.doesNotMatch(desktop, /--title "Kimi Code Canary/);
+  assert.match(desktop, /--title "Duck Code Desktop \$\{version\}"/);
+  assert.doesNotMatch(desktop, /--title "Duck Code Canary/);
 });
 
 void test('Windows Bash verification handles literal executable names and the Actions summary file', async (t) => {
@@ -445,7 +445,7 @@ void test('VS Code publish gate checks marketplaces even when the version bump l
   dirs.push(dir);
   mkdirSync(join(dir, 'apps/vscode'), { recursive: true });
   mkdirSync(join(dir, 'bin'));
-  writeFileSync(join(dir, 'apps/vscode/package.json'), JSON.stringify({ name: 'kimi-code', version: '0.11.0' }));
+  writeFileSync(join(dir, 'apps/vscode/package.json'), JSON.stringify({ name: 'duck-code', version: '0.11.0' }));
   writeFileSync(join(dir, 'bin/git'), '#!/usr/bin/env node\nconsole.log(JSON.stringify({ version: process.env.PREV_VERSION }));\n', { mode: 0o755 });
   writeFileSync(join(dir, 'bin/curl'), '#!/usr/bin/env node\nprocess.exit(process.env.OVSX_ONLINE === \'true\' ? 0 : 22);\n', { mode: 0o755 });
   writeFileSync(join(dir, 'bin/pnpm'), `#!/usr/bin/env node\nconst targets = process.env.VSIX_ONLINE === 'true' ? ${JSON.stringify(platforms)} : [];\nconsole.log(JSON.stringify({ versions: [{ version: '0.11.0', targetPlatform: '' }, ...targets.map((targetPlatform) => ({ version: '0.11.0', targetPlatform }))] }));\n`, { mode: 0o755 });

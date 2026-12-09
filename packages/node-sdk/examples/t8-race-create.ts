@@ -1,16 +1,16 @@
-import { createKimiHarness, type KimiHarness } from '@moonshot-ai/kimi-code-sdk';
+import { createKimiHarness, type KimiHarness } from '@moonshot-ai/duck-code-sdk';
 
 const workDir = process.argv[2]!;
 const homeDir = process.argv[3]!;
 const sessionId = process.argv[4]!;
 
-const identity: any = { productName: 'kimi-code-cli', version: '0.0.1-test', platform: 'kimi_code_cli' };
+const identity: any = { productName: 'duck-code-cli', version: '0.0.1-test', platform: 'duck_code_cli' };
 const harnessA = createKimiHarness({ identity, homeDir });
 const harnessB = createKimiHarness({ identity, homeDir });
 
 async function run(label: string, h: KimiHarness): Promise<void> {
   try {
-    const s = await h.createSession({ workDir, id: sessionId, model: 'kimi-code/kimi-for-coding' });
+    const s = await h.createSession({ workDir, id: sessionId, model: 'duck-code/kimi-for-coding' });
     console.log(JSON.stringify({ label, ok: true, id: s.id, dir: s.summary?.sessionDir }));
   } catch (error: any) {
     console.log(JSON.stringify({ label, ok: false, msg: String(error.message ?? error), code: error.code ?? error.cause?.code }));

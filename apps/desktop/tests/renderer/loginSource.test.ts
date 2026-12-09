@@ -18,24 +18,24 @@ beforeEach(() => {
 });
 
 describe('withDesktopLoginSource', () => {
-  it('appends from=kimi_code_desktop on the desktop', () => {
+  it('appends from=duck_code_desktop on the desktop', () => {
     isDesktopMock.value = true;
     expect(withDesktopLoginSource('https://example.com/device?user_code=ABCD')).toBe(
-      'https://example.com/device?user_code=ABCD&from=kimi_code_desktop',
+      'https://example.com/device?user_code=ABCD&from=duck_code_desktop',
     );
   });
 
   it('is idempotent — an existing from param is overwritten, not duplicated', () => {
     isDesktopMock.value = true;
     expect(
-      withDesktopLoginSource('https://example.com/device?from=kimi_code_desktop&user_code=ABCD'),
-    ).toBe('https://example.com/device?from=kimi_code_desktop&user_code=ABCD');
+      withDesktopLoginSource('https://example.com/device?from=duck_code_desktop&user_code=ABCD'),
+    ).toBe('https://example.com/device?from=duck_code_desktop&user_code=ABCD');
   });
 
   it('preserves an existing query string and hash', () => {
     isDesktopMock.value = true;
     expect(withDesktopLoginSource('https://example.com/device?user_code=ABCD#frag')).toBe(
-      'https://example.com/device?user_code=ABCD&from=kimi_code_desktop#frag',
+      'https://example.com/device?user_code=ABCD&from=duck_code_desktop#frag',
     );
   });
 

@@ -73,9 +73,9 @@ const EMPTY_SNAPSHOT: ManagedSnapshot = {
 };
 
 export function resolveManagedRoot(platform: NodeJS.Platform): string {
-  if (platform === 'darwin') return '/Library/Application Support/Kimi/Code';
-  if (platform === 'win32') return normalize(join('C:\\Program Files', 'Kimi', 'Code'));
-  return '/etc/kimi/code';
+  if (platform === 'darwin') return '/Library/Application Support/Duck/Code';
+  if (platform === 'win32') return normalize(join('C:\\Program Files', 'Duck', 'Code'));
+  return '/etc/duck/code';
 }
 
 class DefaultManagedPolicyOptions implements IManagedPolicyOptions {

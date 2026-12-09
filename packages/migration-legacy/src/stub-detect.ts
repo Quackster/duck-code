@@ -2,15 +2,15 @@ import { readFile } from 'node:fs/promises';
 import { parse as parseToml } from 'smol-toml';
 
 export const DEFAULT_CONFIG_FILE_TEXT =
-  '# ~/.kimi-code/config.toml\n' +
-  '# Runtime settings for Kimi Code.\n' +
+  '# ~/.duck-code/config.toml\n' +
+  '# Runtime settings for Duck Code.\n' +
   '# This file starts empty so built-in defaults can apply.\n' +
   '# Login will populate managed Kimi provider and model entries.\n';
 
 export const DEFAULT_TUI_RENDER =
-  '# ~/.kimi-code/tui.toml\n' +
-  '# Terminal UI preferences for kimi-code.\n' +
-  '# Agent/runtime settings stay in ~/.kimi-code/config.toml.\n' +
+  '# ~/.duck-code/tui.toml\n' +
+  '# Terminal UI preferences for duck-code.\n' +
+  '# Agent/runtime settings stay in ~/.duck-code/config.toml.\n' +
   '\n' +
   'theme = "auto" # "auto" | "dark" | "light"\n' +
   '\n' +

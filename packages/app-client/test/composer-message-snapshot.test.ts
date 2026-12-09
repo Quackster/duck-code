@@ -16,7 +16,7 @@ describe('composer message snapshot metadata', () => {
   it('reconstructs multiple submitted rich documents without mixing colliding media ids', () => {
     const first = snapshot('file-a', 'First comment');
     const second = snapshot('file-b', 'Second comment');
-    const merged = composerSnapshotFromMetadata([{ kimi_code_composer: first }, { kimi_code_composer: second }])!;
+    const merged = composerSnapshotFromMetadata([{ duck_code_composer: first }, { duck_code_composer: second }])!;
     const doc = composerSnapshotDocument(merged);
     const firstId = doc.child(0).child(0).attrs.attId;
     const secondId = doc.child(2).child(0).attrs.attId;
@@ -42,20 +42,20 @@ describe('composer message snapshot metadata', () => {
   });
 
   it('keeps plain inputs before and after a rich prompt without interpreting literal Markdown', () => {
-    const merged = composerSnapshotFromMetadata([{ display_text: '[literal](example.md)' }, { kimi_code_composer: snapshot('image', 'Comment') }, { display_text: 'last instruction' }])!;
+    const merged = composerSnapshotFromMetadata([{ display_text: '[literal](example.md)' }, { duck_code_composer: snapshot('image', 'Comment') }, { display_text: 'last instruction' }])!;
     const doc = composerSnapshotDocument(merged);
     expect(doc.firstChild!.firstChild!.isText).toBe(true);
     expect(doc.firstChild!.textContent).toBe('[literal](example.md)');
     expect(doc.lastChild!.textContent).toBe('last instruction');
     expect(merged.attachments[0]?.fileId).toBe('image');
-    expect(composerSnapshotFromMetadata([{ kimi_code_composer: snapshot('image', 'Comment') }, {}])).toBeNull();
+    expect(composerSnapshotFromMetadata([{ duck_code_composer: snapshot('image', 'Comment') }, {}])).toBeNull();
   });
 
   it('does not invent rich metadata for ordinary non-composer prompts', () => {
     expect(mergePromptSnapshots([{ text: 'plain', attachments: [] }])).toBeUndefined();
     expect(composerSnapshotFromMetadata(undefined)).toBeNull();
     expect(composerSnapshotFromMetadata([{ unrelated: 1 }])).toBeNull();
-    expect(composerSnapshotFromMetadata([{ kimi_code_composer: { version: 99 } }])).toBeNull();
+    expect(composerSnapshotFromMetadata([{ duck_code_composer: { version: 99 } }])).toBeNull();
     expect(composerSnapshotFromMetadata('invalid')).toBeNull();
     expect(composerSnapshotFromMetadata([null, 1, [], 'invalid'])).toBeNull();
   });

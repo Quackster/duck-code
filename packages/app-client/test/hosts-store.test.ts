@@ -224,7 +224,7 @@ describe('hosts store', () => {
     const store = hostsStore();
     const onHostsChanged = vi.fn();
     setHostsHooks({ onHostsChanged });
-    remote.listModels.mockResolvedValue([{ id: 'remote-m', model: 'remote-m', provider: 'managed:kimi-code' }]);
+    remote.listModels.mockResolvedValue([{ id: 'remote-m', model: 'remote-m', provider: 'managed:duck-code' }]);
     remote.getConfig.mockResolvedValue({ defaultModel: 'remote-m' });
 
     expect(store.applySnapshot([host('devbox'), host('ready', { status: 'ready' })])).toEqual({
@@ -328,7 +328,7 @@ describe('hosts store', () => {
     store.openLogin('devbox');
     expect(store.loginHostId).toBe('devbox');
 
-    remote.startOAuthLogin.mockResolvedValue({ flowId: 'f1', provider: 'managed:kimi-code', status: 'authenticated' });
+    remote.startOAuthLogin.mockResolvedValue({ flowId: 'f1', provider: 'managed:duck-code', status: 'authenticated' });
     remote.pollOAuthLogin.mockResolvedValue(null);
     remote.getOAuthRegion.mockResolvedValue('global');
     await expect(store.startLogin('global')).resolves.toMatchObject({ flowId: 'f1' });

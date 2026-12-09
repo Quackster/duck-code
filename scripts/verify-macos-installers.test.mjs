@@ -16,10 +16,10 @@ fs.appendFileSync(process.env.TOOL_LOG, JSON.stringify({ tool, args }) + '\n');
 const stage = args.some(arg => arg.includes('/zip/')) ? 'zip' : 'dmg';
 if (process.env.FAIL_AT === tool + ':' + args[0] || process.env.FAIL_AT === tool + ':' + args[0] + ':' + stage) process.exit(9);
 if (tool === 'hdiutil' && args[0] === 'attach') {
-  fs.mkdirSync(path.join(args[args.indexOf('-mountpoint') + 1], 'Kimi Code Preview.app'));
+  fs.mkdirSync(path.join(args[args.indexOf('-mountpoint') + 1], 'Duck Code Preview.app'));
 }
 if (tool === 'ditto') {
-  fs.mkdirSync(path.join(args.at(-1), 'Kimi Code Preview.app'), { recursive: true });
+  fs.mkdirSync(path.join(args.at(-1), 'Duck Code Preview.app'), { recursive: true });
 }
 `;
 
@@ -33,8 +33,8 @@ function fixture(t, failAt = '') {
   for (const name of ['hdiutil', 'codesign', 'xcrun', 'spctl', 'ditto']) {
     fs.writeFileSync(path.join(bin, name), mockTool, { mode: 0o755 });
   }
-  fs.writeFileSync(path.join(dist, 'KimiCodePreview-test.dmg'), 'fixture');
-  fs.writeFileSync(path.join(dist, 'KimiCodePreview-test.zip'), 'fixture');
+  fs.writeFileSync(path.join(dist, 'DuckCodePreview-test.dmg'), 'fixture');
+  fs.writeFileSync(path.join(dist, 'DuckCodePreview-test.zip'), 'fixture');
   const log = path.join(dir, 'tools.log');
   return {
     dist,
@@ -54,8 +54,8 @@ void test('validates the applications extracted from both installers before succ
   for (const tool of ['codesign', 'xcrun', 'spctl']) {
     const checks = calls.filter(call => call.tool === tool);
     assert.equal(checks.length, 2);
-    assert.match(checks[0].args.at(-1), /\/dmg\/Kimi Code Preview\.app$/);
-    assert.match(checks[1].args.at(-1), /\/zip\/Kimi Code Preview\.app$/);
+    assert.match(checks[0].args.at(-1), /\/dmg\/Duck Code Preview\.app$/);
+    assert.match(checks[1].args.at(-1), /\/zip\/Duck Code Preview\.app$/);
   }
   const signature = calls.find(call => call.tool === 'codesign');
   assert.ok(signature.args.includes('--deep'));
@@ -88,7 +88,7 @@ for (const mode of ['missing-dmg', 'missing-zip', 'extra-dmg', 'extra-zip']) {
   void test(`rejects ${mode} before verification`, t => {
     const f = fixture(t);
     const [action, extension] = mode.split('-');
-    if (action === 'missing') fs.unlinkSync(path.join(f.dist, `KimiCodePreview-test.${extension}`));
+    if (action === 'missing') fs.unlinkSync(path.join(f.dist, `DuckCodePreview-test.${extension}`));
     else fs.writeFileSync(path.join(f.dist, `extra.${extension}`), 'fixture');
     const result = f.run();
     assert.notEqual(result.status, 0);

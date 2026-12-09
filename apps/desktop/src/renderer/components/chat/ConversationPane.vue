@@ -23,7 +23,7 @@ import WorkspaceHome from './WorkspaceHome.vue';
 import { WorkspaceRecentSessions } from '@moonshot-ai/app-components';
 import { ConversationToc, type ConversationTocItem } from '@moonshot-ai/app-components';
 import TranscriptSearch from './TranscriptSearch.vue';
-import { KimiCodeWordmark, KimiMascotPeek } from '@moonshot-ai/app-components';
+import { DuckCodeWordmark, KimiMascotPeek } from '@moonshot-ai/app-components';
 import { CreateEnvironmentPicker, CreateSourceBranchPicker } from '@moonshot-ai/app-components';
 import { Icon, Menu, MenuItem, MenuSearch, menuNavigationIndex, Spinner, Tooltip, useImeComposition } from '@moonshot-ai/app-ui';
 import { filterWorkspaces } from '@moonshot-ai/app-core/lib';
@@ -902,7 +902,7 @@ defineExpose({ loadComposerForEdit, insertComposerQuote, insertComposerPathMenti
               :workspace-host-id="activeHostId"
             />
             <div v-else class="empty-hint">
-              <KimiCodeWordmark v-if="!starting" class="empty-logo" />
+              <DuckCodeWordmark v-if="!starting" class="empty-logo" />
               <span v-else class="empty-hint-title is-starting">
                 <Spinner size="sm" />
                 <span>{{ t('conversation.starting') }}</span>

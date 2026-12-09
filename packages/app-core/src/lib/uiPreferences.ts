@@ -6,7 +6,7 @@ import {
   uiPreferenceDefinition,
   type UiPreferenceKey,
   type UiPreferenceOperation,
-} from '@moonshot-ai/kimi-code-product/ui-preferences';
+} from '@moonshot-ai/duck-code-product/ui-preferences';
 
 import { safeGetString, safeRemove, safeSetJson, safeSetString } from './safeStorage';
 
@@ -298,7 +298,7 @@ export class UiPreferencesState {
 
 export const uiPreferences = new UiPreferencesState();
 
-export { UI_PREFERENCE_KEYS, type UiPreferenceKey } from '@moonshot-ai/kimi-code-product/ui-preferences';
+export { UI_PREFERENCE_KEYS, type UiPreferenceKey } from '@moonshot-ai/duck-code-product/ui-preferences';
 
 export function followUiPreferences(keys: readonly UiPreferenceKey[], reload: () => void): () => void {
   const watched = new Set<string>(keys);

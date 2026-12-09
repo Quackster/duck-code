@@ -1,7 +1,7 @@
 {
   "asyncapi": "3.1.0",
   "channels": {
-    "kimiCodeWebSocket": {
+    "duckCodeWebSocket": {
       "address": "/api/v1/ws",
       "messages": {
         "agent": {
@@ -6354,15 +6354,15 @@
   },
   "defaultContentType": "application/json",
   "info": {
-    "description": "WebSocket protocol for Kimi Code daemon commands, their responses, heartbeat frames, and session event streaming.",
-    "title": "Kimi Code WebSocket API",
+    "description": "WebSocket protocol for Duck Code daemon commands, their responses, heartbeat frames, and session event streaming.",
+    "title": "Duck Code WebSocket API",
     "version": "0.0.0-fixture"
   },
   "operations": {
     "receiveClientMessages": {
       "action": "receive",
       "channel": {
-        "$ref": "#/channels/kimiCodeWebSocket"
+        "$ref": "#/channels/duckCodeWebSocket"
       },
       "messages": [
         {
@@ -6391,7 +6391,7 @@
     "sendServerMessages": {
       "action": "send",
       "channel": {
-        "$ref": "#/channels/kimiCodeWebSocket"
+        "$ref": "#/channels/duckCodeWebSocket"
       },
       "messages": [
         {
@@ -6462,7 +6462,7 @@
   },
   "servers": {
     "local": {
-      "description": "Kimi Code daemon WebSocket endpoint.",
+      "description": "Duck Code daemon WebSocket endpoint.",
       "host": "127.0.0.1",
       "pathname": "/api/v1/ws",
       "protocol": "ws"

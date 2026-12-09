@@ -9,7 +9,7 @@ import {
   describeManagedOAuthFailure,
   isBusinessMembershipRevokedCode,
 } from './business-membership';
-import { KIMI_CODE_FLOW_CONFIG } from './constants';
+import { DUCK_CODE_FLOW_CONFIG } from './constants';
 import { OAuthUnauthorizedError, OAuthWorkspaceSwitchError } from './errors';
 import {
   assertKimiHostIdentity,
@@ -17,29 +17,29 @@ import {
   type KimiHostIdentity,
 } from './identity';
 import {
-  KIMI_CODE_OAUTH_KEY,
-  KIMI_CODE_PROVIDER_NAME,
-  ManagedKimiCodeModelsAuthError,
-  provisionManagedKimiCodeConfig,
-  resolveKimiCodeOAuthKey,
-  type ManagedKimiCodeProvisionResult,
+  DUCK_CODE_OAUTH_KEY,
+  DUCK_CODE_PROVIDER_NAME,
+  ManagedDuckCodeModelsAuthError,
+  provisionManagedDuckCodeConfig,
+  resolveDuckCodeOAuthKey,
+  type ManagedDuckCodeProvisionResult,
   type ManagedKimiConfigAdapter,
-} from './managed-kimi-code';
+} from './managed-duck-code';
 import {
   fetchManagedUserInfo,
-  kimiCodeUserInfoUrl,
+  duckCodeUserInfoUrl,
   type ManagedUserInfoResult,
 } from './managed-userinfo';
 import {
   fetchManagedUsage,
-  kimiCodeUsageUrl,
+  duckCodeUsageUrl,
   type FetchManagedUsageError,
   type ManagedQuota,
 } from './managed-usage';
 import {
   fetchManagedAccountProfile,
   fetchManagedWorkspaces,
-  kimiCodeWorkspacesUrl,
+  duckCodeWorkspacesUrl,
   type ManagedAccountProfile,
   type ManagedAccountProfileResult,
   type ManagedWorkspacesResult,
@@ -94,7 +94,7 @@ export interface KimiOAuthTokenRef {
 export interface KimiOAuthLoginResult {
   readonly providerName: string;
   readonly ok: true;
-  readonly provision?: ManagedKimiCodeProvisionResult | undefined;
+  readonly provision?: ManagedDuckCodeProvisionResult | undefined;
 }
 
 export interface KimiOAuthLogoutResult {
@@ -122,7 +122,7 @@ export interface KimiOAuthWorkspaceSwitchResult {
   readonly providerName: string;
   readonly ok: true;
   readonly target: WorkspaceTarget;
-  readonly provision?: ManagedKimiCodeProvisionResult;
+  readonly provision?: ManagedDuckCodeProvisionResult;
   readonly profile?: ManagedAccountProfile;
   readonly warning?: string;
 }
@@ -148,7 +148,7 @@ export class KimiOAuthToolkit<TConfig = unknown> {
     this.homeDir = options.homeDir ?? defaultKimiHome();
     const credentialsDir = options.credentialsDir ?? join(this.homeDir, 'credentials');
     this.storage = options.storage ?? new FileTokenStorage(credentialsDir);
-    this.flowConfig = options.flowConfig ?? KIMI_CODE_FLOW_CONFIG;
+    this.flowConfig = options.flowConfig ?? DUCK_CODE_FLOW_CONFIG;
     this.configAdapter = options.configAdapter;
     this.fetchImpl = options.fetchImpl;
     this.managerOptions = {
@@ -164,7 +164,7 @@ export class KimiOAuthToolkit<TConfig = unknown> {
     providerName?: string,
     oauthRef?: KimiOAuthTokenRef,
   ): Promise<AuthStatus> {
-    const name = providerName ?? KIMI_CODE_PROVIDER_NAME;
+    const name = providerName ?? DUCK_CODE_PROVIDER_NAME;
     const oauthHost = this.oauthHostFor(oauthRef);
     const oauthKey = oauthRef?.key ?? this.defaultOAuthKey(undefined, oauthHost);
     return {
@@ -181,7 +181,7 @@ export class KimiOAuthToolkit<TConfig = unknown> {
     providerName?: string,
     options: KimiOAuthLoginOptions = {},
   ): Promise<KimiOAuthLoginResult> {
-    const name = providerName ?? KIMI_CODE_PROVIDER_NAME;
+    const name = providerName ?? DUCK_CODE_PROVIDER_NAME;
     const oauthHost = this.oauthHostFor(options.oauthRef, options.oauthHost);
     const oauthKey = options.oauthRef?.key ?? this.defaultOAuthKey(options.baseUrl, oauthHost);
     const manager = this.managerFor(name, oauthKey, oauthHost);
@@ -211,10 +211,10 @@ export class KimiOAuthToolkit<TConfig = unknown> {
 
     const shouldProvision = options.provisionConfig ?? this.configAdapter !== undefined;
     const configAdapter = this.configAdapter;
-    let provision: ManagedKimiCodeProvisionResult | undefined;
+    let provision: ManagedDuckCodeProvisionResult | undefined;
     if (shouldProvision && configAdapter !== undefined) {
-      const provisionWithToken = (token: string): Promise<ManagedKimiCodeProvisionResult> =>
-        provisionManagedKimiCodeConfig({
+      const provisionWithToken = (token: string): Promise<ManagedDuckCodeProvisionResult> =>
+        provisionManagedDuckCodeConfig({
           accessToken: token,
           adapter: configAdapter,
           baseUrl: options.baseUrl,
@@ -231,7 +231,7 @@ export class KimiOAuthToolkit<TConfig = unknown> {
           throw error;
         }
         if (
-          error instanceof ManagedKimiCodeModelsAuthError &&
+          error instanceof ManagedDuckCodeModelsAuthError &&
           isBusinessMembershipRevokedCode(error.errorCode)
         ) {
           provision = await provisionWithToken(await loginWithDevice());
@@ -262,12 +262,12 @@ export class KimiOAuthToolkit<TConfig = unknown> {
     providerName?: string,
     oauthRef?: KimiOAuthTokenRef,
   ): Promise<KimiOAuthLogoutResult> {
-    const name = providerName ?? KIMI_CODE_PROVIDER_NAME;
+    const name = providerName ?? DUCK_CODE_PROVIDER_NAME;
     const oauthHost = this.oauthHostFor(oauthRef);
     const oauthKey = oauthRef?.key ?? this.defaultOAuthKey(undefined, oauthHost);
     return this.enqueueMutation(this.mutationKeyFor(name, oauthKey, oauthHost), async () => {
       await this.managerFor(name, oauthKey, oauthHost).logout();
-      if (this.configAdapter?.remove !== undefined && name === KIMI_CODE_PROVIDER_NAME) {
+      if (this.configAdapter?.remove !== undefined && name === DUCK_CODE_PROVIDER_NAME) {
         const config = await this.configAdapter.read();
         this.configAdapter.remove(config);
         await this.configAdapter.write(config);
@@ -283,7 +283,7 @@ export class KimiOAuthToolkit<TConfig = unknown> {
       readonly oauthRef?: KimiOAuthTokenRef | undefined;
     } = {},
   ): Promise<string> {
-    const name = providerName ?? KIMI_CODE_PROVIDER_NAME;
+    const name = providerName ?? DUCK_CODE_PROVIDER_NAME;
     const oauthHost = this.oauthHostFor(options.oauthRef);
     const oauthKey = options.oauthRef?.key ?? this.defaultOAuthKey(undefined, oauthHost);
     return this.managerFor(name, oauthKey, oauthHost).ensureFresh(options);
@@ -293,7 +293,7 @@ export class KimiOAuthToolkit<TConfig = unknown> {
     providerName?: string,
     oauthRef?: KimiOAuthTokenRef,
   ): Promise<string | undefined> {
-    const name = providerName ?? KIMI_CODE_PROVIDER_NAME;
+    const name = providerName ?? DUCK_CODE_PROVIDER_NAME;
     const oauthHost = this.oauthHostFor(oauthRef);
     const oauthKey = oauthRef?.key ?? this.defaultOAuthKey(undefined, oauthHost);
     return this.managerFor(name, oauthKey, oauthHost).getCachedAccessToken();
@@ -303,7 +303,7 @@ export class KimiOAuthToolkit<TConfig = unknown> {
     providerName?: string,
     oauthRef?: KimiOAuthTokenRef,
   ): BearerTokenProvider {
-    const name = providerName ?? KIMI_CODE_PROVIDER_NAME;
+    const name = providerName ?? DUCK_CODE_PROVIDER_NAME;
     const oauthHost = this.oauthHostFor(oauthRef);
     const oauthKey = oauthRef?.key ?? this.defaultOAuthKey(undefined, oauthHost);
     return {
@@ -344,7 +344,7 @@ export class KimiOAuthToolkit<TConfig = unknown> {
     providerName?: string,
     options: KimiOAuthWorkspaceOptions = {},
   ): Promise<KimiOAuthWorkspaceSwitchResult> {
-    const name = providerName ?? KIMI_CODE_PROVIDER_NAME;
+    const name = providerName ?? DUCK_CODE_PROVIDER_NAME;
     const oauthHost = this.oauthHostFor(options.oauthRef, options.oauthHost);
     const oauthKey = options.oauthRef?.key ?? this.defaultOAuthKey(options.baseUrl, oauthHost);
     return this.enqueueMutation(this.mutationKeyFor(name, oauthKey, oauthHost), async () => {
@@ -387,7 +387,7 @@ export class KimiOAuthToolkit<TConfig = unknown> {
 
       const shouldProvision = options.provisionConfig ?? this.configAdapter !== undefined;
       const configAdapter = this.configAdapter;
-      let provision: ManagedKimiCodeProvisionResult | undefined;
+      let provision: ManagedDuckCodeProvisionResult | undefined;
       if (shouldProvision && configAdapter !== undefined) {
         let supersededDuringProvision = false;
         const guardedAdapter: ManagedKimiConfigAdapter<TConfig> = {
@@ -401,7 +401,7 @@ export class KimiOAuthToolkit<TConfig = unknown> {
           },
         };
         try {
-          provision = await provisionManagedKimiCodeConfig({
+          provision = await provisionManagedDuckCodeConfig({
             accessToken: switchedAccessToken,
             adapter: guardedAdapter,
             baseUrl: options.baseUrl,
@@ -495,7 +495,7 @@ export class KimiOAuthToolkit<TConfig = unknown> {
 
   managerFor(
     providerName: string,
-    oauthKey = KIMI_CODE_OAUTH_KEY,
+    oauthKey = DUCK_CODE_OAUTH_KEY,
     oauthHost?: string,
   ): OAuthManager {
     const storageName = resolveKimiTokenStorageName({ providerName, oauthKey });
@@ -593,7 +593,7 @@ export class KimiOAuthToolkit<TConfig = unknown> {
     baseUrl?: string,
     oauthHost?: string,
   ): string {
-    return resolveKimiCodeOAuthKey({
+    return resolveDuckCodeOAuthKey({
       oauthHost: oauthHost ?? this.flowConfig.oauthHost,
       baseUrl,
     });
@@ -642,7 +642,7 @@ export class KimiOAuthToolkit<TConfig = unknown> {
         readonly message: string;
       }
   > {
-    const name = providerName ?? KIMI_CODE_PROVIDER_NAME;
+    const name = providerName ?? DUCK_CODE_PROVIDER_NAME;
     try {
       const accessToken = await this.ensureFresh(name, {
         oauthRef: this.defaultOAuthRef(options.baseUrl, options.oauthHost, options.oauthRef),
@@ -667,8 +667,8 @@ export function resolveKimiTokenStorageName(input: {
   readonly providerName?: string | undefined;
   readonly oauthKey?: string | undefined;
 }): string {
-  const key = input.oauthKey ?? KIMI_CODE_OAUTH_KEY;
-  if (key === 'kimi-code' || key === KIMI_CODE_OAUTH_KEY) return 'kimi-code';
+  const key = input.oauthKey ?? DUCK_CODE_OAUTH_KEY;
+  if (key === 'duck-code' || key === DUCK_CODE_OAUTH_KEY) return 'duck-code';
 
   const prefix = 'oauth/';
   if (key.startsWith(prefix) && key.slice(prefix.length).length > 0) {
@@ -680,23 +680,23 @@ export function resolveKimiTokenStorageName(input: {
 }
 
 function defaultKimiHome(): string {
-  const override = process.env['KIMI_CODE_HOME'];
+  const override = process.env['DUCK_CODE_HOME'];
   if (override !== undefined && override.length > 0) return override;
-  return join(homedir(), '.kimi-code');
+  return join(homedir(), '.duck-code');
 }
 
 function managedUsageUrl(baseUrl: string | undefined): string {
-  if (baseUrl === undefined) return kimiCodeUsageUrl();
+  if (baseUrl === undefined) return duckCodeUsageUrl();
   return `${baseUrl.replace(/\/+$/, '')}/usages`;
 }
 
 function managedUserInfoUrl(baseUrl: string | undefined): string {
-  if (baseUrl === undefined) return kimiCodeUserInfoUrl();
+  if (baseUrl === undefined) return duckCodeUserInfoUrl();
   return `${baseUrl.replace(/\/+$/, '')}/me`;
 }
 
 function managedWorkspacesUrl(baseUrl: string | undefined): string {
-  if (baseUrl === undefined) return kimiCodeWorkspacesUrl();
+  if (baseUrl === undefined) return duckCodeWorkspacesUrl();
   return `${baseUrl.replace(/\/+$/, '')}/workspaces`;
 }
 

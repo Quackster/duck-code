@@ -72,10 +72,6 @@ function localeScore(language: string, locale: string): number {
   const wanted = locale.toLowerCase().replace(/_/g, '-');
   const candidate = language.toLowerCase();
   if (candidate === wanted) return 100;
-  if (wanted.startsWith('zh')) {
-    const script = /hant|tw|hk|mo/.test(wanted) ? 'hant' : 'hans';
-    if (candidate.includes(script)) return 95;
-  }
   if (candidate.split('-')[0] === wanted.split('-')[0]) return 80;
   if (candidate.startsWith('en')) return 20;
   if (candidate === 'und') return 10;

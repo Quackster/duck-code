@@ -1,6 +1,6 @@
 export interface ScreenshotGuidance {
   captureId: string;
-  locale: 'en' | 'zh';
+  locale: 'en';
   platform: string;
   appName: string;
   kind: 'permission' | 'restricted' | 'capture';

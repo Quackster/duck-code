@@ -46,7 +46,7 @@ function mountDialog(opts: {
   multiple?: boolean;
   defaultPath?: string;
   hostId?: string;
-  locale?: 'en' | 'zh';
+  locale?: 'en';
   browseFs?: (path: string | undefined, signal: AbortSignal) => Promise<FsBrowseResult>;
   searchFs?: (root: string, query: string, signal: AbortSignal) => Promise<{ path: string; label: string }[]>;
   getFsHome?: () => Promise<{ home: string; recentRoots: string[] }>;
@@ -141,24 +141,24 @@ describe('AddWorkspaceDialog multi-select mode', () => {
     expect(addMany).toHaveBeenCalledWith(['/home/beta']);
   });
 
-  it('uses folder labels in zh and falls back to adding the current folder when selection is cleared', async () => {
-    const { addMany } = mountDialog({ multiple: true, locale: 'zh' });
+  it('uses folder labels and falls back to adding the current folder when selection is cleared', async () => {
+    const { addMany } = mountDialog({ multiple: true, locale: 'en' });
     await settled();
 
-    expect(primaryAction().textContent).toBe('添加当前文件夹');
+    expect(primaryAction().textContent).toBe('Add current folder');
 
     checkboxes()[0]!.click();
     checkboxes()[1]!.click();
     await nextTick();
-    expect(primaryAction().textContent).toBe('添加文件夹（2）');
+    expect(primaryAction().textContent).toBe('Add folders (2)');
 
     checkboxes()[0]!.click();
     await nextTick();
-    expect(primaryAction().textContent).toBe('添加文件夹（1）');
+    expect(primaryAction().textContent).toBe('Add folder (1)');
 
     checkboxes()[1]!.click();
     await nextTick();
-    expect(primaryAction().textContent).toBe('添加当前文件夹');
+    expect(primaryAction().textContent).toBe('Add current folder');
 
     primaryAction().click();
     await nextTick();
@@ -554,7 +554,7 @@ describe('AddWorkspaceDialog new folder creation', () => {
 
   it('validates empty and invalid folder names and clears the error when typing', async () => {
     const mkdirFs = vi.fn(async (path: string) => ({ path }));
-    mountDialog({ multiple: true, mkdirFs, locale: 'zh' });
+    mountDialog({ multiple: true, mkdirFs, locale: 'en' });
     await settled();
 
     document.querySelector<HTMLButtonElement>('.new-folder-trigger')!.click();
@@ -564,7 +564,7 @@ describe('AddWorkspaceDialog new folder creation', () => {
     submit.click();
     await settled();
     expect(mkdirFs).not.toHaveBeenCalled();
-    expect(document.querySelector('.create-error')?.textContent).toBe('请输入文件夹名称');
+    expect(document.querySelector('.create-error')?.textContent).toBe('Enter a folder name');
 
     const input = document.querySelector<HTMLInputElement>('.createbar input')!;
     input.value = 'nested/folder';
@@ -575,7 +575,7 @@ describe('AddWorkspaceDialog new folder creation', () => {
     submit.click();
     await settled();
     expect(mkdirFs).not.toHaveBeenCalled();
-    expect(document.querySelector('.create-error')?.textContent).toBe('文件夹名称无效，请更换名称');
+    expect(document.querySelector('.create-error')?.textContent).toBe('Invalid folder name. Choose another name');
 
     for (const bad of ['.', '..', 'a\\b']) {
       input.value = bad;
@@ -584,7 +584,7 @@ describe('AddWorkspaceDialog new folder creation', () => {
       submit.click();
       await settled();
       expect(mkdirFs).not.toHaveBeenCalled();
-      expect(document.querySelector('.create-error')?.textContent).toBe('文件夹名称无效，请更换名称');
+      expect(document.querySelector('.create-error')?.textContent).toBe('Invalid folder name. Choose another name');
     }
   });
 
@@ -642,26 +642,23 @@ describe('AddWorkspaceDialog new folder creation', () => {
   it.each([
     {
       code: FS_ALREADY_EXISTS_CODE,
-      zh: '已存在同名文件或文件夹，请更换名称',
       en: 'A file or folder with this name already exists. Choose another name',
     },
     {
       code: FS_PERMISSION_DENIED_CODE,
-      zh: '没有权限在此目录创建文件夹，请选择其他位置',
       en: "You don't have permission to create folders here. Choose another location",
     },
     {
       code: FS_PATH_NOT_FOUND_CODE,
-      zh: '当前目录不存在，请返回上一级重试',
       en: "This folder doesn't exist. Go up a level and try again",
     },
     {
       code: FS_VALIDATION_FAILED_CODE,
-      zh: '文件夹名称无效，请更换名称',
+      zh: 'Invalid folder name. Choose another name',
       en: 'Invalid folder name. Choose another name',
     },
-  ])('maps daemon error code $code in zh and en', async ({ code, zh, en }) => {
-    for (const [locale, expected] of [['zh', zh], ['en', en]] as const) {
+  ])('maps daemon error code $code', async ({ code, en }) => {
+    for (const [locale, expected] of [['en', en]] as const) {
       const mkdirFs = vi.fn(async () => {
         throw new DaemonApiError({ code, msg: 'failed', requestId: 'req-1' });
       });

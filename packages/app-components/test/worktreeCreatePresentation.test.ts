@@ -369,9 +369,9 @@ function resolves(locale: Messages, key: string): boolean {
 }
 
 function unresolved(keys: Iterable<string>): string[] {
-  const locales = messages as unknown as Record<'en' | 'zh', Messages>;
+  const locales = messages as unknown as Record<'en', Messages>;
   return [...keys].flatMap((key) =>
-    (['en', 'zh'] as const).filter((locale) => !resolves(locales[locale], key)).map((locale) => `${locale}: ${key}`),
+    (['en', 'en'] as const).filter((locale) => !resolves(locales[locale], key)).map((locale) => `${locale}: ${key}`),
   );
 }
 

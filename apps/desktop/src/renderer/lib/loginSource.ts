@@ -1,7 +1,7 @@
 
 import { isDesktop } from '@moonshot-ai/app-core/lib';
 
-const DESKTOP_LOGIN_SOURCE = 'kimi_code_desktop';
+const DESKTOP_LOGIN_SOURCE = 'duck_code_desktop';
 
 export function withDesktopLoginSource(url: string): string {
   if (!isDesktop) return url;

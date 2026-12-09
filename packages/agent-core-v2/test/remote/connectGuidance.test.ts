@@ -24,8 +24,8 @@ describe('connectWithGuidance', () => {
     expect(error).toBeInstanceOf(HandshakeError);
     const message = (error as Error).message;
     expect(message).toContain('was not found on ssh:dev-box');
-    expect(message).toContain('Kimi Code release CDN');
-    expect(message).toContain('executor path (~/.kimi-code/bin/kimi)');
+    expect(message).toContain('Duck Code release CDN');
+    expect(message).toContain('executor path (~/.duck-code/bin/duck)');
     expect(message).toContain('Then reconnect the environment.');
     expect(message).not.toContain('curl -fL');
     expect(message).not.toContain('/tmp/kimi-install');
@@ -36,23 +36,23 @@ describe('connectWithGuidance', () => {
       async () => {
         throw missingExecutorError(9009);
       },
-      { launcher: { type: 'ssh', host: 'windows-dev', remoteBin: 'kimi' } },
+      { launcher: { type: 'ssh', host: 'windows-dev', remoteBin: 'duck' } },
     ).catch((error: unknown) => error);
     const message = (error as Error).message;
-    expect(message).toContain('expected at kimi');
-    expect(message).toContain('install it as `kimi` on the target\'s PATH');
+    expect(message).toContain('expected at duck');
+    expect(message).toContain('install it as `duck` on the target\'s PATH');
   });
 
   it('recognizes the Unix-observed low eight bits of cmd status 9009', async () => {
     const error = await connectWithGuidance(
       async () => {
-        throw missingExecutorError(49, "'kimi' is not recognized as an internal or external command, operable program or batch file.");
+        throw missingExecutorError(49, "'duck' is not recognized as an internal or external command, operable program or batch file.");
       },
-      { launcher: { type: 'ssh', host: 'windows-dev', remoteBin: 'kimi' } },
+      { launcher: { type: 'ssh', host: 'windows-dev', remoteBin: 'duck' } },
     ).catch((error: unknown) => error);
     const message = (error as Error).message;
     expect(message).toContain('was not found on ssh:windows-dev');
-    expect(message).toContain('install it as `kimi` on the target\'s PATH');
+    expect(message).toContain('install it as `duck` on the target\'s PATH');
   });
 
   it('does not classify an unrelated status 49 as a missing executor', async () => {
@@ -60,7 +60,7 @@ describe('connectWithGuidance', () => {
       async () => {
         throw missingExecutorError(49, 'executor initialization failed');
       },
-      { launcher: { type: 'ssh', host: 'windows-dev', remoteBin: 'kimi' } },
+      { launcher: { type: 'ssh', host: 'windows-dev', remoteBin: 'duck' } },
     ).catch((error: unknown) => error);
     expect((error as Error).message).not.toContain('Install the executor manually');
   });
@@ -70,11 +70,11 @@ describe('connectWithGuidance', () => {
       async () => {
         throw missingExecutorError();
       },
-      { launcher: { type: 'command', program: 'kubectl', args: ['exec', '-i', 'dev-pod', '--'], remoteBin: '/root/.kimi-code/bin/kimi' } },
+      { launcher: { type: 'command', program: 'kubectl', args: ['exec', '-i', 'dev-pod', '--'], remoteBin: '/root/.duck-code/bin/duck' } },
     ).catch((error: unknown) => error);
     const message = (error as Error).message;
-    expect(message).toContain('was not found on command:kubectl (expected at /root/.kimi-code/bin/kimi)');
-    expect(message).toContain('executor path (/root/.kimi-code/bin/kimi)');
+    expect(message).toContain('was not found on command:kubectl (expected at /root/.duck-code/bin/duck)');
+    expect(message).toContain('executor path (/root/.duck-code/bin/duck)');
   });
 
   it('points a command launcher that invokes exec-server itself at its own command', async () => {

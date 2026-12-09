@@ -145,7 +145,7 @@ function mount(component: unknown, props: Record<string, unknown>) {
   host = document.createElement('div');
   document.body.append(host);
   app = createApp(component as never, props);
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   app.provide(IconResolverKey, (name) => getIcon(name as IconName)?.component);
   app.mount(host);
   return host;
@@ -188,7 +188,7 @@ describe('SessionInfoFolder', () => {
     host = document.createElement('div');
     document.body.append(host);
     app = createApp({ render: () => h(SessionInfoFolder, { row: readyRow(), onOpenPr: openPr, onOpenDiff: openDiff }) });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     await nextTick();
 
@@ -198,7 +198,7 @@ describe('SessionInfoFolder', () => {
     expect(host.textContent).toContain('+128');
     expect(host.textContent).toContain('-42');
     expect(host.textContent).toContain('PR #1287');
-    expect(host.textContent).not.toContain('未推送');
+    expect(host.textContent).not.toContain('Not pushed');
     expect(host.querySelector('.sif-created')).toBeNull();
 
     host.querySelector<HTMLButtonElement>('.sif-diff-button')!.click();
@@ -264,14 +264,14 @@ describe('SessionInfoFolder', () => {
     mount(SessionInfoFolder, { row: readyRow({ additions: 0, deletions: 0, entries: {} }), onOpenDiff: openDiff });
     await nextTick();
 
-    expect(host!.textContent).toContain('无变更');
+    expect(host!.textContent).toContain('No changes');
     expect(host!.querySelector('.sif-diff')).toBeNull();
     host!.querySelector<HTMLButtonElement>('.sif-diff-button')!.click();
     expect(openDiff).toHaveBeenCalledOnce();
   });
 
   it.each([
-    { name: 'not pushed', value: { upstream: undefined, ahead: 0, behind: 0 }, text: '未推送', sync: null },
+    { name: 'not pushed', value: { upstream: undefined, ahead: 0, behind: 0 }, text: 'Not pushed', sync: null },
     { name: 'ahead', value: { ahead: 3, behind: 0 }, text: null, sync: '↑3' },
     { name: 'behind', value: { ahead: 0, behind: 4 }, text: null, sync: '↓4' },
     { name: 'in sync', value: { ahead: 0, behind: 0 }, text: null, sync: null },
@@ -293,7 +293,7 @@ describe('SessionInfoFolder', () => {
     branch.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 10, clientY: 10 }));
     branch.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 27, clientY: 10 }));
     await vi.advanceTimersByTimeAsync(200);
-    expect(document.querySelector('.ui-tip__bubble')?.textContent).toBe('当前不在任何分支上，新提交可能会丢失。');
+    expect(document.querySelector('.ui-tip__bubble')?.textContent).toBe('You are not on a branch. New commits may be lost.');
   });
 
   it('uses the app tooltip only when the branch is truncated', async () => {
@@ -364,7 +364,7 @@ describe('SessionInfoFolder', () => {
     await nextTick();
 
     expect(host!.querySelectorAll('.sif-loading .ui-skeleton')).toHaveLength(3);
-    expect(host!.querySelector('.sif-loading')?.textContent).toBe('加载中');
+    expect(host!.querySelector('.sif-loading')?.textContent).toBe('Loading');
     expect(host!.querySelector('.sif-branch')).toBeNull();
     expect(host!.querySelector('.sif-diff-button')).toBeNull();
     expect(host!.querySelector('.sif-pr')).toBeNull();
@@ -394,8 +394,8 @@ describe('SessionInfoFolder', () => {
   });
 
   it.each([
-    [{ status: 'error' as const }, '信息加载失败。'],
-    [{ status: 'non-git' as const }, '非 Git 目录'],
+    [{ status: 'error' as const }, 'Failed to load information.'],
+    [{ status: 'non-git' as const }, 'Not a Git repository'],
   ])('renders the %s state with the name but no git data', async (state, label) => {
     mount(SessionInfoFolder, { row: { ...readyRow(), state } });
     await nextTick();
@@ -410,7 +410,7 @@ describe('SessionInfoFolder', () => {
     await mountFolder({ row: readyRow(), worktree: worktree({ base: { ref: 'main', remote: false } }) });
 
     const created = host!.querySelector('.sif-created')!;
-    expect(created.textContent).toBe('工作树-基于 main 创建');
+    expect(created.textContent).toBe('Worktree from main');
     expect(created.querySelector('[data-worktree-icon]')?.getAttribute('data-worktree-icon')).toBe('git-fork');
   });
 
@@ -435,7 +435,7 @@ describe('SessionInfoFolder', () => {
   ])('marks $name: amber notice, branch kept, changes and PR hidden', async ({ row, display }) => {
     await mountFolder({ row, worktree: display });
 
-    expect(host!.querySelector('.sif-missing')?.textContent).toBe('工作树目录不存在');
+    expect(host!.querySelector('.sif-missing')?.textContent).toBe('Worktree directory does not exist');
     expect(host!.querySelector('.sif-branch')?.textContent).toBe('kimi/1104-b8b6');
     expect(host!.querySelector('.sif-created')).toBeNull();
     expect(host!.querySelector('.sif-diff-button')).toBeNull();
@@ -448,10 +448,10 @@ describe('SessionInfoFolder', () => {
     {
       name: 'change count',
       row: readyRow({ statsError: statsOutput }),
-      badge: ['.sif-diff-button', '改动—', '.sif-diff'],
+      badge: ['.sif-diff-button', 'Changes—', '.sif-diff'],
       trigger: '.sif-stats-error',
-      title: '无法统计改动',
-      body: '统计改动时出错，暂时无法显示改动行数。',
+      title: 'Unable to Count Changes',
+      body: 'An error occurred while counting changes. Line counts are temporarily unavailable.',
       output: statsOutput,
     },
     {
@@ -459,8 +459,8 @@ describe('SessionInfoFolder', () => {
       row: readyRow({ pullRequest: null, pullRequestStatus: 'failed', pullRequestError: 'gh pr view timed out' }),
       badge: ['.sif-pr-failed', 'PR—', '.sif-pr'],
       trigger: '.sif-pr-error',
-      title: 'PR 状态未更新',
-      body: '读取 PR 状态超时，暂时无法显示 PR。',
+      title: 'PR Status Not Updated',
+      body: 'Reading PR status timed out. The PR is temporarily unavailable.',
       output: 'gh pr view timed out',
     },
   ])('explains a failed $name in a popover with retry and copy', async ({ row, badge: [badge, badgeText, hidden], trigger, title, body, output }) => {
@@ -481,7 +481,7 @@ describe('SessionInfoFolder', () => {
     element.querySelector<HTMLButtonElement>('.sip-retry')!.click();
     expect(retry).toHaveBeenCalledOnce();
     element.querySelector<HTMLButtonElement>('.sip-copy')!.click();
-    await vi.waitFor(() => expect(element.querySelector('.sip-copy')?.textContent?.trim()).toBe('已复制'));
+    await vi.waitFor(() => expect(element.querySelector('.sip-copy')?.textContent?.trim()).toBe('Copied'));
     expect(writeClipboardText).toHaveBeenCalledExactlyOnceWith(output);
   });
 
@@ -532,8 +532,8 @@ describe('SessionInfoPanel', () => {
     const el = mount(SessionInfoPanel, {
       sessionId: 's1',
       mode: 'sidebar',
-      tabs: Array.from({ length: 7 }, (_, index) => ({ id: `tab-${index + 1}`, type: 'diff', title: '改动' })),
-      available: [{ type: 'term', icon: 'terminal', label: '终端', keys: [], disabled: false }],
+      tabs: Array.from({ length: 7 }, (_, index) => ({ id: `tab-${index + 1}`, type: 'diff', title: 'Changes' })),
+      available: [{ type: 'term', icon: 'terminal', label: 'Terminal', keys: [], disabled: false }],
       onActivate: activate,
       onOpen: open,
       onShowTabs: showTabs,
@@ -562,14 +562,14 @@ describe('SessionInfoPanel', () => {
       sessionId: 's1',
       mode: 'sidebar',
       tabs: [{ id: 'tab-1', type: 'file', title: 'File 1.vue' }],
-      available: [{ type: 'term', icon: 'terminal', label: '终端', keys: [], disabled: false }],
+      available: [{ type: 'term', icon: 'terminal', label: 'Terminal', keys: [], disabled: false }],
     });
     await nextTick();
 
     expect(el.querySelectorAll('[data-folder]')).toHaveLength(count);
-    expect(el.querySelector('[data-folder="/repo/0"]')?.textContent).toContain('非 Git 目录');
+    expect(el.querySelector('[data-folder="/repo/0"]')?.textContent).toContain('Not a Git repository');
     expect(el.querySelector('.sit-opened')?.textContent).toBe('File 1.vue');
-    expect(el.querySelector('.sit-available')?.textContent).toBe('终端');
+    expect(el.querySelector('.sit-available')?.textContent).toBe('Terminal');
   });
 
   it('shows the loading skeleton after a short delay', async () => {
@@ -602,7 +602,7 @@ describe('SessionInfoPanel', () => {
     expect([...el.querySelectorAll('[data-folder]')].map(node => node.getAttribute('data-folder'))).toEqual(['/repo/a', '/repo/b']);
     el.querySelector<HTMLButtonElement>('[data-folder="/repo/b"] .sif-heading')!.click();
     await nextTick();
-    expect(el.querySelector('[data-folder="/repo/b"]')?.textContent).toContain('非 Git 目录');
+    expect(el.querySelector('[data-folder="/repo/b"]')?.textContent).toContain('Not a Git repository');
   });
 
   it('wires the overflow action to the right panel', () => {
@@ -681,7 +681,7 @@ describe('SessionInfoPanel', () => {
     { state: 'closed' as const, label: 'Closed' },
     { state: 'merged' as const, label: 'Merged' },
     { state: 'draft' as const, label: 'Draft' },
-  ])('shows the PR state $state in English under the zh locale', async ({ state, label }) => {
+  ])('shows the PR state $state in English', async ({ state, label }) => {
     const row = readyRow();
     if (row.state.status !== 'ready' || row.state.value.pullRequest === null) throw new Error('Expected a PR');
     row.state.value.pullRequest.state = state;
@@ -720,7 +720,7 @@ describe('SessionInfoPanel', () => {
 
     const name = el.querySelector('[data-folder="/repo/a"] .sif-name');
     const badge = el.querySelector('[data-folder="/repo/a"] .sif-primary');
-    expect(badge?.textContent).toBe('主目录');
+    expect(badge?.textContent).toBe('Primary');
     expect(name?.nextElementSibling).toBe(badge);
     expect(badge?.nextElementSibling?.classList.contains('sif-chevron')).toBe(true);
     expect(el.querySelector('[data-folder="/repo/b"] .sif-primary')).toBeNull();
@@ -730,7 +730,7 @@ describe('SessionInfoPanel', () => {
     sessionState.sessions = [worktreeSession()];
     const el = await mountPanel([readyRow(), { ...readyRow(), path: '/project', primary: false }]);
 
-    expect(el.querySelector('[data-folder="/repo/a"] .sif-created')?.textContent).toBe('工作树-基于 origin/main 创建');
+    expect(el.querySelector('[data-folder="/repo/a"] .sif-created')?.textContent).toBe('Worktree from origin/main');
     expect(el.querySelector('[data-folder="/repo/a"] [data-worktree-icon="git-fork-cloud"]')).not.toBeNull();
     el.querySelector<HTMLButtonElement>('[data-folder="/project"] .sif-heading')!.click();
     await nextTick();
@@ -742,15 +742,15 @@ describe('SessionInfoPanel', () => {
     sessionState.sessions = [worktreeSession({ missing: true })];
     const el = await mountPanel([{ ...readyRow(), state: { status: 'missing' } }], {
       available: [
-        { type: 'browser', icon: 'browser', label: '浏览器', keys: [], disabled: false },
-        { type: 'term', icon: 'terminal', label: '终端', keys: [], disabled: false },
-        { type: 'file', icon: 'folder', label: '文件', keys: [], disabled: false },
-        { type: 'sidechat', icon: 'side-chat', label: '侧边聊天', keys: [], disabled: false },
+        { type: 'browser', icon: 'browser', label: 'Browser', keys: [], disabled: false },
+        { type: 'term', icon: 'terminal', label: 'Terminal', keys: [], disabled: false },
+        { type: 'file', icon: 'folder', label: 'Files', keys: [], disabled: false },
+        { type: 'sidechat', icon: 'side-chat', label: 'Side chat', keys: [], disabled: false },
       ],
     });
 
-    expect(el.querySelector('.sif-missing')?.textContent).toBe('工作树目录不存在');
-    expect([...el.querySelectorAll('.sit-available')].map(node => node.textContent)).toEqual(['浏览器']);
+    expect(el.querySelector('.sif-missing')?.textContent).toBe('Worktree directory does not exist');
+    expect([...el.querySelectorAll('.sit-available')].map(node => node.textContent)).toEqual(['Browser']);
   });
 
   it('refreshes when a session update marks the worktree missing or restored', async () => {
@@ -810,7 +810,7 @@ describe('SessionInfoPanel', () => {
       mode: 'sidebar',
       onCompact: compact,
     });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.provide(IconResolverKey, (name) => getIcon(name as IconName)?.component);
     app.provide(panelApiKey, { openContext } as unknown as PanelApi);
     app.mount(host);
@@ -819,9 +819,9 @@ describe('SessionInfoPanel', () => {
     expect(store.observeContext).toHaveBeenCalledWith('s1');
     const section = host.querySelector<HTMLElement>('.si-context')!;
     expect(section).not.toBeNull();
-    expect(section.querySelector('.sic-title')?.textContent).toBe('上下文');
+    expect(section.querySelector('.sic-title')?.textContent).toBe('Context');
     expect(section.querySelector('.sic-usage')).toBeNull();
-    expect(section.querySelector('.ctx-usage-headline')?.textContent).toBe('62% 已用');
+    expect(section.querySelector('.ctx-usage-headline')?.textContent).toBe('62% used');
     expect(section.querySelector('.ctx-usage-total')?.textContent).toBe('625k / 1M');
     const segWidths = Array.from(section.querySelectorAll<HTMLElement>('.ctx-composition-seg'))
       .map((seg) => Number.parseFloat(seg.style.width));
@@ -830,7 +830,7 @@ describe('SessionInfoPanel', () => {
     expect(segWidths[1]).toBeCloseTo((192000 / 1048576) * 100, 5);
     expect(segWidths[2]).toBeCloseTo((320000 / 1048576) * 100, 5);
     const rowText = (selector: string) => [...section.querySelectorAll(selector)].map((el) => el.textContent);
-    expect(rowText('.ctx-role-name')).toEqual(['系统提示词', '工具定义', '用户消息']);
+    expect(rowText('.ctx-role-name')).toEqual(['System prompt', 'Tool definition', 'User message']);
     expect(rowText('.ctx-role-tokens')).toEqual(['~125k', '~188k', '~313k']);
     expect(rowText('.ctx-role-share')).toEqual(['12.2%', '18.3%', '30.5%']);
 
@@ -839,7 +839,7 @@ describe('SessionInfoPanel', () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
       section.querySelectorAll<HTMLElement>('.ctx-role-name')[1]!.focus();
       await vi.advanceTimersByTimeAsync(200);
-      expect(document.querySelector('[role="tooltip"]')?.textContent?.trim()).toBe('10 个工具');
+      expect(document.querySelector('[role="tooltip"]')?.textContent?.trim()).toBe('10 tools');
     } finally {
       vi.useRealTimers();
     }
@@ -856,7 +856,7 @@ describe('SessionInfoPanel', () => {
     await nextTick();
     expect(heading.getAttribute('aria-expanded')).toBe('false');
     expect(section.querySelector('.ctx-summary')).toBeNull();
-    expect(section.querySelector('.sic-usage')?.textContent).toBe('已用 625k · 剩余 399k');
+    expect(section.querySelector('.sic-usage')?.textContent).toBe('Used 625k · 399k left');
 
     app.unmount();
     expect(store.unobserveContext).toHaveBeenCalledWith('s1');
@@ -877,7 +877,7 @@ describe('SessionInfoPanel', () => {
     host = document.createElement('div');
     document.body.append(host);
     app = createApp({ render: () => h(SessionInfoPanel, props) });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.provide(IconResolverKey, (name) => getIcon(name as IconName)?.component);
     app.mount(host);
     await nextTick();
@@ -905,7 +905,7 @@ describe('SessionInfoPanel', () => {
     const el = mount(SessionInfoPanel, {
       sessionId: 's1',
       mode: 'sidebar',
-      available: [{ type: 'term', icon: 'terminal', label: '终端', keys: [], disabled: false }],
+      available: [{ type: 'term', icon: 'terminal', label: 'Terminal', keys: [], disabled: false }],
     });
     await nextTick();
 
@@ -941,7 +941,7 @@ describe('SessionInfoPanel', () => {
     });
     await nextTick();
     expect(host!.querySelectorAll('.ctx-role-row')).toHaveLength(1);
-    expect(host!.querySelector('.ctx-summary-stale')?.textContent?.trim()).toBe('刷新失败，显示的是上次读取的数据');
+    expect(host!.querySelector('.ctx-summary-stale')?.textContent?.trim()).toBe('Refresh failed. Showing the last loaded data');
     expect(host!.querySelector('.ctx-summary-error')).toBeNull();
   });
 
@@ -962,7 +962,7 @@ describe('SessionInfoPanel', () => {
     await nextTick();
     const buttons = host!.querySelectorAll<HTMLButtonElement>('.ctx-summary-btn');
     expect(buttons).toHaveLength(1);
-    expect(buttons[0]!.textContent).toContain('压缩上下文');
+    expect(buttons[0]!.textContent).toContain('Compact context');
   });
 
   it('shows token counts without window shares when the context limit is unknown', async () => {
@@ -982,7 +982,7 @@ describe('SessionInfoPanel', () => {
       },
     });
     await nextTick();
-    expect(host!.querySelector('.ctx-usage-headline')?.textContent).toBe('已用 2.9k');
+    expect(host!.querySelector('.ctx-usage-headline')?.textContent).toBe('Used 2.9k');
     expect(host!.querySelector('.ctx-usage-total')).toBeNull();
     expect([...host!.querySelectorAll('.ctx-role-tokens')].map((el) => el.textContent)).toEqual(['~1000', '~2k']);
     expect(host!.querySelector('.ctx-role-share')).toBeNull();
@@ -1017,27 +1017,27 @@ describe('SessionInfoPanel', () => {
     host = document.createElement('div');
     document.body.append(host);
     app = createApp({ render: () => h(SessionInfoPanel, { ...props, onCompact: compact }) });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.provide(IconResolverKey, (name) => getIcon(name as IconName)?.component);
     app.mount(host);
     await nextTick();
 
     const btn = () => host!.querySelector<HTMLButtonElement>('.ctx-summary-btn')!;
     expect(btn().disabled).toBe(false);
-    expect(btn().textContent?.trim()).toBe('压缩上下文');
+    expect(btn().textContent?.trim()).toBe('Compact context');
     btn().click();
     expect(compact).toHaveBeenCalledOnce();
 
     props.compactPhase = resolveCompactPhase(null, [{ kind: 'compact' }]);
     await nextTick();
     expect(btn().disabled).toBe(true);
-    expect(btn().textContent?.trim()).toBe('等待压缩');
+    expect(btn().textContent?.trim()).toBe('Queued');
 
     props.compactPhase = resolveCompactPhase({ status: 'running' }, [{ kind: 'compact' }]);
     await nextTick();
     expect(btn().disabled).toBe(true);
     expect(btn().getAttribute('aria-busy')).toBe('true');
-    expect(btn().textContent?.trim()).toBe('正在压缩…');
+    expect(btn().textContent?.trim()).toBe('Compacting…');
 
     props.running = false;
     props.compactPhase = 'idle';
@@ -1060,11 +1060,11 @@ describe('ActivityNotice compaction timer', () => {
 
       await vi.advanceTimersByTimeAsync(1000);
       await nextTick();
-      expect(host!.querySelector('.activity-notice')?.textContent).toBe('1秒');
+      expect(host!.querySelector('.activity-notice')?.textContent).toBe('1s');
 
       await vi.advanceTimersByTimeAsync(2000);
       await nextTick();
-      expect(host!.querySelector('.activity-notice')?.textContent).toBe('3秒');
+      expect(host!.querySelector('.activity-notice')?.textContent).toBe('3s');
     } finally {
       vi.useRealTimers();
     }

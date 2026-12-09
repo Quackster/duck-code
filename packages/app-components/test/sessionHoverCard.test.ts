@@ -36,8 +36,8 @@ import hoverCardSource from '../src/worktree/SessionHoverCard.vue?raw';
 import { noopProductTracker, setProductTracker } from '@moonshot-ai/app-client/contracts';
 import { cleanup, render, textOf, translator, within } from './helpers/dom';
 
-const WORKTREE = '/Users/me/.kimi-code/worktrees/cursor-worktree-entry-test';
-const zh = translator('zh');
+const WORKTREE = '/Users/me/.duck-code/worktrees/cursor-worktree-entry-test';
+const zh = translator('en');
 const MAIN = zh('worktreeSession.mainDirectory');
 
 function row(overrides: Partial<Session> = {}): Session {
@@ -89,7 +89,7 @@ function ready(path: string, value: Record<string, unknown> = {}): Record<string
 
 async function mountCard(session: Session, openInApp?: (url: string) => void): Promise<HTMLElement> {
   const { host } = render(SessionHoverCard, { session }, {
-    locale: 'zh',
+    locale: 'en',
     provide: openInApp === undefined ? [] : [[OpenSidebarBrowserUrlKey, () => openInApp]],
   });
   await nextTick();
@@ -130,7 +130,7 @@ describe('SessionHoverCard', () => {
 
     const main = textOf(directory(card, WORKTREE));
     expect(main.startsWith(`cursor-worktree-entry-test ${MAIN}`)).toBe(true);
-    expect(main).toContain('~/.kimi-code/worktrees/cursor-worktree-entry-test');
+    expect(main).toContain('~/.duck-code/worktrees/cursor-worktree-entry-test');
     expect(main).toContain(zh('worktreeSession.createdFrom', { ref: 'main' }));
     expect(main).toContain(`kimi/1104-b8b6 ${zh('worktreeSession.notPushed')}`);
     expect(directory(card, WORKTREE).querySelector('[data-worktree-icon="git-fork"]')).not.toBeNull();
@@ -193,7 +193,7 @@ describe('SessionHoverCard', () => {
     expect(text).toContain(zh('worktreeSession.worktreeMissing'));
     expect(text).not.toContain(zh('worktreeSession.createdFrom', { ref: 'main' }));
     expect(text).toContain('kimi/1104-b8b6');
-    expect(within(card).getByText('~/.kimi-code/worktrees/cursor-worktree-entry-test').classList.contains('missing')).toBe(true);
+    expect(within(card).getByText('~/.duck-code/worktrees/cursor-worktree-entry-test').classList.contains('missing')).toBe(true);
     expect(within(card).queryByRole('button')).toBeNull();
   });
 

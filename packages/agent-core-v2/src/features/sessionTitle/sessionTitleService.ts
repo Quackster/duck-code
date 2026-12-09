@@ -1,11 +1,11 @@
 import {
-  KIMI_CODE_PROVIDER_NAME,
+  DUCK_CODE_PROVIDER_NAME,
   OAuthError,
   fetchChatTitle,
-  kimiCodeToolsUrl,
-  parseKimiCodeCustomHeaders,
-  resolveKimiCodeRuntimeAuth,
-} from '@moonshot-ai/kimi-code-oauth';
+  duckCodeToolsUrl,
+  parseDuckCodeCustomHeaders,
+  resolveDuckCodeRuntimeAuth,
+} from '@moonshot-ai/duck-code-oauth';
 
 import type { SessionTitleGenerationFinishedEvent } from '#/app/telemetry/events';
 import { ITelemetryService } from '#/app/telemetry/telemetry';
@@ -135,7 +135,7 @@ export class SessionTitleService implements ISessionTitleService {
   ): Promise<TitleGenerationResult> {
     const current = await this.metadata.read();
     if (!force && current.titleKind === 'custom') return { reason: 'custom_title' };
-    const provider = this.providers.getProviderConfig(KIMI_CODE_PROVIDER_NAME);
+    const provider = this.providers.getProviderConfig(DUCK_CODE_PROVIDER_NAME);
     if (
       provider === undefined ||
       !isOAuthCatalogVendor(provider.type) ||
@@ -143,12 +143,12 @@ export class SessionTitleService implements ISessionTitleService {
     ) {
       return { reason: 'provider_unavailable' };
     }
-    const runtimeAuth = resolveKimiCodeRuntimeAuth({
+    const runtimeAuth = resolveDuckCodeRuntimeAuth({
       configuredBaseUrl: provider.baseUrl,
       configuredOAuthRef: provider.oauth,
     });
     const tokenProvider = this.oauth.resolveTokenProvider(
-      KIMI_CODE_PROVIDER_NAME,
+      DUCK_CODE_PROVIDER_NAME,
       runtimeAuth.oauthRef,
     );
     if (tokenProvider === undefined) return { reason: 'token_unavailable' };
@@ -161,9 +161,9 @@ export class SessionTitleService implements ISessionTitleService {
       return { reason: 'oauth_unavailable' };
     }
     const requestTitle = (accessToken: string) =>
-      fetchChatTitle(kimiCodeToolsUrl(runtimeAuth.baseUrl), accessToken, chatContent, {
+      fetchChatTitle(duckCodeToolsUrl(runtimeAuth.baseUrl), accessToken, chatContent, {
         headers: {
-          ...parseKimiCodeCustomHeaders(),
+          ...parseDuckCodeCustomHeaders(),
           ...this.hostHeaders.headers,
           ...provider.customHeaders,
         },

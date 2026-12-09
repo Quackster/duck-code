@@ -99,7 +99,7 @@ function silentModelWrite(models: IProviderCatalogService, records: Record<strin
 }
 
 beforeEach(() => {
-  vi.stubEnv('KIMI_CODE_CUSTOM_HEADERS', undefined);
+  vi.stubEnv('DUCK_CODE_CUSTOM_HEADERS', undefined);
 });
 
 describe('Model assembly (pure data)', () => {

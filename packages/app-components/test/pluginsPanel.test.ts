@@ -239,7 +239,7 @@ async function hoverTooltipText(target: Element | null): Promise<string | undefi
   return document.querySelector('.ui-tip__bubble')?.textContent ?? undefined;
 }
 
-async function mountPanel(locale: 'en' | 'zh' = 'en'): Promise<void> {
+async function mountPanel(locale: 'en' = 'en'): Promise<void> {
   plugins = makePlugins(rowData);
   authorization = makeAuthorization();
   fakes.current = plugins;
@@ -856,23 +856,6 @@ describe('PluginsPanel', () => {
     expect(dialog.querySelector('[role="alert"]')?.textContent).toBe('bad zip');
   });
 
-  it('shows the missing manifest error in Chinese without changing other errors', async () => {
-    const source = 'https://github.com/example/custom-plugin';
-    await mountPanel('zh');
-    clickButton('安装自定义插件');
-    await settle();
-
-    plugins.state.rowErrors.__custom__ = `Cannot install plugin from ${source}: No manifest at kimi.plugin.json or .kimi-plugin/plugin.json`;
-    await nextTick();
-    expect(document.body.querySelector('.pp-error')?.textContent).toBe(
-      `无法从 ${source} 安装插件：缺少插件声明文件。请在插件根目录添加 kimi.plugin.json，或添加 .kimi-plugin/plugin.json 后重试。`,
-    );
-
-    plugins.state.rowErrors.__custom__ = 'bad zip';
-    await nextTick();
-    expect(document.body.querySelector('.pp-error')?.textContent).toBe('bad zip');
-  });
-
   it('keeps the missing manifest error unchanged in English', async () => {
     const source = 'https://github.com/example/custom-plugin';
     const error = `Cannot install plugin from ${source}: No manifest at kimi.plugin.json or .kimi-plugin/plugin.json`;
@@ -1194,14 +1177,14 @@ describe('PluginsPanel', () => {
       installedPlugin: installed('installed', 'custom'),
       displayName: 'Installed',
     }));
-    await mountPanel('zh');
+    await mountPanel('en');
 
-    const trigger = host.querySelector<HTMLButtonElement>('[aria-label="更多操作"]')!;
+    const trigger = host.querySelector<HTMLButtonElement>('[aria-label="More actions"]')!;
     trigger.focus();
     trigger.click();
     await settle();
     const item = host.querySelector<HTMLButtonElement>('.plugin-actions__menu .ui-menu-item')!;
-    expect(item.textContent).toContain('卸载');
+    expect(item.textContent).toContain('Uninstall');
     expect(document.activeElement).toBe(item);
 
     item.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -1700,7 +1683,7 @@ describe('PluginsPanel', () => {
       installedPlugin: installed('jira-composio', 'marketplace'),
       displayName: 'Jira',
     }));
-    await mountPanel('zh');
+    await mountPanel('en');
     authorization.states['plugin-jira-composio:jira-composio'] = {
       status: 'oauth-required',
       phase: 'idle',
@@ -1716,13 +1699,13 @@ describe('PluginsPanel', () => {
       }],
     });
 
-    clickButton('我的插件');
+    clickButton('My plugins');
     await nextTick();
     clickButton('Jira');
     await settle();
 
     const error = host.querySelector('.plugin-capabilities__authorization-error');
-    expect(error?.textContent?.trim()).toBe('授权失败，请稍后重试');
+    expect(error?.textContent?.trim()).toBe('Authorization failed. Please try again later');
     expect(await hoverTooltipText(error)).toBe('invalid_software_statement');
   });
 
@@ -2207,7 +2190,7 @@ describe('PluginsPanel', () => {
       capabilityRequired: true,
       displayName: 'Kimi Computer Use',
     }));
-    await mountPanel('zh');
+    await mountPanel('en');
     vi.mocked(plugins.requestCapabilityPermissions).mockResolvedValue({ failed: true });
     clickButton('Kimi Computer Use');
     await settle();
@@ -2219,8 +2202,8 @@ describe('PluginsPanel', () => {
     expect(fakes.toast).toHaveBeenCalledWith({
       mode: 'replace',
       variant: 'danger',
-      title: '无法打开权限设置',
-      message: '请确认已安装 KimiCU 后重试',
+      title: "Couldn't open permission settings",
+      message: 'Make sure KimiCU is installed, then try again',
       duration: 5_000,
     }, undefined);
   });

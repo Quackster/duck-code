@@ -16,7 +16,7 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
   {
     key: 'kimi-for-coding',
     catalogId: 'kimi-for-coding',
-    catalogIds: ['kimi-code-plan-cn', 'kimi-for-coding'],
+    catalogIds: ['duck-code-plan-cn', 'kimi-for-coding'],
     nameKey: 'providers.presets.kimiForCoding.name',
     descKey: 'providers.presets.kimiForCoding.desc',
     icon: 'kimi',
@@ -24,8 +24,8 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
   },
   {
     key: 'kimi-global',
-    catalogId: 'kimi-code-plan-global',
-    catalogIds: ['kimi-code-plan-global', 'kimi-for-coding-global'],
+    catalogId: 'duck-code-plan-global',
+    catalogIds: ['duck-code-plan-global', 'kimi-for-coding-global'],
     nameKey: 'providers.presets.kimiForCodingGlobal.name',
     descKey: 'providers.presets.kimiForCodingGlobal.desc',
     icon: 'kimi',
@@ -98,8 +98,8 @@ export interface ProviderPresetMatch {
 }
 
 const KIMI_CODING_ENDPOINTS: Readonly<Record<string, string>> = {
-  'kimi-code-plan-cn': 'https://api.kimi.com/coding/v1',
-  'kimi-code-plan-global': 'https://api.kimi.ai/coding/v1',
+  'duck-code-plan-cn': 'https://api.kimi.com/coding/v1',
+  'duck-code-plan-global': 'https://api.kimi.ai/coding/v1',
   'kimi-for-coding': 'https://api.kimi.com/coding/v1',
   'kimi-for-coding-global': 'https://api.kimi.ai/coding/v1',
 };

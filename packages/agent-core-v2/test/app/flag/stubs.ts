@@ -26,7 +26,7 @@ export function stubFlag(enabled: boolean | ((id: string) => boolean) = false): 
       profile: 'cli',
       enabled: false,
       source: 'default',
-      env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+      env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
     }),
     enabled: isEnabled,
     snapshot: (): ExperimentalFlagMap => ({}),

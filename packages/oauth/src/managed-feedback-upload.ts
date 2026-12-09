@@ -1,4 +1,4 @@
-import { feedbackActionUrl, kimiCodeFeedbackUrl, postFeedbackJson, type FeedbackRequestOptions } from './managed-feedback';
+import { feedbackActionUrl, duckCodeFeedbackUrl, postFeedbackJson, type FeedbackRequestOptions } from './managed-feedback';
 
 export interface CreateFeedbackUploadUrlBody {
   readonly file_hash: string;
@@ -48,12 +48,12 @@ export type FetchCompleteFeedbackUploadResult =
   | FetchCompleteFeedbackUploadOk
   | FetchFeedbackUploadError;
 
-export function kimiCodeFeedbackUploadUrl(baseUrl?: string): string {
-  return feedbackActionUrl(kimiCodeFeedbackUrl(baseUrl), 'upload_url');
+export function duckCodeFeedbackUploadUrl(baseUrl?: string): string {
+  return feedbackActionUrl(duckCodeFeedbackUrl(baseUrl), 'upload_url');
 }
 
-export function kimiCodeFeedbackUploadCompleteUrl(baseUrl?: string): string {
-  return feedbackActionUrl(kimiCodeFeedbackUrl(baseUrl), 'upload_complete');
+export function duckCodeFeedbackUploadCompleteUrl(baseUrl?: string): string {
+  return feedbackActionUrl(duckCodeFeedbackUrl(baseUrl), 'upload_complete');
 }
 
 export const FEEDBACK_COMPLETE_TIMEOUT_MS = 60_000;
@@ -65,7 +65,7 @@ export async function fetchCreateFeedbackUploadUrl(
 ): Promise<FetchCreateFeedbackUploadUrlResult> {
   const url =
     opts.feedbackUrl === undefined
-      ? kimiCodeFeedbackUploadUrl(opts.baseUrl)
+      ? duckCodeFeedbackUploadUrl(opts.baseUrl)
       : feedbackActionUrl(opts.feedbackUrl, 'upload_url');
   const result = await postFeedbackJson(url, accessToken, body, opts, 'upload');
   if (result.kind === 'error') return result;
@@ -83,7 +83,7 @@ export async function fetchCompleteFeedbackUpload(
 ): Promise<FetchCompleteFeedbackUploadResult> {
   const url =
     opts.feedbackUrl === undefined
-      ? kimiCodeFeedbackUploadCompleteUrl(opts.baseUrl)
+      ? duckCodeFeedbackUploadCompleteUrl(opts.baseUrl)
       : feedbackActionUrl(opts.feedbackUrl, 'upload_complete');
   const result = await postFeedbackJson(url, accessToken, body, { timeoutMs: FEEDBACK_COMPLETE_TIMEOUT_MS, ...opts }, 'upload');
   if (result.kind === 'error') return result;

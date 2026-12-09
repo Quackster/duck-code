@@ -9,10 +9,10 @@ import {
   BUSINESS_WORKSPACE_DISABLED_MESSAGE,
   BusinessMembershipRevokedError,
   OAuthWorkspaceSwitchError,
-  clearManagedKimiCodeConfig,
-  resolveKimiCodeOAuthKey,
-  resolveKimiCodeRuntimeAuth,
-} from '@moonshot-ai/kimi-code-oauth';
+  clearManagedDuckCodeConfig,
+  resolveDuckCodeOAuthKey,
+  resolveDuckCodeRuntimeAuth,
+} from '@moonshot-ai/duck-code-oauth';
 
 import { DisposableStore } from '#/_base/di/lifecycle';
 import { createServices, type TestInstantiationService } from '#/_base/di/test';
@@ -51,7 +51,7 @@ import { registerTelemetryServices } from '../../app/telemetry/stubs';
 import { stubAgentIdentity } from '../../app/agentIdentity/stubs';
 import { IProviderCatalogService } from '#/features/providerCatalog/catalog/providerCatalogService';
 
-const OAUTH_PROVIDER = 'managed:kimi-code';
+const OAUTH_PROVIDER = 'managed:duck-code';
 const NON_OAUTH_PROVIDER = 'openai-main';
 
 const deviceAuth = {
@@ -67,13 +67,13 @@ const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 
 
 const EXAMPLE_COM_SCOPED_REF = {
   storage: 'file',
-  key: resolveKimiCodeOAuthKey({ baseUrl: 'https://api.example.com' }),
+  key: resolveDuckCodeOAuthKey({ baseUrl: 'https://api.example.com' }),
   oauthHost: 'https://auth.kimi.com',
 } as const;
 
 const ENV_SCOPED_REF = {
   storage: 'file',
-  key: resolveKimiCodeOAuthKey({
+  key: resolveDuckCodeOAuthKey({
     oauthHost: 'https://env-auth.example.com',
     baseUrl: 'https://env-api.example.com/coding/v1',
   }),
@@ -82,7 +82,7 @@ const ENV_SCOPED_REF = {
 
 const OVERSEAS_SCOPED_REF = {
   storage: 'file',
-  key: resolveKimiCodeOAuthKey({
+  key: resolveDuckCodeOAuthKey({
     oauthHost: 'https://auth.kimi.ai',
     baseUrl: 'https://api.kimi.ai/coding/v1',
   }),
@@ -121,7 +121,7 @@ describe('OAuthService', () => {
       [OAUTH_PROVIDER]: {
         type: 'kimi',
         baseUrl: 'https://api.example.com',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
       [NON_OAUTH_PROVIDER]: { type: 'openai', apiKey: 'sk-test' },
     };
@@ -409,7 +409,7 @@ describe('OAuthService', () => {
     providers[OAUTH_PROVIDER] = {
       type: 'kimi',
       baseUrl: 'https://api.kimi.com/coding/v1',
-      oauth: { storage: 'file', key: 'oauth/kimi-code' },
+      oauth: { storage: 'file', key: 'oauth/duck-code' },
     };
     stubManagedModelsFetch();
     toolkit.login.mockImplementation((_provider, options) => {
@@ -422,15 +422,15 @@ describe('OAuthService', () => {
     expect(toolkit.login).toHaveBeenCalledWith(
       OAUTH_PROVIDER,
       expect.objectContaining({
-        oauthRef: { storage: 'file', key: 'oauth/kimi-code' },
+        oauthRef: { storage: 'file', key: 'oauth/duck-code' },
         baseUrl: 'https://api.kimi.com/coding/v1',
       }),
     );
   });
 
-  it('startLogin honors KIMI_CODE_BASE_URL / KIMI_CODE_OAUTH_HOST for the login environment', async () => {
-    vi.stubEnv('KIMI_CODE_BASE_URL', 'https://env-api.example.com/coding/v1');
-    vi.stubEnv('KIMI_CODE_OAUTH_HOST', 'https://env-auth.example.com');
+  it('startLogin honors DUCK_CODE_BASE_URL / DUCK_CODE_OAUTH_HOST for the login environment', async () => {
+    vi.stubEnv('DUCK_CODE_BASE_URL', 'https://env-api.example.com/coding/v1');
+    vi.stubEnv('DUCK_CODE_OAUTH_HOST', 'https://env-auth.example.com');
     stubManagedModelsFetch();
     toolkit.login.mockImplementation((_provider, options) => {
       options.onDeviceCode(deviceAuth);
@@ -495,7 +495,7 @@ describe('OAuthService', () => {
   });
 
   it('startLogin with a region still honors env endpoint overrides', async () => {
-    vi.stubEnv('KIMI_CODE_OAUTH_HOST', 'https://env-auth.example.com');
+    vi.stubEnv('DUCK_CODE_OAUTH_HOST', 'https://env-auth.example.com');
     stubManagedModelsFetch();
     toolkit.login.mockImplementation((_provider, options) => {
       options.onDeviceCode(deviceAuth);
@@ -514,7 +514,7 @@ describe('OAuthService', () => {
   });
 
   it('getRegion resolves cn by default and global from the persisted login host', async () => {
-    vi.stubEnv('KIMI_CODE_REGION_MARKER', 'off');
+    vi.stubEnv('DUCK_CODE_REGION_MARKER', 'off');
     const svc = createService();
     expect(await svc.getRegionAsync()).toBe('mainland-cn');
 
@@ -525,16 +525,16 @@ describe('OAuthService', () => {
     expect(await svc.getRegionAsync()).toBe('global');
   });
 
-  it('getRegion reads the install marker from the bootstrapped home unless KIMI_CODE_REGION_MARKER=off', async () => {
+  it('getRegion reads the install marker from the bootstrapped home unless DUCK_CODE_REGION_MARKER=off', async () => {
     const home = ix.get(IBootstrapService).homeDir;
     try {
       await mkdir(home, { recursive: true });
       await writeFile(join(home, 'region'), 'global\n', 'utf-8');
-      vi.stubEnv('KIMI_CODE_OAUTH_HOST', '');
+      vi.stubEnv('DUCK_CODE_OAUTH_HOST', '');
       providers[OAUTH_PROVIDER] = { type: 'kimi' };
       expect(await createService().getRegionAsync()).toBe('global');
 
-      vi.stubEnv('KIMI_CODE_REGION_MARKER', 'off');
+      vi.stubEnv('DUCK_CODE_REGION_MARKER', 'off');
       const offRegions = new RegionService(ix.get(IProviderCatalogService), ix.get(IBootstrapService));
       try {
         expect(await offRegions.getRegionAsync()).toBe('mainland-cn');
@@ -546,14 +546,14 @@ describe('OAuthService', () => {
     }
   });
 
-  it('getRegion reads the marker from the bootstrapped home, not KIMI_CODE_HOME', async () => {
+  it('getRegion reads the marker from the bootstrapped home, not DUCK_CODE_HOME', async () => {
     const bootstrapHome = ix.get(IBootstrapService).homeDir;
     const envHome = await mkdtemp(join(tmpdir(), 'kimi-v2-auth-envhome-'));
     try {
       await mkdir(bootstrapHome, { recursive: true });
       await writeFile(join(bootstrapHome, 'region'), 'global\n', 'utf-8');
-      vi.stubEnv('KIMI_CODE_HOME', envHome);
-      vi.stubEnv('KIMI_CODE_OAUTH_HOST', '');
+      vi.stubEnv('DUCK_CODE_HOME', envHome);
+      vi.stubEnv('DUCK_CODE_OAUTH_HOST', '');
       providers[OAUTH_PROVIDER] = { type: 'kimi' };
       expect(await createService().getRegionAsync()).toBe('global');
     } finally {
@@ -567,10 +567,10 @@ describe('OAuthService', () => {
     try {
       await mkdir(home, { recursive: true });
       await writeFile(join(home, 'region'), 'global\n', 'utf-8');
-      vi.stubEnv('KIMI_CODE_OAUTH_HOST', '');
+      vi.stubEnv('DUCK_CODE_OAUTH_HOST', '');
       providers[OAUTH_PROVIDER] = {
         type: 'kimi',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       };
       expect(await createService().getRegionAsync()).toBe('mainland-cn');
     } finally {
@@ -579,8 +579,8 @@ describe('OAuthService', () => {
   });
 
   it('resolves the runtime credential slot to the env environment after an env-scoped login', async () => {
-    vi.stubEnv('KIMI_CODE_BASE_URL', 'https://env-api.example.com/coding/v1');
-    vi.stubEnv('KIMI_CODE_OAUTH_HOST', 'https://env-auth.example.com');
+    vi.stubEnv('DUCK_CODE_BASE_URL', 'https://env-api.example.com/coding/v1');
+    vi.stubEnv('DUCK_CODE_OAUTH_HOST', 'https://env-auth.example.com');
     stubManagedModelsFetch();
     toolkit.login.mockImplementation((_provider, options) => {
       options.onDeviceCode(deviceAuth);
@@ -594,7 +594,7 @@ describe('OAuthService', () => {
     expect(toolkit.getCachedAccessToken).toHaveBeenCalledWith(
       OAUTH_PROVIDER,
       expect.objectContaining({
-        key: resolveKimiCodeOAuthKey({
+        key: resolveDuckCodeOAuthKey({
           oauthHost: 'https://env-auth.example.com',
           baseUrl: 'https://env-api.example.com/coding/v1',
         }),
@@ -630,7 +630,7 @@ describe('OAuthService', () => {
       }),
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(configReplace).toHaveBeenCalledWith('defaultModel', 'kimi-code/kimi-k2');
+    expect(configReplace).toHaveBeenCalledWith('defaultModel', 'duck-code/kimi-k2');
   });
 
   it('publishes an authenticated identity change after fast-path provisioning', async () => {
@@ -735,10 +735,10 @@ describe('OAuthService', () => {
     expect(configReplace).toHaveBeenCalledWith(
       'models',
       expect.objectContaining({
-        'kimi-code/kimi-k2': expect.objectContaining({ model: 'kimi-k2' }),
+        'duck-code/kimi-k2': expect.objectContaining({ model: 'kimi-k2' }),
       }),
     );
-    expect(configReplace).toHaveBeenCalledWith('defaultModel', 'kimi-code/kimi-k2');
+    expect(configReplace).toHaveBeenCalledWith('defaultModel', 'duck-code/kimi-k2');
   });
 
   it('keeps an in-flight OAuth flow alive when unrelated providers change', async () => {
@@ -896,7 +896,7 @@ describe('OAuthService', () => {
 
   it('logout removes managed provider models and dangling defaults', async () => {
     models = {
-      'kimi-code/kimi-k2': {
+      'duck-code/kimi-k2': {
         provider: OAUTH_PROVIDER,
         model: 'kimi-k2',
         maxContextSize: 131072,
@@ -907,7 +907,7 @@ describe('OAuthService', () => {
         maxContextSize: 8192,
       },
     };
-    defaultModel = 'kimi-code/kimi-k2';
+    defaultModel = 'duck-code/kimi-k2';
     thinking = { enabled: true };
     const svc = createService();
 
@@ -933,12 +933,12 @@ describe('OAuthService', () => {
       moonshotSearch: {
         baseUrl: 'https://api.example.com/search',
         apiKey: '',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
       moonshotFetch: {
         baseUrl: 'https://api.example.com/fetch',
         apiKey: '',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
       customService: {
         baseUrl: 'https://service.example.com',
@@ -991,7 +991,7 @@ describe('OAuthService', () => {
   it('resolveTokenProvider re-derives the managed provider oauth ref from the current base url', () => {
     const svc = createService();
     svc.resolveTokenProvider(OAUTH_PROVIDER, { storage: 'file', key: 'stale-key' });
-    const expectedRef = resolveKimiCodeRuntimeAuth({
+    const expectedRef = resolveDuckCodeRuntimeAuth({
       configuredBaseUrl: 'https://api.example.com',
       configuredOAuthRef: { storage: 'file', key: 'stale-key' },
     }).oauthRef;
@@ -1037,7 +1037,7 @@ describe('OAuthService', () => {
     });
   });
 
-  it('refreshOAuthProviderModels returns an empty result when no Kimi Code provider is configured', async () => {
+  it('refreshOAuthProviderModels returns an empty result when no Duck Code provider is configured', async () => {
     providers = { [NON_OAUTH_PROVIDER]: { type: 'openai', apiKey: 'sk-test' } };
     const svc = createService();
 
@@ -1073,7 +1073,7 @@ describe('OAuthService', () => {
     expect(result.changed).toEqual([
       {
         provider_id: OAUTH_PROVIDER,
-        provider_name: 'Kimi Code',
+        provider_name: 'Duck Code',
         added: 1,
         removed: 0,
       },
@@ -1085,10 +1085,10 @@ describe('OAuthService', () => {
     expect(configReplace).toHaveBeenCalledWith(
       'models',
       expect.objectContaining({
-        'kimi-code/kimi-k2': expect.objectContaining({ model: 'kimi-k2' }),
+        'duck-code/kimi-k2': expect.objectContaining({ model: 'kimi-k2' }),
       }),
     );
-    expect(configReplace).toHaveBeenCalledWith('defaultModel', 'kimi-code/kimi-k2');
+    expect(configReplace).toHaveBeenCalledWith('defaultModel', 'duck-code/kimi-k2');
     expect(configReplace).toHaveBeenCalledWith('thinking', { enabled: true });
     expect(events).toEqual([
       expect.objectContaining({
@@ -1166,7 +1166,7 @@ describe('OAuthService', () => {
 
     const first = await svc.refreshOAuthProviderModels();
     expect(first.changed).toHaveLength(1);
-    expect(defaultModel).toBe('kimi-code/kimi-k2');
+    expect(defaultModel).toBe('duck-code/kimi-k2');
 
     configReplace.mockClear();
     events.length = 0;
@@ -1179,13 +1179,13 @@ describe('OAuthService', () => {
     expect(second.changed).toEqual([
       {
         provider_id: OAUTH_PROVIDER,
-        provider_name: 'Kimi Code',
+        provider_name: 'Duck Code',
         added: 0,
         removed: 0,
       },
     ]);
-    expect(configReplace).toHaveBeenCalledWith('defaultModel', 'kimi-code/kimi-k2');
-    expect(defaultModel).toBe('kimi-code/kimi-k2');
+    expect(configReplace).toHaveBeenCalledWith('defaultModel', 'duck-code/kimi-k2');
+    expect(defaultModel).toBe('duck-code/kimi-k2');
     expect(events).toEqual([
       expect.objectContaining({
         type: 'event.model_catalog.changed',
@@ -1199,7 +1199,7 @@ describe('OAuthService', () => {
     const svc = createService();
 
     await svc.refreshOAuthProviderModels();
-    expect(defaultModel).toBe('kimi-code/kimi-k2');
+    expect(defaultModel).toBe('duck-code/kimi-k2');
 
     configReplace.mockClear();
     events.length = 0;
@@ -1214,15 +1214,15 @@ describe('OAuthService', () => {
   it('keeps the default model the user selects while a refresh is in flight', async () => {
     const { fetchMock, releaseFetch } = stubGatedManagedModelsFetch();
     models = {
-      'kimi-code/kimi-k2': managedK2Alias,
-      'kimi-code/kimi-k2.5': managedK25Alias,
+      'duck-code/kimi-k2': managedK2Alias,
+      'duck-code/kimi-k2.5': managedK25Alias,
     };
-    defaultModel = 'kimi-code/kimi-k2';
+    defaultModel = 'duck-code/kimi-k2';
     const svc = createService();
 
     const refresh = svc.refreshOAuthProviderModels();
     await vi.waitFor(() => { expect(fetchMock).toHaveBeenCalled(); });
-    await configReplace('defaultModel', 'kimi-code/kimi-k2.5');
+    await configReplace('defaultModel', 'duck-code/kimi-k2.5');
     releaseFetch();
     const result = await refresh;
 
@@ -1230,22 +1230,22 @@ describe('OAuthService', () => {
     expect(result.changed).toEqual([
       {
         provider_id: OAUTH_PROVIDER,
-        provider_name: 'Kimi Code',
+        provider_name: 'Duck Code',
         added: 1,
         removed: 0,
       },
     ]);
-    expect(configReplace).toHaveBeenCalledWith('defaultModel', 'kimi-code/kimi-k2.5');
-    expect(defaultModel).toBe('kimi-code/kimi-k2.5');
+    expect(configReplace).toHaveBeenCalledWith('defaultModel', 'duck-code/kimi-k2.5');
+    expect(defaultModel).toBe('duck-code/kimi-k2.5');
   });
 
   it('writes back the refreshed catalog and default when the user does not intervene mid-flight', async () => {
     const { fetchMock, releaseFetch } = stubGatedManagedModelsFetch();
     models = {
-      'kimi-code/kimi-k2': managedK2Alias,
-      'kimi-code/kimi-k2.5': managedK25Alias,
+      'duck-code/kimi-k2': managedK2Alias,
+      'duck-code/kimi-k2.5': managedK25Alias,
     };
-    defaultModel = 'kimi-code/kimi-k2';
+    defaultModel = 'duck-code/kimi-k2';
     const svc = createService();
 
     const refresh = svc.refreshOAuthProviderModels();
@@ -1257,7 +1257,7 @@ describe('OAuthService', () => {
     expect(result.changed).toEqual([
       {
         provider_id: OAUTH_PROVIDER,
-        provider_name: 'Kimi Code',
+        provider_name: 'Duck Code',
         added: 1,
         removed: 0,
       },
@@ -1265,20 +1265,20 @@ describe('OAuthService', () => {
     expect(configReplace).toHaveBeenCalledWith(
       'models',
       expect.objectContaining({
-        'kimi-code/kimi-k3': expect.objectContaining({ model: 'kimi-k3' }),
+        'duck-code/kimi-k3': expect.objectContaining({ model: 'kimi-k3' }),
       }),
     );
-    expect(configReplace).toHaveBeenCalledWith('defaultModel', 'kimi-code/kimi-k2');
-    expect(defaultModel).toBe('kimi-code/kimi-k2');
+    expect(configReplace).toHaveBeenCalledWith('defaultModel', 'duck-code/kimi-k2');
+    expect(defaultModel).toBe('duck-code/kimi-k2');
   });
 
   it('keeps the thinking selection the user makes while a refresh is in flight', async () => {
     const { fetchMock, releaseFetch } = stubGatedManagedModelsFetch();
     models = {
-      'kimi-code/kimi-k2': managedK2Alias,
-      'kimi-code/kimi-k2.5': managedK25Alias,
+      'duck-code/kimi-k2': managedK2Alias,
+      'duck-code/kimi-k2.5': managedK25Alias,
     };
-    defaultModel = 'kimi-code/kimi-k2';
+    defaultModel = 'duck-code/kimi-k2';
     thinking = { enabled: true };
     const svc = createService();
 
@@ -1324,13 +1324,13 @@ describe('OAuthService', () => {
   it('publishes ModelCatalogChanged after switchManagedWorkspace even when models are unchanged', async () => {
     stubManagedModelsFetch();
     models = {
-      'kimi-code/kimi-k2': {
+      'duck-code/kimi-k2': {
         provider: OAUTH_PROVIDER,
         model: 'kimi-k2',
         maxContextSize: 131072,
       },
     };
-    defaultModel = 'kimi-code/kimi-k2';
+    defaultModel = 'duck-code/kimi-k2';
     toolkit.getCachedAccessToken.mockResolvedValue('switched-token');
     toolkit.switchWorkspace.mockResolvedValue({
       providerName: OAUTH_PROVIDER,
@@ -1592,7 +1592,7 @@ describe('WebSearchProviderService', () => {
             resolveTokenProvider as unknown as IOAuthService['resolveTokenProvider'],
         });
         const hostHeaders = {
-          'User-Agent': 'kimi-code-cli/test',
+          'User-Agent': 'duck-code-cli/test',
           'X-Msh-Device-Id': 'device-test',
         };
         reg.defineInstance(
@@ -1635,7 +1635,7 @@ describe('WebSearchProviderService', () => {
       [OAUTH_PROVIDER]: {
         type: 'kimi',
         baseUrl: 'https://api.example.com',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
     };
     resolveTokenProvider.mockReturnValue(undefined);
@@ -1647,13 +1647,13 @@ describe('WebSearchProviderService', () => {
       [OAUTH_PROVIDER]: {
         type: 'kimi',
         baseUrl: 'https://api.example.com/v1',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
     };
     expect(createService().getWebSearchProvider()).not.toBeUndefined();
     expect(resolveTokenProvider).toHaveBeenCalledWith(OAUTH_PROVIDER, {
       storage: 'file',
-      key: 'oauth/kimi-code',
+      key: 'oauth/duck-code',
     });
   });
 
@@ -1662,7 +1662,7 @@ describe('WebSearchProviderService', () => {
       [OAUTH_PROVIDER]: {
         type: 'kimi',
         baseUrl: 'https://api.example.com/v1/',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
         customHeaders: { 'X-Custom': 'yes' },
       },
     };
@@ -1686,7 +1686,7 @@ describe('WebSearchProviderService', () => {
     expect(url).toBe('https://api.example.com/v1/search');
     const headers = init.headers as Record<string, string>;
     expect(headers['Authorization']).toBe('Bearer access-token');
-    expect(headers['User-Agent']).toBe('kimi-code-cli/test');
+    expect(headers['User-Agent']).toBe('duck-code-cli/test');
     expect(headers['X-Msh-Device-Id']).toBe('device-test');
     expect(headers['X-Custom']).toBe('yes');
     expect(JSON.parse(init.body as string)).toEqual({
@@ -1723,7 +1723,7 @@ describe('WebSearchProviderService', () => {
     expect(url).toBe('https://search.example.com/search');
     const headers = init.headers as Record<string, string>;
     expect(headers['Authorization']).toBe('Bearer search-key');
-    expect(headers['User-Agent']).toBe('kimi-code-cli/test');
+    expect(headers['User-Agent']).toBe('duck-code-cli/test');
     expect(headers['X-Msh-Device-Id']).toBe('device-test');
     expect(headers['X-Custom']).toBe('yes');
   });
@@ -1736,7 +1736,7 @@ describe('WebSearchProviderService', () => {
       [OAUTH_PROVIDER]: {
         type: 'kimi',
         baseUrl: 'https://managed.example.com/v1',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
     };
     const fetchMock = vi.fn().mockResolvedValue({
@@ -1760,7 +1760,7 @@ describe('WebSearchProviderService', () => {
     servicesConfig = {
       moonshotSearch: {
         baseUrl: 'https://search.example.com/search',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
     };
     const fetchMock = vi.fn().mockResolvedValue({
@@ -1773,7 +1773,7 @@ describe('WebSearchProviderService', () => {
     expect(provider).not.toBeUndefined();
     expect(resolveTokenProvider).toHaveBeenCalledWith(OAUTH_PROVIDER, {
       storage: 'file',
-      key: 'oauth/kimi-code',
+      key: 'oauth/duck-code',
     });
     await provider!.search('hello');
 
@@ -1827,7 +1827,7 @@ describe('WebSearchProviderService', () => {
       [OAUTH_PROVIDER]: {
         type: 'kimi',
         baseUrl: 'https://api.example.com/v1',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
     };
     expect(svc.hasWebSearchProvider()).toBe(true);
@@ -1850,7 +1850,7 @@ describe('WebSearchProviderService', () => {
       [OAUTH_PROVIDER]: {
         type: 'kimi',
         baseUrl: 'https://managed.example.test/v1',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
     };
     models = {
@@ -1861,7 +1861,7 @@ describe('WebSearchProviderService', () => {
       moonshotSearch: {
         baseUrl: 'https://managed.example.test/v1/search',
         apiKey: '',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
     };
 
@@ -1970,7 +1970,7 @@ describe('services config section', () => {
           base_url: 'https://api.example.com/search',
           api_key: 'search-key',
           custom_headers: { 'X-Search': '1' },
-          oauth: { storage: 'file', key: 'oauth/kimi-code', oauth_host: 'https://auth.example.com' },
+          oauth: { storage: 'file', key: 'oauth/duck-code', oauth_host: 'https://auth.example.com' },
         },
         moonshot_fetch: { base_url: 'https://api.example.com/fetch', api_key: 'fetch-key' },
       }),
@@ -1979,7 +1979,7 @@ describe('services config section', () => {
         baseUrl: 'https://api.example.com/search',
         apiKey: 'search-key',
         customHeaders: { 'X-Search': '1' },
-        oauth: { storage: 'file', key: 'oauth/kimi-code', oauthHost: 'https://auth.example.com' },
+        oauth: { storage: 'file', key: 'oauth/duck-code', oauthHost: 'https://auth.example.com' },
       },
       moonshotFetch: { baseUrl: 'https://api.example.com/fetch', apiKey: 'fetch-key' },
     });
@@ -1995,7 +1995,7 @@ describe('services config section', () => {
             customHeaders: { 'X-Search': '1' },
             oauth: {
               storage: 'file',
-              key: 'oauth/kimi-code',
+              key: 'oauth/duck-code',
               oauthHost: 'https://auth.example.com',
             },
           },
@@ -2007,7 +2007,7 @@ describe('services config section', () => {
         base_url: 'https://api.example.com/search',
         api_key: 'search-key',
         custom_headers: { 'X-Search': '1' },
-        oauth: { storage: 'file', key: 'oauth/kimi-code', oauth_host: 'https://auth.example.com' },
+        oauth: { storage: 'file', key: 'oauth/duck-code', oauth_host: 'https://auth.example.com' },
       },
       custom_service: { base_url: 'https://service.example.com' },
     });
@@ -2017,11 +2017,11 @@ describe('services config section', () => {
     const rawServices = {
       moonshot_search: {
         base_url: 'https://api.example.com/search',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
       moonshot_fetch: {
         base_url: 'https://api.example.com/fetch',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
       custom_service: {
         base_url: 'https://service.example.com',
@@ -2031,7 +2031,7 @@ describe('services config section', () => {
     const services = ServicesConfigSchema.parse(servicesFromToml(rawServices));
     const config = { providers: {}, services };
 
-    clearManagedKimiCodeConfig(config);
+    clearManagedDuckCodeConfig(config);
 
     expect(servicesToToml(config.services, rawServices)).toEqual({
       custom_service: {
@@ -2059,7 +2059,7 @@ describe('AuthSummaryService', () => {
     providers = {
       [OAUTH_PROVIDER]: {
         type: 'kimi',
-        oauth: { storage: 'file', key: 'oauth/kimi-code' },
+        oauth: { storage: 'file', key: 'oauth/duck-code' },
       },
       [NON_OAUTH_PROVIDER]: { type: 'openai', apiKey: 'sk-test' },
     };
@@ -2131,10 +2131,10 @@ describe('AuthSummaryService', () => {
   });
 
   it('summarize skips providers whose status throws', async () => {
-    const OTHER_OAUTH = 'kimi-code-anthropic';
+    const OTHER_OAUTH = 'duck-code-anthropic';
     providers[OTHER_OAUTH] = {
       type: 'kimi',
-      oauth: { storage: 'file', key: 'oauth/kimi-code' },
+      oauth: { storage: 'file', key: 'oauth/duck-code' },
     };
     oauthStatus.mockImplementation((name: string) => {
       if (name === OTHER_OAUTH) throw new Error('No OAuth manager configured');
@@ -2183,7 +2183,7 @@ describe('AuthSummaryService', () => {
     });
     expect(getCachedAccessToken).toHaveBeenCalledWith(OAUTH_PROVIDER, {
       storage: 'file',
-      key: 'oauth/kimi-code',
+      key: 'oauth/duck-code',
     });
   });
 
@@ -2193,7 +2193,7 @@ describe('AuthSummaryService', () => {
     await expect(createSummary().ensureReady()).rejects.toThrow('token store unreadable');
     expect(getCachedAccessToken).toHaveBeenCalledWith(OAUTH_PROVIDER, {
       storage: 'file',
-      key: 'oauth/kimi-code',
+      key: 'oauth/duck-code',
     });
   });
 
@@ -2252,7 +2252,7 @@ describe('AuthSummaryService', () => {
     await expect(createSummary().ensureReady('kimi')).resolves.toBeUndefined();
     expect(getCachedAccessToken).toHaveBeenCalledWith(OAUTH_PROVIDER, {
       storage: 'file',
-      key: 'oauth/kimi-code',
+      key: 'oauth/duck-code',
     });
   });
 });
@@ -2310,7 +2310,7 @@ describe('AuthLegacyService', () => {
 
   it('counts every configured provider, not only oauth ones', async () => {
     providers = {
-      [OAUTH_PROVIDER]: { type: 'kimi', oauth: { storage: 'file', key: 'oauth/kimi-code' } },
+      [OAUTH_PROVIDER]: { type: 'kimi', oauth: { storage: 'file', key: 'oauth/duck-code' } },
       [NON_OAUTH_PROVIDER]: { type: 'openai', apiKey: 'sk-test' },
     };
     oauthStatus.mockResolvedValue({ loggedIn: false });
@@ -2369,7 +2369,7 @@ describe('AuthLegacyService', () => {
 
   it('surfaces managed_provider.unauthenticated when configured without a cached token', async () => {
     providers = {
-      [OAUTH_PROVIDER]: { type: 'kimi', oauth: { storage: 'file', key: 'oauth/kimi-code' } },
+      [OAUTH_PROVIDER]: { type: 'kimi', oauth: { storage: 'file', key: 'oauth/duck-code' } },
     };
     oauthStatus.mockResolvedValue({ loggedIn: false });
     const summary = await createService().get();
@@ -2382,7 +2382,7 @@ describe('AuthLegacyService', () => {
 
   it('surfaces managed_provider.authenticated when a cached token exists', async () => {
     providers = {
-      [OAUTH_PROVIDER]: { type: 'kimi', oauth: { storage: 'file', key: 'oauth/kimi-code' } },
+      [OAUTH_PROVIDER]: { type: 'kimi', oauth: { storage: 'file', key: 'oauth/duck-code' } },
     };
     models = { k2: { provider: OAUTH_PROVIDER, model: 'kimi-k2', maxContextSize: 128000 } };
     defaultModel = 'k2';
@@ -2397,7 +2397,7 @@ describe('AuthLegacyService', () => {
 
   it('treats a throwing oauth status as unauthenticated', async () => {
     providers = {
-      [OAUTH_PROVIDER]: { type: 'kimi', oauth: { storage: 'file', key: 'oauth/kimi-code' } },
+      [OAUTH_PROVIDER]: { type: 'kimi', oauth: { storage: 'file', key: 'oauth/duck-code' } },
     };
     oauthStatus.mockRejectedValue(new Error('token storage unavailable'));
     await expect(createService().get()).resolves.toMatchObject({
@@ -2454,7 +2454,7 @@ describe('AuthLegacyService', () => {
     } as unknown as IOAuthService);
 
     const caught = await adapter
-      .getAccessToken('managed:kimi-code', { storage: 'file', key: 'oauth/kimi-code' })
+      .getAccessToken('managed:duck-code', { storage: 'file', key: 'oauth/duck-code' })
       .catch((error: unknown) => error);
 
     expect(toErrorPayload(caught)).toMatchObject({

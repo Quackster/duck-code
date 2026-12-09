@@ -340,7 +340,7 @@ function genBrandLogo(kit) {
     '    fill="none"',
     '    xmlns="http://www.w3.org/2000/svg"',
     '    role="img"',
-    '    aria-label="Kimi Code"',
+    '    aria-label="Duck Code"',
     '    @click="blinkOnce"',
     '  >',
     `    <rect class="bl-tile bl-tile-light" width="${W}" height="${W}" rx="${rx}" fill="black" />`,
@@ -361,7 +361,7 @@ function genSidebarLogo(kit) {
     indent: '              ',
   });
   return [
-    `            <svg ref="logoRef" class="ch-logo" viewBox="0 0 ${W} ${H}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kimi Code" @click="onLogoClick">`,
+    `            <svg ref="logoRef" class="ch-logo" viewBox="0 0 ${W} ${H}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Duck Code" @click="onLogoClick">`,
     ...inner,
     '            </svg>',
   ].join('\n');

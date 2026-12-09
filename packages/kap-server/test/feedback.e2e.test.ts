@@ -16,9 +16,9 @@ import {
   fetchSubmitFeedback,
   FileTokenStorage,
   OAuthUnauthorizedError,
-  resolveKimiCodeOAuthRef,
+  resolveDuckCodeOAuthRef,
   resolveKimiTokenStorageName,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 import { installNetworkGuard } from '@moonshot-ai/testkit/fixtures';
 import { agent, createFakeModel, held, say, type ReplyStep } from '@moonshot-ai/testkit/model';
 import { createKimiServices, startHttpProxy, startKimiServices } from '@moonshot-ai/testkit/services';
@@ -62,10 +62,10 @@ it('sends feedback to the configured managed deployment with its scoped OAuth cr
   onTestFinished(() => { network.uninstall(); });
   const baseUrl = kimi.baseUrl;
   const oauthHost = 'https://auth.example.test';
-  const ref = resolveKimiCodeOAuthRef({ baseUrl, oauthHost });
+  const ref = resolveDuckCodeOAuthRef({ baseUrl, oauthHost });
   const home = await mkdtemp(join(tmpdir(), 'kimi-feedback-deployment-'));
   onTestFinished(() => rm(home, { recursive: true, force: true }));
-  await writeFile(join(home, 'config.toml'), `[providers."managed:kimi-code"]
+  await writeFile(join(home, 'config.toml'), `[providers."managed:duck-code"]
 type = "kimi"
 base_url = "${baseUrl}"
 oauth = { storage = "file", key = "${ref.key}", oauth_host = "${oauthHost}" }
@@ -74,8 +74,8 @@ oauth = { storage = "file", key = "${ref.key}", oauth_host = "${oauthHost}" }
     accessToken: token, refreshToken: 'test-refresh', expiresAt: Math.floor(Date.now() / 1_000) + 3_600,
     expiresIn: 3_600, scope: '', tokenType: 'Bearer',
   });
-  vi.stubEnv('KIMI_CODE_BASE_URL', undefined);
-  vi.stubEnv('KIMI_CODE_FEEDBACK_BASE_URL', undefined);
+  vi.stubEnv('DUCK_CODE_BASE_URL', undefined);
+  vi.stubEnv('DUCK_CODE_FEEDBACK_BASE_URL', undefined);
   vi.stubEnv('KIMI_OAUTH_HOST', undefined);
   const server = await startServer({ hostIdentity: TEST_HOST_IDENTITY, host: '127.0.0.1', port: 0, homeDir: home, logLevel: 'silent', skipInstanceRegistry: true });
   onTestFinished(() => server.close());
@@ -123,9 +123,9 @@ it('wires feedbackProxy and export lock counters through upload telemetry, keeps
     skipInstanceRegistry: true,
     env: {
       ...process.env,
-      KIMI_CODE_FEEDBACK_BASE_URL: `${kimi.baseUrl}/`,
-      KIMI_CODE_MODEL_CATALOG_REFRESH_ON_START: '0',
-      KIMI_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: '0',
+      DUCK_CODE_FEEDBACK_BASE_URL: `${kimi.baseUrl}/`,
+      DUCK_CODE_MODEL_CATALOG_REFRESH_ON_START: '0',
+      DUCK_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: '0',
     },
     seeds: [[IOAuthService, oauth]],
     feedbackProxy: async () => 'http://127.0.0.1:3128',
@@ -244,9 +244,9 @@ it('fails closed without direct requests when system proxy resolution rejects', 
     skipInstanceRegistry: true,
     env: {
       ...process.env,
-      KIMI_CODE_FEEDBACK_BASE_URL: `${kimi.baseUrl}/`,
-      KIMI_CODE_MODEL_CATALOG_REFRESH_ON_START: '0',
-      KIMI_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: '0',
+      DUCK_CODE_FEEDBACK_BASE_URL: `${kimi.baseUrl}/`,
+      DUCK_CODE_MODEL_CATALOG_REFRESH_ON_START: '0',
+      DUCK_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: '0',
     },
     seeds: [[IOAuthService, oauth]],
     feedbackProxy: async () => { throw proxyError; },
@@ -340,9 +340,9 @@ it.each([
       skipInstanceRegistry: true,
       env: {
         ...process.env,
-        KIMI_CODE_FEEDBACK_BASE_URL: `${kimi.baseUrl}/`,
-        KIMI_CODE_MODEL_CATALOG_REFRESH_ON_START: '0',
-        KIMI_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: '0',
+        DUCK_CODE_FEEDBACK_BASE_URL: `${kimi.baseUrl}/`,
+        DUCK_CODE_MODEL_CATALOG_REFRESH_ON_START: '0',
+        DUCK_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: '0',
       },
       seeds: [[IOAuthService, oauth]],
       feedbackProxy,
@@ -428,10 +428,10 @@ describe('desktop feedback', () => {
     await kimi.listen();
     await model.listen();
     const managedBaseUrl = `${model.origin}/managed/v1`;
-    vi.stubEnv('KIMI_CODE_BASE_URL', managedBaseUrl);
-    vi.stubEnv('KIMI_CODE_FEEDBACK_BASE_URL', `${kimi.baseUrl}/`);
-    vi.stubEnv('KIMI_CODE_MODEL_CATALOG_REFRESH_ON_START', '0');
-    vi.stubEnv('KIMI_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS', '0');
+    vi.stubEnv('DUCK_CODE_BASE_URL', managedBaseUrl);
+    vi.stubEnv('DUCK_CODE_FEEDBACK_BASE_URL', `${kimi.baseUrl}/`);
+    vi.stubEnv('DUCK_CODE_MODEL_CATALOG_REFRESH_ON_START', '0');
+    vi.stubEnv('DUCK_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS', '0');
     home = await mkdtemp(join(tmpdir(), 'kimi-feedback-test-'));
     await writeFile(join(home, 'config.toml'), `default_model = "stub"
 
@@ -500,8 +500,8 @@ default_model = "alternate"
   });
 
   beforeEach(() => {
-    vi.stubEnv('KIMI_CODE_BASE_URL', `${model.origin}/managed/v1`);
-    vi.stubEnv('KIMI_CODE_FEEDBACK_BASE_URL', `${kimi.baseUrl}/`);
+    vi.stubEnv('DUCK_CODE_BASE_URL', `${model.origin}/managed/v1`);
+    vi.stubEnv('DUCK_CODE_FEEDBACK_BASE_URL', `${kimi.baseUrl}/`);
   });
 
   afterEach(() => {
@@ -1204,7 +1204,7 @@ default_model = "alternate"
     const remote = await startServer({
       hostIdentity: TEST_HOST_IDENTITY, host: '127.0.0.1', port: 0, homeDir: remoteHome,
       configPath: join(home, 'config.toml'), logLevel: 'silent', skipInstanceRegistry: true,
-      env: { ...process.env, KIMI_CODE_FEEDBACK_BASE_URL: `${remoteKimi.baseUrl}/` },
+      env: { ...process.env, DUCK_CODE_FEEDBACK_BASE_URL: `${remoteKimi.baseUrl}/` },
       seeds: [[IOAuthService, oauth]],
     });
     onTestFinished(() => remote.close());
@@ -1235,8 +1235,8 @@ default_model = "alternate"
     await writeFile(join(sessionDir, 'remote-only.txt'), 'This file belongs to the selected session.');
     const logs = join(remoteHome, 'logs');
     await mkdir(logs, { recursive: true });
-    await writeFile(join(logs, 'kimi-code.log'), 'remote global log');
-    await writeFile(join(logs, 'kimi-code-desktop.log'), 'remote desktop log');
+    await writeFile(join(logs, 'duck-code.log'), 'remote global log');
+    await writeFile(join(logs, 'duck-code-desktop.log'), 'remote desktop log');
 
     const { data: feedback } = await request<{ feedback_id: number }>('POST', '/feedback', {
       kind: 'global', source: 'sidebar', category: 'bug', content: 'Issue on a remote host', upload_session: true,
@@ -1261,7 +1261,7 @@ default_model = "alternate"
     expect(uploadRequest(attached.data.upload_id)).toMatchObject({ feedback_id: feedback.feedback_id, file_name: 'session.zip' });
     const archive = storedPart(attached.data.upload_id)?.bytes;
     expect(archive?.includes(Buffer.from('remote-only.txt'))).toBe(true);
-    for (const forbidden of ['logs/global/kimi-code.log', 'logs/kimi-desktop.log', 'logs/kimi-web.jsonl']) {
+    for (const forbidden of ['logs/global/duck-code.log', 'logs/kimi-desktop.log', 'logs/kimi-web.jsonl']) {
       expect(archive?.includes(Buffer.from(forbidden))).toBe(false);
     }
     expect(completed().at(-1)).toMatchObject({ upload_id: attached.data.upload_id });
@@ -1504,8 +1504,8 @@ default_model = "alternate"
 
     const logs = join(home, 'logs');
     await mkdir(logs, { recursive: true });
-    await writeFile(join(logs, 'kimi-code.log'), 'global log that was not selected');
-    await writeFile(join(logs, 'kimi-code-desktop.log'), 'desktop log that was not selected');
+    await writeFile(join(logs, 'duck-code.log'), 'global log that was not selected');
+    await writeFile(join(logs, 'duck-code-desktop.log'), 'desktop log that was not selected');
 
     const previousParts = storedPartCount();
     const rejected = await request('POST', '/feedback/999/attachments/session', { session_id: session.id });
@@ -1527,7 +1527,7 @@ default_model = "alternate"
     expect(uploadRequest(attached.data.upload_id)).toMatchObject({ feedback_id: result.data.feedback_id, file_name: 'session.zip' });
     const archive = storedPart(attached.data.upload_id)?.bytes;
     expect(archive?.includes(Buffer.from('manifest.json'))).toBe(true);
-    for (const forbidden of ['logs/global/kimi-code.log', 'logs/kimi-desktop.log', 'logs/kimi-web.jsonl']) {
+    for (const forbidden of ['logs/global/duck-code.log', 'logs/kimi-desktop.log', 'logs/kimi-web.jsonl']) {
       expect(archive?.includes(Buffer.from(forbidden))).toBe(false);
     }
     expect((await request('PATCH', path, { kind: 'cancel' })).code).toBe(0);

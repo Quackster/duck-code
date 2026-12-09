@@ -31,7 +31,7 @@ export function useDeviceFs() {
     try {
       return await getDeviceApi(hostId).getWorkspaceProjectConfigDirs(root);
     } catch (err) {
-      logWarn('[kimi-code] getWorkspaceProjectConfigDirs failed for', root, err);
+      logWarn('[duck-code] getWorkspaceProjectConfigDirs failed for', root, err);
       return undefined;
     }
   }

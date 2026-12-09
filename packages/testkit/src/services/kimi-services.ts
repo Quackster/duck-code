@@ -11,7 +11,7 @@ import { HoldGate, type HoldHandle, type HoldOutcome } from '#/services/hold';
 import { RequestLog, unusedReplies } from '#/services/request-log';
 
 const VIRTUAL_ORIGIN = 'http://kimi-services.testkit.invalid';
-const PLUGIN_ARCHIVE_PREFIX = '/kimi-code/plugins/';
+const PLUGIN_ARCHIVE_PREFIX = '/duck-code/plugins/';
 const DEVICE_AUTHORIZATION_PATH = '/api/oauth/device_authorization';
 const TOKEN_PATH = '/api/oauth/token';
 const SIGN_IN_PAGE_PATH = '/device';
@@ -562,7 +562,7 @@ class KimiServicesImpl implements KimiServices {
     this.tokens = tokens;
     this.issuedAccessTokens.add(tokens.access);
     this.issuedRefreshTokens.add(tokens.refresh);
-    return { access_token: tokens.access, refresh_token: tokens.refresh, expires_in: TOKEN_LIFETIME_SECONDS, scope: 'kimi-code', token_type: 'Bearer' };
+    return { access_token: tokens.access, refresh_token: tokens.refresh, expires_in: TOKEN_LIFETIME_SECONDS, scope: 'duck-code', token_type: 'Bearer' };
   }
 
   private authorizeDevice(request: ServiceRequest, path: string, sink: PlaybackSink): void {
@@ -602,7 +602,7 @@ class KimiServicesImpl implements KimiServices {
       return;
     }
     if (grant.state === 'pending') grant.state = grant.declines ? 'denied' : 'approved';
-    respondPage(sink, 200, grant.state === 'denied' ? 'Sign-in declined' : 'Signed in to Kimi Code');
+    respondPage(sink, 200, grant.state === 'denied' ? 'Sign-in declined' : 'Signed in to Duck Code');
   }
 
   private grantToken(request: ServiceRequest, sink: PlaybackSink): void {

@@ -652,7 +652,7 @@ describe('AgentMediaResolverService video strategy', () => {
     const base = {
       client_id: 'client-1',
       device_id: 'device-1',
-      scope: 'kimi-code',
+      scope: 'duck-code',
       iss: 'kimi-auth',
       type: 'access',
     };

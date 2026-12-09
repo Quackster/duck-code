@@ -17,11 +17,11 @@ describe('paths', () => {
   });
 
   it('migratedMarker is under source', () => {
-    expect(paths.migratedMarker('/x/.kimi')).toBe(join('/x/.kimi', '.migrated-to-kimi-code'));
+    expect(paths.migratedMarker('/x/.kimi')).toBe(join('/x/.kimi', '.migrated-to-duck-code'));
   });
 
   it('skipMarker is under target', () => {
-    expect(paths.skipMarker('/y/.kimi-code')).toBe(join('/y/.kimi-code', '.skip-migration-from-kimi-cli'));
+    expect(paths.skipMarker('/y/.duck-code')).toBe(join('/y/.duck-code', '.skip-migration-from-kimi-cli'));
   });
 
   it('migrationReportFile is under target', () => {

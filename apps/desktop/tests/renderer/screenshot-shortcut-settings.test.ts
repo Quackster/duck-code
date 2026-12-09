@@ -5,7 +5,7 @@ import { createI18n } from 'vue-i18n';
 import ComposerScreenshotShortcut from '../../../../packages/app-components/src/composer/ComposerScreenshotShortcut.vue';
 import ShortcutsPanel from '../../src/renderer/components/settings/ShortcutsPanel.vue';
 import { osGlobalFailures } from '../../src/renderer/composables/useShortcuts';
-import shortcuts from '../../../../packages/app-i18n/src/locales/zh/shortcuts';
+import shortcuts from '../../../../packages/app-i18n/src/locales/en/shortcuts';
 
 vi.mock('../../src/renderer/lib/track', () => ({ track: vi.fn() }));
 
@@ -31,8 +31,8 @@ function mount(component: App): void {
   app = component;
   app.use(createI18n({
     legacy: false,
-    locale: 'zh',
-    messages: { zh: { shortcuts, settings: { tabs: { shortcuts: '快捷键' } } } },
+    locale: 'en',
+    messages: { en: { shortcuts, settings: { tabs: { shortcuts: 'Hotkeys' } } } },
   }));
   app.mount(host);
 }
@@ -46,7 +46,7 @@ describe('screenshot shortcut settings entry', () => {
     expect([...host.querySelectorAll('kbd')].map((key) => key.textContent)).toEqual(['Ctrl', 'Shift', 'S']);
     const button = host.querySelector<HTMLButtonElement>('button')!;
     expect(button.classList.contains('shortcut-unavailable')).toBe(true);
-    expect(button.getAttribute('aria-label')).toBe('编辑快捷键');
+    expect(button.getAttribute('aria-label')).toBe('Edit shortcut');
     button.click();
     await nextTick();
     expect(configure).toHaveBeenCalledOnce();
@@ -55,7 +55,7 @@ describe('screenshot shortcut settings entry', () => {
   it('offers configuration when no shortcut is assigned', () => {
     const configure = vi.fn();
     mount(createApp(ComposerScreenshotShortcut, { keys: [], onConfigure: configure }));
-    expect(host.textContent).toContain('未分配');
+    expect(host.textContent).toContain('Unassigned');
     host.querySelector<HTMLButtonElement>('button')!.click();
     expect(configure).toHaveBeenCalledOnce();
   });
@@ -76,9 +76,9 @@ describe('screenshot shortcut settings entry', () => {
   it('opens the shortcut panel at the screenshot setting and lets users clear the filter', async () => {
     mount(createApp(ShortcutsPanel, { initialAction: 'captureScreenshot' }));
     expect(host.querySelectorAll('.sc-row')).toHaveLength(1);
-    expect(host.querySelector('.sc-row')?.textContent).toContain('截屏');
+    expect(host.querySelector('.sc-row')?.textContent).toContain('Screenshot');
     const search = host.querySelector<HTMLInputElement>('.sc-search input')!;
-    expect(search.value).toBe('截屏');
+    expect(search.value).toBe('Screenshot');
     search.value = '';
     search.dispatchEvent(new Event('input', { bubbles: true }));
     await nextTick();

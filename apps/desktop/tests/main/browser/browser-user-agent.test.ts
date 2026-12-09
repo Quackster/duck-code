@@ -101,13 +101,13 @@ describe('browser user agent saved presets', () => {
 });
 
 describe('browser user agent resolution', () => {
-  it.each(['Kimi Code/1.0.0', 'KimiCode/1.0.0', 'KimiCodeCanary/1.0.0-canary.1', 'KimiCodePreview/1.0.0-preview.1'])('strips %s and reduces the Chrome version', (token) => {
-    expect(strippedBrowserUserAgent(`Mozilla/5.0 (KHTML, like Gecko) ${token} Chrome/144.0.7559.60 Electron/43.1.1 Safari/537.36 kimi-code-app/1.0.0`))
+  it.each(['Duck Code/1.0.0', 'DuckCode/1.0.0', 'DuckCodeCanary/1.0.0-canary.1', 'DuckCodePreview/1.0.0-preview.1'])('strips %s and reduces the Chrome version', (token) => {
+    expect(strippedBrowserUserAgent(`Mozilla/5.0 (KHTML, like Gecko) ${token} Chrome/144.0.7559.60 Electron/43.1.1 Safari/537.36 duck-code-app/1.0.0`))
       .toBe('Mozilla/5.0 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36');
   });
 
   it('describes the default user agent as Google Chrome with the full version in high-entropy hints', () => {
-    const override = defaultBrowserUserAgentOverride('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) KimiCodeCanary/1.0.0 Chrome/144.0.7559.60 Electron/43.1.1 Safari/537.36');
+    const override = defaultBrowserUserAgentOverride('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) DuckCodeCanary/1.0.0 Chrome/144.0.7559.60 Electron/43.1.1 Safari/537.36');
     expect(override.userAgent).toBe('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36');
     expect(override.userAgentMetadata?.brands).toContainEqual({ brand: 'Google Chrome', version: '144' });
     expect(override.userAgentMetadata?.fullVersion).toBe('144.0.7559.60');
@@ -259,7 +259,7 @@ describe('browser request header rewrite', () => {
   });
 
   it('sends the Electron identity without app tokens to accounts.google.com on the default identity', () => {
-    const electronUserAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) kimi-code-app/1.0.4 Chrome/144.0.7559.60 Electron/43.1.1 Safari/537.36 Kimi Code/1.0.4';
+    const electronUserAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) duck-code-app/1.0.4 Chrome/144.0.7559.60 Electron/43.1.1 Safari/537.36 Duck Code/1.0.4';
     const userAgent = defaultBrowserUserAgentOverride(electronUserAgent);
     const signIn = rewriteBrowserRequestHeaders({ url: 'https://accounts.google.com/v3/signin/identifier', requestHeaders: { Accept: '*/*' }, userAgent, deviceMode: false, electronUserAgent });
     expect(signIn?.['User-Agent']).toBe('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.7559.60 Electron/43.1.1 Safari/537.36');

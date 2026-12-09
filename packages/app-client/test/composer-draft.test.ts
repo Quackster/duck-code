@@ -134,7 +134,7 @@ describe('useComposerDraft', () => {
       if (node.type.name === 'attachment') pills.push(node.attrs.attId as string);
     });
     expect(pills).toEqual(['ready']);
-    expect(composerSnapshotDocument(restored).textContent).toBe('[ready.png](kimi-code-composer://attachments/ready) uploading.png failed.png missing.png');
+    expect(composerSnapshotDocument(restored).textContent).toBe('[ready.png](duck-code-composer://attachments/ready) uploading.png failed.png missing.png');
   });
 
   it('does not restore rich snapshots after a deleted session is persisted during teardown', () => {

@@ -37,7 +37,7 @@ export interface TraceRecorderDeps {
 export function traceFileName(now: Date = new Date()): string {
   const pad = (n: number): string => String(n).padStart(2, '0');
   const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-  return `kimi-code-trace-${stamp}.pftrace`;
+  return `duck-code-trace-${stamp}.pftrace`;
 }
 
 export interface TraceRecorder {

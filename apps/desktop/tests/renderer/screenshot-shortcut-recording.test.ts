@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createI18n } from 'vue-i18n';
 import { createApp, nextTick, type App } from 'vue';
-import shortcuts from '../../../../packages/app-i18n/src/locales/zh/shortcuts';
+import shortcuts from '../../../../packages/app-i18n/src/locales/en/shortcuts';
 import type { GlobalShortcutResult } from '../../src/shared/global-shortcut';
 
 vi.mock('../../src/renderer/lib/track', () => ({ track: vi.fn() }));
@@ -49,9 +49,9 @@ describe('screenshot shortcut recording', () => {
     host = document.createElement('div');
     document.body.append(host);
     app = createApp(ShortcutsPanel, { initialAction: 'captureScreenshot' });
-    app.use(createI18n({ legacy: false, locale: 'zh', messages: { zh: { shortcuts, common: { cancel: '取消' }, settings: { tabs: { shortcuts: '快捷键' } } } } }));
+    app.use(createI18n({ legacy: false, locale: 'en', messages: { en: { shortcuts, common: { cancel: 'Cancel' }, settings: { tabs: { shortcuts: 'Hotkeys' } } } } }));
     app.mount(host);
-    host.querySelector<HTMLButtonElement>('button[aria-label="编辑快捷键"]')!.click();
+    host.querySelector<HTMLButtonElement>('button[aria-label="Edit shortcut"]')!.click();
     await vi.waitFor(() => expect(suspended).toBe(true));
     delaySummon = true;
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, shiftKey: true, bubbles: true }));

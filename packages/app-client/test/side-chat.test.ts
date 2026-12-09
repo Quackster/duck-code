@@ -99,7 +99,7 @@ const running = { status: 'running', outcome: undefined } as const;
 
 function seedCatalog() {
   modelsStore().setModels([
-    { id: 'kimi-code', provider: 'managed:kimi-code', model: 'kimi-code', maxContextSize: 0 },
+    { id: 'duck-code', provider: 'managed:duck-code', model: 'duck-code', maxContextSize: 0 },
   ]);
 }
 
@@ -115,7 +115,7 @@ function createState(): ExtendedState {
         busy: false as const,
         archived: false,
         cwd: '/workspace',
-        model: 'kimi-code',
+        model: 'duck-code',
         usage: {
           inputTokens: 0,
           outputTokens: 0,
@@ -224,7 +224,7 @@ describe('useSideChat — sendSideChatPromptOn', () => {
       'sess_1',
       expect.objectContaining({
         agentId: 'agent_btw_1',
-        model: 'kimi-code',
+        model: 'duck-code',
         thinking: 'high',
         permissionMode: 'auto',
         planMode: true,
@@ -238,14 +238,14 @@ describe('useSideChat — sendSideChatPromptOn', () => {
     const state = createState();
     state.thinking = 'max';
     const { sideChat } = createSideChat(state, {
-      resolveThinkingForPrompt: (_sid, id) => (id === 'kimi-code' ? 'low' : undefined),
+      resolveThinkingForPrompt: (_sid, id) => (id === 'duck-code' ? 'low' : undefined),
     });
 
     await sideChat.openSideChatOn('sess_1', 'what changed?');
 
     expect(apiMock.submitPrompt).toHaveBeenCalledWith(
       'sess_1',
-      expect.objectContaining({ model: 'kimi-code', thinking: 'low' }),
+      expect.objectContaining({ model: 'duck-code', thinking: 'low' }),
     );
   });
 
@@ -259,7 +259,7 @@ describe('useSideChat — sendSideChatPromptOn', () => {
     expect(outcome.sent).toBe(true);
     expect(apiMock.submitPrompt).toHaveBeenCalledWith('sess_1', expect.objectContaining({
       content: [{ type: 'text', text: 'Inspect image' }, { type: 'image', source: { kind: 'file', fileId: 'image-file' }, name: 'shot.png' }],
-      metadata: expect.objectContaining({ kimi_code_composer: snapshot }),
+      metadata: expect.objectContaining({ duck_code_composer: snapshot }),
     }));
     expect(userTexts(sideChat.sideChatTurnsOf('rich-side'))).toEqual(['Inspect image']);
   });
@@ -465,7 +465,7 @@ describe('useSideChat — transcript rendering', () => {
   });
 
   it('preserves rich user metadata from the transcript', async () => {
-    const clientMetadata = { display_text: 'Save button', kimi_code_composer: { version: 1, doc: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Save button' }] }] }, attachments: [], attachmentOrder: [] } };
+    const clientMetadata = { display_text: 'Save button', duck_code_composer: { version: 1, doc: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Save button' }] }] }, attachments: [], attachmentOrder: [] } };
     apiMock.startBtw.mockResolvedValue({ agentId: 'restored-side' });
     const { sideChat, deliver } = createSideChat();
     await sideChat.openSideChatOn('sess_1');

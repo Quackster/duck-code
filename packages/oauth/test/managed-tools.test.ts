@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { fetchChatTitle, kimiCodeToolsUrl } from '../src/managed-tools';
+import { fetchChatTitle, duckCodeToolsUrl } from '../src/managed-tools';
 
-describe('kimiCodeToolsUrl', () => {
+describe('duckCodeToolsUrl', () => {
   it('appends /tools to the default base URL', () => {
-    expect(kimiCodeToolsUrl()).toBe('https://api.kimi.com/coding/v1/tools');
+    expect(duckCodeToolsUrl()).toBe('https://api.kimi.com/coding/v1/tools');
   });
 
-  it('honours KIMI_CODE_BASE_URL and trims trailing slashes', () => {
-    vi.stubEnv('KIMI_CODE_BASE_URL', 'https://example.test/v9///');
-    expect(kimiCodeToolsUrl()).toBe('https://example.test/v9/tools');
+  it('honours DUCK_CODE_BASE_URL and trims trailing slashes', () => {
+    vi.stubEnv('DUCK_CODE_BASE_URL', 'https://example.test/v9///');
+    expect(duckCodeToolsUrl()).toBe('https://example.test/v9/tools');
   });
 });
 

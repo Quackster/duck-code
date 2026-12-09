@@ -1,10 +1,10 @@
 import { type FlagDefinitionInput, registerFlagDefinition } from '#/app/flag/flagRegistry';
 
 export const SESSION_MENTIONS_FLAG_ID = 'session_mentions';
-export const SESSION_MENTIONS_FLAG_ENV = 'KIMI_CODE_EXPERIMENTAL_SESSION_MENTIONS';
+export const SESSION_MENTIONS_FLAG_ENV = 'DUCK_CODE_EXPERIMENTAL_SESSION_MENTIONS';
 
 export const SIDEBAR_MULTI_TAB_FLAG_ID = 'sidebar_multi_tab';
-export const SIDEBAR_MULTI_TAB_FLAG_ENV = 'KIMI_CODE_EXPERIMENTAL_SIDEBAR_MULTI_TAB';
+export const SIDEBAR_MULTI_TAB_FLAG_ENV = 'DUCK_CODE_EXPERIMENTAL_SIDEBAR_MULTI_TAB';
 
 export const sessionMentionsFlag: FlagDefinitionInput = {
   id: SESSION_MENTIONS_FLAG_ID,

@@ -74,7 +74,7 @@ export function createBrowserAnnotationHost(options: {
       const status = readOnly || screenshotState === undefined ? '' : options.t(screenshotState === 'uploading' ? 'browserReference.screenshotUploading' : 'browserReference.screenshotFailed');
       native.show({
         title: capture.label,
-        annotation: { capture, labels: Object.fromEntries(ANNOTATION_DETAIL_LABELS.map(key => [key, options.t(`browserReference.details.${key}`)])) as BrowserAnnotationDetails['labels'], locale: options.t('browserReference.details.annotation') === '标注' ? 'zh-CN' : 'en' },
+        annotation: { capture, labels: Object.fromEntries(ANNOTATION_DETAIL_LABELS.map(key => [key, options.t(`browserReference.details.${key}`)])) as BrowserAnnotationDetails['labels'], locale: 'en' },
         anchor: anchor ?? { x: (window.innerWidth || 0) / 2, y: (window.innerHeight || 0) / 2, width: 0, height: 0 },
         message: status || undefined,
         input: { label: options.t('browserReference.comment'), value: comment, placeholder: options.t('browserReference.commentPlaceholder'), readOnly },

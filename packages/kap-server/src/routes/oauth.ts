@@ -12,8 +12,8 @@ import {
 } from '@moonshot-ai/agent-core-v2/features/auth/oauthProtocol';
 import {
   isBusinessMembershipRevokedCode,
-  KIMI_CODE_PROVIDER_NAME,
-} from '@moonshot-ai/kimi-code-oauth';
+  DUCK_CODE_PROVIDER_NAME,
+} from '@moonshot-ai/duck-code-oauth';
 import {
   inspectRemoteControlLock,
   type RemoteControlDeviceClient,
@@ -165,10 +165,10 @@ export function registerOAuthRoutes(
       description: 'Logout the managed OAuth provider',
       tags: ['auth'],
     },    async (req, reply) => {
-      const provider = req.body.provider ?? KIMI_CODE_PROVIDER_NAME;
+      const provider = req.body.provider ?? DUCK_CODE_PROVIDER_NAME;
       const logoutOptions =
         req.body.reason === 'revoked' ? { reason: 'revoked' as const } : undefined;
-      if (provider !== KIMI_CODE_PROVIDER_NAME) {
+      if (provider !== DUCK_CODE_PROVIDER_NAME) {
         const result = await core.accessor.get(IOAuthService).logout(req.body.provider, logoutOptions);
         requestLog(req)?.info({ provider: req.body.provider, action: 'logout' }, 'oauth logout');
         reply.send(okEnvelope(result, req.id));
@@ -345,11 +345,11 @@ export function registerOAuthRoutes(
       tags: ['auth'],
     },
     async (req, reply) => {
-      const provider = req.body.provider ?? KIMI_CODE_PROVIDER_NAME;
+      const provider = req.body.provider ?? DUCK_CODE_PROVIDER_NAME;
       const runSwitch = () =>
         core.accessor.get(IOAuthService).switchManagedWorkspace(req.body.target, req.body.provider);
       const result =
-        provider === KIMI_CODE_PROVIDER_NAME
+        provider === DUCK_CODE_PROVIDER_NAME
           ? await enqueueKimiAuthMutation(async () => {
               const switched = await runSwitch();
               if (

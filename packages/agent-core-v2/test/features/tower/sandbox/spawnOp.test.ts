@@ -118,7 +118,7 @@ describe('TowerSpawnOp', () => {
     acquire = vi.fn(() => gate);
     release = vi.fn();
     completion = deferred();
-    callerModelAlias = 'kimi-code';
+    callerModelAlias = 'duck-code';
     secondaryModel = undefined;
     subagentTimeoutMs = undefined;
     thinkingEnabled = undefined;
@@ -668,7 +668,7 @@ describe('TowerSpawnOp', () => {
     );
 
     expect(createAgent).toHaveBeenCalledWith({
-      binding: { profile: 'tower-worker', model: 'kimi-code', thinking: 'off' },
+      binding: { profile: 'tower-worker', model: 'duck-code', thinking: 'off' },
       labels: { parentAgentId: 'main' },
     });
     expect(runAgent).toHaveBeenCalledWith(
@@ -793,7 +793,7 @@ describe('TowerSpawnOp', () => {
       kind: 'agent',
       agentId: 'agent-7',
       subagentType: 'tower-worker',
-      model: 'kimi-code',
+      model: 'duck-code',
       thinkingEffort: 'high',
     });
   });
@@ -828,15 +828,15 @@ describe('TowerSpawnOp', () => {
       const result = await execute(argsFor(kind));
 
       expect(result.isError).toBeUndefined();
-      expect(result.output).toContain('model: kimi-code');
+      expect(result.output).toContain('model: duck-code');
       expect(createAgent).toHaveBeenCalledWith({
-        binding: { profile: 'tower-worker', model: 'kimi-code', thinking: 'off' },
+        binding: { profile: 'tower-worker', model: 'duck-code', thinking: 'off' },
         labels: { parentAgentId: 'main' },
       });
       const task = lastHandler?.snapshot().fields.task;
-      expect(task && 'model' in task ? task.model : undefined).toBe('kimi-code');
+      expect(task && 'model' in task ? task.model : undefined).toBe('duck-code');
       const activityLog = await readFile(join(repo, '.tower/comms/log/activity.log'), 'utf8');
-      expect(activityLog).toMatch(/spawn .*model=kimi-code/);
+      expect(activityLog).toMatch(/spawn .*model=duck-code/);
     },
   );
 
@@ -922,9 +922,9 @@ describe('TowerSpawnOp', () => {
     const result = await execute(WORKER_ARGS);
 
     expect(result.isError).toBeUndefined();
-    expect(result.output).toContain('model: kimi-code');
+    expect(result.output).toContain('model: duck-code');
     const activityLog = await readFile(join(repo, '.tower/comms/log/activity.log'), 'utf8');
-    expect(activityLog).toMatch(/spawn .*model=kimi-code/);
+    expect(activityLog).toMatch(/spawn .*model=duck-code/);
   });
 
   it('binds reviewers to the tower model when a pool is configured', async () => {
@@ -940,13 +940,13 @@ describe('TowerSpawnOp', () => {
     });
 
     expect(result.isError).toBeUndefined();
-    expect(result.output).toContain('model: kimi-code');
+    expect(result.output).toContain('model: duck-code');
     expect(createAgent).toHaveBeenCalledWith({
-      binding: { profile: 'tower-worker', model: 'kimi-code', thinking: 'off' },
+      binding: { profile: 'tower-worker', model: 'duck-code', thinking: 'off' },
       labels: { parentAgentId: 'main' },
     });
     const activityLog = await readFile(join(repo, '.tower/comms/log/activity.log'), 'utf8');
-    expect(activityLog).toMatch(/spawn .*model=kimi-code/);
+    expect(activityLog).toMatch(/spawn .*model=duck-code/);
   });
 
   it('binds reviewers to the tower model by default with a single-model pool', async () => {
@@ -959,9 +959,9 @@ describe('TowerSpawnOp', () => {
     });
 
     expect(result.isError).toBeUndefined();
-    expect(result.output).toContain('model: kimi-code');
+    expect(result.output).toContain('model: duck-code');
     expect(createAgent).toHaveBeenCalledWith({
-      binding: { profile: 'tower-worker', model: 'kimi-code', thinking: 'off' },
+      binding: { profile: 'tower-worker', model: 'duck-code', thinking: 'off' },
       labels: { parentAgentId: 'main' },
     });
   });
@@ -1000,7 +1000,7 @@ describe('TowerSpawnOp', () => {
     await expectNoWorkerSpawnSideEffects();
   });
 
-  it.each(['cheap/fast', 'kimi-code'])(
+  it.each(['cheap/fast', 'duck-code'])(
     'rejects explicit model %s without a secondary pool before any spawn side effect',
     async (model) => {
       const result = await execute({ ...WORKER_ARGS, model });
@@ -1102,7 +1102,7 @@ describe('TowerSpawnOp', () => {
     expect(result.isError).toBeUndefined();
     expect(result.output).toContain('review_target: feat/build-gemm');
     expect(createAgent).toHaveBeenCalledWith({
-      binding: { profile: 'tower-worker', model: 'kimi-code', thinking: 'off' },
+      binding: { profile: 'tower-worker', model: 'duck-code', thinking: 'off' },
       labels: { parentAgentId: 'main' },
     });
     expect(result.output).toContain('A reviewer is one-shot');

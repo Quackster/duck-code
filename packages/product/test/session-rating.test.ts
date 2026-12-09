@@ -1063,7 +1063,7 @@ describe('session rating long-context arm', () => {
 
 describe('session rating kfc model gate', () => {
   beforeEach(() => {
-    vi.stubEnv('KIMI_CODE_BASE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', undefined);
   });
 
 
@@ -1191,7 +1191,7 @@ describe('session rating kfc model gate', () => {
 
 describe('session rating model overrides', () => {
   beforeEach(() => {
-    vi.stubEnv('KIMI_CODE_BASE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', undefined);
   });
 
 
@@ -1692,7 +1692,7 @@ describe('session rating event payload', () => {
 
 describe('session rating appearance snapshot', () => {
   beforeEach(() => {
-    vi.stubEnv('KIMI_CODE_BASE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', undefined);
   });
 
 

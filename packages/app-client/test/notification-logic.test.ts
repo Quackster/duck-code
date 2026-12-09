@@ -88,68 +88,47 @@ describe('notification copy', () => {
 
   it('uses an event title and session-title body for completion notifications', () => {
     expect(completionNotificationCopy(t, 'Refactor auth flow')).toEqual({
-      title: 'Kimi Code · Turn finished',
+      title: 'Duck Code · Turn finished',
       body: 'Refactor auth flow',
     });
   });
 
   it('falls back to a result hint when there is no session title', () => {
     expect(completionNotificationCopy(t, '  ')).toEqual({
-      title: 'Kimi Code · Turn finished',
+      title: 'Duck Code · Turn finished',
       body: 'View result',
     });
   });
 
   it('prefers the question preview in question notifications', () => {
     expect(questionNotificationCopy(t, 'Storage migration', 'Which database?')).toEqual({
-      title: 'Kimi Code · Needs answer',
+      title: 'Duck Code · Needs answer',
       body: 'Which database?',
     });
   });
 
   it('falls back to the session title before the generic question line', () => {
     expect(questionNotificationCopy(t, 'Storage migration', ' ')).toEqual({
-      title: 'Kimi Code · Needs answer',
+      title: 'Duck Code · Needs answer',
       body: 'Storage migration',
     });
   });
 
   it('uses tool name in approval notifications', () => {
     expect(approvalNotificationCopy(t, 'Refactor auth flow', 'bash')).toEqual({
-      title: 'Kimi Code · Approval required',
+      title: 'Duck Code · Approval required',
       body: 'bash',
     });
   });
 
   it('falls back to session title and then generic approval line', () => {
     expect(approvalNotificationCopy(t, 'Refactor auth flow', ' ')).toEqual({
-      title: 'Kimi Code · Approval required',
+      title: 'Duck Code · Approval required',
       body: 'Refactor auth flow',
     });
     expect(approvalNotificationCopy(t, '  ', '  ')).toEqual({
-      title: 'Kimi Code · Approval required',
+      title: 'Duck Code · Approval required',
       body: 'A tool needs your approval',
-    });
-  });
-
-  it('localizes approval notification copy', () => {
-    i18n.global.locale.value = 'zh';
-    expect(approvalNotificationCopy(t, '', '')).toEqual({
-      title: 'Kimi Code · 等待审批',
-      body: '有工具等待你审批',
-    });
-  });
-
-  it('localizes the notification copy', () => {
-    i18n.global.locale.value = 'zh';
-
-    expect(completionNotificationCopy(t, '')).toEqual({
-      title: 'Kimi Code · 回合完成',
-      body: '点击查看结果',
-    });
-    expect(questionNotificationCopy(t, '', '')).toEqual({
-      title: 'Kimi Code · 待回答',
-      body: '有提问等待你回答',
     });
   });
 });

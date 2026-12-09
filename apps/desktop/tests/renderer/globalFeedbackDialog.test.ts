@@ -321,8 +321,8 @@ describe('global feedback form', () => {
     expect(checkbox('Submit diagnostic logs')?.checked).toBe(false);
     expect(checkbox('Submit this conversation')).toBeUndefined();
     const guide = [...feedbackDialog().querySelectorAll('a')].find(link => link.textContent === 'Learn more');
-    expect(guide?.getAttribute('href')).toBe('https://www.kimi.com/code/docs/en/kimi-code/feedback.html');
-    expect(guide?.parentElement?.textContent).toBe('The feedback content you select and submit will be used to identify issues and improve Kimi Code. Learn more');
+    expect(guide?.getAttribute('href')).toBe('https://www.kimi.com/code/docs/en/duck-code/feedback.html');
+    expect(guide?.parentElement?.textContent).toBe('The feedback content you select and submit will be used to identify issues and improve Duck Code. Learn more');
     await typeDescription('Default options');
     buttonByText('Submit').click();
     await vi.waitFor(() => expect(target.value).toBeNull());

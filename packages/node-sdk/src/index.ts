@@ -18,5 +18,5 @@ export {
   type ResolveKimiConfigPathInput,
   type ValidateKimiConfigTomlInput,
 } from '#/config-rpc';
-export { KimiForCodingProvider } from '#/kimi-code-model-provider';
-export type { KimiForCodingProviderOptions } from '#/kimi-code-model-provider';
+export { KimiForCodingProvider } from '#/duck-code-model-provider';
+export type { KimiForCodingProviderOptions } from '#/duck-code-model-provider';

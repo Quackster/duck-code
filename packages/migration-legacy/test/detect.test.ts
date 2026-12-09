@@ -28,7 +28,7 @@ describe('detectMigration', () => {
       '{"mcpServers":{"server-1":{"url":"https://example.test/mcp","auth":"oauth"},"server-2":{"command":"npx"}}}',
     );
     await mkdir(join(src, 'credentials'), { recursive: true });
-    await writeFile(join(src, 'credentials', 'kimi-code.json'), '{}');
+    await writeFile(join(src, 'credentials', 'duck-code.json'), '{}');
     await mkdir(join(src, 'user-history'), { recursive: true });
     await mkdir(join(src, 'plugins', 'p1'), { recursive: true });
     await mkdir(join(src, 'mcp-oauth'), { recursive: true });
@@ -38,7 +38,7 @@ describe('detectMigration', () => {
     expect(plan.hasConfig).toBe(true);
     expect(plan.hasMcp).toBe(true);
     expect(plan.hasUserHistory).toBe(true);
-    expect(plan.oauthCredentials).toEqual(['kimi-code']);
+    expect(plan.oauthCredentials).toEqual(['duck-code']);
     expect(plan.detectedPlugins).toEqual(['p1']);
     expect(plan.detectedMcpOauthServers).toEqual(['server-1']);
   });
@@ -46,11 +46,11 @@ describe('detectMigration', () => {
   it('derives OAuth relogin notices from config oauth refs even without credential files', async () => {
     await writeFile(
       join(src, 'config.toml'),
-      '[providers."managed:kimi-code"]\ntype = "kimi"\nbase_url = "https://api.example.test/v1"\n\n[providers."managed:kimi-code".oauth]\nstorage = "keyring"\nkey = "oauth/kimi-code"\n',
+      '[providers."managed:duck-code"]\ntype = "kimi"\nbase_url = "https://api.example.test/v1"\n\n[providers."managed:duck-code".oauth]\nstorage = "keyring"\nkey = "oauth/duck-code"\n',
     );
 
     const plan = await detectMigration({ sourcePath: src });
-    expect(plan.oauthCredentials).toEqual(['kimi-code']);
+    expect(plan.oauthCredentials).toEqual(['duck-code']);
   });
 
   it('treats a config.json-only source as having config', async () => {

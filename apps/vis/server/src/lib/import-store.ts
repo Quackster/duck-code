@@ -41,7 +41,7 @@ export async function importSessionZip(
     const hasMainWire = await pathExists(join(dir, 'agents', 'main', 'wire.jsonl'));
     if (!hasMainWire) {
       throw new ZipImportError(
-        'zip does not look like a kimi-code session bundle (missing agents/main/wire.jsonl)',
+        'zip does not look like a duck-code session bundle (missing agents/main/wire.jsonl)',
       );
     }
 
@@ -99,7 +99,7 @@ async function readManifest(dir: string): Promise<ImportManifest | null> {
 }
 
 const MANIFEST_STRING_FIELDS = [
-  'sessionId', 'exportedAt', 'kimiCodeVersion', 'wireProtocolVersion', 'os',
+  'sessionId', 'exportedAt', 'duckCodeVersion', 'wireProtocolVersion', 'os',
   'nodejsVersion', 'sessionFirstActivity', 'sessionLastActivity', 'title',
   'workspaceDir', 'sessionLogPath', 'globalLogPath', 'desktopLogPath',
   'webLogPath', 'desktopVersion', 'installSource',

@@ -6,7 +6,7 @@ import { removeDirectory, slashPathOf } from "@moonshot-ai/testkit/fixtures";
 import {
   createKimiHarness,
   type KimiHarness,
-} from "@moonshot-ai/kimi-code-sdk";
+} from "@moonshot-ai/duck-code-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("vscode", () => ({
@@ -147,7 +147,7 @@ async function createRuntimeRig(extraAliases: readonly string[] = []): Promise<R
 async function createPlainHarness(homeDir: string): Promise<KimiHarness> {
   const harness = createKimiHarness({
     homeDir,
-    identity: { productName: "kimi-code-cli", version: "test", platform: "kimi_code_cli" },
+    identity: { productName: "duck-code-cli", version: "test", platform: "duck_code_cli" },
   });
   cleanups.push(() => harness.close());
   return harness;
@@ -395,7 +395,7 @@ describe("VS Code Kimi harness integration (shares one in-process SDK home)", ()
     await expect(session.prompt("hello")).resolves.toEqual({ status: "finished" });
 
     expect(rig.provider.requests()[0]?.headers["user-agent"]).toBe(
-      `kimi-code-vscode/${rig.version}`,
+      `duck-code-vscode/${rig.version}`,
     );
   });
 
@@ -1292,7 +1292,7 @@ describe("VS Code Kimi harness integration (shares one in-process SDK home)", ()
     await expect(runSlash(runtime, "/export exported.md")).resolves.toBe(true);
 
     const markdown = await readFile(join(rig.workDir, "exported.md"), "utf8");
-    expect(markdown).toContain("# Kimi Session Export");
+    expect(markdown).toContain("# Duck Code Session Export");
     expect(markdown).toContain("Prior context.");
   });
 

@@ -32,7 +32,7 @@ export interface ScreenshotWindowCandidate extends Rect {
 export interface ScreenshotOverlayContext {
   captureId: string;
   displayId: string;
-  locale: 'en' | 'zh';
+  locale: 'en';
   frameUrl: string;
   sourceSize: { width: number; height: number };
   displaySize: { width: number; height: number };

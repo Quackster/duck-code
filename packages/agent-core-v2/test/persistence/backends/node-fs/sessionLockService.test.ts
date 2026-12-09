@@ -104,24 +104,24 @@ describe('SessionLockService', () => {
 
   it.each([
     {
-      platform: 'kimi_code_cli',
+      platform: 'duck_code_cli',
       userAgentSuffix: undefined,
-      displayName: 'Kimi Code CLI',
+      displayName: 'Duck Code CLI',
     },
     {
-      platform: 'kimi_code_desktop',
+      platform: 'duck_code_desktop',
       userAgentSuffix: undefined,
-      displayName: 'Kimi Code Desktop',
+      displayName: 'Duck Code Desktop',
     },
     {
-      platform: 'kimi_code_cli',
+      platform: 'duck_code_cli',
       userAgentSuffix: 'web',
-      displayName: 'Kimi Code Web',
+      displayName: 'Duck Code Web',
     },
     {
-      platform: 'kimi_code_vscode',
+      platform: 'duck_code_vscode',
       userAgentSuffix: undefined,
-      displayName: 'Kimi Code for VS Code',
+      displayName: 'Duck Code for VS Code',
     },
   ])('names $displayName in the occupied error', ({ platform, userAgentSuffix, displayName }) => {
     const lockingService = new SessionLockService(
@@ -189,7 +189,7 @@ describe('SessionLockService', () => {
       hostname: '',
       startedAt: Date.now() - 60_000,
       clientIdentity: 'ghost',
-      liveness: 'kimi-code-live-0-00000000000000000000000000000000',
+      liveness: 'duck-code-live-0-00000000000000000000000000000000',
     };
     serviceA.hold('warmup');
     serviceA.release('warmup');
@@ -224,13 +224,13 @@ describe('SessionLockService', () => {
 
   it('takeover evicts a live holder and leaves the new lock alone when the old holder releases', () => {
     serviceB.hold(SID);
-    expect(() => serviceA.hold(SID)).toThrowError(/in use by another Kimi Code process/);
+    expect(() => serviceA.hold(SID)).toThrowError(/in use by another Duck Code process/);
     serviceA.takeover(SID);
     serviceA.hold(SID);
     const token = readLockFile(homeDir, SID).token;
     serviceB.release(SID);
     expect(readLockFile(homeDir, SID).token).toBe(token);
-    expect(() => serviceB.hold(SID)).toThrowError(/in use by another Kimi Code process/);
+    expect(() => serviceB.hold(SID)).toThrowError(/in use by another Duck Code process/);
     serviceA.release(SID);
   });
 
@@ -297,7 +297,7 @@ describe('SessionLockService', () => {
     serviceA.release(SID);
   });
 
-  it('skips the lock file when KIMI_CODE_SESSION_LOCK is off', () => {
+  it('skips the lock file when DUCK_CODE_SESSION_LOCK is off', () => {
     const unlocked = new SessionLockService(
       bootstrapStub(homeDir, 'client_c', { [SESSION_LOCK_ENV]: '0' }),
       noopLogger,
@@ -316,7 +316,7 @@ describe('SessionLockService', () => {
     serviceA.hold(SID);
     serviceA.release(SID);
     expect(existsSync(lockPath(homeDir, SID))).toBe(true);
-    expect(() => serviceB.hold(SID)).toThrowError(/in use by another Kimi Code process/);
+    expect(() => serviceB.hold(SID)).toThrowError(/in use by another Duck Code process/);
     lease.release();
     expect(existsSync(lockPath(homeDir, SID))).toBe(false);
     expect(() => serviceB.hold(SID)).not.toThrow();

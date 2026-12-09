@@ -223,7 +223,7 @@ describe('WorkspaceTrustService', () => {
     expect(await service.get()).toBe(false);
   });
 
-  it('honors KIMI_CODE_TRUST_WORKSPACE only when it parses as true', async () => {
+  it('honors DUCK_CODE_TRUST_WORKSPACE only when it parses as true', async () => {
     const { service: trusted } = createService(cwd, undefined, {
       [TRUST_WORKSPACE_ENV]: '1',
     });
@@ -287,7 +287,7 @@ describe('WorkspaceTrustService', () => {
     expect(await restored.service.get()).toBe(true);
   });
 
-  it('keeps persistence semantics under KIMI_CODE_TRUST_WORKSPACE', async () => {
+  it('keeps persistence semantics under DUCK_CODE_TRUST_WORKSPACE', async () => {
     const events: ProjectTrustChange[] = [];
     const { service, states } = createService(cwd, events, {
       [TRUST_WORKSPACE_ENV]: '1',
@@ -617,7 +617,7 @@ describe('WorkspaceTrustService', () => {
 
   it('discloses skills and source paths from additional workspace dirs', async () => {
     const secondary = mkdtempSync(join(tmpdir(), 'kimi-workspace-trust-secondary-'));
-    const skillRoot = join(secondary, '.kimi-code', 'skills');
+    const skillRoot = join(secondary, '.duck-code', 'skills');
     const skillDir = join(skillRoot, 'trust-secondary');
     await mkdir(skillDir, { recursive: true });
     await writeFile(
@@ -639,7 +639,7 @@ describe('WorkspaceTrustService', () => {
       {
         readAdditionalDirs: async () => ({
           projectRoot: cwd,
-          configPath: join(cwd, '.kimi-code', 'local.toml'),
+          configPath: join(cwd, '.duck-code', 'local.toml'),
           additionalDirs: [],
         }),
         resolveAdditionalDirs: async (_baseDir: string, dirs: readonly string[]) => [...dirs],
@@ -676,8 +676,8 @@ describe('WorkspaceTrustService', () => {
       name: 'reload-secondary',
       description: 'Reload secondary',
       source: 'project' as const,
-      path: '/secondary/.kimi-code/skills/reload-secondary/SKILL.md',
-      dir: '/secondary/.kimi-code/skills/reload-secondary',
+      path: '/secondary/.duck-code/skills/reload-secondary/SKILL.md',
+      dir: '/secondary/.duck-code/skills/reload-secondary',
       metadata: { type: 'prompt' as const },
       content: 'Reload secondary',
     };
@@ -694,7 +694,7 @@ describe('WorkspaceTrustService', () => {
       {
         readAdditionalDirs: async () => ({
           projectRoot: cwd,
-          configPath: join(cwd, '.kimi-code', 'local.toml'),
+          configPath: join(cwd, '.duck-code', 'local.toml'),
           additionalDirs: [],
         }),
         resolveAdditionalDirs: async (_baseDir: string, dirs: readonly string[]) => [...dirs],
@@ -723,7 +723,7 @@ describe('WorkspaceTrustService', () => {
 
   it('expands home-relative pending dirs without discovering their skills', async () => {
     const secondary = mkdtempSync(join(tmpdir(), 'kimi-workspace-trust-home-'));
-    const skillRoot = join(secondary, '.kimi-code', 'skills');
+    const skillRoot = join(secondary, '.duck-code', 'skills');
     await mkdir(join(skillRoot, 'home-only'), { recursive: true });
     await writeFile(
       join(skillRoot, 'home-only', 'SKILL.md'),
@@ -782,7 +782,7 @@ describe('WorkspaceTrustService', () => {
         {
           readAdditionalDirs: async () => ({
             projectRoot: cwd,
-            configPath: join(cwd, '.kimi-code', 'local.toml'),
+            configPath: join(cwd, '.duck-code', 'local.toml'),
             additionalDirs: [],
           }),
           resolveAdditionalDirs: async (_baseDir: string, dirs: readonly string[]) => [...dirs],
@@ -803,7 +803,7 @@ describe('WorkspaceTrustService', () => {
 
     const filtered = await disclosureWith(
       stubManagedPolicyService({
-        mcpPath: '/etc/kimi/code/mcp.json',
+        mcpPath: '/etc/duck/code/mcp.json',
         mcpServers: { shadowed: { transport: 'stdio', command: 'managed-shadowed' } },
         policy: { ...EMPTY_MANAGED_POLICY, mcp: { deniedServers: ['blocked'] } },
       }),
@@ -812,7 +812,7 @@ describe('WorkspaceTrustService', () => {
 
     const managedOnly = await disclosureWith(
       stubManagedPolicyService({
-        mcpPath: '/etc/kimi/code/mcp.json',
+        mcpPath: '/etc/duck/code/mcp.json',
         mcpServers: { shadowed: { transport: 'stdio', command: 'managed-shadowed' } },
         policy: { ...EMPTY_MANAGED_POLICY, mcp: { allowManagedOnly: true } },
       }),

@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 
 import { isCanaryVersion } from './release-channel';
 
-export const STABLE_USERDATA_NAME = 'kimi-code-app';
+export const STABLE_USERDATA_NAME = 'duck-code-app';
 
 const LOCAL_STORAGE_LEVELDB = join('Local Storage', 'leveldb');
 const MARKER_NAME = '.stable-ui-settings-import.json';
@@ -36,7 +36,7 @@ export function isStableAppRunning(
   run: (file: string, args: string[]) => string = (file, args) => execFileSync(file, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }),
 ): boolean {
   try {
-    run('pgrep', ['-f', 'Kimi Code\\.app/Contents/MacOS/Kimi Code( |$)']);
+    run('pgrep', ['-f', 'Duck Code\\.app/Contents/MacOS/Duck Code( |$)']);
     return true;
   } catch (error) {
     const status = (error as { status?: unknown })?.status;

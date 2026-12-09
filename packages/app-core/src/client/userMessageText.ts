@@ -1,4 +1,4 @@
-const INLINE_ATTACHMENT_DESTINATION = '](kimi-code-composer://attachments/';
+const INLINE_ATTACHMENT_DESTINATION = '](duck-code-composer://attachments/';
 
 function maskImageSpans(text: string): string {
   if (!text.includes('![')) return text;

@@ -8,7 +8,7 @@ describe('terminal preview screen', () => {
     const screen = terminalPreviewScreen(60, 6);
     const lines = screen.lines.map(plain);
     expect(lines).toHaveLength(6);
-    expect(lines[0]).toContain('Kimi Code');
+    expect(lines[0]).toContain('Duck Code');
     expect(lines[1]).toContain('/Users/moon/moon-landing');
     expect(lines[2]).toMatch(/^╭─+╮$/);
     expect(lines[3]).toMatch(/^│ > +│$/);
@@ -34,7 +34,7 @@ describe('terminal preview screen', () => {
 
   it('prioritizes the input and status when only three rows fit', () => {
     const lines = terminalPreviewScreen(24, 3).lines.map(plain);
-    expect(lines[0]).toContain('Kimi Code');
+    expect(lines[0]).toContain('Duck Code');
     expect(lines[1]).toBe('> ');
     expect(lines[2]).toContain('Kimi K3.1 Pro');
   });

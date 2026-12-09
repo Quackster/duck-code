@@ -4,7 +4,7 @@ import { homedir, tmpdir } from 'node:os';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
-import { kimiRegionProfile, resolveKimiRegion, type KimiRegion } from '@moonshot-ai/kimi-code-oauth';
+import { kimiRegionProfile, resolveKimiRegion, type KimiRegion } from '@moonshot-ai/duck-code-oauth';
 import { dirname, join } from 'pathe';
 
 import { abortable } from '#/_base/utils/abort';
@@ -80,9 +80,9 @@ function rgBinaryName(): string {
 }
 
 function getShareDir(): string {
-  const override = process.env['KIMI_CODE_HOME'];
+  const override = process.env['DUCK_CODE_HOME'];
   if (override !== undefined && override !== '') return override;
-  return join(homedir(), '.kimi-code');
+  return join(homedir(), '.duck-code');
 }
 
 function rgBaseUrl(resolveRegion: (() => KimiRegion | undefined) | undefined): string {

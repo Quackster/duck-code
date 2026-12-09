@@ -1,11 +1,11 @@
 import {
   isBusinessMembershipRevokedCode,
-  parseKimiCodeCustomHeaders,
-} from '@moonshot-ai/kimi-code-oauth';
+  parseDuckCodeCustomHeaders,
+} from '@moonshot-ai/duck-code-oauth';
 import {
   apiKeyEnvMissingMessage,
   declaredProviderCredential,
-} from '@moonshot-ai/kimi-code-oauth/provider-credential';
+} from '@moonshot-ai/duck-code-oauth/provider-credential';
 
 import { Disposable, type IDisposable } from '#/_base/di/lifecycle';
 import {
@@ -840,7 +840,7 @@ export function resolveOutboundHeaders(
     providerType !== undefined &&
     getProviderDefinition(providerType)?.hostHeaders === 'full';
   const hostLayer = forwardsAll ? host.headers : host.thirdPartyHeaders;
-  return { ...parseKimiCodeCustomHeaders(), ...hostLayer, ...customHeaders };
+  return { ...parseDuckCodeCustomHeaders(), ...hostLayer, ...customHeaders };
 }
 
 function resolveModelCapabilities(

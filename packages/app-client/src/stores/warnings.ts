@@ -208,7 +208,7 @@ export const useWarningsStore = defineStore('kimi.warnings', () => {
     opts?: OperationFailureOptions,
     context: WarningContext = {},
   ): void {
-    logError(`[kimi-code] operation failed: ${operation}`, err);
+    logError(`[duck-code] operation failed: ${operation}`, err);
     const api = isDaemonApiError(err);
     const network = isDaemonNetworkError(err);
     traceKeyEvent('operation:failed', {

@@ -4,7 +4,7 @@ import { release } from 'node:os';
 import {
   kimiRegionProfile,
   type KimiRegionResolution,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 
 import type { ServicesAccessor } from '#/_base/di/instantiation';
 import { onUnexpectedError } from '#/_base/errors/unexpectedError';

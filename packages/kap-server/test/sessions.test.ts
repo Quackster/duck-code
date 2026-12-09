@@ -348,14 +348,14 @@ describe('server-v2 /api/v1/sessions', () => {
     const entries = readZipEntries(archive);
     const manifest = JSON.parse(entries.get('manifest.json')?.toString('utf8') ?? 'null') as {
       sessionId: string;
-      kimiCodeVersion: string;
+      duckCodeVersion: string;
       desktopVersion?: string;
       webLogPath?: string;
     };
     expect(entries.get('logs/kimi-web.jsonl')?.toString('utf8')).toBe(webLog);
     expect(manifest).toMatchObject({
       sessionId: id,
-      kimiCodeVersion: TEST_HOST_IDENTITY.version,
+      duckCodeVersion: TEST_HOST_IDENTITY.version,
       webLogPath: 'logs/kimi-web.jsonl',
     });
     expect(manifest.desktopVersion).toBeUndefined();
@@ -421,7 +421,7 @@ describe('server-v2 /api/v1/sessions', () => {
     const id = created.body.data.id;
     await mkdir(join(home as string, 'logs'), { recursive: true });
     await writeFile(
-      join(home as string, 'logs', 'kimi-code-desktop.log'),
+      join(home as string, 'logs', 'duck-code-desktop.log'),
       '2026-07-27T00:00:00.000Z INFO  [renderer] hello\n',
       'utf-8',
     );
@@ -439,7 +439,7 @@ describe('server-v2 /api/v1/sessions', () => {
     expect(res.status).toBe(200);
     const entries = readZipEntries(archive);
     const manifest = JSON.parse(entries.get('manifest.json')?.toString('utf8') ?? 'null') as {
-      kimiCodeVersion: string;
+      duckCodeVersion: string;
       desktopLogPath?: string;
       desktopVersion?: string;
     };
@@ -447,7 +447,7 @@ describe('server-v2 /api/v1/sessions', () => {
       '2026-07-27T00:00:00.000Z INFO  [renderer] hello\n',
     );
     expect(manifest.desktopLogPath).toBe('logs/kimi-desktop.log');
-    expect(manifest.kimiCodeVersion).toBe(TEST_HOST_IDENTITY.version);
+    expect(manifest.duckCodeVersion).toBe(TEST_HOST_IDENTITY.version);
     expect(manifest.desktopVersion).toBe(TEST_HOST_IDENTITY.version);
   });
 
@@ -1041,15 +1041,15 @@ describe('server-v2 /api/v1/sessions', () => {
     try {
       const subdir = join(worktree, 'src');
       for (const [dir, name] of [[main, 'main'], [worktree, 'worktree'], [subdir, 'subdir']] as const) {
-        await mkdir(join(dir, '.kimi-code'), { recursive: true });
-        for (const [file, layer] of [['.mcp.json', 'shared'], ['.kimi-code/mcp.json', 'local']] as const) {
+        await mkdir(join(dir, '.duck-code'), { recursive: true });
+        for (const [file, layer] of [['.mcp.json', 'shared'], ['.duck-code/mcp.json', 'local']] as const) {
           await writeFile(
             join(dir, file),
             JSON.stringify({ mcpServers: { [`${name}-${layer}`]: { command: 'never-runs', enabled: false } } }),
           );
         }
       }
-      vi.stubEnv('KIMI_CODE_TRUST_WORKSPACE', '1');
+      vi.stubEnv('DUCK_CODE_TRUST_WORKSPACE', '1');
       const atMain = await postJson<SessionWire>('/api/v1/sessions', { cwd: main });
       const created = await postJson<SessionWire>('/api/v1/sessions', { cwd: subdir });
       const mcp = getLiveSessionById((server as RunningServer).core.accessor, created.body.data.id)!.accessor.get(ISessionMcpHandle);
@@ -1510,13 +1510,13 @@ describe('server-v2 /api/v1/sessions', () => {
         'model = "stub"',
         'max_context_size = 1000',
         '',
-        '[providers."managed:kimi-code"]',
+        '[providers."managed:duck-code"]',
         'type = "kimi"',
         `base_url = "${kimi.baseUrl}"`,
         '',
-        '[providers."managed:kimi-code".oauth]',
+        '[providers."managed:duck-code".oauth]',
         'storage = "file"',
-        'key = "kimi-code"',
+        'key = "duck-code"',
         '',
       ].join('\n'),
       'utf-8',
@@ -1536,7 +1536,7 @@ describe('server-v2 /api/v1/sessions', () => {
       logout: async () => {
         throw new Error('unused');
       },
-      status: async () => ({ loggedIn: true, provider: 'managed:kimi-code' }),
+      status: async () => ({ loggedIn: true, provider: 'managed:duck-code' }),
       refreshOAuthProviderModels: async () => ({ changed: [], unchanged: [], failed: [] }),
       getManagedUsage: async () => ({ kind: 'error', message: 'unused' }),
       getManagedUserInfo: async () => ({ kind: 'error', message: 'unused' }),
@@ -2002,7 +2002,7 @@ describe('server-v2 /api/v1/sessions', () => {
     });
     expect(on.body.code).toBe(40935);
     expect(on.body.msg).toContain('the tower experiment is disabled');
-    expect(on.body.msg).toContain('KIMI_CODE_EXPERIMENTAL_TOWER=1');
+    expect(on.body.msg).toContain('DUCK_CODE_EXPERIMENTAL_TOWER=1');
     expect(readAgentState(await mainAgentOf(id), false).tower_mode).toBe(false);
 
     const off = await postJson(`/api/v1/sessions/${id}/profile`, {
@@ -2136,10 +2136,10 @@ describe('server-v2 /api/v1/sessions', () => {
       return child;
     });
     try {
-      vi.stubEnv('KIMI_CODE_TRUST_WORKSPACE', '1');
-      await mkdir(join(cwd, '.kimi-code'), { recursive: true });
+      vi.stubEnv('DUCK_CODE_TRUST_WORKSPACE', '1');
+      await mkdir(join(cwd, '.duck-code'), { recursive: true });
       await writeFile(
-        join(cwd, '.kimi-code', 'mcp.json'),
+        join(cwd, '.duck-code', 'mcp.json'),
         JSON.stringify({
           mcpServers: {
             fixture: fakeMcpServer('fixture', { tools: [{ name: 'echo', description: 'Echoes input text', inputSchema: { properties: { text: { type: 'string' } }, required: ['text'] }, reply: { text: { argument: 'text' } } }], ignoreSigterm: true }),
@@ -2238,9 +2238,9 @@ describe('server-v2 /api/v1/sessions', () => {
     let spawned: IHostProcess[];
 
     async function writeServer(dir: string, name: string): Promise<void> {
-      await mkdir(join(dir, '.kimi-code'), { recursive: true });
+      await mkdir(join(dir, '.duck-code'), { recursive: true });
       await writeFile(
-        join(dir, '.kimi-code', 'mcp.json'),
+        join(dir, '.duck-code', 'mcp.json'),
         JSON.stringify({ mcpServers: { [name]: fixture } }),
       );
     }
@@ -2262,7 +2262,7 @@ describe('server-v2 /api/v1/sessions', () => {
     }
 
     beforeEach(async () => {
-      vi.stubEnv('KIMI_CODE_TRUST_WORKSPACE', '1');
+      vi.stubEnv('DUCK_CODE_TRUST_WORKSPACE', '1');
       root = await realpath(await mkdtemp(join(tmpdir(), 'kimi-server-v2-session-mcp-')));
       await writeServer(root, 'home');
       opened = [];
@@ -2687,7 +2687,7 @@ describe('server-v2 /api/v1/sessions', () => {
       }
 
       for (const broken of [worktree, main]) {
-        const localToml = join(broken, '.kimi-code', 'local.toml');
+        const localToml = join(broken, '.duck-code', 'local.toml');
         await mkdir(dirname(localToml));
         await writeFile(localToml, '[workspace\n');
         for (const { id, dir, live } of sessions) {
@@ -3045,16 +3045,16 @@ describe('server-v2 /api/v1/sessions', () => {
     expect(rating.body.code).toBe(40930);
     const turns = await getJson<unknown>(`/api/v1/sessions/${parentId}/agents/${MAIN_AGENT_ID}/turns`);
     expect(turns.body.code).toBe(40930);
-    expect(turns.body.msg).toContain('Upgrade Kimi Code');
+    expect(turns.body.msg).toContain('Upgrade Duck Code');
     const sliced = await postJson<SessionWire>(`/api/v1/sessions/${parentId}:fork`, {
       turn_index: 999,
     });
     expect(sliced.body.code).toBe(40930);
-    expect(sliced.body.msg).toContain('Upgrade Kimi Code');
+    expect(sliced.body.msg).toContain('Upgrade Duck Code');
     const incompatible = await postJson<SessionWire>(`/api/v1/sessions/${parentId}:fork`, {});
     expect(incompatible.body.code).toBe(40930);
     expect(incompatible.body.msg).toBe(
-      'This session requires a newer version of Kimi Code. Upgrade Kimi Code to the latest version to read this session.',
+      'This session requires a newer version of Duck Code. Upgrade Duck Code to the latest version to read this session.',
     );
     expect(incompatible.body.details).toEqual({ minReaderVersion: '9.9', readerVersion: '1.5' });
   });
@@ -4403,7 +4403,7 @@ describe('server-v2 /api/v1/sessions (node:sqlite read model)', () => {
   let home: string | undefined;
   let base: string;
 
-  const READ_MODEL_ENV = 'KIMI_CODE_PERSISTENCE_MINIDB_READMODEL';
+  const READ_MODEL_ENV = 'DUCK_CODE_PERSISTENCE_MINIDB_READMODEL';
 
   const READ_MODEL_CONFIG = [
     'default_model = "stub"',

@@ -6,18 +6,18 @@ import { slashPathOf } from '@moonshot-ai/testkit/fixtures';
 
 import { IConfigService, IOAuthService } from '@moonshot-ai/agent-core-v2';
 import {
-  applyManagedKimiCodeLogoutConfig,
+  applyManagedDuckCodeLogoutConfig,
   BUSINESS_WORKSPACE_DISABLED_ERROR_CODE,
   BUSINESS_WORKSPACE_DISABLED_MESSAGE,
   BusinessMembershipRevokedError,
   FileTokenStorage,
-  KIMI_CODE_PROVIDER_NAME,
-  KIMI_CODE_OAUTH_KEY,
+  DUCK_CODE_PROVIDER_NAME,
+  DUCK_CODE_OAUTH_KEY,
   OAuthWorkspaceSwitchError,
-  resolveKimiCodeOAuthKey,
+  resolveDuckCodeOAuthKey,
   resolveKimiTokenStorageName,
   type DeviceAuthorization,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 import { parse as parseToml } from 'smol-toml';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -45,10 +45,10 @@ const deviceAuth: DeviceAuthorization = {
 };
 
 const provisionedLogin = {
-  providerName: KIMI_CODE_PROVIDER_NAME,
+  providerName: DUCK_CODE_PROVIDER_NAME,
   ok: true as const,
   provision: {
-    providerName: KIMI_CODE_PROVIDER_NAME,
+    providerName: DUCK_CODE_PROVIDER_NAME,
     defaultModel: 'model',
     defaultThinking: false,
     models: [],
@@ -80,10 +80,10 @@ describe('KimiAuthFacade identity notifications', () => {
     vi.spyOn(toolkit, 'login').mockImplementation(async (_provider, options) => {
       (options as { onTokenGranted?: () => void }).onTokenGranted?.();
       return {
-        providerName: KIMI_CODE_PROVIDER_NAME,
+        providerName: DUCK_CODE_PROVIDER_NAME,
         ok: true,
         provision: {
-          providerName: KIMI_CODE_PROVIDER_NAME,
+          providerName: DUCK_CODE_PROVIDER_NAME,
           defaultModel: 'model',
           defaultThinking: false,
           models: [],
@@ -94,11 +94,11 @@ describe('KimiAuthFacade identity notifications', () => {
     await facade.login();
 
     expect(onIdentityChanged).toHaveBeenNthCalledWith(1, {
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       kind: 'logged_out',
     });
     expect(onIdentityChanged).toHaveBeenNthCalledWith(2, {
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       kind: 'authenticated',
     });
   });
@@ -111,7 +111,7 @@ describe('KimiAuthFacade identity notifications', () => {
 
     await expect(facade.login()).rejects.toThrow('config is read-only');
     expect(onIdentityChanged).toHaveBeenCalledExactlyOnceWith({
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       kind: 'logged_out',
     });
   });
@@ -125,14 +125,14 @@ describe('KimiAuthFacade identity notifications', () => {
 
   it('notifies after logout removes the managed token', async () => {
     vi.spyOn(toolkit, 'logout').mockResolvedValue({
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       ok: true,
     });
 
     await facade.logout();
 
     expect(onIdentityChanged).toHaveBeenCalledExactlyOnceWith({
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       kind: 'logged_out',
     });
   });
@@ -149,7 +149,7 @@ describe('KimiAuthFacade identity notifications', () => {
   it('notifies after switching the managed workspace', async () => {
     const target = { kind: 'personal' } as const;
     vi.spyOn(toolkit, 'switchWorkspace').mockResolvedValue({
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       ok: true,
       target,
     });
@@ -157,7 +157,7 @@ describe('KimiAuthFacade identity notifications', () => {
     await facade.switchWorkspace(target);
 
     expect(onIdentityChanged).toHaveBeenCalledExactlyOnceWith({
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       kind: 'authenticated',
     });
   });
@@ -166,10 +166,10 @@ describe('KimiAuthFacade identity notifications', () => {
     const client = new SDKRpcClientV2({ homeDir, identity: TEST_IDENTITY });
     const clientToolkit = Reflect.get(client.auth, 'toolkit') as ToolkitStub;
     vi.spyOn(clientToolkit, 'login').mockResolvedValue({
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       ok: true,
       provision: {
-        providerName: KIMI_CODE_PROVIDER_NAME,
+        providerName: DUCK_CODE_PROVIDER_NAME,
         defaultModel: 'model',
         defaultThinking: false,
         models: [],
@@ -181,7 +181,7 @@ describe('KimiAuthFacade identity notifications', () => {
       await client.auth.login();
 
       await vi.waitFor(() => expect(changed).toHaveBeenCalledExactlyOnceWith({
-        provider: KIMI_CODE_PROVIDER_NAME,
+        provider: DUCK_CODE_PROVIDER_NAME,
         kind: 'authenticated',
       }));
     } finally {
@@ -228,11 +228,11 @@ describe('KimiAuthFacade telemetry', () => {
       return provisionedLogin;
     });
 
-    await facade.login(KIMI_CODE_PROVIDER_NAME, { onDeviceCode });
+    await facade.login(DUCK_CODE_PROVIDER_NAME, { onDeviceCode });
 
     expect(onDeviceCode).toHaveBeenCalledWith(deviceAuth);
     expect(telemetry.track).toHaveBeenCalledWith('oauth_login_finished', {
-      provider: KIMI_CODE_PROVIDER_NAME,
+      provider: DUCK_CODE_PROVIDER_NAME,
       status: 'authenticated',
       duration_ms: expect.any(Number),
       already_logged_in: false,
@@ -241,7 +241,7 @@ describe('KimiAuthFacade telemetry', () => {
     vi.spyOn(toolkit, 'login').mockResolvedValue(provisionedLogin);
     await facade.login();
     expect(telemetry.track).toHaveBeenLastCalledWith('oauth_login_finished', {
-      provider: KIMI_CODE_PROVIDER_NAME,
+      provider: DUCK_CODE_PROVIDER_NAME,
       status: 'authenticated',
       duration_ms: expect.any(Number),
       already_logged_in: true,
@@ -271,7 +271,7 @@ describe('KimiAuthFacade telemetry', () => {
       return provisionedLogin;
     });
 
-    const pending = facade.login(KIMI_CODE_PROVIDER_NAME, { onDeviceCode });
+    const pending = facade.login(DUCK_CODE_PROVIDER_NAME, { onDeviceCode });
     await vi.waitFor(() => expect(onDeviceCode).toHaveBeenCalledWith(deviceAuth));
     let settled = false;
     void pending.then(() => {
@@ -296,7 +296,7 @@ describe('KimiAuthFacade telemetry', () => {
       return provisionedLogin;
     });
     await expect(
-      facade.login(KIMI_CODE_PROVIDER_NAME, {
+      facade.login(DUCK_CODE_PROVIDER_NAME, {
         onDeviceCode: async () => {
           throw new Error('callback failed');
         },
@@ -310,7 +310,7 @@ describe('KimiAuthFacade telemetry', () => {
     );
     await expect(facade.login()).rejects.toThrow();
     expect(telemetry.track).toHaveBeenLastCalledWith('oauth_login_finished', {
-      provider: KIMI_CODE_PROVIDER_NAME,
+      provider: DUCK_CODE_PROVIDER_NAME,
       status: 'denied',
       duration_ms: expect.any(Number),
       already_logged_in: false,
@@ -323,10 +323,10 @@ describe('KimiAuthFacade telemetry', () => {
       throw new Error('aborted');
     });
     await expect(
-      facade.login(KIMI_CODE_PROVIDER_NAME, { signal: controller.signal }),
+      facade.login(DUCK_CODE_PROVIDER_NAME, { signal: controller.signal }),
     ).rejects.toThrow('aborted');
     expect(telemetry.track).toHaveBeenLastCalledWith('oauth_login_finished', {
-      provider: KIMI_CODE_PROVIDER_NAME,
+      provider: DUCK_CODE_PROVIDER_NAME,
       status: 'cancelled',
       duration_ms: expect.any(Number),
       already_logged_in: false,
@@ -335,7 +335,7 @@ describe('KimiAuthFacade telemetry', () => {
 
   it('tracks and flushes logout before removing managed credentials', async () => {
     const logoutSpy = vi.spyOn(toolkit, 'logout').mockResolvedValue({
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       ok: true,
     });
     const tokenSpy = vi
@@ -348,7 +348,7 @@ describe('KimiAuthFacade telemetry', () => {
     await facade.logout();
 
     expect(telemetry.track).toHaveBeenCalledWith('logout', {
-      provider: KIMI_CODE_PROVIDER_NAME,
+      provider: DUCK_CODE_PROVIDER_NAME,
       trigger: 'user',
     });
     expect(telemetry.flush).toHaveBeenCalledOnce();
@@ -356,7 +356,7 @@ describe('KimiAuthFacade telemetry', () => {
 
     await facade.logout(undefined, { reason: 'revoked' });
     expect(telemetry.track).toHaveBeenLastCalledWith('logout', {
-      provider: KIMI_CODE_PROVIDER_NAME,
+      provider: DUCK_CODE_PROVIDER_NAME,
       trigger: 'revoked',
     });
 
@@ -371,7 +371,7 @@ describe('KimiAuthFacade telemetry', () => {
 
   it('reports oauth_workspace_switch_finished success and error_type', async () => {
     vi.spyOn(toolkit, 'switchWorkspace').mockResolvedValueOnce({
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       ok: true,
       target: { kind: 'business', businessId: 'biz_1' },
     });
@@ -379,7 +379,7 @@ describe('KimiAuthFacade telemetry', () => {
     await facade.switchWorkspace({ kind: 'business', businessId: 'biz_1' });
 
     expect(telemetry.track).toHaveBeenLastCalledWith('oauth_workspace_switch_finished', {
-      provider: KIMI_CODE_PROVIDER_NAME,
+      provider: DUCK_CODE_PROVIDER_NAME,
       target_type: 'business',
       business_id: 'biz_1',
       outcome: 'ok',
@@ -397,7 +397,7 @@ describe('KimiAuthFacade telemetry', () => {
       facade.switchWorkspace({ kind: 'business', businessId: 'biz_disabled' }),
     ).rejects.toThrow(BUSINESS_WORKSPACE_DISABLED_MESSAGE);
     expect(telemetry.track).toHaveBeenLastCalledWith('oauth_workspace_switch_finished', {
-      provider: KIMI_CODE_PROVIDER_NAME,
+      provider: DUCK_CODE_PROVIDER_NAME,
       target_type: 'business',
       business_id: 'biz_disabled',
       outcome: 'error',
@@ -412,15 +412,15 @@ describe('KimiAuthFacade inside the harness', () => {
   let configPath: string;
 
   const managedBaseUrl = 'https://api.example.test/coding/v1';
-  const oauthKey = resolveKimiCodeOAuthKey({ baseUrl: managedBaseUrl });
+  const oauthKey = resolveDuckCodeOAuthKey({ baseUrl: managedBaseUrl });
   const managedProvider = [
-    `[providers."${KIMI_CODE_PROVIDER_NAME}"]`,
+    `[providers."${DUCK_CODE_PROVIDER_NAME}"]`,
     'type = "kimi"',
     `base_url = "${managedBaseUrl}"`,
     `oauth = { storage = "file", key = "${oauthKey}" }`,
     '',
-    '[models."kimi-code/kimi-for-coding"]',
-    `provider = "${KIMI_CODE_PROVIDER_NAME}"`,
+    '[models."duck-code/kimi-for-coding"]',
+    `provider = "${DUCK_CODE_PROVIDER_NAME}"`,
     'model = "kimi-for-coding"',
     'max_context_size = 262144',
     '',
@@ -439,7 +439,7 @@ describe('KimiAuthFacade inside the harness', () => {
 
   async function seedToken(key: string): Promise<void> {
     await new FileTokenStorage(join(homeDir, 'credentials')).save(
-      resolveKimiTokenStorageName({ providerName: KIMI_CODE_PROVIDER_NAME, oauthKey: key }),
+      resolveKimiTokenStorageName({ providerName: DUCK_CODE_PROVIDER_NAME, oauthKey: key }),
       {
         accessToken: 'access',
         refreshToken: 'refresh',
@@ -480,7 +480,7 @@ describe('KimiAuthFacade inside the harness', () => {
     await writeFile(
       configPath,
       [
-        'default_model = "kimi-code/kimi-for-coding"',
+        'default_model = "duck-code/kimi-for-coding"',
         '',
         ...managedProvider,
         '[providers.gateway]',
@@ -506,7 +506,7 @@ describe('KimiAuthFacade inside the harness', () => {
         },
         models: { 'gateway-model': { provider: 'gateway', model: 'gateway-model' } },
       });
-      expect(changed).toHaveBeenCalledWith({ provider: KIMI_CODE_PROVIDER_NAME, kind: 'logged_out' });
+      expect(changed).toHaveBeenCalledWith({ provider: DUCK_CODE_PROVIDER_NAME, kind: 'logged_out' });
     } finally {
       await client.close();
     }
@@ -541,7 +541,7 @@ describe('KimiAuthFacade inside the harness', () => {
     try {
       const shape = await store.read();
       await config().replace('defaultModel', 'gateway-model');
-      applyManagedKimiCodeLogoutConfig(shape);
+      applyManagedDuckCodeLogoutConfig(shape);
       await store.write(shape);
 
       expect(parseToml(await readFile(configPath, 'utf8'))).toEqual({
@@ -573,7 +573,7 @@ describe('KimiAuthFacade inside the harness', () => {
   it('keeps the comments of a fresh config.toml when signing in', async () => {
     await ensureConfigFile(configPath);
     const header = await readFile(configPath, 'utf8');
-    await seedToken(KIMI_CODE_OAUTH_KEY);
+    await seedToken(DUCK_CODE_OAUTH_KEY);
     stubManagedModels();
     const client = new SDKRpcClientV2({ homeDir, identity: TEST_IDENTITY });
     try {
@@ -581,7 +581,7 @@ describe('KimiAuthFacade inside the harness', () => {
 
       const text = await readFile(configPath, 'utf8');
       expect(text.startsWith(header)).toBe(true);
-      expect(parseToml(text)).toMatchObject({ default_model: 'kimi-code/kimi-for-coding' });
+      expect(parseToml(text)).toMatchObject({ default_model: 'duck-code/kimi-for-coding' });
     } finally {
       await client.close();
     }
@@ -601,24 +601,24 @@ describe('KimiAuthFacade inside the harness', () => {
     try {
       await expect(client.auth.login()).resolves.toMatchObject({
         ok: true,
-        defaultModel: 'kimi-code/kimi-for-coding',
+        defaultModel: 'duck-code/kimi-for-coding',
       });
 
       const config = parseToml(await readFile(configPath, 'utf8'));
       expect(config).toMatchObject({
-        default_model: 'kimi-code/kimi-for-coding',
+        default_model: 'duck-code/kimi-for-coding',
         providers: {
-          [KIMI_CODE_PROVIDER_NAME]: { type: 'kimi', base_url: managedBaseUrl },
+          [DUCK_CODE_PROVIDER_NAME]: { type: 'kimi', base_url: managedBaseUrl },
           gateway: { type: 'openai', base_url: 'https://gateway.example.test/v1' },
         },
         models: {
-          'kimi-code/kimi-for-coding': { provider: KIMI_CODE_PROVIDER_NAME, max_context_size: 262144 },
+          'duck-code/kimi-for-coding': { provider: DUCK_CODE_PROVIDER_NAME, max_context_size: 262144 },
           'gateway-model': { provider: 'gateway', model: 'gateway-model' },
         },
       });
       expect(config['models']).not.toHaveProperty(['gateway-model', 'max_context_size']);
       await vi.waitFor(() =>
-        expect(changed).toHaveBeenCalledWith({ provider: KIMI_CODE_PROVIDER_NAME, kind: 'authenticated' }),
+        expect(changed).toHaveBeenCalledWith({ provider: DUCK_CODE_PROVIDER_NAME, kind: 'authenticated' }),
       );
     } finally {
       await client.close();

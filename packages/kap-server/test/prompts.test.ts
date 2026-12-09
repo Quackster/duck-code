@@ -508,7 +508,7 @@ describe('server-v2 /api/v1 prompts', () => {
 
     const submitted = await call<PromptItemWire>('POST', `/api/v1/sessions/${id}/prompts`, {
       content: [{ type: 'text', text: 'Review this change.' }],
-      skills: [{ name: 'update-config' }, { name: 'check-kimi-code-docs' }],
+      skills: [{ name: 'update-config' }, { name: 'check-duck-code-docs' }],
     });
     expect(submitted.body.code).toBe(0);
     expect(submitted.body.data.prompt_id).toMatch(/^msg_/);
@@ -521,7 +521,7 @@ describe('server-v2 /api/v1 prompts', () => {
     const bundled = history.find((message) => message.origin?.kind === 'user');
     expect(bundled?.origin).toMatchObject({
       kind: 'user',
-      skillActivations: [{ skillName: 'update-config' }, { skillName: 'check-kimi-code-docs' }],
+      skillActivations: [{ skillName: 'update-config' }, { skillName: 'check-duck-code-docs' }],
     });
     const texts = bundled?.content
       .filter((part) => part.type === 'text')
@@ -566,7 +566,7 @@ describe('server-v2 /api/v1 prompts', () => {
   });
 
   it('projects client metadata for an active skill activation prompt', () => {
-    const metadata = { display_text: 'Save button', kimi_code_composer: { version: 1 } };
+    const metadata = { display_text: 'Save button', duck_code_composer: { version: 1 } };
     const projected = projectPromptSnapshot({
       id: 'msg_skill',
       userMessageId: 'msg_skill',
@@ -822,7 +822,7 @@ describe('server-v2 /api/v1 prompts', () => {
     await createMainAgent(id);
     const metadata = {
       display_text: 'Example browser element · Example comment',
-      kimi_code_composer: {
+      duck_code_composer: {
         version: 1,
         doc: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: '[literal](example.md)' }] }] },
         browserReferences: [{ id: 'ref-example', captureId: 'capture-example', comment: 'Example comment' }],
@@ -1851,7 +1851,7 @@ describe('server-v2 /api/v1 prompts', () => {
       expect(upload.body.code).toBe(0);
       const content = upload.body.data.content as Array<{ type: string; text?: string }>;
       const attachedPath = attachedPathFrom(content[0]?.text ?? '');
-      expect(dirname(attachedPath)).toBe(join(remoteRoot, 'remote-tmp', 'kimi-code', 'attachments'));
+      expect(dirname(attachedPath)).toBe(join(remoteRoot, 'remote-tmp', 'duck-code', 'attachments'));
       expect(await readFile(attachedPath)).toEqual(uploadBytes);
     } finally {
       await rm(remoteRoot, { recursive: true, force: true });
@@ -1921,7 +1921,7 @@ describe('server-v2 /api/v1 prompts', () => {
       const content = submitted.body.data.content as Array<{ type: string; text?: string }>;
       expect(content).toHaveLength(2);
       const attachedPath = attachedPathFrom(content[1]?.text ?? '');
-      expect(dirname(attachedPath)).toBe(join(remote.remoteTempDir, 'kimi-code', 'attachments'));
+      expect(dirname(attachedPath)).toBe(join(remote.remoteTempDir, 'duck-code', 'attachments'));
       expect(attachedPath.endsWith(`${uploaded.id}-report.pdf`)).toBe(true);
       expect(await readFile(attachedPath)).toEqual(pdfBytes);
 

@@ -29,7 +29,7 @@ afterEach(() => {
 
 function mount(render: () => ReturnType<typeof h>, reader?: BrowserReceiptReader, provide?: (target: App) => void): HTMLElement {
   app = createApp({ render });
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   if (reader) app.provide(BrowserReceiptReaderKey, reader);
   provide?.(app);
   app.mount(host);
@@ -188,13 +188,13 @@ describe('browser receipt details', () => {
     expect(views[0]!.querySelector('img')?.getAttribute('src')).toBe('data:image/jpeg;base64,data-r-000000000001');
     expect(views[0]!.querySelector<HTMLElement>('.bshot-point')!.style.left).toBe('50%');
     expect(views[0]!.querySelector<HTMLElement>('.bshot-box')!.style.width).toBe('50%');
-    expect(views[1]!.textContent).toContain('这张截图已不可用');
-    expect(views[2]!.textContent).toContain('这张截图已不可用');
+    expect(views[1]!.textContent).toContain('This screenshot is no longer available. It may have expired or been deleted.');
+    expect(views[2]!.textContent).toContain('This screenshot is no longer available. It may have expired or been deleted.');
     app!.unmount();
     host.replaceChildren();
     const web = mount(() => h(BrowserReceiptView, { sessionId: 's1', receiptId: 'r-000000000001' }));
     await settle();
-    expect(web.textContent).toContain('这张截图保存在桌面应用中');
+    expect(web.textContent).toContain('This screenshot is kept in the desktop app.');
   });
 });
 
@@ -223,8 +223,8 @@ describe('browser receipt strip', () => {
       tool('c', 'page.element.fill', { receipt: 'r-00000000000f' }),
     ], reader);
     await settle();
-    expect(root.querySelector('[role="list"]')?.getAttribute('aria-label')).toBe('本组操作前画面');
-    expect([...root.querySelectorAll('.brs-caption')].map((item) => item.textContent)).toEqual(['已点击 页面元素', '已填写 “hello” · 页面元素']);
+    expect(root.querySelector('[role="list"]')?.getAttribute('aria-label')).toBe('Pages before each step');
+    expect([...root.querySelectorAll('.brs-caption')].map((item) => item.textContent)).toEqual(['Clicked Page element', 'Filled "hello" · Page element']);
     expect(reader.mock.calls.map(([session, id]) => `${session}/${id}`)).toEqual(['session-1/r-00000000000e', 'session-1/r-00000000000f']);
   });
 

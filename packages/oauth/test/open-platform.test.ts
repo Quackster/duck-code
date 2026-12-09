@@ -63,7 +63,7 @@ describe('OPEN_PLATFORMS', () => {
   it('isOpenPlatformId works', () => {
     expect(isOpenPlatformId('moonshot-cn')).toBe(true);
     expect(isOpenPlatformId('moonshot-ai')).toBe(true);
-    expect(isOpenPlatformId('kimi-code')).toBe(false);
+    expect(isOpenPlatformId('duck-code')).toBe(false);
   });
 });
 
@@ -133,7 +133,7 @@ describe('filterModelsByPrefix', () => {
       { id: 'gpt-4', contextLength: 1000, supportsReasoning: false, supportsImageIn: false, supportsVideoIn: false },
     ];
 
-    const filtered = filterModelsByPrefix(models as unknown as import('../src/managed-kimi-code').ManagedKimiCodeModelInfo[], platform);
+    const filtered = filterModelsByPrefix(models as unknown as import('../src/managed-duck-code').ManagedDuckCodeModelInfo[], platform);
     expect(filtered).toHaveLength(1);
     expect(filtered[0]?.id).toBe('kimi-k2-0712-preview');
   });
@@ -149,7 +149,7 @@ describe('filterModelsByPrefix', () => {
       { id: 'model-b', contextLength: 2000, supportsReasoning: false, supportsImageIn: false, supportsVideoIn: false },
     ];
 
-    const filtered = filterModelsByPrefix(models as unknown as import('../src/managed-kimi-code').ManagedKimiCodeModelInfo[], platform);
+    const filtered = filterModelsByPrefix(models as unknown as import('../src/managed-duck-code').ManagedDuckCodeModelInfo[], platform);
     expect(filtered).toHaveLength(2);
   });
 });

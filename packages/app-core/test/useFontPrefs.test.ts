@@ -5,7 +5,7 @@ import {
   fontCssVars,
   fontModes,
   isGenericFontFamily,
-  kimiCodeFontFamilies,
+  duckCodeFontFamilies,
   quoteFontFamily,
   sanitizeFontPrefs,
   systemFontKeyword,
@@ -55,11 +55,11 @@ describe('modes', () => {
     expect(effectiveFontPrefs({ ...map, ui: { ...map.ui, families: [] } }, 'ui').families).toEqual([]);
   });
 
-  it('pairs each target with its system keyword and Kimi Code fonts', () => {
+  it('pairs each target with its system keyword and Duck Code fonts', () => {
     expect(systemFontKeyword('ui')).toBe('system-ui');
     expect(systemFontKeyword('terminal')).toBe('ui-monospace');
-    expect(kimiCodeFontFamilies('transcript')).toEqual(['Schibsted Grotesk Variable', 'Noto Sans SC Variable']);
-    expect(kimiCodeFontFamilies('code')).toEqual(['JetBrains Mono Variable']);
+    expect(duckCodeFontFamilies('transcript')).toEqual(['Schibsted Grotesk Variable', 'Noto Sans SC Variable']);
+    expect(duckCodeFontFamilies('code')).toEqual(['JetBrains Mono Variable']);
   });
 });
 
@@ -174,7 +174,7 @@ describe('fontCssVars', () => {
     expect(sanitizeFontPrefs({ size: 16 }, 'terminal').size).toBe(16);
   });
 
-  it('emits the Kimi Code fonts for a kimi row through the effective prefs', () => {
+  it('emits the Duck Code fonts for a kimi row through the effective prefs', () => {
     const map = {
       ui: { mode: 'kimi' as const, families: [], size: null },
       transcript: { mode: 'same' as const, families: [], size: null },

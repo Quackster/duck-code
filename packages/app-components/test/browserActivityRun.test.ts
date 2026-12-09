@@ -19,7 +19,7 @@ import { browserToolContexts } from '../src/chat/tool-calls/browserToolPresentat
 import { BrowserFaviconSourceKey, BrowserLiveViewKey, type BrowserLiveView } from '../src/chat/tool-calls/browserLive';
 import { BrowserReceiptReaderKey } from '../src/chat/tool-calls/browserReceipts';
 
-const i18n = createKimiI18n({ locale: 'zh' });
+const i18n = createKimiI18n({ locale: 'en' });
 const SEARCH = 'https://notes.example/search?keyword=jeju';
 const POST_A = 'https://notes.example/explore/a';
 const POST_B = 'https://notes.example/explore/b';
@@ -122,28 +122,28 @@ describe('browser activity runs', () => {
     const root = mount(() => h(ActivityRun, { items }), [turnOf(list)]);
     await settle();
     const summary = root.querySelector('.ar-sum')!;
-    expect(summary.textContent).toBe('浏览了 3 个页面，读了 2 个 · 点击 2 次 · 截图 1 次 · 重试 1 次');
+    expect(summary.textContent).toBe('Visited 3 pages, read 2 · 2 clicks · 1 screenshot · Retried 1 time');
     expect(summary.hasAttribute('title')).toBe(false);
     await hover(root.querySelector('.ar-head')!);
-    expect(document.querySelector('.ui-tip__bubble')?.textContent).toContain('共 10 次浏览器操作：新建标签页 1、查看页面元素 2、点击页面元素 3（1 失败）');
+    expect(document.querySelector('.ui-tip__bubble')?.textContent).toContain('10 browser actions: Open a new tab 1, Inspect page elements 2, Click page element 3 (1 failed)');
     expect(root.querySelector('.ar-sr-only')?.textContent).toBe('done');
     const rows = [...root.querySelectorAll('.ar-body-inner > .tool-line, .ar-body-inner > .think')];
     expect(rows).toHaveLength(8);
     const retry = root.querySelector<HTMLElement>('.browser-retry')!;
-    expect(retry.querySelector('.tl-name')?.textContent).toBe('已点击');
+    expect(retry.querySelector('.tl-name')?.textContent).toBe('Clicked');
     expect(retry.querySelector('.tl-dim')?.textContent).toBe('东线保姆级攻略');
-    expect(retry.querySelector('.brr-chip')?.textContent?.trim()).toBe('重试 1 次');
+    expect(retry.querySelector('.brr-chip')?.textContent?.trim()).toBe('Retried 1 time');
     expect(retry.querySelector('.tl-status')).toBeNull();
     retry.querySelector<HTMLElement>('.tl-head')!.click();
     await settle();
-    expect(retry.querySelector('.brr-caption')?.textContent).toBe('完整经过（3 次调用）');
+    expect(retry.querySelector('.brr-caption')?.textContent).toBe('Full sequence (3 calls)');
     const attempts = [...retry.querySelectorAll('.brr-attempt')];
     expect(attempts).toHaveLength(4);
-    expect(attempts[0]!.querySelector('.tl-name')?.textContent).toBe('点击失败');
+    expect(attempts[0]!.querySelector('.tl-name')?.textContent).toBe('Click failed');
     expect(attempts[0]!.querySelector('.tl-status.error')).not.toBeNull();
     expect(attempts[1]!.querySelector('.think')).not.toBeNull();
-    expect(attempts[2]!.querySelector('.tl-name')?.textContent).toBe('已查看页面元素');
-    expect(attempts[3]!.querySelector('.tl-name')?.textContent).toBe('已点击');
+    expect(attempts[2]!.querySelector('.tl-name')?.textContent).toBe('Inspected page elements');
+    expect(attempts[3]!.querySelector('.tl-name')?.textContent).toBe('Clicked');
     expect(tools.staleB.status).toBe('error');
   });
 
@@ -152,7 +152,7 @@ describe('browser activity runs', () => {
     const opened = call('tab.navigate', { tabId: 'tab-1', url: SEARCH }, ok({ tab: tab(SEARCH, 'jeju - 搜索') }));
     const root = mount(() => h(ActivityRun, { items: itemsOf([opened, failed]) }), [turnOf([opened, failed])]);
     await settle();
-    expect(root.querySelector('.ar-sum')?.textContent).toBe('浏览了 1 个页面 · 另有 1 次失败');
+    expect(root.querySelector('.ar-sum')?.textContent).toBe('Visited 1 page · 1 more failed');
     expect(root.querySelector('.ar-sr-only')?.textContent).toBe('error');
     expect(root.querySelector('.browser-retry')).toBeNull();
     expect(root.querySelectorAll('.tool-line.err')).toHaveLength(1);
@@ -163,7 +163,7 @@ describe('browser activity runs', () => {
     const refused = call('page.element.click', { tabId: 'tab-1', snapshotId: 'el-1', ref: 'e1' }, { ok: false, error: { code: 'ELEMENT_NOT_FOUND', message: 'gone' } });
     const root = mount(() => h(ActivityRun, { items: itemsOf([opened, refused]) }), [turnOf([opened, refused])]);
     await settle();
-    expect(root.querySelector('.ar-sum')?.textContent).toBe('浏览了 1 个页面 · 点击 1 次（1 失败）');
+    expect(root.querySelector('.ar-sum')?.textContent).toBe('Visited 1 page · 1 click (1 failed)');
     expect(root.querySelector('.ar-sr-only')?.textContent).toBe('error');
   });
 
@@ -184,10 +184,10 @@ describe('browser activity runs', () => {
       target.provide(BrowserReceiptReaderKey, reader);
     });
     await settle();
-    expect(root.querySelector('.ar-sum')?.textContent).toBe('正在读取页面文字「城山日出峰这样走」 · 已浏览 3 个页面');
+    expect(root.querySelector('.ar-sum')?.textContent).toBe('Reading page text “城山日出峰这样走” · Visited 3 pages');
     const entry = root.querySelector<HTMLElement>('.ar-top .ble')!;
     expect(entry).not.toBeNull();
-    expect(entry.textContent).toContain('查看');
+    expect(entry.textContent).toContain('View');
     expect(reader).toHaveBeenCalledWith('session-1', 'r-00000000000a');
     expect(entry.querySelector('img.brt-img')?.getAttribute('src')).toBe('data:image/jpeg;base64,r-00000000000a');
     expect(entry.querySelector('button.brt .brt-live .kw-dot--running')).not.toBeNull();
@@ -198,7 +198,7 @@ describe('browser activity runs', () => {
     state.tab = 'tab-2';
     await settle();
     expect(root.querySelector('.ble button.brt')).toBeNull();
-    expect(root.querySelector('.ble')?.textContent).toContain('查看');
+    expect(root.querySelector('.ble')?.textContent).toContain('View');
     state.tab = 'tab-1';
     await settle();
     expect(root.querySelector('.ble button.brt')).not.toBeNull();
@@ -240,7 +240,7 @@ describe('browser sources', () => {
     await settle();
     expect(refresh).toHaveBeenCalledTimes(1);
     const pill = root.querySelector<HTMLButtonElement>('.bsrc-pill')!;
-    expect(pill.textContent?.trim()).toBe('来源 · 读了 2 个页面 · 经过 1 个页面');
+    expect(pill.textContent?.trim()).toBe('Sources · read 2 · passed through 1');
     expect(pill.getAttribute('aria-expanded')).toBe('false');
     expect([...pill.classList]).toEqual(expect.arrayContaining(['ui-button', 'ui-button--secondary', 'ui-button--sm']));
     expect(root.querySelectorAll('.bsrc-sites .bsrc-fav')).toHaveLength(1);
@@ -250,11 +250,11 @@ describe('browser sources', () => {
     await settle();
     expect(pill.getAttribute('aria-expanded')).toBe('true');
     const groups = [...root.querySelectorAll('.bsrc-group')];
-    expect(groups.map((group) => group.querySelector('.bsrc-group-title')?.textContent)).toEqual(['读过的页面', '经过的页面']);
+    expect(groups.map((group) => group.querySelector('.bsrc-group-title')?.textContent)).toEqual(['Pages read', 'Pages passed through']);
     const titles = [...root.querySelectorAll('.bsrc-title')].map((node) => node.textContent);
     expect(titles).toEqual(['城山日出峰这样走', '东线保姆级攻略 - 笔记', 'jeju - 搜索']);
     const tags = [...root.querySelectorAll('.bsrc-tag')];
-    expect(tags.map((node) => node.textContent?.trim())).toEqual(['已读', '已读', '打开 2 次']);
+    expect(tags.map((node) => node.textContent?.trim())).toEqual(['Read', 'Read', 'Opened 2 times']);
     expect(tags.map((node) => [...node.classList].filter((name) => name.startsWith('ui-badge')))).toEqual([
       ['ui-badge', 'ui-badge--success', 'ui-badge--sm'],
       ['ui-badge', 'ui-badge--success', 'ui-badge--sm'],
@@ -282,7 +282,7 @@ describe('browser sources', () => {
       else Reflect.deleteProperty(navigator, 'clipboard');
     }
     expect(writeText).toHaveBeenCalledWith(SEARCH);
-    expect(actions[2]!.getAttribute('aria-label')).toBe('已复制链接');
+    expect(actions[2]!.getAttribute('aria-label')).toBe('Link copied');
     root.querySelector('.bsrc-sites img')!.dispatchEvent(new Event('error'));
     await settle();
     expect(root.querySelector('img')).toBeNull();
@@ -330,14 +330,14 @@ describe('browser sources', () => {
     const root = mount(() => h('div', [h(BrowserSources, { turns }), h(BrowserSources, { turns: [turnOf([], 'empty')] })]), turns);
     await settle();
     expect(root.querySelectorAll('.bsrc')).toHaveLength(1);
-    expect(root.querySelector('.bsrc-pill')?.textContent?.trim()).toBe('来源 · 浏览了 1 个页面');
+    expect(root.querySelector('.bsrc-pill')?.textContent?.trim()).toBe('Sources · visited 1 page');
     expect(root.querySelectorAll('.bsrc-sites .bsrc-fav > .bsrc-fallback')).toHaveLength(1);
     root.querySelector<HTMLButtonElement>('.bsrc-pill')!.click();
     await settle();
     expect(root.querySelectorAll('.bsrc-main .bsrc-fav > .bsrc-fallback')).toHaveLength(1);
     expect(root.querySelector('.bsrc-title')?.textContent).toBe('notes.example/explore/a');
     expect(root.querySelector('.bsrc-address')?.textContent).toBe('notes.example');
-    expect(root.querySelector('.bsrc-tag')?.textContent?.trim()).toBe('经过');
+    expect(root.querySelector('.bsrc-tag')?.textContent?.trim()).toBe('Passed');
     expect(root.querySelectorAll('.bsrc-actions button')).toHaveLength(2);
     expect(root.querySelector<HTMLElement>('.bsrc-list')?.style.getPropertyValue('--bsrc-action-count')).toBe('2');
     root.querySelector<HTMLButtonElement>('.bsrc-main')!.click();

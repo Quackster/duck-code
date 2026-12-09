@@ -58,7 +58,7 @@ export function matchFramesToDisplays<T extends FrameSourceLike, D extends Displ
   return { matched, skipped };
 }
 
-type Locale = 'en' | 'zh';
+type Locale = 'en';
 
 interface OverlayContext {
   captureId: string;

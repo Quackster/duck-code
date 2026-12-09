@@ -113,16 +113,16 @@ describe('managed policy service', () => {
   }
 
   it('resolves fixed OS managed roots without consulting environment variables', () => {
-    expect(resolveManagedRoot('darwin')).toBe('/Library/Application Support/Kimi/Code');
-    expect(resolveManagedRoot('linux')).toBe('/etc/kimi/code');
-    expect(resolveManagedRoot('win32')).toBe('C:/Program Files/Kimi/Code');
+    expect(resolveManagedRoot('darwin')).toBe('/Library/Application Support/Duck/Code');
+    expect(resolveManagedRoot('linux')).toBe('/etc/duck/code');
+    expect(resolveManagedRoot('win32')).toBe('C:/Program Files/Duck/Code');
   });
 
-  it('keeps the OS managed root when KIMI_CODE_MANAGED_DIR points to an empty directory', () => {
+  it('keeps the OS managed root when DUCK_CODE_MANAGED_DIR points to an empty directory', () => {
     const ix = disposables.add(new TestInstantiationService());
     ix.stub(ILogService, stubLog());
     const bootstrap = stubBootstrap(join(workDir, 'home'), {
-      KIMI_CODE_MANAGED_DIR: join(workDir, 'nonexistent'),
+      DUCK_CODE_MANAGED_DIR: join(workDir, 'nonexistent'),
     });
     ix.stub(IBootstrapService, { ...bootstrap, platform: 'darwin' });
     ix.stub(IManagedPolicyOptions, { _serviceBrand: undefined });
@@ -131,10 +131,10 @@ describe('managed policy service', () => {
     ix.set(IManagedPolicyService, new SyncDescriptor(ManagedPolicyService));
 
     const managed = ix.get(IManagedPolicyService);
-    expect(managed.rootDir).toBe('/Library/Application Support/Kimi/Code');
+    expect(managed.rootDir).toBe('/Library/Application Support/Duck/Code');
     expect(
       managed.loadedFiles.every((file) =>
-        file.startsWith('/Library/Application Support/Kimi/Code/'),
+        file.startsWith('/Library/Application Support/Duck/Code/'),
       ),
     ).toBe(true);
   });

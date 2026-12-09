@@ -95,13 +95,13 @@ describe('createInstanceRegistry — register / release', () => {
     const reg = await registry.register({
       ...baseInfo,
       serverVersion: '1.2.3',
-      product: 'kimi-code-desktop',
+      product: 'duck-code-desktop',
     });
     const disk = readInstance(reg.serverId);
     expect(disk.host_version).toBe('1.2.3');
-    expect(disk.product).toBe('kimi-code-desktop');
+    expect(disk.product).toBe('duck-code-desktop');
     const live = await registry.listLive();
-    expect(live[0]?.product).toBe('kimi-code-desktop');
+    expect(live[0]?.product).toBe('duck-code-desktop');
     await reg.release();
   });
 

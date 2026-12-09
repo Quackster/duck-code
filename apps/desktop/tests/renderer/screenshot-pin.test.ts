@@ -52,12 +52,12 @@ describe('pinned screenshot interaction', () => {
     image.dispatchEvent(new Event('error'));
     expect(bridge.failed).toHaveBeenCalledOnce();
   });
-  it.each([['zh', '已贴图的截图'], ['en', 'Pinned screenshot']])('describes the pinned image in %s', (locale, description) => {
+  it('describes the pinned image', () => {
     app.unmount();
-    window.history.replaceState({}, '', `/?locale=${locale}`);
+    window.history.replaceState({}, '', '/?locale=en');
     app = createApp(PinnedScreenshot);
     app.mount(host);
-    expect(host.querySelector('img')?.alt).toBe(description);
+    expect(host.querySelector('img')?.alt).toBe('Pinned screenshot');
   });
   it('closes the image on a left double click only', () => {
     pin.dispatchEvent(new MouseEvent('click'));

@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { AppProvider } from '@moonshot-ai/app-core/api';
-import { MANAGED_KIMI_CODE_PROVIDER_ID } from '@moonshot-ai/app-core/api';
+import { MANAGED_DUCK_CODE_PROVIDER_ID } from '@moonshot-ai/app-core/api';
 import { providerDisplayName, providerModelRows } from '@moonshot-ai/app-core/lib';
 import { useKimiWebClient } from '@moonshot-ai/app-client/client';
 import { Badge, Button, Icon, Spinner } from '@moonshot-ai/app-ui';
@@ -32,12 +32,12 @@ let flashTimer = 0;
 
 const customProviders = computed<AppProvider[]>(() =>
   [...client.providers.value]
-    .filter((p) => p.id !== MANAGED_KIMI_CODE_PROVIDER_ID)
+    .filter((p) => p.id !== MANAGED_DUCK_CODE_PROVIDER_ID)
     .sort((a, b) => a.id.localeCompare(b.id)),
 );
 
 const managedProvider = computed<AppProvider | undefined>(() =>
-  client.providers.value.find((p) => p.id === MANAGED_KIMI_CODE_PROVIDER_ID),
+  client.providers.value.find((p) => p.id === MANAGED_DUCK_CODE_PROVIDER_ID),
 );
 
 const signedIn = computed(() => client.managedProviderStatus.value === 'authenticated');
@@ -117,7 +117,7 @@ function onManagedRow(): void {
         <h4 class="pp-group-title">{{ t('providers.groupManaged') }}</h4>
         <div class="settings-group settings-group-divided">
           <button type="button" class="pp-row" @click="onManagedRow">
-            <ProviderBrandIcon :id="MANAGED_KIMI_CODE_PROVIDER_ID" size="sm" />
+            <ProviderBrandIcon :id="MANAGED_DUCK_CODE_PROVIDER_ID" size="sm" />
             <div class="grow">
               <span class="pp-id">{{ t('providers.kimiSubscription') }}</span>
               <Badge variant="neutral" size="sm">{{ t('providers.managedBuiltin') }}</Badge>

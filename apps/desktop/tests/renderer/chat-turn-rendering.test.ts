@@ -324,7 +324,7 @@ describe('turnToMarkdown', () => {
     const turn = assistantTurn([
       {
         kind: 'text',
-        text: 'compare [report.pdf](kimi-code-composer://attachments/1) with [src/](kimi-code-composer://attachments/2) and [m.ts](src/m.ts)',
+        text: 'compare [report.pdf](duck-code-composer://attachments/1) with [src/](duck-code-composer://attachments/2) and [m.ts](src/m.ts)',
       },
     ]);
     expect(turnToMarkdown(turn)).toBe('compare report.pdf with src/ and [m.ts](src/m.ts)');
@@ -353,7 +353,7 @@ describe('turnToMarkdown', () => {
     const turn = assistantTurn([
       {
         kind: 'text',
-        text: 'read [# notes.md](kimi-code-composer://attachments/1), [---](kimi-code-composer://attachments/2), [*em*](kimi-code-composer://attachments/3), [report.pdf](kimi-code-composer://attachments/4)',
+        text: 'read [# notes.md](duck-code-composer://attachments/1), [---](duck-code-composer://attachments/2), [*em*](duck-code-composer://attachments/3), [report.pdf](duck-code-composer://attachments/4)',
       },
     ]);
     expect(turnToMarkdown(turn)).toBe('read \\# notes.md, \\---, \\*em\\*, report.pdf');
@@ -711,7 +711,7 @@ describe('turnTocTitle', () => {
   it('degrades attachment pills to bare names in the rail title', () => {
     expect(
       turnTocTitle(
-        userTurn('fix [report.pdf](kimi-code-composer://attachments/1) and [src/](kimi-code-composer://attachments/2) now'),
+        userTurn('fix [report.pdf](duck-code-composer://attachments/1) and [src/](duck-code-composer://attachments/2) now'),
         t,
       ),
     ).toBe('fix report.pdf and src/ now');

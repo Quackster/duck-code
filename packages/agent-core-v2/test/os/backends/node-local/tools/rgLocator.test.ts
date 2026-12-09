@@ -169,11 +169,11 @@ describe('ensureRgPath remote environment branch', () => {
     const resolution = await ensureRgPath(probe, { environment, allowCachedFallback: true });
 
     expect(resolution).toEqual({
-      path: 'C:\\Users\\remote\\.kimi-code\\bin\\rg.exe',
+      path: 'C:\\Users\\remote\\.duck-code\\bin\\rg.exe',
       source: 'share-bin-cached',
     });
     expect(probe.exec).toHaveBeenCalledTimes(2);
-    expect(probe.exec).toHaveBeenCalledWith(['C:\\Users\\remote\\.kimi-code\\bin\\rg.exe', '--version']);
+    expect(probe.exec).toHaveBeenCalledWith(['C:\\Users\\remote\\.duck-code\\bin\\rg.exe', '--version']);
     expect(environment.fs!.mkdir).not.toHaveBeenCalled();
   });
 
@@ -187,7 +187,7 @@ describe('ensureRgPath remote environment branch', () => {
 
     const arch = osArch === 'x64' ? 'x86_64' : 'aarch64';
     expect(fetchMock.mock.calls[0]?.[0]).toMatch(new RegExp(`ripgrep-15\\.0\\.0-${arch}-pc-windows-msvc\\.zip$`));
-    expect(probe.exec).toHaveBeenCalledWith([String.raw`C:\Users\remote\.kimi-code\bin\rg.exe`, '--version']);
+    expect(probe.exec).toHaveBeenCalledWith([String.raw`C:\Users\remote\.duck-code\bin\rg.exe`, '--version']);
     expect(environment.fs!.writeBytes).not.toHaveBeenCalled();
   });
 
@@ -270,7 +270,7 @@ describe('detectTarget', () => {
 });
 
 describe('markRemoteRgExecutable', () => {
-  const binPath = '/home/remote/.kimi-code/bin/rg';
+  const binPath = '/home/remote/.duck-code/bin/rg';
 
   it('stops after bare chmod succeeds', async () => {
     const probe = probeWith(() => 0);
@@ -555,7 +555,7 @@ describe('ensureRgPath download branch', () => {
   });
 
   it('downloads from the global CDN when the env pins the global region', async () => {
-    vi.stubEnv('KIMI_CODE_OAUTH_HOST', 'https://auth.kimi.ai');
+    vi.stubEnv('DUCK_CODE_OAUTH_HOST', 'https://auth.kimi.ai');
     const body = bodyFromBuffer(Buffer.from('not a real archive', 'utf8'));
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
@@ -570,13 +570,13 @@ describe('ensureRgPath download branch', () => {
     ).rejects.toThrow();
 
     const [url] = fetchMock.mock.calls[0] as [string];
-    expect(url).toMatch(/^https:\/\/code\.kimi\.ai\/kimi-code\/rg\/ripgrep-/);
+    expect(url).toMatch(/^https:\/\/code\.kimi\.ai\/duck-code\/rg\/ripgrep-/);
   });
 
   it('downloads from the cn CDN by default (no env override, no install marker)', async () => {
-    vi.stubEnv('KIMI_CODE_OAUTH_HOST', undefined);
+    vi.stubEnv('DUCK_CODE_OAUTH_HOST', undefined);
     vi.stubEnv('KIMI_OAUTH_HOST', undefined);
-    vi.stubEnv('KIMI_CODE_HOME', fakeShare);
+    vi.stubEnv('DUCK_CODE_HOME', fakeShare);
     const body = bodyFromBuffer(Buffer.from('not a real archive', 'utf8'));
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
@@ -591,7 +591,7 @@ describe('ensureRgPath download branch', () => {
     ).rejects.toThrow();
 
     const [url] = fetchMock.mock.calls[0] as [string];
-    expect(url).toMatch(/^https:\/\/code\.kimi\.com\/kimi-code\/rg\/ripgrep-/);
+    expect(url).toMatch(/^https:\/\/code\.kimi\.com\/duck-code\/rg\/ripgrep-/);
   });
 
   it('rejects archives that do not match the pinned SHA-256 before extraction', async () => {
@@ -822,8 +822,8 @@ describe('ensureRgPath OpenHarmony branch', () => {
   });
 
   it.each([
-    { region: 'mainland-cn' as const, cdnBase: 'https://code.kimi.com/kimi-code' },
-    { region: 'global' as const, cdnBase: 'https://code.kimi.ai/kimi-code' },
+    { region: 'mainland-cn' as const, cdnBase: 'https://code.kimi.com/duck-code' },
+    { region: 'global' as const, cdnBase: 'https://code.kimi.ai/duck-code' },
   ])('requests the pinned ohos-ripgrep archive from the $region CDN and enforces its SHA-256', async ({ region, cdnBase }) => {
     const tarBuf = await buildOhosRgTarGz(
       join(fakeShare, 'fixture'),
@@ -973,15 +973,15 @@ describe('ensureRgPath OpenHarmony branch', () => {
 
     const [url] = fetchMock.mock.calls[0] as [string];
     expect(url).toMatch(
-      /^https:\/\/code\.kimi\.(?:com|ai)\/kimi-code\/rg\/ripgrep-15\.1\.0-aarch64-unknown-linux-ohos\.tar\.gz$/,
+      /^https:\/\/code\.kimi\.(?:com|ai)\/duck-code\/rg\/ripgrep-15\.1\.0-aarch64-unknown-linux-ohos\.tar\.gz$/,
     );
-    expect(probe.exec).toHaveBeenCalledWith(['/home/remote/.kimi-code/bin/rg', '--version']);
+    expect(probe.exec).toHaveBeenCalledWith(['/home/remote/.duck-code/bin/rg', '--version']);
     expect(writeBytes).not.toHaveBeenCalled();
 
     const cachedProbe = probeWith((args) => (args[0] === 'rg' ? -1 : 0));
     const cached = await ensureRgPath(cachedProbe, { environment, allowCachedFallback: true });
     expect(cached).toEqual({
-      path: '/home/remote/.kimi-code/bin/rg',
+      path: '/home/remote/.duck-code/bin/rg',
       source: 'share-bin-cached',
     });
   });

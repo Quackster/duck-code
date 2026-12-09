@@ -1,10 +1,10 @@
 import { readApiErrorMessage } from './api-error';
 import {
-  KIMI_CODE_PLATFORM_ID,
-  KIMI_CODE_PROVIDER_NAME,
+  DUCK_CODE_PLATFORM_ID,
+  DUCK_CODE_PROVIDER_NAME,
   type ManagedKimiConfigShape,
   type ManagedKimiModelAlias,
-} from './managed-kimi-code';
+} from './managed-duck-code';
 import { CUSTOM_REGISTRY_MODEL_FIELDS, mergeRefreshedModelAlias } from './model-alias-merge';
 import { OPEN_PLATFORMS } from './open-platform';
 import { nonEmptyString } from './provider-credential';
@@ -92,8 +92,8 @@ const ALLOWED_PROVIDER_TYPES: ReadonlySet<CustomRegistryProviderType> = new Set(
 ]);
 
 const RESERVED_PROVIDER_IDS: ReadonlySet<string> = new Set([
-  KIMI_CODE_PLATFORM_ID,
-  KIMI_CODE_PROVIDER_NAME,
+  DUCK_CODE_PLATFORM_ID,
+  DUCK_CODE_PROVIDER_NAME,
   ...OPEN_PLATFORMS.map((platform) => platform.id),
 ]);
 
@@ -102,7 +102,7 @@ export function isReservedProviderId(providerId: string): boolean {
 }
 
 export function reservedProviderIdMessage(providerId: string): string {
-  return `Custom registry provider id "${providerId}" is reserved by Kimi Code.`;
+  return `Custom registry provider id "${providerId}" is reserved by Duck Code.`;
 }
 
 export function oauthManagedProviderMessage(providerId: string): string {

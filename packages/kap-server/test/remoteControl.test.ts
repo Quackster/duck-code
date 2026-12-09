@@ -7,10 +7,10 @@ import { join } from 'node:path';
 import {
   createKimiDeviceId,
   FileTokenStorage,
-  KIMI_CODE_PROVIDER_NAME,
+  DUCK_CODE_PROVIDER_NAME,
   resolveKimiTokenStorageName,
   type TokenInfo,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 import {
   acquireRemoteControlLock,
   remoteControlLockPath,
@@ -109,7 +109,7 @@ describe('server-v2 /api/v1/remote-control', () => {
   beforeAll(async () => {
     home = await mkdtemp(join(tmpdir(), 'kimi-server-v2-rc-'));
     await new FileTokenStorage(join(home, 'credentials')).save(
-      resolveKimiTokenStorageName({ providerName: KIMI_CODE_PROVIDER_NAME }),
+      resolveKimiTokenStorageName({ providerName: DUCK_CODE_PROVIDER_NAME }),
       TOKEN,
     );
     server = await startServer({
@@ -139,7 +139,7 @@ describe('server-v2 /api/v1/remote-control', () => {
 
   it('starts and stops the tunnel at runtime, dedupes concurrent enables, and tracks relay-initiated shutdown', async () => {
     const relay = await startRemoteControlRelay();
-    vi.stubEnv('KIMI_CODE_REMOTE_CONTROL_RELAY_URL', relay.origin);
+    vi.stubEnv('DUCK_CODE_REMOTE_CONTROL_RELAY_URL', relay.origin);
 
     const initial = await authedFetch(server as RunningServer, base, '/api/v1/remote-control');
     const initialBody = (await initial.json()) as Envelope<RemoteControlStatusWire>;
@@ -285,7 +285,7 @@ describe('server-v2 /api/v1/remote-control', () => {
     const cloud = await startRemoteControlRelay();
     cloud.devices([DEVICE], { maxDevices: 3 });
     vi.stubEnv(
-      'KIMI_CODE_REMOTE_CONTROL_RELAY_URL',
+      'DUCK_CODE_REMOTE_CONTROL_RELAY_URL',
       `${cloud.origin}/coding-relay/`,
     );
 
@@ -346,7 +346,7 @@ describe('server-v2 /api/v1/remote-control', () => {
     await rm(remoteControlLockPath(home as string), { force: true });
     const cloud = await startRemoteControlRelay();
     vi.stubEnv(
-      'KIMI_CODE_REMOTE_CONTROL_RELAY_URL',
+      'DUCK_CODE_REMOTE_CONTROL_RELAY_URL',
       `${cloud.origin}/coding-relay/`,
     );
 
@@ -386,7 +386,7 @@ describe('server-v2 /api/v1/remote-control', () => {
     await rm(remoteControlLockPath(home as string), { force: true });
     const cloud = await startRemoteControlRelay();
     vi.stubEnv(
-      'KIMI_CODE_REMOTE_CONTROL_RELAY_URL',
+      'DUCK_CODE_REMOTE_CONTROL_RELAY_URL',
       `${cloud.origin}/coding-relay/`,
     );
 
@@ -429,7 +429,7 @@ describe('server-v2 /api/v1/remote-control', () => {
     await rm(remoteControlLockPath(home as string), { force: true });
     const cloud = await startRemoteControlRelay();
     vi.stubEnv(
-      'KIMI_CODE_REMOTE_CONTROL_RELAY_URL',
+      'DUCK_CODE_REMOTE_CONTROL_RELAY_URL',
       `${cloud.origin}/coding-relay/`,
     );
 
@@ -473,7 +473,7 @@ describe('server-v2 /api/v1/remote-control', () => {
     await rm(remoteControlLockPath(home as string), { force: true });
     const cloud = await startRemoteControlRelay();
     vi.stubEnv(
-      'KIMI_CODE_REMOTE_CONTROL_RELAY_URL',
+      'DUCK_CODE_REMOTE_CONTROL_RELAY_URL',
       `${cloud.origin}/coding-relay/`,
     );
 
@@ -754,7 +754,7 @@ describe('server-v2 /api/v1/remote-control', () => {
     const cloud = await startRemoteControlRelay();
     const registration = cloud.holdNextRegistration();
     vi.stubEnv(
-      'KIMI_CODE_REMOTE_CONTROL_RELAY_URL',
+      'DUCK_CODE_REMOTE_CONTROL_RELAY_URL',
       `${cloud.origin}/coding-relay/`,
     );
 
@@ -794,7 +794,7 @@ describe('server-v2 /api/v1/remote-control', () => {
   it('rejects blank and overlong device aliases before reaching the cloud', async () => {
     const cloud = await startRemoteControlRelay();
     vi.stubEnv(
-      'KIMI_CODE_REMOTE_CONTROL_RELAY_URL',
+      'DUCK_CODE_REMOTE_CONTROL_RELAY_URL',
       `${cloud.origin}/coding-relay/`,
     );
 
@@ -821,7 +821,7 @@ describe('server-v2 /api/v1/remote-control', () => {
     const cloud = await startRemoteControlRelay();
     cloud.exchange(serviceError(401, 'exchange rejected'));
     vi.stubEnv(
-      'KIMI_CODE_REMOTE_CONTROL_RELAY_URL',
+      'DUCK_CODE_REMOTE_CONTROL_RELAY_URL',
       `${cloud.origin}/coding-relay/`,
     );
 
@@ -847,14 +847,14 @@ describe('remote-control registration identity', () => {
     let cliServer: RunningServer | undefined;
     try {
       await new FileTokenStorage(join(cliHome, 'credentials')).save(
-        resolveKimiTokenStorageName({ providerName: KIMI_CODE_PROVIDER_NAME }),
+        resolveKimiTokenStorageName({ providerName: DUCK_CODE_PROVIDER_NAME }),
         TOKEN,
       );
       cliServer = await startServer({
         hostIdentity: {
-          productName: 'kimi-code-cli',
+          productName: 'duck-code-cli',
           version: '9.9.9',
-          platform: 'kimi_code_cli',
+          platform: 'duck_code_cli',
         },
         serverVersion: '9.9.9',
         host: '127.0.0.1',
@@ -862,7 +862,7 @@ describe('remote-control registration identity', () => {
         homeDir: cliHome,
         logLevel: 'silent',
       });
-      vi.stubEnv('KIMI_CODE_REMOTE_CONTROL_RELAY_URL', relay.origin);
+      vi.stubEnv('DUCK_CODE_REMOTE_CONTROL_RELAY_URL', relay.origin);
       const res = await authedFetch(
         cliServer,
         `http://127.0.0.1:${cliServer.port}`,
@@ -875,8 +875,8 @@ describe('remote-control registration identity', () => {
       );
       const body = (await res.json()) as Envelope<RemoteControlStatusWire>;
       expect(body.code).toBe(0);
-      expect(body.data.url).toContain('from=kimi_code_cli');
-      expect(relay.registrations()[0]?.payload['client_version']).toBe('kimi-code-cli/9.9.9');
+      expect(body.data.url).toContain('from=duck_code_cli');
+      expect(relay.registrations()[0]?.payload['client_version']).toBe('duck-code-cli/9.9.9');
       relay.verify();
     } finally {
       if (cliServer !== undefined) await cliServer.close();
@@ -1043,12 +1043,12 @@ describe('oauth logout remote-control cleanup', () => {
       remoteControlDevices,
       async (provider) => {
         events.push('logout');
-        return { logged_out: true, provider: provider ?? 'managed:kimi-code' };
+        return { logged_out: true, provider: provider ?? 'managed:duck-code' };
       },
       homeDir,
     );
 
-    const payload = (await post({ provider: 'managed:kimi-code' })) as Envelope<{
+    const payload = (await post({ provider: 'managed:duck-code' })) as Envelope<{
       logged_out: true;
       provider: string;
     }>;
@@ -1087,12 +1087,12 @@ describe('oauth logout remote-control cleanup', () => {
             url: 'https://code-rc.kimi.com/devices/racing-device/',
           }),
         ).rejects.toBeInstanceOf(RemoteControlAlreadyRunningError);
-        return { logged_out: true, provider: provider ?? 'managed:kimi-code' };
+        return { logged_out: true, provider: provider ?? 'managed:duck-code' };
       },
       homeDir,
     );
 
-    const payload = (await post({ provider: 'managed:kimi-code' })) as Envelope<{
+    const payload = (await post({ provider: 'managed:duck-code' })) as Envelope<{
       logged_out: true;
       provider: string;
     }>;
@@ -1120,10 +1120,10 @@ describe('oauth logout remote-control cleanup', () => {
     };
     const post = await logoutHandler(remoteControl, remoteControlDevices, async (provider) => {
       logoutCalled = true;
-      return { logged_out: true, provider: provider ?? 'managed:kimi-code' };
+      return { logged_out: true, provider: provider ?? 'managed:duck-code' };
     });
 
-    const payload = (await post({ provider: 'managed:kimi-code' })) as Envelope<null>;
+    const payload = (await post({ provider: 'managed:duck-code' })) as Envelope<null>;
 
     expect(payload.code).toBe(ErrorCode.INTERNAL_ERROR);
     expect(payload.msg).toBe('tunnel stop failed');
@@ -1149,7 +1149,7 @@ describe('oauth logout remote-control cleanup', () => {
     };
     const post = await logoutHandler(remoteControl, remoteControlDevices, async (provider) => ({
       logged_out: true,
-      provider: provider ?? 'managed:kimi-code',
+      provider: provider ?? 'managed:duck-code',
     }));
 
     const payload = (await post({ provider: 'managed:other' })) as Envelope<{
@@ -1192,13 +1192,13 @@ describe('oauth logout remote-control cleanup', () => {
           markFirstLogoutHeld();
         });
       }
-      return { logged_out: true, provider: provider ?? 'managed:kimi-code' };
+      return { logged_out: true, provider: provider ?? 'managed:duck-code' };
     });
 
-    const first = post({ provider: 'managed:kimi-code' }) as Promise<
+    const first = post({ provider: 'managed:duck-code' }) as Promise<
       Envelope<{ logged_out: true }>
     >;
-    const second = post({ provider: 'managed:kimi-code' }) as Promise<
+    const second = post({ provider: 'managed:duck-code' }) as Promise<
       Envelope<{ logged_out: true }>
     >;
     await firstLogoutHeld;
@@ -1256,12 +1256,12 @@ describe('oauth logout remote-control cleanup', () => {
       remoteControlDevices,
       async (provider) => {
         events.push('logout');
-        return { logged_out: true, provider: provider ?? 'managed:kimi-code' };
+        return { logged_out: true, provider: provider ?? 'managed:duck-code' };
       },
       homeDir,
     );
 
-    const payload = (await post({ provider: 'managed:kimi-code' })) as Envelope<{
+    const payload = (await post({ provider: 'managed:duck-code' })) as Envelope<{
       logged_out: true;
       provider: string;
     }>;
@@ -1301,12 +1301,12 @@ describe('oauth logout remote-control cleanup', () => {
       remoteControlDevices,
       async (provider) => {
         logoutCalled = true;
-        return { logged_out: true, provider: provider ?? 'managed:kimi-code' };
+        return { logged_out: true, provider: provider ?? 'managed:duck-code' };
       },
       homeDir,
     );
 
-    const payload = (await post({ provider: 'managed:kimi-code' })) as Envelope<null>;
+    const payload = (await post({ provider: 'managed:duck-code' })) as Envelope<null>;
 
     expect(payload.code).toBe(ErrorCode.INTERNAL_ERROR);
     expect(payload.msg).toBe('cloud unavailable');
@@ -1377,13 +1377,13 @@ describe('oauth logout remote-control cleanup', () => {
     const post = await logoutHandler(
       remoteControl,
       remoteControlDevices,
-      async (provider) => ({ logged_out: true, provider: provider ?? 'managed:kimi-code' }),
+      async (provider) => ({ logged_out: true, provider: provider ?? 'managed:duck-code' }),
       homeDir,
     );
 
     const startedAt = Date.now();
     const [payload] = await Promise.all([
-      post({ provider: 'managed:kimi-code' }) as Promise<Envelope<{ logged_out: true }>>,
+      post({ provider: 'managed:duck-code' }) as Promise<Envelope<{ logged_out: true }>>,
       (async () => {
         await new Promise((resolve) => setTimeout(resolve, 200));
         await rm(remoteControlLockPath(homeDir), { force: true });
@@ -1446,10 +1446,10 @@ describe('oauth logout remote-control cleanup', () => {
     const post = await logoutHandler(
       remoteControl,
       remoteControlDevices,
-      async (provider) => ({ logged_out: true, provider: provider ?? 'managed:kimi-code' }),
+      async (provider) => ({ logged_out: true, provider: provider ?? 'managed:duck-code' }),
     );
 
-    const payload = (await post({ provider: 'managed:kimi-code' })) as Envelope<{
+    const payload = (await post({ provider: 'managed:duck-code' })) as Envelope<{
       logged_out: true;
     }>;
 
@@ -1543,21 +1543,21 @@ describe('oauth workspace switch remote-control cleanup', () => {
         events.push('switch');
         return {
           kind: 'ok',
-          provider: provider ?? KIMI_CODE_PROVIDER_NAME,
+          provider: provider ?? DUCK_CODE_PROVIDER_NAME,
           target,
         };
       },
     );
 
     const payload = (await post({
-      provider: KIMI_CODE_PROVIDER_NAME,
+      provider: DUCK_CODE_PROVIDER_NAME,
       target: { kind: 'business', business_id: 'biz_01' },
     })) as Envelope<SwitchWorkspaceResult>;
 
     expect(payload.code).toBe(0);
     expect(payload.data).toEqual({
       kind: 'ok',
-      provider: KIMI_CODE_PROVIDER_NAME,
+      provider: DUCK_CODE_PROVIDER_NAME,
       target: { kind: 'business', business_id: 'biz_01' },
     });
     expect(events).toEqual(['switch', 'clear']);
@@ -1585,7 +1585,7 @@ describe('oauth workspace switch remote-control cleanup', () => {
       );
 
       const payload = (await post({
-        provider: KIMI_CODE_PROVIDER_NAME,
+        provider: DUCK_CODE_PROVIDER_NAME,
         target: { kind: 'personal' },
       })) as Envelope<SwitchWorkspaceResult>;
 
@@ -1625,7 +1625,7 @@ describe('oauth workspace switch remote-control cleanup', () => {
       );
 
       const payload = (await post({
-        provider: KIMI_CODE_PROVIDER_NAME,
+        provider: DUCK_CODE_PROVIDER_NAME,
         target: { kind: 'business', business_id: 'biz_01' },
       })) as Envelope<SwitchWorkspaceResult>;
 

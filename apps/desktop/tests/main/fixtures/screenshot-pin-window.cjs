@@ -32,7 +32,7 @@ app.whenReady().then(async () => {
   let previous;
   for (let i = 0; i < 10; i++) {
     const started = performance.now();
-    const win = await output.createPinnedScreenshot(png, 800, 400, 'zh');
+    const win = await output.createPinnedScreenshot(png, 800, 400, 'en');
     durations.push(Math.round(performance.now() - started));
     assert.equal(win.isVisible(), true);
     assert.equal(win.isAlwaysOnTop(), true);
@@ -77,7 +77,7 @@ app.whenReady().then(async () => {
   assert.deepEqual(output.pinnedScreenshotBuffer(token), png);
   await closeWindow(previous);
   assert.equal(output.pinnedScreenshotBuffer(token), undefined);
-  await assert.rejects(output.createPinnedScreenshot(Buffer.from('invalid image'), 800, 400, 'zh'), /pin-image-load-failed/);
+  await assert.rejects(output.createPinnedScreenshot(Buffer.from('invalid image'), 800, 400, 'en'), /pin-image-load-failed/);
   assert.equal(BrowserWindow.getAllWindows().length, 0);
   console.log(JSON.stringify({ displays: displays.map(d => ({ scale: d.scaleFactor, bounds: d.bounds })), pinReadyMs: durations, checks: 'visible, topmost, nonfocused, stable size after repeated fractional moves, native relocation followed by zoom, negative zero at origin, decoded pixels, independent close, invalid image cleanup' }));
   clearTimeout(timeout);

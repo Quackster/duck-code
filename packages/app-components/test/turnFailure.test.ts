@@ -172,7 +172,7 @@ describe('ChatPane compaction checkpoint card', () => {
         return () => h(ChatPane, { turns: [userTurn, compactionTurn], sessionId: 's1' } as never);
       },
     });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     await nextTick();
 
@@ -180,7 +180,7 @@ describe('ChatPane compaction checkpoint card', () => {
     expect(divider?.querySelector('.cd-line')).toBeNull();
     const card = host.querySelector<HTMLButtonElement>('.compact-divider--compacted button.cd-card.cd-btn');
     expect(card).not.toBeNull();
-    expect(card?.querySelector('.cd-body > .cd-title')?.textContent).toBe('上下文已压缩');
+    expect(card?.querySelector('.cd-body > .cd-title')?.textContent).toBe('Context compacted');
     expect(card?.querySelector('.cd-body > .cd-metrics > .cd-tokens')?.textContent).toBe('93.2k → 81k tokens');
     expect(card?.querySelector('.cd-body > .cd-metrics > .cd-saved')?.textContent).toBe('-12.2k');
     expect(card?.querySelector('.cd-view')).toBeNull();
@@ -215,14 +215,14 @@ describe('ChatPane compaction checkpoint card', () => {
         return () => h(ChatPane, { turns: [userTurn, compactionTurn], sessionId: 's1' } as never);
       },
     });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     await nextTick();
 
     const card = host.querySelector<HTMLElement>('.compact-divider--compacted span.cd-card');
     expect(card).not.toBeNull();
     expect(card?.classList.contains('cd-btn')).toBe(false);
-    expect(card?.querySelector('.cd-title')?.textContent).toBe('已自动压缩上下文');
+    expect(card?.querySelector('.cd-title')?.textContent).toBe('Context auto-compacted');
     expect(card?.querySelector('.cd-tokens')?.textContent).toBe('4k → 4.5k tokens');
     expect(card?.querySelector('.cd-saved')).toBeNull();
     expect(card?.querySelector('.cd-chevron')).toBeNull();
@@ -239,7 +239,7 @@ describe('CompactionPanel', () => {
         return () => h(CompactionPanel, { turnId: 'c1', text: state.text, cwd: '/workspace' });
       },
     });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     await nextTick();
 
@@ -251,6 +251,6 @@ describe('CompactionPanel', () => {
     state.text = null;
     await nextTick();
     expect(host.querySelector('.cp-empty')).not.toBeNull();
-    expect(host.textContent).toContain('摘要内容尚未加载');
+    expect(host.textContent).toContain('Summary content is not loaded. Load the corresponding history in the conversation.');
   });
 });

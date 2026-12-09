@@ -72,7 +72,7 @@ describe('help menu external link failures', () => {
 
   it.each([
     ['help-docs', 'https://www.kimi.com/code/docs/'],
-    ['help-console', 'https://www.kimi.com/code/console?from=kimi_code_desktop'],
+    ['help-console', 'https://www.kimi.com/code/console?from=duck_code_desktop'],
   ] as const)('handles the complete %s promise chain rejection', async (id, url) => {
     const failure = new Error('Failed to open URL');
     mocks.openExternal.mockRejectedValue(failure);

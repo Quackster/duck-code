@@ -10,14 +10,14 @@ describe('mergeRefreshedModelAlias', () => {
   it('preserves overrides while refreshing managed fields', () => {
     const merged = mergeRefreshedModelAlias(
       {
-        provider: 'managed:kimi-code',
+        provider: 'managed:duck-code',
         model: 'kimi-k2',
         maxContextSize: 262144,
         supportEfforts: ['low'],
         overrides: { supportEfforts: ['low'] },
       },
       {
-        provider: 'managed:kimi-code',
+        provider: 'managed:duck-code',
         model: 'kimi-k2',
         maxContextSize: 262144,
         supportEfforts: ['low', 'high', 'max'],
@@ -32,13 +32,13 @@ describe('mergeRefreshedModelAlias', () => {
   it('drops managed top-level fields when upstream stops declaring them', () => {
     const merged = mergeRefreshedModelAlias(
       {
-        provider: 'managed:kimi-code',
+        provider: 'managed:duck-code',
         model: 'kimi-k2',
         maxContextSize: 262144,
         supportEfforts: ['low'],
       },
       {
-        provider: 'managed:kimi-code',
+        provider: 'managed:duck-code',
         model: 'kimi-k2',
         maxContextSize: 262144,
       },

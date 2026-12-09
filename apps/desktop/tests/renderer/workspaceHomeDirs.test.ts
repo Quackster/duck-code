@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createI18n } from 'vue-i18n';
 import { createApp, h, nextTick, type App } from 'vue';
-import workspace from '../../../../packages/app-i18n/src/locales/zh/workspace';
+import workspace from '../../../../packages/app-i18n/src/locales/en/workspace';
 import desktopWorkspaceHome from '../../src/renderer/components/chat/WorkspaceHome.vue';
 
 vi.mock('../../src/renderer/composables/useNativeTerminal', () => ({
@@ -16,7 +16,7 @@ let app: App | undefined;
 let host: HTMLDivElement | undefined;
 
 function mount(component: unknown, props: Record<string, unknown>): HTMLElement {
-  const i18n = createI18n({ legacy: false, locale: 'zh', messages: { zh: { workspace } } });
+  const i18n = createI18n({ legacy: false, locale: 'en', messages: { en: { workspace } } });
   host = document.createElement('div');
   document.body.append(host);
   app = createApp({ render: () => h(component as never, props) });

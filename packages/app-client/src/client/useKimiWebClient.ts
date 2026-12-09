@@ -13,7 +13,7 @@ import {
   DaemonApiError,
   isBusinessMembershipRevokedCode,
   isDaemonApiError,
-  MANAGED_KIMI_CODE_PROVIDER_ID,
+  MANAGED_DUCK_CODE_PROVIDER_ID,
   type AppSessionWorktree,
   type AppWorkspace,
   type ManagedWorkspace,
@@ -50,7 +50,6 @@ import {
   type ModelSwitchAction,
   type ModelSwitchRule,
 } from '@moonshot-ai/app-core/lib';
-import { detect as detectKimiLocale } from '@moonshot-ai/app-i18n';
 import { modelSwitchConfirmStore } from '../stores/modelSwitchConfirm';
 import { effortSwitchStore } from '../stores/effortSwitch';
 import { ackPlanPending, foldDaemonPlanMode } from '@moonshot-ai/app-core/lib';
@@ -294,7 +293,7 @@ const rawState: ExtendedState = reactive({
   get experimentalFlags() {
     return configStore().experimentalFlags;
   },
-  workspaceName: 'kimi-code',
+  workspaceName: 'duck-code',
   get thinking() {
     return modeStore().thinking;
   },
@@ -1322,7 +1321,7 @@ function loadHostSessions(hostId: string): void {
 function loadActiveHostModels(hostId: string): void {
   if (hostId !== workspacesStore().visibleWorkspace?.hostId) return;
   void modelsStore().loadHostCatalog(hostId).catch((err: unknown) => {
-    logWarn('[kimi-code] loading models from SSH host failed', hostId, err);
+    logWarn('[duck-code] loading models from SSH host failed', hostId, err);
   });
 }
 
@@ -2070,7 +2069,7 @@ function isLocalManagedSession(sessionId: string): boolean {
   const modelId = session?.model ?? store.defaultModel;
   if (!modelId) return false;
   const entry = store.models.find((m) => m.id === modelId || m.model === modelId);
-  return entry?.provider === MANAGED_KIMI_CODE_PROVIDER_ID;
+  return entry?.provider === MANAGED_DUCK_CODE_PROVIDER_ID;
 }
 
 function hasActiveLocalManagedWork(): boolean {
@@ -2080,7 +2079,7 @@ function hasActiveLocalManagedWork(): boolean {
     const entry = defaultModel
       ? modelsStore().models.find((m) => m.id === defaultModel || m.model === defaultModel)
       : undefined;
-    if (entry?.provider === MANAGED_KIMI_CODE_PROVIDER_ID) return true;
+    if (entry?.provider === MANAGED_DUCK_CODE_PROVIDER_ID) return true;
   }
   for (const session of rawState.sessions) {
     if (!isLocalManagedSession(session.id)) continue;
@@ -2395,7 +2394,7 @@ function resolveGateChatModel(
     chatModel === null
       ? undefined
       : store.activeModels.find((m) => m.id === chatModel || m.model === chatModel);
-  return { chatModel, chatModelManaged: entry?.provider === MANAGED_KIMI_CODE_PROVIDER_ID };
+  return { chatModel, chatModelManaged: entry?.provider === MANAGED_DUCK_CODE_PROVIDER_ID };
 }
 
 function chatHostId(sessionId = rawState.activeSessionId): string | undefined {
@@ -2575,8 +2574,8 @@ async function selectModel(modelId: string): Promise<boolean> {
     fromModel: matched.fromDisplay,
     toModel: matched.toDisplay,
     sessionType: matched.sessionType,
-    hint: resolveModelSwitchHint(matched.rule, detectKimiLocale()),
-    warning: resolveModelSwitchWarning(matched.rule, detectKimiLocale()),
+    hint: resolveModelSwitchHint(matched.rule),
+    warning: resolveModelSwitchWarning(matched.rule),
   });
   return runModelSwitchAction(action, modelId, triggerSid, generation);
 }
@@ -2608,7 +2607,7 @@ async function setThinking(level: ThinkingLevel): Promise<boolean> {
   const fromThinking = rawState.thinking;
   const store = modelsStore();
   const modelEntry = store.activeModels.find((model) => model.id === triggerModelId);
-  if (modelEntry?.provider !== MANAGED_KIMI_CODE_PROVIDER_ID) {
+  if (modelEntry?.provider !== MANAGED_DUCK_CODE_PROVIDER_ID) {
     modelProvider.setThinking(level);
     return true;
   }
@@ -2626,7 +2625,7 @@ async function setThinking(level: ThinkingLevel): Promise<boolean> {
   if (isStale()) return false;
   const activeSession = rawState.sessions.find((session) => session.id === triggerSid);
   const currentModel = store.activeModels.find((model) => model.id === triggerModelId);
-  if (currentModel?.provider !== MANAGED_KIMI_CODE_PROVIDER_ID) {
+  if (currentModel?.provider !== MANAGED_DUCK_CODE_PROVIDER_ID) {
     modelProvider.setThinking(level);
     return true;
   }
@@ -2643,8 +2642,8 @@ async function setThinking(level: ThinkingLevel): Promise<boolean> {
     fromEffort,
     toEffort: level,
     sessionType,
-    hint: resolveModelSwitchHint(rule, detectKimiLocale()),
-    warning: resolveModelSwitchWarning(rule, detectKimiLocale()),
+    hint: resolveModelSwitchHint(rule),
+    warning: resolveModelSwitchWarning(rule),
   });
   if (action !== 'continue' || isStale()) return false;
   modelProvider.setThinking(level);

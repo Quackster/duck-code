@@ -73,7 +73,7 @@ describe('attachWindowDiagnostics', () => {
   it('records preload exceptions with their stack', () => {
     const { contents } = setup();
     const error = new Error('validator missing');
-    contents.emit('preload-error', {}, '/Applications/Kimi Code.app/Contents/Resources/app.asar/out/preload.cjs', error);
+    contents.emit('preload-error', {}, '/Applications/Duck Code.app/Contents/Resources/app.asar/out/preload.cjs', error);
     expect(mocks.error).toHaveBeenCalledWith('[preload] preload.cjs threw', error);
   });
 

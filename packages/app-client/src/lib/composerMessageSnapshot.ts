@@ -9,7 +9,7 @@ export function composerSnapshotFromMetadata(metadata: unknown): ComposerDocumen
   for (const entry of metadata) {
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) return null;
     const record = entry as Record<string, unknown>;
-    const snapshot = parseComposerSnapshot(record['kimi_code_composer']);
+    const snapshot = parseComposerSnapshot(record['duck_code_composer']);
     if (snapshot !== null) {
       snapshots.push(snapshot);
       hasRichSnapshot = true;

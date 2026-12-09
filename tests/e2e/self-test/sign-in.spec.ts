@@ -2,7 +2,7 @@ import { say } from '@moonshot-ai/testkit/model';
 
 import { expect, selfTest } from '../support/scenario';
 
-const NO_SIGN_IN_WITH_A_MODEL_OVER_ACP = 'An ACP editor signs in only after kimi acp answers session/new with authRequired, and with a model configured it never does.';
+const NO_SIGN_IN_WITH_A_MODEL_OVER_ACP = 'An ACP editor signs in only after duck acp answers session/new with authRequired, and with a model configured it never does.';
 
 selfTest('signIn', {
   positive: {
@@ -38,7 +38,7 @@ selfTest('signIn', {
     'signs in again after the user signed out, and the conversation goes on': {
       kimiAccount: 'only',
       except: {
-        acp: 'Product gap: after logout and a sign-in from the terminal, kimi acp keeps answering the session the editor already had with "Model … is not configured in config.toml"; only a new session picks up the account again.',
+        acp: 'Product gap: after logout and a sign-in from the terminal, duck acp keeps answering the session the editor already had with "Model … is not configured in config.toml"; only a new session picks up the account again.',
       },
       run: async ({ product, model, kimi }) => {
         model.script(say('Back again.'));

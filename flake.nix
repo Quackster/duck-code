@@ -1,5 +1,5 @@
 {
-  description = "Kimi Code CLI";
+  description = "Duck Code CLI";
 
   inputs = {
     # nixos-unstable provides fetchPnpmDeps fetcherVersion 5. The nodejsFor
@@ -41,7 +41,7 @@
           node
         else
           throw ''
-            Kimi Code requires Node.js >= ${minNodeVersion},
+            Duck Code requires Node.js >= ${minNodeVersion},
             but nixpkgs only offers ${node.version}.
             Pin a newer nixpkgs revision or update minNodeVersion in flake.nix.
           '';
@@ -85,7 +85,7 @@
         ./packages/tree-sitter-bash
         ./packages/vite-preset
         ./apps/desktop
-        ./apps/kimi-code
+        ./apps/duck-code
         ./apps/vscode
         ./apps/vis
         ./apps/vis/server
@@ -108,24 +108,24 @@
         "@moonshot-ai/core"
         "@moonshot-ai/kap-server"
         "@moonshot-ai/migration-legacy"
-        "@moonshot-ai/kimi-code-sdk"
-        "@moonshot-ai/kimi-code-oauth"
+        "@moonshot-ai/duck-code-sdk"
+        "@moonshot-ai/duck-code-oauth"
         "@moonshot-ai/klient"
         "@moonshot-ai/pi-tui"
-        "@moonshot-ai/kimi-code-product"
+        "@moonshot-ai/duck-code-product"
         "@moonshot-ai/remote-control"
         "@moonshot-ai/session-import"
         "@moonshot-ai/kimi-telemetry"
         "@moonshot-ai/testkit"
         "@moonshot-ai/tree-sitter-bash"
         "@moonshot-ai/vite-preset"
-        "kimi-code-app"
-        "@moonshot-ai/kimi-code"
-        "kimi-code"
+        "duck-code-app"
+        "@moonshot-ai/duck-code"
+        "duck-code"
         "@moonshot-ai/vis"
         "@moonshot-ai/vis-server"
         "@moonshot-ai/vis-web"
-        "kimi-code-docs"
+        "duck-code-docs"
         "@moonshot-ai/scenarios"
         "@moonshot-ai/e2e"
       ];
@@ -136,7 +136,7 @@
         let
           nodejs = nodejsFor pkgs;
           pnpm = pnpmFor pkgs;
-          appPackageJson = builtins.fromJSON (builtins.readFile ./apps/kimi-code/package.json);
+          appPackageJson = builtins.fromJSON (builtins.readFile ./apps/duck-code/package.json);
           nativeTarget =
             if pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isAarch64 then
               "linux-arm64"
@@ -147,10 +147,10 @@
             else if pkgs.stdenv.hostPlatform.isDarwin then
               "darwin-x64"
             else
-              throw "Unsupported Kimi Code native target for ${pkgs.stdenv.hostPlatform.system}";
+              throw "Unsupported Duck Code native target for ${pkgs.stdenv.hostPlatform.system}";
 
-          kimi-code = pkgs.stdenv.mkDerivation (finalAttrs: {
-            pname = "kimi-code";
+          duck-code = pkgs.stdenv.mkDerivation (finalAttrs: {
+            pname = "duck-code";
             version = appPackageJson.version;
 
             src = lib.fileset.toSource {
@@ -205,25 +205,25 @@
 
             buildPhase = ''
               runHook preBuild
-              export KIMI_CODE_BUILD_TARGET=${nativeTarget}
+              export DUCK_CODE_BUILD_TARGET=${nativeTarget}
               ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
                 # pkgs.darwin.sigtool's codesign supports `--sign -` (ad-hoc)
                 # but not the inspection mode (`-dv`) that 05-verify.mjs runs
                 # afterwards. Disable the verify step for the Nix build; the
                 # release CI keeps it via the unmodified script.
-                substituteInPlace apps/kimi-code/scripts/native/build.mjs \
+                substituteInPlace apps/duck-code/scripts/native/build.mjs \
                   --replace-fail \
                     "await runVerifyStep({ requireGatekeeper: false });" \
                     "// runVerifyStep skipped in nix sandbox (sigtool lacks -dv)"
               ''}
               # The SEA blob step (scripts/native/02-sea-blob.mjs) embeds the
-              # Kimi web assets from apps/kimi-code/web-dist. The bundle is not
+              # Duck Code web assets from apps/duck-code/web-dist. The bundle is not
               # committed — build it from the desktop renderer's web variant,
               # then verify it is in place before producing the native
               # executable.
-              node apps/kimi-code/scripts/sync-web-dist.mjs
-              node apps/kimi-code/scripts/check-web-assets.mjs
-              pnpm --filter=@moonshot-ai/kimi-code run build:native:sea
+              node apps/duck-code/scripts/sync-web-dist.mjs
+              node apps/duck-code/scripts/check-web-assets.mjs
+              pnpm --filter=@moonshot-ai/duck-code run build:native:sea
               runHook postBuild
             '';
 
@@ -231,37 +231,37 @@
               runHook preInstall
 
               install -Dm755 \
-                "apps/kimi-code/dist-native/bin/${nativeTarget}/kimi" \
-                "$out/bin/kimi"
+                "apps/duck-code/dist-native/bin/${nativeTarget}/duck" \
+                "$out/bin/duck"
 
               runHook postInstall
             '';
 
             postInstall = ''
-              wrapProgram $out/bin/kimi --prefix PATH : ${lib.makeBinPath [ pkgs.ripgrep pkgs.fd ]}
+              wrapProgram $out/bin/duck --prefix PATH : ${lib.makeBinPath [ pkgs.ripgrep pkgs.fd ]}
             '';
 
             meta = {
-              description = "Kimi Code CLI";
-              homepage = "https://github.com/MoonshotAI/kimi-code";
+              description = "Duck Code CLI";
+              homepage = "https://github.com/Quackster/duck-code";
               license = lib.licenses.mit;
-              mainProgram = "kimi";
+              mainProgram = "duck";
               platforms = systems;
             };
           });
         in
         {
-          inherit kimi-code;
-          default = kimi-code;
+          inherit duck-code;
+          default = duck-code;
         }
       );
 
       apps = forAllSystems (pkgs: {
-        kimi-code = {
+        duck-code = {
           type = "app";
-          program = "${self.packages.${pkgs.system}.kimi-code}/bin/kimi";
+          program = "${self.packages.${pkgs.system}.duck-code}/bin/duck";
         };
-        default = self.apps.${pkgs.system}.kimi-code;
+        default = self.apps.${pkgs.system}.duck-code;
       });
 
       devShells = forAllSystems (pkgs: {

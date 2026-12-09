@@ -12,8 +12,8 @@ describe('bootstrap path helpers', () => {
       expect(resolveKimiHome('/tmp/kimi')).toBe('/tmp/kimi');
     });
 
-    it('falls back to KIMI_CODE_HOME env', () => {
-      vi.stubEnv('KIMI_CODE_HOME', '/env/kimi');
+    it('falls back to DUCK_CODE_HOME env', () => {
+      vi.stubEnv('DUCK_CODE_HOME', '/env/kimi');
       expect(resolveKimiHome()).toBe('/env/kimi');
     });
   });

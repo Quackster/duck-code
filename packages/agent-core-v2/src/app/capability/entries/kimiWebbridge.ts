@@ -7,7 +7,7 @@ import {
   kimiCdnContentUrl,
   kimiRegionProfile,
   resolveKimiRegion,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 
 import { Error2 } from '#/errors';
 
@@ -61,7 +61,7 @@ export function createKimiWebbridgeEntry(ctx: CapabilityEntryContext): Capabilit
   const binPath = path.join(binDir, binName);
   const userSourceSkillDirs = [
     {
-      label: 'kimi-code',
+      label: 'duck-code',
       path: path.join(ctx.kimiHomeDir, 'skills', 'kimi-webbridge'),
     },
     {

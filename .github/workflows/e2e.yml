@@ -192,9 +192,9 @@ jobs:
         with:
           name: e2e-cli
           path: |
-            apps/kimi-code/dist/
-            apps/kimi-code/web-dist/
-            apps/kimi-code/native/
+            apps/duck-code/dist/
+            apps/duck-code/web-dist/
+            apps/duck-code/native/
           if-no-files-found: error
           retention-days: 1
       - uses: actions/upload-artifact@v7
@@ -229,7 +229,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: e2e-cli
-          path: apps/kimi-code
+          path: apps/duck-code
       - name: Run the TUI projects (${{ matrix.projects }})
         id: suite
         run: pnpm --filter @moonshot-ai/e2e exec playwright test ${{ matrix.projects }}
@@ -278,7 +278,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: e2e-cli
-          path: apps/kimi-code
+          path: apps/duck-code
       - name: Run the scenarios and driver self-tests over ACP
         id: suite
         run: pnpm --filter @moonshot-ai/e2e exec playwright test --project=acp --project=acp-bare
@@ -338,7 +338,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-upgrade xvfb libgtk-3-0 libgbm1 libasound2t64
       - name: Download the Electron binary before parallel cases start it
-        run: pnpm --filter kimi-code-app exec node -e "require('electron')"
+        run: pnpm --filter duck-code-app exec node -e "require('electron')"
       - name: Run the scenarios and driver self-tests on Desktop
         id: suite
         run: xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" pnpm --filter @moonshot-ai/e2e exec playwright test --project=desktop --shard=${{ matrix.shard }}/5
@@ -387,7 +387,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: e2e-cli
-          path: apps/kimi-code
+          path: apps/duck-code
       - name: Install the browser the Web scenarios run in
         run: pnpm --filter @moonshot-ai/e2e exec playwright install chromium
       - name: Run the scenarios and driver self-tests on the Web interface, and the smoke set over an insecure origin
@@ -459,7 +459,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: e2e-cli
-          path: apps/kimi-code
+          path: apps/duck-code
       - uses: actions/download-artifact@v8
         if: ${{ matrix.surface == 'desktop' }}
         with:
@@ -467,7 +467,7 @@ jobs:
           path: apps/desktop
       - name: Download the Electron binary before parallel cases start it
         if: ${{ matrix.surface == 'desktop' }}
-        run: pnpm --filter kimi-code-app exec node -e "require('electron')"
+        run: pnpm --filter duck-code-app exec node -e "require('electron')"
       # With TEMP outside the user's own temp folder, as the step below sets
       # it, Desktop runs the Bash runtime it bundles instead of Git Bash, and
       # each case checks that it did. The Linux build job cannot stage that
@@ -482,7 +482,7 @@ jobs:
       - name: Prepare the Bash runtime that Desktop bundles on Windows
         if: ${{ matrix.surface == 'desktop' }}
         timeout-minutes: 5
-        run: pnpm --filter kimi-code-app run prepare:windows-bash
+        run: pnpm --filter duck-code-app run prepare:windows-bash
       - name: Install the browser the Web scenarios run in
         if: ${{ matrix.surface == 'web' }}
         run: pnpm --filter @moonshot-ai/e2e exec playwright install chromium
@@ -556,7 +556,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: e2e-cli
-          path: apps/kimi-code
+          path: apps/duck-code
       - uses: actions/download-artifact@v8
         if: ${{ matrix.surface == 'desktop' }}
         with:
@@ -564,7 +564,7 @@ jobs:
           path: apps/desktop
       - name: Download the Electron binary before parallel cases start it
         if: ${{ matrix.surface == 'desktop' }}
-        run: pnpm --filter kimi-code-app exec node -e "require('electron')"
+        run: pnpm --filter duck-code-app exec node -e "require('electron')"
       - name: Install the browser the Web scenarios run in
         if: ${{ matrix.surface == 'web' }}
         run: pnpm --filter @moonshot-ai/e2e exec playwright install chromium
@@ -679,9 +679,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: tui and acp, artifact: repeat-tui-acp, projects: '--project=tui --project=acp', build: e2e-cli, into: apps/kimi-code }
+          - { name: tui and acp, artifact: repeat-tui-acp, projects: '--project=tui --project=acp', build: e2e-cli, into: apps/duck-code }
           - { name: desktop, artifact: repeat-desktop, projects: '--project=desktop', build: e2e-desktop, into: apps/desktop }
-          - { name: web, artifact: repeat-web, projects: '--project=web', build: e2e-cli, into: apps/kimi-code }
+          - { name: web, artifact: repeat-web, projects: '--project=web', build: e2e-cli, into: apps/duck-code }
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v6
@@ -701,7 +701,7 @@ jobs:
           sudo apt-get install -y --no-upgrade xvfb libgtk-3-0 libgbm1 libasound2t64
       - name: Download the Electron binary before parallel cases start it
         if: ${{ matrix.name == 'desktop' }}
-        run: pnpm --filter kimi-code-app exec node -e "require('electron')"
+        run: pnpm --filter duck-code-app exec node -e "require('electron')"
       - name: Install the browser the Web scenarios run in
         if: ${{ matrix.name == 'web' }}
         run: pnpm --filter @moonshot-ai/e2e exec playwright install chromium

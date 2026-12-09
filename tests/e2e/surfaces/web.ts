@@ -36,11 +36,11 @@ interface ServerAddress {
 
 function startServerProcess(home: TestHome, account: KimiAccount | undefined, port: string, workspaceTrust: SurfaceLaunch['workspaceTrust'], overLan: boolean): Promise<TerminalProcess> {
   return TerminalProcess.start({
-    label: 'kimi web',
+    label: 'duck web',
     command: kimiCliCommand(),
     args: ['web', '--port', port, '--no-open', ...(overLan ? ['--allowed-host', LAN_HOSTNAME] : [])],
     cwd: home.workspace,
-    env: productEnv(home, account, { FORCE_COLOR: '0', ...(workspaceTrust === undefined ? {} : { KIMI_CODE_TRUST_WORKSPACE: undefined }) }),
+    env: productEnv(home, account, { FORCE_COLOR: '0', ...(workspaceTrust === undefined ? {} : { DUCK_CODE_TRUST_WORKSPACE: undefined }) }),
     logDir: home.root,
     fetchStubs: offlineStubs(),
     ...SERVER_TERMINAL,
@@ -88,18 +88,18 @@ class WebDriver extends PageDriver {
   }
 
   async stopServer(): Promise<void> {
-    if (this.stopped) throw new Error(`stopServer() found kimi web already stopped; start it again with startServer().\n${this.describe()}`);
+    if (this.stopped) throw new Error(`stopServer() found duck web already stopped; start it again with startServer().\n${this.describe()}`);
     if (this.server.exited) throw new Error(`The web server exited before the user stopped it.\n${this.describe()}`);
     if (!(await this.idle())) {
-      throw new Error(`stopServer() needs an idle product: a user lets the turn end, or stops it, and answers any approval before stopping kimi web.\n${this.describe()}`);
+      throw new Error(`stopServer() needs an idle product: a user lets the turn end, or stops it, and answers any approval before stopping duck web.\n${this.describe()}`);
     }
-    this.assertKeepablePort('stopServer() would bring kimi web back with startServer()');
+    this.assertKeepablePort('stopServer() would bring duck web back with startServer()');
     await this.interruptServer('stopServer()');
     this.stopped = true;
   }
 
   async startServer(): Promise<void> {
-    if (!this.stopped) throw new Error(`startServer() found kimi web still running on port ${this.port}; stop it first with stopServer().\n${this.describe()}`);
+    if (!this.stopped) throw new Error(`startServer() found duck web still running on port ${this.port}; stop it first with stopServer().\n${this.describe()}`);
     const reconnected = this.watchReconnect();
     this.stoppedServers.push(this.server);
     this.server = await startServerProcess(this.home, this.account, this.port, this.workspaceTrust, this.overLan);
@@ -107,13 +107,13 @@ class WebDriver extends PageDriver {
     const { port } = await addressOf(this.server);
     if (port !== this.port) {
       throw new Error(
-        `startServer() started kimi web on port ${port} instead of ${this.port}, so the open page cannot reach it. Another process probably took the port.\n${this.describe()}`,
+        `startServer() started duck web on port ${port} instead of ${this.port}, so the open page cannot reach it. Another process probably took the port.\n${this.describe()}`,
       );
     }
     try {
-      await until('the open page to reconnect to kimi web', () => (reconnected() ? true : undefined), { timeoutMs: TIMEOUTS.server });
+      await until('the open page to reconnect to duck web', () => (reconnected() ? true : undefined), { timeoutMs: TIMEOUTS.server });
     } catch (cause) {
-      throw new Error(`startServer() started kimi web again, but the open page did not reconnect to it by itself; a user would have to reload the page.\n${this.describe()}`, {
+      throw new Error(`startServer() started duck web again, but the open page did not reconnect to it by itself; a user would have to reload the page.\n${this.describe()}`, {
         cause,
       });
     }
@@ -184,7 +184,7 @@ class WebDriver extends PageDriver {
 
   private serverGone(when: string): string {
     return this.stopped
-      ? `kimi web was still stopped ${when}; start it again with startServer().`
+      ? `duck web was still stopped ${when}; start it again with startServer().`
       : `The web server exited ${when}.`;
   }
 
@@ -203,10 +203,10 @@ class WebDriver extends PageDriver {
     try {
       exit = await until('the web server to exit', () => this.server.exit(), { timeoutMs: TIMEOUTS.wait });
     } catch (cause) {
-      throw new Error(`${who} did not see kimi web exit after the user pressed Ctrl+C in its terminal.\n${this.describe()}`, { cause });
+      throw new Error(`${who} did not see duck web exit after the user pressed Ctrl+C in its terminal.\n${this.describe()}`, { cause });
     }
     if (exit.code !== 0) {
-      throw new Error(`kimi web exited with code ${String(exit.code)} and signal ${String(exit.signal)} after the user pressed Ctrl+C in its terminal.\n${this.describe()}`);
+      throw new Error(`duck web exited with code ${String(exit.code)} and signal ${String(exit.signal)} after the user pressed Ctrl+C in its terminal.\n${this.describe()}`);
     }
   }
 
@@ -254,7 +254,7 @@ class WebDriver extends PageDriver {
       const { frameTree } = await cdp.send('Page.getFrameTree');
       const context = frameTree.frame.secureContextType;
       if (context !== 'InsecureScheme') {
-        throw new Error(`The page at ${page.url()} is a ${context} context, but a user who opens kimi web by a LAN host name over plain HTTP gets an insecure one, so this run would not cover what it is for.`);
+        throw new Error(`The page at ${page.url()} is a ${context} context, but a user who opens duck web by a LAN host name over plain HTTP gets an insecure one, so this run would not cover what it is for.`);
       }
     } finally {
       await cdp.detach();
@@ -312,7 +312,7 @@ function launchPort(reopen: SurfaceLaunch['reopen'], ownPorts: PortRange): strin
 }
 
 export async function startWeb({ home, reopen, workspaceTrust, kimiAccount, variant }: SurfaceLaunch): Promise<SurfaceDriver<'web'>> {
-  const assets = repoPath('apps', 'kimi-code', 'web-dist', 'index.html');
+  const assets = repoPath('apps', 'duck-code', 'web-dist', 'index.html');
   if (!existsSync(assets)) throw new Error(`${assets} does not exist; build the web assets first with "pnpm sync:web".`);
   const ownPorts = workerWebPorts(test.info().parallelIndex);
   const wanted = reopen === undefined ? undefined : launchPort(reopen, ownPorts);

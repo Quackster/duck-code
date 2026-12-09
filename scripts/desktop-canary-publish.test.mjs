@@ -16,8 +16,8 @@ const script = workflow.slice(start + '        run: |\n'.length).split('\n').map
 }).join('\n');
 const sha = 'f90ccb1ab0a2ccc7fa9404590e0d8c249876be81';
 const version = '1.4.0-canary.20261119064226-f90ccb1';
-const tag = `kimi-code-desktop@${version}`;
-const title = `Kimi Code Desktop ${version}`;
+const tag = `duck-code-desktop@${version}`;
+const title = `Duck Code Desktop ${version}`;
 
 function fixture(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'desktop-canary-publish-'));
@@ -109,9 +109,9 @@ void test('Desktop Canary publish resumes after create succeeded and upload fail
 
 void test('Desktop Canary publish rejects mismatched existing releases without mutation', async (t) => {
   const cases = [
-    ['tagName', 'kimi-code-desktop@other'],
+    ['tagName', 'duck-code-desktop@other'],
     ['targetCommitish', '0'.repeat(40)],
-    ['name', 'Kimi Code Canary'],
+    ['name', 'Duck Code Canary'],
     ['isDraft', true],
     ['isPrerelease', false],
   ];

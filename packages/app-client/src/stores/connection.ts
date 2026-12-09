@@ -102,7 +102,7 @@ export const useConnectionStore = defineStore('kimi.connection', () => {
     sessionWorkBaseline.attempts += 1;
     sessionWorkBaseline.lastError = error;
     sessionWorkBaseline.cooldownUntil = Date.now() + delay;
-    logWarn('[kimi-code] session work reconciliation incomplete; retrying', error);
+    logWarn('[duck-code] session work reconciliation incomplete; retrying', error);
     sessionWorkBaseline.retryTimer = setTimeout(() => {
       sessionWorkBaseline.retryTimer = null;
       sessionWorkBaseline.cooldownUntil = null;

@@ -15,7 +15,7 @@
 
 - 有上限、但偏长的等待（例如等满 8 秒的账号资料请求超时、5 秒的客户端配置超时再继续）：挂住时产品等到超时照样能走完，场景看不出来，测试里也不能断言墙钟时间。交给每晚的性能作业计时。
 - 模型目录（models.dev）：测试里由网络桩直接回 404（`tests/e2e/surfaces/offline.ts`），挂不住；Web 和 Desktop 在后台拉它，失败退回缓存或内置目录。
-- 更新检查：测试默认关掉（`KIMI_CODE_NO_AUTO_UPDATE=1`），testkit 也没有能挂住的假更新服务。
+- 更新检查：测试默认关掉（`DUCK_CODE_NO_AUTO_UPDATE=1`），testkit 也没有能挂住的假更新服务。
 - MCP 服务启动慢、但在 `startup_wait_ms` 之内：`config/slow-mcp-server-tools-reach-the-first-request`。
 
 ## 红了先看

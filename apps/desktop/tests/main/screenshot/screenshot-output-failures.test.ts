@@ -58,7 +58,7 @@ describe('pinned screenshot save failures', () => {
       expect(unhandled).not.toHaveBeenCalled();
       expect(mocks.writeFile).toHaveBeenCalledWith('/private/screenshot.png', pin.png);
       expect(mocks.error).toHaveBeenCalledWith('[kimi-desktop] pinned screenshot save failed', failure);
-      expect(mocks.showFailureFeedback).toHaveBeenCalledWith('screenshot-save', expect.any(Object), expect.any(Object));
+      expect(mocks.showFailureFeedback).toHaveBeenCalledWith('screenshot-save', { title: "Couldn't save screenshot", detail: 'Choose another location and try again', ok: 'OK' });
     } finally {
       process.removeListener('unhandledRejection', onUnhandled);
     }

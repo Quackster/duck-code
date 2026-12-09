@@ -82,26 +82,12 @@ describe('page dialog content', () => {
     expect(content.message).not.toContain('secret-');
     expect(asBrowserOverlayDialogRequest({ dialogId: 'dialog-1', ...content })?.files).toEqual(files);
     expect(asBrowserOverlayDialogRequest({ dialogId: 'dialog-1', ...content, files: [...files, '/extra'] })).toBeNull();
-    const zh = createKimiI18n({ locale: 'zh' });
-    const tz = (key: string, params?: Record<string, string>) => (params === undefined ? zh.global.t(key) : zh.global.t(key, params));
-    expect(browserPageDialogContent(dialog({ kind: 'upload', answerer: 'user', files }), tz).message).toBe('要将以下文件（共 32 个）上传到 https://example.test 吗？');
   });
 
   it('asks the user to repeat a form submission or an unknown navigation after leaving', () => {
     expect(browserPageDialogContent(dialog({ kind: 'beforeunload', message: '', repeat: 'form' }), t).message).toBe('https://example.test\nChanges you made may not be saved\nThis page was submitting a form. After you choose Leave, submit it again.');
     expect(browserPageDialogContent(dialog({ kind: 'beforeunload', message: '', repeat: 'action' }), t).message).toContain('\nThis page stays open. After you choose Leave, repeat the action that leaves it.');
     expect(browserPageDialogContent(dialog({ kind: 'beforeunload', message: '', target: 'https://example.test/next' }), t).message).not.toContain('After you choose Leave');
-    const zh = createKimiI18n({ locale: 'zh' });
-    const tz = (key: string, params?: Record<string, string>) => (params === undefined ? zh.global.t(key) : zh.global.t(key, params));
-    expect(browserPageDialogContent(dialog({ kind: 'beforeunload', message: '', repeat: 'form' }), tz).message).toContain('\n此页面正在提交表单。选择离开后，请重新提交。');
-    expect(browserPageDialogContent(dialog({ kind: 'beforeunload', message: '', repeat: 'action' }), tz).message).toContain('\n此页面会保持打开。选择离开后，请重新执行离开此页面的操作。');
-  });
-
-  it('uses the Chinese tab labels', () => {
-    const zh = createKimiI18n({ locale: 'zh' });
-    const tz = (key: string, params?: Record<string, string>) => (params === undefined ? zh.global.t(key) : zh.global.t(key, params));
-    expect(browserPageDialogContent(dialog({ kind: 'alert' }), tz).agent?.label).toBe('智能体操控中');
-    expect(browserPageDialogContent(dialog({ kind: 'confirm', agentChoice: 'accepted' }), tz).agent?.label).toBe('智能体选择了“确定”');
   });
 
   it('gives alert a single OK button', () => {
@@ -126,8 +112,6 @@ describe('page dialog content', () => {
     const content = browserPageDialogContent(dialog({ kind: 'prompt', message: 'Name?', defaultValue: 'Ada' }), t);
     expect(content).toMatchObject({ title: 'https://example.test says', message: 'Name?', input: { label: 'Text for the page', value: 'Ada', singleLine: true }, confirmLabel: 'OK', cancelLabel: 'Cancel', dismissible: false, agent: { label: 'Agent in control' } });
     expect(asBrowserOverlayDialogRequest({ dialogId: 'dialog-1', ...content })).toMatchObject({ input: { value: 'Ada', singleLine: true } });
-    const tz = (key: string, params?: Record<string, string>) => createKimiI18n({ locale: 'zh' }).global.t(key, params ?? {});
-    expect(browserPageDialogContent(dialog({ kind: 'prompt' }), tz).input?.label).toBe('提供给网页的文本');
     expect(activeBrowserPageDialog([dialog({ dialogId: 'leave', kind: 'beforeunload' }), dialog({ dialogId: 'prompt', kind: 'prompt' })], 'browser-1')?.dialogId).toBe('prompt');
   });
 

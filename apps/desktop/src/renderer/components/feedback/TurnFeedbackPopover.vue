@@ -29,7 +29,7 @@ const reasonOptions = computed(() => {
   if (form.value === null) return builtinReasons.map(id => ({ id, label: t(`feedback.reasons.${id}`) }));
   return form.value.reply_reasons.negative.map(reason => ({
     id: reason.id,
-    label: locale.value.startsWith('zh') ? reason.label.zh : reason.label.en,
+    label: reason.label.en,
   }));
 });
 const selected = ref<string[]>([]);

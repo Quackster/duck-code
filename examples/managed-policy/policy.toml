@@ -3,7 +3,7 @@
 
 [models]
 allowed_providers = ["kimi", "managed:*"]
-allowed_models = ["kimi-code/*"]
+allowed_models = ["duck-code/*"]
 denied_models = ["*/legacy-*"]
 
 [permission]

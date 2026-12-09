@@ -44,13 +44,13 @@ async function wireOf(home: string, sessionId: string): Promise<readonly WireRec
 }
 
 it('stops the engine before it kills child processes, so a command it kills is not reported to the model as a failure', async () => {
-  vi.stubEnv('KIMI_CODE_EXPERIMENTAL_SEARCH_WORKER', 'false');
-  vi.stubEnv('KIMI_CODE_EXPERIMENTAL_PERSISTENCE_MINIDB_READMODEL', 'false');
+  vi.stubEnv('DUCK_CODE_EXPERIMENTAL_SEARCH_WORKER', 'false');
+  vi.stubEnv('DUCK_CODE_EXPERIMENTAL_PERSISTENCE_MINIDB_READMODEL', 'false');
   const root = await mkdtemp(join(tmpdir(), 'desktop-kill-children-'));
   const home = join(root, 'home');
   const workspace = join(root, 'workspace');
   await Promise.all([mkdir(home), mkdir(workspace)]);
-  vi.stubEnv('KIMI_CODE_HOME', home);
+  vi.stubEnv('DUCK_CODE_HOME', home);
   const model = await startFakeModel();
   let handle: Awaited<ReturnType<typeof startDesktopServer>> | undefined;
   try {

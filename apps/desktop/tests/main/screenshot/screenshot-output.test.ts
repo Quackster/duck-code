@@ -108,7 +108,7 @@ describe('pinned screenshots', () => {
     vi.useFakeTimers();
     autoReady = false;
     const { createPinnedScreenshot } = await import('../../../src/main/screenshot/screenshot-output');
-    const pending = createPinnedScreenshot(Buffer.from('image'), 800, 400, 'zh');
+    const pending = createPinnedScreenshot(Buffer.from('image'), 800, 400, 'en');
     const win = windows[0]!;
     win.webContents.capturePage.mockRejectedValueOnce(new Error('UnknownVizError'));
     ipcMain.emit(IPC.shotPinReady, { sender: win.webContents }, true);
@@ -121,7 +121,7 @@ describe('pinned screenshots', () => {
   it('shows a decoded and painted image without waiting for ready-to-show', async () => {
     autoReady = false;
     const { createPinnedScreenshot } = await import('../../../src/main/screenshot/screenshot-output');
-    const pending = createPinnedScreenshot(Buffer.from('image'), 800, 400, 'zh');
+    const pending = createPinnedScreenshot(Buffer.from('image'), 800, 400, 'en');
     const win = windows[0]!;
     win.emit('ready-to-show');
     ipcMain.emit(IPC.shotPinReady, { sender: { id: 999 } }, true);
@@ -142,7 +142,7 @@ describe('pinned screenshots', () => {
     autoReady = false;
     const { createPinnedScreenshot, pinnedScreenshotBuffer } = await import('../../../src/main/screenshot/screenshot-output');
     const controller = new AbortController();
-    const pending = createPinnedScreenshot(Buffer.from('image'), 800, 400, 'zh', controller.signal);
+    const pending = createPinnedScreenshot(Buffer.from('image'), 800, 400, 'en', controller.signal);
     const rejected = expect(pending).rejects.toBeInstanceOf(Error);
     const win = windows[0]!;
     const src = new URL(win.loadURL.mock.calls[0]![0] as string).searchParams.get('src')!;
@@ -167,7 +167,7 @@ describe('pinned screenshots', () => {
     'scales a %i by %i image uniformly on creation and wheel resize', async (width, height, expectedWidth, expectedHeight) => {
       const { createPinnedScreenshot, initPinnedScreenshotIpc } = await import('../../../src/main/screenshot/screenshot-output');
       initPinnedScreenshotIpc();
-      const win = await createPinnedScreenshot(Buffer.from('image'), width, height, 'zh') as unknown as PinWindow;
+      const win = await createPinnedScreenshot(Buffer.from('image'), width, height, 'en') as unknown as PinWindow;
       expect(win.options).toMatchObject({ width: expectedWidth, height: expectedHeight });
       ipcMain.emit(IPC.shotPinResize, { sender: win.webContents }, -0.5);
       const { width: newWidth, height: newHeight } = win.setBounds.mock.calls[0]![0] as Electron.Rectangle;
@@ -175,7 +175,7 @@ describe('pinned screenshots', () => {
     },
   );
 
-  it.each(['zh', 'en'] as const)('passes the %s locale to the pinned image page', async (locale) => {
+  it.each(['en', 'en'] as const)('passes the %s locale to the pinned image page', async (locale) => {
     const { createPinnedScreenshot } = await import('../../../src/main/screenshot/screenshot-output');
     const win = await createPinnedScreenshot(Buffer.from('image'), 800, 400, locale) as unknown as PinWindow;
     expect(new URL(win.loadURL.mock.calls[0]![0] as string).searchParams.get('locale')).toBe(locale);
@@ -195,7 +195,7 @@ describe('pinned screenshots', () => {
     const { createPinnedScreenshot, pinnedScreenshotBuffer, initPinnedScreenshotIpc } = await import('../../../src/main/screenshot/screenshot-output');
     initPinnedScreenshotIpc();
     const png = Buffer.from('test-image');
-    const win = await createPinnedScreenshot(png, 800, 400, 'zh') as unknown as PinWindow;
+    const win = await createPinnedScreenshot(png, 800, 400, 'en') as unknown as PinWindow;
     expect(win.options).toMatchObject({ frame: false, roundedCorners: false, transparent: false, resizable: true, focusable: false, acceptFirstMouse: true, width: 720, height: 360 });
     if (process.platform === 'darwin') expect(win.options.type).toBe('panel');
     expect(win.setAlwaysOnTop).toHaveBeenCalledWith(true, process.platform === 'win32' ? 'screen-saver' : 'floating');
@@ -208,7 +208,7 @@ describe('pinned screenshots', () => {
     expect(win.showInactive).toHaveBeenCalledOnce();
     expect(win.show).not.toHaveBeenCalled();
     const params = new URL(win.loadURL.mock.calls[0]![0] as string).searchParams;
-    expect(params.get('locale')).toBe('zh');
+    expect(params.get('locale')).toBe('en');
     const src = params.get('src')!;
     const token = new URL(src).pathname.slice(1, -4);
     expect(pinnedScreenshotBuffer(token)).toEqual(png);
@@ -223,7 +223,7 @@ describe('pinned screenshots', () => {
   it('destroys the unshown window if native nonactivating setup fails', async () => {
     configurePinnedScreenshot.mockImplementationOnce(() => { throw new Error('nonactivating-pin-unsupported'); });
     const { createPinnedScreenshot } = await import('../../../src/main/screenshot/screenshot-output');
-    await expect(createPinnedScreenshot(Buffer.from('image'), 800, 400, 'zh')).rejects.toThrow('nonactivating-pin-unsupported');
+    await expect(createPinnedScreenshot(Buffer.from('image'), 800, 400, 'en')).rejects.toThrow('nonactivating-pin-unsupported');
     expect(windows[0]!.destroy).toHaveBeenCalledOnce();
     expect(windows[0]!.showInactive).not.toHaveBeenCalled();
     expect(windows[0]!.loadURL).not.toHaveBeenCalled();
@@ -232,8 +232,8 @@ describe('pinned screenshots', () => {
   it('moves and resizes only the sending pin, rejecting invalid input and closed windows', async () => {
     const { createPinnedScreenshot, initPinnedScreenshotIpc } = await import('../../../src/main/screenshot/screenshot-output');
     initPinnedScreenshotIpc();
-    const first = await createPinnedScreenshot(Buffer.from('first'), 800, 400, 'zh') as unknown as PinWindow;
-    const second = await createPinnedScreenshot(Buffer.from('second'), 800, 400, 'zh') as unknown as PinWindow;
+    const first = await createPinnedScreenshot(Buffer.from('first'), 800, 400, 'en') as unknown as PinWindow;
+    const second = await createPinnedScreenshot(Buffer.from('second'), 800, 400, 'en') as unknown as PinWindow;
     ipcMain.emit(IPC.shotPinMove, { sender: first.webContents }, 20, -30);
     expect(first.setBounds).toHaveBeenCalledWith({ x: 380, y: 240, width: 720, height: 360 });
     expect(second.setBounds).not.toHaveBeenCalled();
@@ -256,7 +256,7 @@ describe('pinned screenshots', () => {
     vi.stubGlobal('process', { ...process, platform: 'win32' });
     const { createPinnedScreenshot, initPinnedScreenshotIpc } = await import('../../../src/main/screenshot/screenshot-output');
     initPinnedScreenshotIpc();
-    const win = await createPinnedScreenshot(Buffer.from('image'), 800, 400, 'zh') as unknown as PinWindow;
+    const win = await createPinnedScreenshot(Buffer.from('image'), 800, 400, 'en') as unknown as PinWindow;
     win.setBounds.mockImplementation((bounds) => { win.getPosition.mockReturnValue([bounds.x, bounds.y]); win.emit('resize'); win.emit('move'); });
     win.getBounds.mockReturnValue({ x: 360, y: 270, width: 736, height: 368 });
     for (let i = 0; i < 1000; i++) ipcMain.emit(IPC.shotPinMove, { sender: win.webContents }, 1, -0.6);
@@ -273,7 +273,7 @@ describe('pinned screenshots', () => {
   it('normalizes negative zero at screen edges and preserves negative monitor coordinates', async () => {
     const { createPinnedScreenshot, initPinnedScreenshotIpc } = await import('../../../src/main/screenshot/screenshot-output');
     initPinnedScreenshotIpc();
-    const win = await createPinnedScreenshot(Buffer.from('image'), 800, 400, 'zh') as unknown as PinWindow;
+    const win = await createPinnedScreenshot(Buffer.from('image'), 800, 400, 'en') as unknown as PinWindow;
     ipcMain.emit(IPC.shotPinMove, { sender: win.webContents }, -360.25, -270.25);
     expect(win.setBounds).toHaveBeenLastCalledWith({ x: 0, y: 0, width: 720, height: 360 });
     ipcMain.emit(IPC.shotPinResize, { sender: win.webContents }, 0.1);
@@ -286,7 +286,7 @@ describe('pinned screenshots', () => {
     vi.stubGlobal('process', { ...process, platform: 'linux' });
     const { createPinnedScreenshot, initPinnedScreenshotIpc } = await import('../../../src/main/screenshot/screenshot-output');
     initPinnedScreenshotIpc();
-    const win = await createPinnedScreenshot(Buffer.from('image'), 800, 400, 'zh') as unknown as PinWindow;
+    const win = await createPinnedScreenshot(Buffer.from('image'), 800, 400, 'en') as unknown as PinWindow;
     win.getBounds.mockReturnValue({ x: 40, y: 50, width: 400, height: 200 });
     win.getPosition.mockReturnValue([40, 50]);
     win.emit('resize');
@@ -301,7 +301,7 @@ describe('pinned screenshots', () => {
   it.each(['win32', 'darwin', 'linux'])('preserves native aspect ratio outside Windows on %s', async (platform) => {
     vi.stubGlobal('process', { ...process, platform });
     const { createPinnedScreenshot } = await import('../../../src/main/screenshot/screenshot-output');
-    const win = await createPinnedScreenshot(Buffer.from('image'), 800, 400, 'zh') as unknown as PinWindow;
+    const win = await createPinnedScreenshot(Buffer.from('image'), 800, 400, 'en') as unknown as PinWindow;
     if (platform === 'win32') expect(win.setAspectRatio).not.toHaveBeenCalled();
     else expect(win.setAspectRatio).toHaveBeenCalledExactlyOnceWith(2);
   });
@@ -310,7 +310,7 @@ describe('pinned screenshots', () => {
     vi.stubGlobal('process', { ...process, platform });
     const { createPinnedScreenshot, initPinnedScreenshotIpc } = await import('../../../src/main/screenshot/screenshot-output');
     initPinnedScreenshotIpc();
-    const win = await createPinnedScreenshot(Buffer.from('image'), 800, 400, 'zh') as unknown as PinWindow;
+    const win = await createPinnedScreenshot(Buffer.from('image'), 800, 400, 'en') as unknown as PinWindow;
     win.getPosition.mockReturnValue([20, 30]);
     win.emit('move');
     ipcMain.emit(IPC.shotPinResize, { sender: win.webContents }, 0.1);
@@ -329,7 +329,7 @@ describe('pinned screenshots', () => {
   it('uses completed native resizing and native moves for the next interaction', async () => {
     const { createPinnedScreenshot, initPinnedScreenshotIpc } = await import('../../../src/main/screenshot/screenshot-output');
     initPinnedScreenshotIpc();
-    const win = await createPinnedScreenshot(Buffer.from('image'), 800, 400, 'zh') as unknown as PinWindow;
+    const win = await createPinnedScreenshot(Buffer.from('image'), 800, 400, 'en') as unknown as PinWindow;
     win.getBounds.mockReturnValue({ x: 0, y: 0, width: 400, height: 200 });
     win.emit('resized');
     win.getPosition.mockReturnValue([-800, 100]);
@@ -339,12 +339,12 @@ describe('pinned screenshots', () => {
 
   it('keeps a native right-click close action scoped to its pin', async () => {
     const { createPinnedScreenshot } = await import('../../../src/main/screenshot/screenshot-output');
-    const first = await createPinnedScreenshot(Buffer.from('first'), 800, 400, 'zh') as unknown as PinWindow;
-    const second = await createPinnedScreenshot(Buffer.from('second'), 800, 400, 'zh') as unknown as PinWindow;
+    const first = await createPinnedScreenshot(Buffer.from('first'), 800, 400, 'en') as unknown as PinWindow;
+    const second = await createPinnedScreenshot(Buffer.from('second'), 800, 400, 'en') as unknown as PinWindow;
     first.webContents.emit('context-menu');
     expect(popup).toHaveBeenCalledWith({ window: first });
     const items = buildFromTemplate.mock.calls[0]![0] as Electron.MenuItemConstructorOptions[];
-    const close = items.find((item) => item.label === '关闭')!;
+    const close = items.find((item) => item.label === 'Close')!;
     expect(close).toBeDefined();
     (close.click as () => void)();
     expect(first.close).toHaveBeenCalledOnce();
@@ -377,10 +377,10 @@ describe('screenshot clipboard', () => {
 
   it('copies a pinned screenshot from the pin menu without decoding it', async () => {
     const { createPinnedScreenshot } = await import('../../../src/main/screenshot/screenshot-output');
-    const pin = await createPinnedScreenshot(Buffer.from('pinned'), 800, 400, 'zh') as unknown as PinWindow;
+    const pin = await createPinnedScreenshot(Buffer.from('pinned'), 800, 400, 'en') as unknown as PinWindow;
     pin.webContents.emit('context-menu');
     const items = buildFromTemplate.mock.calls[0]![0] as Electron.MenuItemConstructorOptions[];
-    (items.find((item) => item.label === '复制')!.click as () => void)();
+    (items.find((item) => item.label === 'Copy')!.click as () => void)();
     await vi.waitFor(() => expect(write).toHaveBeenCalledOnce());
     await expect(clipboardPng()).resolves.toEqual({ type: 'image/png', text: 'pinned' });
     expect(createFromBuffer).not.toHaveBeenCalled();

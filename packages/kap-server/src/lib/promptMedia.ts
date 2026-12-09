@@ -180,7 +180,7 @@ function environmentTempDirTarget(environment: Environment, subdir: string): Pro
     );
   }
   return {
-    dir: environment.path.join(tempDir, 'kimi-code', subdir),
+    dir: environment.path.join(tempDir, 'duck-code', subdir),
     fs: environment.fs,
     path: environment.path,
   };

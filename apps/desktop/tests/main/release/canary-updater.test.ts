@@ -29,7 +29,7 @@ vi.mock('../../../src/main/diagnostics/track', () => ({ trackDesktopEvent: vi.fn
 vi.mock('../../../src/main/app/ui-state', () => ({ isUpdateAutoDownloadEnabled: () => false, setUpdateAutoDownloadEnabled: vi.fn() }));
 vi.mock('../../../src/main/server/region', () => ({
   refreshServerRegion: async () => mocks.region.value,
-  serverRegionProfile: (region = mocks.region.value) => ({ cdnBase: region === 'global' ? 'https://code.kimi.ai/kimi-code' : 'https://code.kimi.com/kimi-code' }),
+  serverRegionProfile: (region = mocks.region.value) => ({ cdnBase: region === 'global' ? 'https://code.kimi.ai/duck-code' : 'https://code.kimi.com/duck-code' }),
   whenServerRegionSource: async () => true,
 }));
 vi.mock('electron-updater', async () => {
@@ -74,7 +74,7 @@ for (const region of ['mainland-cn', 'global']) {
     expect(updater.allowDowngrade).toBe(false);
     expect(updater.autoDownload).toBe(false);
     await vi.advanceTimersByTimeAsync(10_000);
-    expect(mocks.feed).toHaveBeenCalledWith({ provider: 'generic', url: `https://${region === 'global' ? 'code.kimi.ai' : 'code.kimi.com'}/kimi-code/desktop/`, channel: 'canary' });
+    expect(mocks.feed).toHaveBeenCalledWith({ provider: 'generic', url: `https://${region === 'global' ? 'code.kimi.ai' : 'code.kimi.com'}/duck-code/desktop/`, channel: 'canary' });
     expect(mocks.check).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(30 * 60 * 1000);
     expect(mocks.check).toHaveBeenCalledTimes(2);
@@ -85,7 +85,7 @@ for (const region of ['mainland-cn', 'global']) {
     updater.emit('update-available', { version: '1.0.6-canary.109.1.gbbbbbbbb' });
     await expect(checking).resolves.toMatchObject({ outcome: 'available' });
     await vi.advanceTimersByTimeAsync(0);
-    expect(mocks.fetch).toHaveBeenCalledWith(expect.stringContaining('/binaries/1.0.6-canary.109.1.gbbbbbbbb/changelog.zh.md'));
+    expect(mocks.fetch).toHaveBeenCalledWith(expect.stringContaining('/binaries/1.0.6-canary.109.1.gbbbbbbbb/changelog.en.md'));
     requestUpdateDownload();
     expect(mocks.download).toHaveBeenCalledOnce();
     updater.emit('update-downloaded', { version: '1.0.6-canary.109.1.gbbbbbbbb' });
@@ -183,7 +183,7 @@ describe('channel isolation', () => {
     await vi.advanceTimersByTimeAsync(10_000);
     expect(mocks.feed).toHaveBeenCalledWith({
       provider: 'generic',
-      url: 'https://code.kimi.com/kimi-code/desktop/',
+      url: 'https://code.kimi.com/duck-code/desktop/',
       channel: 'stable',
     });
     expect(mocks.check).toHaveBeenCalledTimes(1);

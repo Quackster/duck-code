@@ -36,9 +36,9 @@ import {
 } from '@moonshot-ai/agent-core-v2';
 import {
   createKimiDefaultHeaders,
-  KIMI_CODE_PROVIDER_NAME,
+  DUCK_CODE_PROVIDER_NAME,
   type KimiHostIdentity,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 import type { ServiceClassRecipe } from '@moonshot-ai/agent-core-v2/_base/di/fiber';
 import { RemoteEnvironmentProviderFactory } from '@moonshot-ai/agent-core-v2/remote';
 import { createAsyncApiDocument } from './protocol/asyncapi';
@@ -232,10 +232,10 @@ export async function startServer(opts: ServerStartOptions): Promise<RunningServ
       ? opts.env
       : {
           ...(opts.env ?? process.env),
-          KIMI_CODE_PLUGIN_MARKETPLACE_URL: opts.pluginMarketplaceUrl,
+          DUCK_CODE_PLUGIN_MARKETPLACE_URL: opts.pluginMarketplaceUrl,
         };
   const experimentalProfile =
-    opts.hostIdentity.platform === 'kimi_code_desktop' ? 'desktop' : 'cli';
+    opts.hostIdentity.platform === 'duck_code_desktop' ? 'desktop' : 'cli';
   const { app: core } = bootstrap(
     {
       homeDir,
@@ -248,7 +248,7 @@ export async function startServer(opts: ServerStartOptions): Promise<RunningServ
         displayName: opts.hostIdentity.displayName,
         replyStyleGuide: opts.hostIdentity.replyStyleGuide,
         uiCapabilities: [NOTIFY_USER_UI_CAPABILITY],
-        surface: opts.hostIdentity.platform === 'kimi_code_desktop' ? 'desktop' : 'web',
+        surface: opts.hostIdentity.platform === 'duck_code_desktop' ? 'desktop' : 'web',
         experimentalProfile,
         clientKind: opts.clientKind,
       },
@@ -271,7 +271,7 @@ export async function startServer(opts: ServerStartOptions): Promise<RunningServ
     core.accessor
       .get(IConfigService)
       .inspect<Record<string, { oauth?: { key: string; oauthHost?: string } }>>('providers')
-      .userValue?.[KIMI_CODE_PROVIDER_NAME]?.oauth;
+      .userValue?.[DUCK_CODE_PROVIDER_NAME]?.oauth;
   const remoteControlManager = createRemoteControlManager({
     homeDir,
     localOrigin: () => `http://${localOriginHost}:${boundPort}`,
@@ -313,7 +313,7 @@ export async function startServer(opts: ServerStartOptions): Promise<RunningServ
     if (!passwordConfigured) {
       logger.warn(
         { host, exposureClass },
-        'binding non-loopback host with token-only auth (no KIMI_CODE_PASSWORD) — the bearer token printed in the startup banner is the only credential protecting this server',
+        'binding non-loopback host with token-only auth (no DUCK_CODE_PASSWORD) — the bearer token printed in the startup banner is the only credential protecting this server',
       );
     }
   }
@@ -525,9 +525,9 @@ export async function startServer(opts: ServerStartOptions): Promise<RunningServ
     await app.register(swagger, {
       openapi: {
         info: {
-          title: 'Kimi Code Server API',
+          title: 'Duck Code Server API',
           description:
-            'REST API for the Kimi Code local server. All JSON responses are wrapped in a uniform envelope `{ code, msg, data, request_id }`.',
+            'REST API for the Duck Code local server. All JSON responses are wrapped in a uniform envelope `{ code, msg, data, request_id }`.',
           version: serverVersion,
         },
         tags: [

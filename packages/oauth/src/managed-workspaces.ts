@@ -1,12 +1,12 @@
 import { fetchManagedJson, type ManagedEndpointFetchOptions } from './managed-fetch';
-import { kimiCodeBaseUrl } from './managed-usage';
+import { duckCodeBaseUrl } from './managed-usage';
 import { parseManagedUserInfoPayload } from './managed-userinfo';
 import { isRecord } from './utils';
 
 export type { ManagedEndpointFetchOptions } from './managed-fetch';
 
-export function kimiCodeWorkspacesUrl(): string {
-  return `${kimiCodeBaseUrl()}/workspaces`;
+export function duckCodeWorkspacesUrl(): string {
+  return `${duckCodeBaseUrl()}/workspaces`;
 }
 
 export type WorkspaceTarget =

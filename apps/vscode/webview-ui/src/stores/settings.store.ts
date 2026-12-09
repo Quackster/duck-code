@@ -17,7 +17,7 @@ let accountProfileRevision = 0;
 let authSessionEpoch = 0;
 let switchWorkspaceFlight: Promise<SwitchWorkspaceOutcome> | null = null;
 const MAX_RECENT_WORKSPACE_KEYS = 8;
-const MANAGED_KIMI_CODE_PROVIDER = "managed:kimi-code";
+const MANAGED_DUCK_CODE_PROVIDER = "managed:duck-code";
 
 function saveConfigWithRollback(
   config: Parameters<typeof bridge.saveConfig>[0],
@@ -57,7 +57,7 @@ export function getModelThinkingMode(model: ModelConfig): ThinkingMode {
 
 export function providerDisplayName(provider: string, providerName?: string): string {
   if (providerName !== undefined && providerName !== "") return providerName;
-  if (provider === MANAGED_KIMI_CODE_PROVIDER) return "Kimi Code";
+  if (provider === MANAGED_DUCK_CODE_PROVIDER) return "Duck Code";
   if (provider.startsWith("managed:")) return provider.slice("managed:".length);
   return provider;
 }
@@ -94,7 +94,7 @@ export function requiresManagedProviderLogin(
 ): boolean {
   if (loggedIn) return false;
   const activeModel = getModelById(models, defaultModel ?? "") ?? models[0];
-  return activeModel?.provider === MANAGED_KIMI_CODE_PROVIDER;
+  return activeModel?.provider === MANAGED_DUCK_CODE_PROVIDER;
 }
 
 function defaultEffortForModel(model: ModelConfig, defaultThinking: boolean, configuredEffort?: string): string {

@@ -58,11 +58,11 @@ test(`the current build continues, through KAP, the session ${writer.spec} wrote
   expectContinuedContext(context);
 });
 
-test(`the current build continues, through kimi -p, the session ${writer.spec} wrote in the same home`, async ({ testHome, model }) => {
+test(`the current build continues, through duck -p, the session ${writer.spec} wrote in the same home`, async ({ testHome, model }) => {
   const { session, workspace, context } = await prepareUpgradeSession(writer, testHome, model);
   model.script(say(RICH_CONTINUE_ANSWER));
   const cli = TestProcess.start({
-    label: `kimi -p continuing ${writer.spec}`,
+    label: `duck -p continuing ${writer.spec}`,
     command: kimiCliCommand(),
     args: ['-S', session.id, '-p', RICH_CONTINUE_PROMPT, '--output-format', 'stream-json'],
     cwd: workspace,

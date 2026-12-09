@@ -15,7 +15,7 @@ import type {
 import { logInfo, logWarn } from '../../lib/log';
 import { utf8ByteLength } from '../../lib/taskOutput';
 
-const WS_BEARER_PROTOCOL_PREFIX = 'kimi-code.bearer.';
+const WS_BEARER_PROTOCOL_PREFIX = 'duck-code.bearer.';
 
 const STALE_SOCKET_MS = 25_000;
 const STALE_CHECK_INTERVAL_MS = 5_000;

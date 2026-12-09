@@ -328,7 +328,7 @@ describe('kimi-webbridge entry', () => {
     const backups = await readdir(backupDir);
     expect(backups).toHaveLength(1);
     await expect(
-      readFile(path.join(backupDir, backups[0]!, 'kimi-code', 'SKILL.md'), 'utf8'),
+      readFile(path.join(backupDir, backups[0]!, 'duck-code', 'SKILL.md'), 'utf8'),
     ).resolves.toBe('old');
     await expect(
       readFile(path.join(backupDir, backups[0]!, 'agents', 'SKILL.md'), 'utf8'),

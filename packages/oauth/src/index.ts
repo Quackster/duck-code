@@ -52,14 +52,14 @@ export {
   createKimiDeviceHeaders,
   createKimiDeviceId,
   createKimiUserAgent,
-  KIMI_CODE_CUSTOM_HEADERS_ENV,
-  parseKimiCodeCustomHeaders,
+  DUCK_CODE_CUSTOM_HEADERS_ENV,
+  parseDuckCodeCustomHeaders,
   readKimiDeviceId,
   replaceUserAgentProduct,
 } from './identity';
 export type { KimiHostIdentity, KimiIdentityOptions } from './identity';
 
-export { KIMI_CODE_FLOW_CONFIG } from './constants';
+export { DUCK_CODE_FLOW_CONFIG } from './constants';
 
 export {
   KIMI_REGION_MARKER_FILENAME,
@@ -100,43 +100,43 @@ export type { LocalRegionDetection, LocalRegionSignals } from './region-local';
 
 export {
   applyManagedApiKeyProviderModels,
-  applyManagedKimiCodeLogoutConfig,
-  applyManagedKimiCodeConfig,
-  clearManagedKimiCodeConfig,
-  fetchManagedKimiCodeModels,
-  kimiCodeEnvBaseUrl,
-  kimiCodeEnvOAuthHost,
-  KIMI_CODE_OAUTH_KEY,
-  KIMI_CODE_PLATFORM_ID,
-  KIMI_CODE_PROVIDER_NAME,
-  ManagedKimiCodeModelsAuthError,
-  provisionManagedKimiCodeConfig,
-  resolveKimiCodeLoginAuth,
-  resolveKimiCodeOAuthKey,
-  resolveKimiCodeOAuthRef,
-  resolveKimiCodeRuntimeAuth,
+  applyManagedDuckCodeLogoutConfig,
+  applyManagedDuckCodeConfig,
+  clearManagedDuckCodeConfig,
+  fetchManagedDuckCodeModels,
+  duckCodeEnvBaseUrl,
+  duckCodeEnvOAuthHost,
+  DUCK_CODE_OAUTH_KEY,
+  DUCK_CODE_PLATFORM_ID,
+  DUCK_CODE_PROVIDER_NAME,
+  ManagedDuckCodeModelsAuthError,
+  provisionManagedDuckCodeConfig,
+  resolveDuckCodeLoginAuth,
+  resolveDuckCodeOAuthKey,
+  resolveDuckCodeOAuthRef,
+  resolveDuckCodeRuntimeAuth,
   toManagedModelAlias,
-} from './managed-kimi-code';
+} from './managed-duck-code';
 export type {
-  FetchManagedKimiCodeModelsOptions,
-  ManagedKimiCodeApplyResult,
-  ManagedKimiCodeCleanupResult,
-  ManagedKimiCodeProtocol,
+  FetchManagedDuckCodeModelsOptions,
+  ManagedDuckCodeApplyResult,
+  ManagedDuckCodeCleanupResult,
+  ManagedDuckCodeProtocol,
   ManagedKimiEnv,
   ManagedKimiLoginAuth,
-  ManagedKimiCodeModelInfo,
-  ManagedKimiCodeProvisionResult,
+  ManagedDuckCodeModelInfo,
+  ManagedDuckCodeProvisionResult,
   ManagedKimiConfigAdapter,
   ManagedKimiConfigShape,
   ManagedKimiOAuthRef,
   ManagedKimiOAuthRefInput,
   ManagedKimiRuntimeAuth,
-  ProvisionManagedKimiCodeConfigOptions,
-} from './managed-kimi-code';
+  ProvisionManagedDuckCodeConfigOptions,
+} from './managed-duck-code';
 
 export {
   fetchManagedUserInfo,
-  kimiCodeUserInfoUrl,
+  duckCodeUserInfoUrl,
   managedUserInfoPhoneSchema,
   managedUserInfoResultSchema,
   managedUserInfoSchema,
@@ -154,9 +154,9 @@ export {
   boosterWalletInfoSchema,
   fetchManagedUsage,
   formatDuration,
-  isManagedKimiCodeBaseUrl,
-  kimiCodeBaseUrl,
-  kimiCodeUsageUrl,
+  isManagedDuckCodeBaseUrl,
+  duckCodeBaseUrl,
+  duckCodeUsageUrl,
   managedQuotaEntrySchema,
   managedQuotaSchema,
   managedQuotaUsagesSchema,
@@ -173,7 +173,7 @@ export type {
   ManagedUsageResult,
 } from './managed-usage';
 
-export { fetchChatTitle, kimiCodeToolsUrl } from './managed-tools';
+export { fetchChatTitle, duckCodeToolsUrl } from './managed-tools';
 export type {
   FetchChatTitleError,
   FetchChatTitleOk,
@@ -186,7 +186,7 @@ export {
   feedbackActionUrl,
   fetchSubmitFeedback,
   fetchUpdateFeedback,
-  kimiCodeFeedbackUrl,
+  duckCodeFeedbackUrl,
 } from './managed-feedback';
 export type {
   FeedbackAction,
@@ -201,8 +201,8 @@ export {
   FEEDBACK_COMPLETE_TIMEOUT_MS,
   fetchCompleteFeedbackUpload,
   fetchCreateFeedbackUploadUrl,
-  kimiCodeFeedbackUploadCompleteUrl,
-  kimiCodeFeedbackUploadUrl,
+  duckCodeFeedbackUploadCompleteUrl,
+  duckCodeFeedbackUploadUrl,
 } from './managed-feedback-upload';
 export type {
   CompleteFeedbackUploadBody,
@@ -270,7 +270,7 @@ export {
   fetchManagedAccountProfile,
   fetchManagedWorkspaces,
   formatBusinessWorkspaceName,
-  kimiCodeWorkspacesUrl,
+  duckCodeWorkspacesUrl,
   parseManagedWorkspacesPayload,
   UNNAMED_BUSINESS_WORKSPACE_NAME,
 } from './managed-workspaces';

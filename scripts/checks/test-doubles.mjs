@@ -15,7 +15,7 @@ const EXCLUDED_PREFIXES = [
   'packages/testkit/',
   'packages/agent-core-v2/test/harness/',
 ];
-const KIMI_SERVICE_PROTOCOL = /chat_title|\/coding\/v1\/(?:tools|feedback)\b|upload_url|upload_complete|(?<!\/api\/v1)\/(?:client|resource)_configs\b|KIMI_CODE_BASE_URL['"]?\s*[:,=]\s*`https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\$\{/g;
+const KIMI_SERVICE_PROTOCOL = /chat_title|\/coding\/v1\/(?:tools|feedback)\b|upload_url|upload_complete|(?<!\/api\/v1)\/(?:client|resource)_configs\b|DUCK_CODE_BASE_URL['"]?\s*[:,=]\s*`https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):\$\{/g;
 const REMOTE_CONTROL_RELAY_PROTOCOL = /register_(?:ack|nak)|\/v1\/remote\/(?:create|http)\b|\bbody_base64\b|set-cookie['"]?\s*:\s*['"`]rc_session=/gi;
 const MCP_SERVER_CONSTRUCTION = /\bnew (?:McpServer|StdioServerTransport|StreamableHTTPServerTransport|SSEServerTransport)\(/g;
 const PLUGIN_MARKETPLACE_REPLY = /(?:new Response\(\s*JSON\.stringify\(|Response\.json\(|\.end\(\s*JSON\.stringify\()\s*(?:\{\s*plugins\b|(?:catalog|marketplace)\w*\b)/g;
@@ -34,8 +34,8 @@ export const KIMI_CLIENT_PROTOCOL_TESTS = new Map([
   ['packages/oauth/test/', 'the managed title and feedback clients test their own wire format'],
   ['packages/product/test/client-configs.test.ts', 'ClientConfigClient tests its own request, envelope, cache and region handling'],
   ['packages/product/test/survey-popup-config.test.ts', 'the survey popup config tests how its client parses the client_configs envelope'],
-  ['apps/kimi-code/test/utils/model-switch-confirm-config.test.ts', 'the CLI tests how it parses the model_switch_confirm envelope'],
-  ['apps/kimi-code/test/utils/recommended-effort-config.test.ts', 'the CLI tests how it parses the effort_switch_confirm envelope'],
+  ['apps/duck-code/test/utils/model-switch-confirm-config.test.ts', 'the CLI tests how it parses the model_switch_confirm envelope'],
+  ['apps/duck-code/test/utils/recommended-effort-config.test.ts', 'the CLI tests how it parses the effort_switch_confirm envelope'],
 ]);
 
 export const REMOTE_CONTROL_CLIENT_PROTOCOL_TESTS = new Map([
@@ -44,7 +44,7 @@ export const REMOTE_CONTROL_CLIENT_PROTOCOL_TESTS = new Map([
 
 export const PLUGIN_MARKETPLACE_CLIENT_PROTOCOL_TESTS = new Map([
   ['packages/agent-core-v2/test/app/plugin/', 'the marketplace, archive and plugin manager clients test their own requests, redirects and download failures'],
-  ['apps/kimi-code/test/utils/plugin-marketplace.test.ts', 'the CLI marketplace loader tests the token and headers it adds to its own requests'],
+  ['apps/duck-code/test/utils/plugin-marketplace.test.ts', 'the CLI marketplace loader tests the token and headers it adds to its own requests'],
 ]);
 
 export const PROXY_CLIENT_PROTOCOL_TESTS = new Map([

@@ -398,8 +398,8 @@ describe('ChatPane skill editing', () => {
 
   it('restores bundled legacy and current default pills after confirming undo', async () => {
     const editMessage = vi.fn<(payload: { text: string; turnId?: string }) => void>();
-    const legacy = '[review](kimi-code://skill/review)';
-    const selected = '[review](kimi-code://skill/review?path=%2Fwork%2FA%2Freview%2FSKILL.md)';
+    const legacy = '[review](duck-code://skill/review)';
+    const selected = '[review](duck-code://skill/review?path=%2Fwork%2FA%2Freview%2FSKILL.md)';
     const skillTurn = turn({
       id: 'u-bundled-skill',
       undoTurnId: 'turn-u-bundled-skill',
@@ -421,8 +421,8 @@ describe('ChatPane skill editing', () => {
   });
 
   it('pins a legacy single-skill echo to the actual variant path', async () => {
-    const legacy = '[review](kimi-code://skill/review)';
-    const secondary = '[review](kimi-code://skill/review?path=%2Fwork%2FB%2Freview%2FSKILL.md)';
+    const legacy = '[review](duck-code://skill/review)';
+    const secondary = '[review](duck-code://skill/review?path=%2Fwork%2FB%2Freview%2FSKILL.md)';
     const skillTurn = turn({
       id: 'u-legacy-skill',
       text: legacy,
@@ -435,15 +435,15 @@ describe('ChatPane skill editing', () => {
   });
 
   it('pins legacy snapshot pills in both echo and edit restoration', async () => {
-    const legacy = '[review](kimi-code://skill/review)';
-    const secondary = '[review](kimi-code://skill/review?path=%2Fwork%2FB%2Freview%2FSKILL.md)';
+    const legacy = '[review](duck-code://skill/review)';
+    const secondary = '[review](duck-code://skill/review?path=%2Fwork%2FB%2Freview%2FSKILL.md)';
     const snapshot = createComposerSnapshot(textToDoc(legacy, { reviveMentions: true }), [], []);
     const editMessage = vi.fn<(payload: { text: string; turnId?: string; snapshot?: ComposerDocumentSnapshot }) => void>();
     const skillTurn = turn({
       id: 'u-legacy-snapshot-skill',
       undoTurnId: 'turn-u-legacy-snapshot-skill',
       text: legacy,
-      clientMetadata: [{ kimi_code_composer: snapshot }],
+      clientMetadata: [{ duck_code_composer: snapshot }],
       skillActivation: { name: 'review', args: legacy, path: '/work/B/review/SKILL.md' },
     });
     mount(ref([skillTurn]), undefined, false, editMessage);
@@ -464,8 +464,8 @@ describe('ChatPane skill editing', () => {
   });
 
   it('pins bundled legacy skill echoes to their known non-default variant', async () => {
-    const legacy = '[review](kimi-code://skill/review)';
-    const secondary = '[review](kimi-code://skill/review?path=%2Fwork%2FB%2Freview%2FSKILL.md)';
+    const legacy = '[review](duck-code://skill/review)';
+    const secondary = '[review](duck-code://skill/review?path=%2Fwork%2FB%2Freview%2FSKILL.md)';
     const skillTurn = turn({
       id: 'u-bundled-legacy-skill',
       text: `${legacy} then ${legacy}`,

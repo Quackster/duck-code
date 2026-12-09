@@ -246,7 +246,7 @@ async function mountComposer(viewportWidth: number, viewportHeight: number): Pro
   app = createApp({
     render: () => h(Composer, { ref: (el) => { composerInstance = el as typeof composerInstance; } }),
   });
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   app.mount(host);
   await nextTick();
 }
@@ -267,7 +267,7 @@ async function mountComposerWithNativeMenu(): Promise<{
   app = createApp({
     render: () => h(Composer, { ref: (el) => { composerInstance = el as typeof composerInstance; } }),
   });
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   app.provide(ComposerNativeMenuHostKey, {
     register: (options) => {
       const open = ref(false);
@@ -316,7 +316,7 @@ describe('Composer context ring', () => {
     const ring = host.querySelector<HTMLElement>('.ctx-group')!;
     expect(ring.tagName).toBe('SPAN');
     expect(ring.getAttribute('role')).toBe('img');
-    expect(ring.getAttribute('aria-label')).toMatch(/^使用 .+ tokens \(30%\)$/);
+    expect(ring.getAttribute('aria-label')).toMatch(/^Used .+ tokens \(30%\)$/);
 
     ring.click();
     await nextTick();
@@ -571,7 +571,7 @@ describe('Composer recent model menu', () => {
     const rows = [...host.querySelectorAll<HTMLElement>('.mqm-recent-scroll .mqm-row, .mqm-provider-scroll .mqm-row')];
     const names = rows.map((row) => row.querySelector('.mqm-name')?.textContent?.trim());
 
-    expect(labels).toEqual(['最近使用', 'openai']);
+    expect(labels).toEqual(['Recently used', 'openai']);
     expect(names).toEqual(['GPT-6.1 Sol', 'GPT-6.1 Sol', 'GPT-6 Astra']);
     expect(rows[0]?.querySelector('.mqm-provider')?.textContent?.trim()).toBe('openai');
     expect(rows.filter((row) => row.getAttribute('aria-checked') === 'true')).toHaveLength(2);
@@ -855,7 +855,7 @@ describe('Composer toolbar popup viewport clamping', () => {
 
     expect(host.querySelector('.model-dropdown')).toBeNull();
     expect(document.querySelector('body > .sheet-root')).not.toBeNull();
-    expect(document.querySelector('.sheet-root .sheet-title')?.textContent).toBe('切换模型');
+    expect(document.querySelector('.sheet-root .sheet-title')?.textContent).toBe('Switch model');
     const searchWrap = document.querySelector('.mqs-search-wrap');
     const list = document.querySelector('.mqs-list');
     expect(searchWrap?.compareDocumentPosition(list!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);

@@ -1,4 +1,4 @@
-export { KIMI_CODE_FLOW_CONFIG } from './constants';
+export { DUCK_CODE_FLOW_CONFIG } from './constants';
 export {
   OAuthConnectionError,
   OAuthError,

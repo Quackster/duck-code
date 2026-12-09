@@ -1,23 +1,23 @@
 # pi-tui
 
-本文件补充根目录的 `AGENTS.md`，只管 `packages/pi-tui`。
+This file supplements the root `AGENTS.md` and covers only `packages/pi-tui`.
 
-本包是引入仓库的 fork，上游是 [`earendil-works/pi`](https://github.com/earendil-works/pi) 的 `packages/tui`。保持 fork 尽量小，这样同步上游的成本才低。
+This package is a fork brought into the repository, upstream is `packages/tui` of [`earendil-works/pi`](https://github.com/earendil-works/pi). Keep the fork as small as possible so syncing with upstream stays cheap.
 
-**从上游同步、添加本地补丁，或评审 pi-tui 的 diff 时：** 读 [UPSTREAM.md](./UPSTREAM.md)。fork 就是相对于锁定的上游提交的 diff；那个文件记录了这些 diff 存在的原因。
+**When syncing from upstream, adding local patches, or reviewing a pi-tui diff:** read [UPSTREAM.md](./UPSTREAM.md). The fork is the diff against a pinned upstream commit; that file records why these diffs exist.
 
-## 修改这个包
+## Modifying this package
 
-TUI 的产品行为放在 `apps/kimi-code/src/tui` 里（组合、子类化、现有的宿主回调）。只有公开 API 表达不了这个行为时，才修改这个包。
+TUI product behavior lives in `apps/duck-code/src/tui` (composition, subclassing, existing host callbacks). Only modify this package when the public API cannot express that behavior.
 
-合入这里的补丁必须：
+Patches merged here must:
 
-1. 修复库缺陷（崩溃、渲染错误），或者提供应用触及不到的扩展点（输入状态机、渲染热路径、分词器）。
-2. 只做加法：可选参数、回调，或默认关闭的开关。默认行为与上游一致。
-3. 在 `UPSTREAM.md` 里加一张意图卡片（intent card），并加一个没有这项改动就会失败的测试。
+1. Fix a library defect (crash, rendering bug), or provide an extension point the application cannot reach (input state machine, render hot path, tokenizer).
+2. Be additive only: optional parameters, callbacks, or switches that default to off. Default behavior matches upstream.
+3. Add an intent card in `UPSTREAM.md`, plus a test that fails without the change.
 
-跳过第 3 步，改动就不算完成。不要改写渲染策略。
+Skipping step 3 means the change is not complete. Do not rewrite the rendering strategy.
 
-## 测试
+## Testing
 
-这个包通过 `pnpm --filter @moonshot-ai/pi-tui test` 运行 `node --test`。仓库根目录的 vitest 运行不会执行这些测试。
+This package runs `node --test` via `pnpm --filter @moonshot-ai/pi-tui test`. The vitest run at the repository root does not execute these tests.

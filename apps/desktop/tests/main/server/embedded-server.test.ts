@@ -52,10 +52,10 @@ vi.mock('@moonshot-ai/kap-server', () => ({
   serverTokenPath: () => '/tmp/kimi-test/server.token',
   loadOrCreateServerToken: async () => 'test-token',
 }));
-vi.mock('@moonshot-ai/kimi-code-oauth', () => ({
+vi.mock('@moonshot-ai/duck-code-oauth', () => ({
   createKimiDeviceId: createKimiDeviceIdMock,
 }));
-vi.mock('@moonshot-ai/kimi-code-sdk', () => ({
+vi.mock('@moonshot-ai/duck-code-sdk', () => ({
   installGlobalProxyDispatcher: installProxyMock,
   resolveKimiHome: () => '/tmp/kimi-test',
 }));
@@ -167,10 +167,10 @@ describe('startDesktopServer', () => {
     expect(args.serverVersion.length).toBeGreaterThan(0);
 
     expect(args.hostIdentity).toEqual({
-      productName: 'kimi-code-desktop',
+      productName: 'duck-code-desktop',
       version: '1.2.3',
-      platform: 'kimi_code_desktop',
-      displayName: 'Kimi Code',
+      platform: 'duck_code_desktop',
+      displayName: 'Duck Code',
       replyStyleGuide: expect.stringContaining('desktop app'),
     });
     const bashSelections = process.platform === 'win32' ? [['C:\\Git\\bin\\bash.exe']] : [];
@@ -273,7 +273,7 @@ describe('startDesktopServer', () => {
       expect(host.shellPath === runtime.KIMI_SHELL_PATH).toBe(process.platform === 'win32');
       const processes = services.invokeFunction(a => a.get(IHostProcessService));
       const childEnv = async (command: string) => {
-        const child = await processes.spawn(command, ['-p', 'JSON.stringify([process.env.PATH, process.env.KIMI_SHELL_PATH, process.env.KIMI_CODE_SESSION_ID])'], { env: { KIMI_CODE_SESSION_ID: 'test-session' } });
+        const child = await processes.spawn(command, ['-p', 'JSON.stringify([process.env.PATH, process.env.KIMI_SHELL_PATH, process.env.DUCK_CODE_SESSION_ID])'], { env: { DUCK_CODE_SESSION_ID: 'test-session' } });
         try {
           const [output, code] = await Promise.all([text(child.stdout), child.wait()]);
           expect(code).toBe(0);

@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       canary:
-        description: 'Kimi Code Canary 内测构建：macOS arm64、Windows x64 和 Linux x64，使用目标正式版的 Canary 版本，发布 GitHub prerelease'
+        description: 'Duck Code Canary 内测构建：macOS arm64、Windows x64 和 Linux x64，使用目标正式版的 Canary 版本，发布 GitHub prerelease'
         required: false
         type: boolean
         default: false
@@ -69,7 +69,7 @@ on:
       upload-artifact-prefix:
         required: false
         type: string
-        default: 'kimi-code-app'
+        default: 'duck-code-app'
     secrets:
       APPLE_CERTIFICATE_P12:
         required: false
@@ -238,9 +238,9 @@ jobs:
         include: ${{ fromJSON(needs.matrix-source.outputs.targets) }}
 
     steps:
-      - name: Checkout (with kimi-code submodule)
-        # desktop 经 workspace import kimi-code 的 packages 源码，必须拉
-        # submodule；kimi-code 是公开仓，默认 GITHUB_TOKEN 即可。
+      - name: Checkout (with duck-code submodule)
+        # desktop 经 workspace import duck-code 的 packages 源码，必须拉
+        # submodule；duck-code 是公开仓，默认 GITHUB_TOKEN 即可。
         uses: actions/checkout@v6
         with:
           ref: ${{ inputs.sha || github.sha }}
@@ -340,7 +340,7 @@ jobs:
           KIMI_DESKTOP_NOTARIZE: ${{ runner.os == 'macOS' && 'true' || 'false' }}
           APPLE_API_KEY_ID: ${{ secrets.APPLE_NOTARIZATION_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_NOTARIZATION_ISSUER_ID }}
-          # canary=true 时 electron-builder 切到 Kimi Code Canary 身份
+          # canary=true 时 electron-builder 切到 Duck Code Canary 身份
           #（独立 appId/productName/黄图标，electron-builder.config.cjs）。
           KIMI_DESKTOP_CANARY: ${{ (inputs.canary || github.event_name == 'schedule' || (github.event_name == 'push' && github.workflow == 'Desktop build' && startsWith(github.ref, 'refs/heads/release/'))) && 'true' || 'false' }}
           KIMI_DESKTOP_PREVIEW: ${{ inputs.preview && 'true' || 'false' }}
@@ -354,7 +354,7 @@ jobs:
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
           AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
           DIST_SCRIPT: ${{ inputs.renderer-ci-run-id && 'dist:prebuilt-renderer' || 'dist' }}
-        run: pnpm --filter kimi-code-app run "$DIST_SCRIPT" --publish never
+        run: pnpm --filter duck-code-app run "$DIST_SCRIPT" --publish never
 
       - name: Set macOS updater minimum system version
         if: runner.os == 'macOS' && !inputs.preview
@@ -530,8 +530,8 @@ jobs:
         run: |
           set -euo pipefail
           version="$CANARY_VERSION"
-          tag="kimi-code-desktop@${version}"
-          title="Kimi Code Desktop ${version}"
+          tag="duck-code-desktop@${version}"
+          title="Duck Code Desktop ${version}"
           echo "==> canary tag: ${tag}"
           ls -la dist-desktop-canary
           release_json=""
@@ -547,7 +547,7 @@ jobs:
               || { printf '%s\n' "$release_json" >&2; exit 1; }
             gh release create "$tag" \
               --target "${GITHUB_SHA}" \
-              --title "Kimi Code Desktop ${version}" \
+              --title "Duck Code Desktop ${version}" \
               --notes "目标版本：${version%%-canary.*}；来源：${GITHUB_REF_NAME} @ ${GITHUB_SHA}。CDN 需手动发布。[Windows Bash 源码](https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/Windows-Bash-Sources.tar)" \
               --prerelease
             release_json='{"assets":[]}'

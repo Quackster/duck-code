@@ -81,10 +81,10 @@ describe('WS upgrade auth', () => {
 
     it('accepts a valid bearer subprotocol and echoes it', async () => {
       const ws = await openConn(url(), {
-        protocols: [`kimi-code.bearer.${token()}`],
+        protocols: [`duck-code.bearer.${token()}`],
       });
       sockets.push(ws);
-      expect(ws.protocol).toBe(`kimi-code.bearer.${token()}`);
+      expect(ws.protocol).toBe(`duck-code.bearer.${token()}`);
     });
 
     it('accepts a valid bearer Authorization header', async () => {
@@ -96,7 +96,7 @@ describe('WS upgrade auth', () => {
     });
 
     it('rejects a wrong bearer token', async () => {
-      await expectRejected(url(), { protocols: ['kimi-code.bearer.wrong'] });
+      await expectRejected(url(), { protocols: ['duck-code.bearer.wrong'] });
     });
 
     it('rejects a connection with no token', async () => {
@@ -159,8 +159,8 @@ describe('WS upgrade auth', () => {
 
   it('rejects upgrades to a non-WS path', async () => {
     const badUrl = `${v1Url().replace('/api/v1/ws', '/api/v1/other')}`;
-    await expectRejected(badUrl, { protocols: [`kimi-code.bearer.${token()}`] });
+    await expectRejected(badUrl, { protocols: [`duck-code.bearer.${token()}`] });
     const debugUrl = `${v1Url().replace('/api/v1/ws', '/api/v1/debug/ws')}`;
-    await expectRejected(debugUrl, { protocols: [`kimi-code.bearer.${token()}`] });
+    await expectRejected(debugUrl, { protocols: [`duck-code.bearer.${token()}`] });
   });
 });

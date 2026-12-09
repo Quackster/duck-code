@@ -86,7 +86,7 @@ async function mountPanel(): Promise<HTMLDivElement> {
   host = document.createElement('div');
   document.body.append(host);
   app = createApp(ContextPanel, { sessionId: 's1' });
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   app.provide(IconResolverKey, (name) => getIcon(name as IconName)?.component);
   app.mount(host);
   await settle();
@@ -153,9 +153,9 @@ describe('ContextPanel live refresh', () => {
 
   it('shows the composition like the ring card and filters items from its rows', async () => {
     const root = await mountPanel();
-    expect(root.querySelector('.ctx-usage-headline')?.textContent).toBe('10% 已用');
+    expect(root.querySelector('.ctx-usage-headline')?.textContent).toBe('10% used');
     const userRow = () => root.querySelector<HTMLButtonElement>('.ctx-role-toggle[data-context-role="user"]')!;
-    expect(userRow().textContent).toContain('用户消息');
+    expect(userRow().textContent).toContain('User message');
     expect(userRow().getAttribute('aria-pressed')).toBe('false');
 
     userRow().click();
@@ -182,7 +182,7 @@ describe('ContextPanel live refresh', () => {
     }));
     const root = await mountPanel();
     const rows = [...root.querySelectorAll('.context-row')];
-    expect(rows.map((row) => row.querySelector('.block-role')?.textContent)).toEqual(['思考', '回复', '工具调用']);
+    expect(rows.map((row) => row.querySelector('.block-role')?.textContent)).toEqual(['Thinking', 'Reply', 'Tool call']);
     expect(rows.map((row) => row.querySelector('.block-index')?.textContent)).toEqual(['02', '02', '02']);
     expect(rows[2]!.querySelector('.block-name')?.textContent).toBe('Read');
   });
@@ -195,7 +195,7 @@ describe('ContextPanel live refresh', () => {
     await settle();
     expect(document.body.querySelector('.message-position')?.textContent).toBe(`100 / ${TOTAL_ITEMS}`);
 
-    document.body.querySelector<HTMLButtonElement>('[aria-label="下一条"]')!.click();
+    document.body.querySelector<HTMLButtonElement>('[aria-label="Next item"]')!.click();
     await settle();
 
     expect(lastQuery()).toMatchObject({ offset: 100, limit: 100 });

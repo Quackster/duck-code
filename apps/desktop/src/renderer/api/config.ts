@@ -4,10 +4,10 @@ import { safeGetString, safeSetString, STORAGE_KEYS } from '@moonshot-ai/app-cor
 import { DESKTOP_PRODUCT_NAME, DESKTOP_UI_MODE } from '../../shared/identity';
 
 const CLIENT_ID_KEY = STORAGE_KEYS.clientId;
-const WEB_CLIENT_NAME = 'kimi-code-web';
+const WEB_CLIENT_NAME = 'duck-code-web';
 const WEB_CLIENT_UI_MODE = 'web';
 
-const desktopVariant = typeof __KIMI_CODE_DESKTOP__ !== 'undefined' && __KIMI_CODE_DESKTOP__;
+const desktopVariant = typeof __DUCK_CODE_DESKTOP__ !== 'undefined' && __DUCK_CODE_DESKTOP__;
 
 export interface KimiApiConfig {
   serverHttpUrl: string;

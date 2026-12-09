@@ -77,9 +77,9 @@ export async function runAcpServerWithStream(
       configPath,
       env: process.env,
       clientIdentity: {
-        productName: opts.agentInfo?.name ?? 'kimi-code-acp',
+        productName: opts.agentInfo?.name ?? 'duck-code-acp',
         version: opts.agentInfo?.version ?? '0.0.0',
-        platform: 'kimi_code_cli',
+        platform: 'duck_code_cli',
       },
       args: {
         clientKind: ACP_CLIENT_KIND,

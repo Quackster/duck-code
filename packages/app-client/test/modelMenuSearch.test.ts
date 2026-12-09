@@ -3,13 +3,13 @@ import type { AppModel } from '@moonshot-ai/app-core/api';
 import { searchModelsForMenu } from '../src/lib/modelMenuSearch';
 
 const models: AppModel[] = [
-  { id: 'managed:kimi-code/k2.5', provider: 'managed:kimi-code', model: 'k2.5', displayName: 'Kimi K2.5', maxContextSize: 262144 },
+  { id: 'managed:duck-code/k2.5', provider: 'managed:duck-code', model: 'k2.5', displayName: 'Kimi K2.5', maxContextSize: 262144 },
   { id: 'openrouter/claude-sonnet', provider: 'openrouter', model: 'claude-sonnet', displayName: 'Claude Sonnet 4.5', maxContextSize: 200000 },
   { id: 'openrouter/qwen', provider: 'openrouter', model: 'qwen', displayName: 'Qwen3 Coder', maxContextSize: 256000 },
   { id: 'anthropic/claude-opus', provider: 'anthropic', model: 'claude-opus', displayName: 'Claude Opus 4.1', maxContextSize: 200000 },
 ];
 
-const label = (provider: string): string => (provider === 'managed:kimi-code' ? 'Kimi 订阅' : provider);
+const label = (provider: string): string => (provider === 'managed:duck-code' ? 'Kimi 订阅' : provider);
 
 describe('searchModelsForMenu', () => {
   it('returns no results for a blank query', () => {

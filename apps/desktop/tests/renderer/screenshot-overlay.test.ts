@@ -50,7 +50,7 @@ let clearSelection: Parameters<ScreenshotBridge['onClearSelection']>[0];
 let enablePreview: Parameters<ScreenshotBridge['onPreviewEnabled']>[0];
 let bridge: ScreenshotBridge;
 const context: ScreenshotOverlayContext = {
-  captureId: 'capture-1', displayId: '1', locale: 'zh', frameUrl: 'shot://frame/capture-1/1.png',
+  captureId: 'capture-1', displayId: '1', locale: 'en', frameUrl: 'shot://frame/capture-1/1.png',
   sourceSize: { width: 800, height: 600 }, displaySize: { width: 400, height: 300 },
   pointer: { x: 100, y: 100 },
   windows: [{ id: 'top', x: 20, y: 30, width: 200, height: 180 }, { id: 'behind', x: 0, y: 0, width: 400, height: 300 }],
@@ -136,13 +136,13 @@ describe('screenshot tools', () => {
     expect(Number.parseFloat(frame.style.height)).toBeCloseTo(3240 / scale, 2);
   });
 
-  it.each(['zh', 'en'] as const)('clears annotations from the existing trash button while preserving the crop and comment in %s', async (locale) => {
-    setContext({ ...structuredClone(context), locale });
+  it('clears annotations from the existing trash button while preserving the crop and comment', async () => {
+    setContext(structuredClone(context));
     await flush();
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     await flush();
-    const label = locale === 'zh' ? '清空全部标注' : 'Clear all annotations';
-    const selectedLabel = locale === 'zh' ? '删除选中标注' : 'Delete selected annotations';
+    const label = 'Clear all annotations';
+    const selectedLabel = 'Delete selected annotations';
     const button = host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
     expect(button.disabled).toBe(true);
     hasAnnotations.mockReturnValue(true);
@@ -222,7 +222,7 @@ describe('screenshot tools', () => {
     editorOptions.onSelectionChange({ ...selected, style: { ...selected.style } });
     wheel(-10);
     expect(setEditorStyle).not.toHaveBeenCalled();
-    host.querySelector<HTMLButtonElement>('button[aria-label="标号"]')!.click();
+    host.querySelector<HTMLButtonElement>('button[aria-label="Number"]')!.click();
     await flush();
     setEditorStyle.mockClear();
     wheel(-50);
@@ -316,10 +316,10 @@ describe('screenshot tools', () => {
       setContext(structuredClone(context));
       await flush();
     } else await enterEdit();
-    if (state === 'drawing') host.querySelector<HTMLButtonElement>('button[aria-label="箭头"]')!.click();
+    if (state === 'drawing') host.querySelector<HTMLButtonElement>('button[aria-label="Arrow"]')!.click();
     if (state === 'text') isTextEditing.mockReturnValue(true);
-    if (state === 'number') host.querySelector<HTMLButtonElement>('button[aria-label="标号"]')!.click();
-    if (state === 'mosaic') host.querySelector<HTMLButtonElement>('button[aria-label="马赛克"]')!.click();
+    if (state === 'number') host.querySelector<HTMLButtonElement>('button[aria-label="Number"]')!.click();
+    if (state === 'mosaic') host.querySelector<HTMLButtonElement>('button[aria-label="Pixelate"]')!.click();
     await flush();
     const target = state === 'comment' ? host.querySelector<HTMLTextAreaElement>('#shot-comment')! : window;
     const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
@@ -336,13 +336,13 @@ describe('screenshot tools', () => {
 
   it('uses one arrow entry for arrow and line modes and remembers the chosen mode', async () => {
     await enterEdit();
-    const arrow = host.querySelector<HTMLButtonElement>('button[aria-label="箭头"]')!;
+    const arrow = host.querySelector<HTMLButtonElement>('button[aria-label="Arrow"]')!;
     expect(arrow).not.toBeNull();
-    expect(host.querySelector('button[aria-label="直线"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Line"]')).toBeNull();
     arrow.click();
     await flush();
     expect(setEditorTool).toHaveBeenLastCalledWith('arrow');
-    const line = [...host.querySelectorAll<HTMLButtonElement>('button[role="tab"]')].find((button) => button.textContent?.trim() === '直线')!;
+    const line = [...host.querySelectorAll<HTMLButtonElement>('button[role="tab"]')].find((button) => button.textContent?.trim() === 'Line')!;
     line.click();
     await flush();
     expect(setEditorTool).toHaveBeenLastCalledWith('line');
@@ -366,11 +366,11 @@ describe('screenshot tools', () => {
 
   it('groups rectangle and ellipse and remembers the mode when returning to the tool', async () => {
     await enterEdit();
-    const shape = host.querySelector<HTMLButtonElement>('button[aria-label="矩形 / 椭圆"]')!;
+    const shape = host.querySelector<HTMLButtonElement>('button[aria-label="Rectangle / Ellipse"]')!;
     shape.click();
     await flush();
     expect(setEditorTool).toHaveBeenLastCalledWith('rect');
-    const ellipse = [...host.querySelectorAll<HTMLButtonElement>('button[role="tab"]')].find((button) => button.textContent?.trim() === '椭圆')!;
+    const ellipse = [...host.querySelectorAll<HTMLButtonElement>('button[role="tab"]')].find((button) => button.textContent?.trim() === 'Ellipse')!;
     ellipse.click();
     await flush();
     expect(setEditorTool).toHaveBeenLastCalledWith('ellipse');
@@ -395,12 +395,12 @@ describe('screenshot tools', () => {
 
   it('shows redo and delete on the main toolbar and preserves shortcuts and right-click reselect', async () => {
     await enterEdit();
-    for (const label of ['更多工具', '更多操作', '重新框选', '椭圆']) {
+    for (const label of ['More tools', 'More actions', 'Reselect', 'Ellipse']) {
       expect(host.querySelector(`button[aria-label="${label}"]`)).toBeNull();
     }
-    expect(host.querySelector('button[aria-label="撤销"]')).not.toBeNull();
-    expect(host.querySelector('.shot__tools button[aria-label="重做"]')).not.toBeNull();
-    expect(host.querySelector('.shot__tools button[aria-label="清空全部标注"]')).not.toBeNull();
+    expect(host.querySelector('button[aria-label="Undo"]')).not.toBeNull();
+    expect(host.querySelector('.shot__tools button[aria-label="Redo"]')).not.toBeNull();
+    expect(host.querySelector('.shot__tools button[aria-label="Clear all annotations"]')).not.toBeNull();
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, shiftKey: true }));
     expect(redo).toHaveBeenCalledOnce();
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete' }));
@@ -408,7 +408,7 @@ describe('screenshot tools', () => {
     hasAnnotations.mockReturnValue(true);
     host.querySelector('.shot')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }));
     await flush();
-    expect(host.querySelector('.shot__message')?.textContent).toBe('再次右键可重新框选，当前标注将被删除');
+    expect(host.querySelector('.shot__message')?.textContent).toBe('Right-click again to reselect. Current annotations will be deleted');
     expect(host.querySelector('.shot__selection')).not.toBeNull();
     host.querySelector('.shot')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }));
     await flush();
@@ -417,7 +417,7 @@ describe('screenshot tools', () => {
 
   it('enables redo and delete only when available without intercepting button activation', async () => {
     await enterEdit();
-    const items = ['重做', '清空全部标注'].map((label) => host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!);
+    const items = ['Redo', 'Clear all annotations'].map((label) => host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!);
     expect(items.every((item) => item.disabled)).toBe(true);
     editorOptions.onHistoryChange({ canUndo: false, canRedo: true });
     editorOptions.onSelectionChange({ tool: 'rect', style: { color: '#ff3b30', width: 4, fill: false, fontSize: 24, pixelSize: 16 } });
@@ -443,7 +443,7 @@ describe('screenshot tools', () => {
   it('leaves Enter and Space available for the loupe copy button', async () => {
     setContext(structuredClone(context));
     await flush();
-    const button = host.querySelector<HTMLButtonElement>('button[aria-label="复制颜色"]')!;
+    const button = host.querySelector<HTMLButtonElement>('button[aria-label="Copy color"]')!;
     for (const key of ['Enter', ' ']) {
       const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
       button.focus();
@@ -455,7 +455,7 @@ describe('screenshot tools', () => {
     expect(host.querySelector('.shot__toolbar')).toBeNull();
   });
 
-  it.each(['标号', '马赛克'])('switches to %s without losing the selection or comment', async (label) => {
+  it.each(['Number', 'Pixelate'])('switches to %s without losing the selection or comment', async (label) => {
     await enterEdit();
     await flush();
     const input = host.querySelector<HTMLTextAreaElement>('#shot-comment')!;
@@ -463,15 +463,13 @@ describe('screenshot tools', () => {
     input.dispatchEvent(new Event('input', { bubbles: true }));
     host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click();
     await flush();
-    expect(setEditorTool).toHaveBeenLastCalledWith(label === '标号' ? 'number' : 'mosaic');
+    expect(setEditorTool).toHaveBeenLastCalledWith(label === 'Number' ? 'number' : 'mosaic');
     expect(host.querySelector<HTMLTextAreaElement>('#shot-comment')?.value).toBe('关注这里');
     expect(host.querySelector('.shot__selection')).not.toBeNull();
   });
 
   it.each([
-    ['MacIntel', 'zh', '添加到对话', 'Enter 添加 · Shift+Enter 换行'],
     ['MacIntel', 'en', 'Add to conversation', 'Enter to add · Shift+Enter for new line'],
-    ['Win32', 'zh', '添加到对话', 'Enter 添加 · Shift+Enter 换行'],
     ['Win32', 'en', 'Add to conversation', 'Enter to add · Shift+Enter for new line'],
   ] as const)('shows the add shortcut on %s in %s', async (platform, locale, label, shortcut) => {
     vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform);
@@ -494,14 +492,14 @@ describe('screenshot tools', () => {
 
   it.each(['plain', 'comment', 'shortcut', 'empty-shortcut'])('adds the image through the same action with %s input', async (mode) => {
     await enterEdit();
-    const group = host.querySelector('[role="group"][aria-label="添加到对话"]')!;
+    const group = host.querySelector('[role="group"][aria-label="Add to conversation"]')!;
     const addButton = group.querySelector<HTMLButtonElement>('button')!;
     const input = host.querySelector<HTMLTextAreaElement>('#shot-comment')!;
     expect(group.querySelectorAll('button')).toHaveLength(1);
     expect(input.tagName).toBe('TEXTAREA');
     expect(input.rows).toBe(1);
     expect(document.activeElement).not.toBe(input);
-    expect(host.querySelector('button[aria-label="写评论"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Add comment"]')).toBeNull();
     if (mode === 'comment' || mode === 'shortcut') {
       input.value = '  关注这里  ';
       input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -520,12 +518,12 @@ describe('screenshot tools', () => {
     await enterEdit();
     const groups = host.querySelectorAll('.shot__tool-group');
     const labels = [...groups[groups.length - 1]!.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'));
-    expect(labels).toEqual(['退出截图', '贴图', '保存', '复制']);
+    expect(labels).toEqual(['Cancel screenshot', 'Pin', 'Save', 'Copy']);
   });
 
   it('copies the image from the copy icon', async () => {
     await enterEdit();
-    host.querySelector<HTMLButtonElement>('button[aria-label="复制"]')!.click();
+    host.querySelector<HTMLButtonElement>('button[aria-label="Copy"]')!.click();
     await flush();
     expect(bridge.perform).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ action: 'copy', comment: '' }));
   });
@@ -591,8 +589,8 @@ describe('screenshot tools', () => {
     expect(bridge.editText).toHaveBeenCalledTimes(7);
   });
 
-  it.each(['zh', 'en'] as const)('keeps preset drawing colors across tools without a system color picker in %s', async (locale) => {
-    setContext({ ...structuredClone(context), locale });
+  it('keeps preset drawing colors across tools without a system color picker', async () => {
+    setContext(structuredClone(context));
     await flush();
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     await flush();
@@ -614,8 +612,8 @@ describe('screenshot tools', () => {
     expect(bridge.perform).not.toHaveBeenCalled();
   });
 
-  it.each(['zh', 'en'] as const)('offers block size without color controls for pixelation in %s', async (locale) => {
-    setContext({ ...structuredClone(context), locale });
+  it('offers block size without color controls for pixelation', async () => {
+    setContext(structuredClone(context));
     await flush();
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     await flush();
@@ -623,7 +621,7 @@ describe('screenshot tools', () => {
     await flush();
     expect(setEditorTool).toHaveBeenLastCalledWith('mosaic');
     expect(host.querySelector('.shot__colors, input[type="color"]')).toBeNull();
-    expect(host.querySelector('.shot__properties label span')?.textContent).toBe(locale === 'zh' ? '色块大小' : 'Block size');
+    expect(host.querySelector('.shot__properties label span')?.textContent).toBe('Block size');
     const slider = host.querySelector<HTMLInputElement>('input[type="range"]')!;
     slider.value = '32';
     slider.dispatchEvent(new Event('input', { bubbles: true }));
@@ -640,10 +638,10 @@ describe('screenshot tools', () => {
     expect(host.querySelector('input[type="color"]')).toBeNull();
     await enterEdit();
     expect(host.querySelector('.shot__loupe, .shot__loupe-image')).toBeNull();
-    for (const label of ['模糊', '取色', '橡皮擦', '高亮', '直线']) {
+    for (const label of ['Blur', 'Eyedropper', 'Eraser', 'Highlight', 'Line']) {
       expect(host.querySelector(`button[aria-label="${label}"]`)).toBeNull();
     }
-    expect(host.querySelector('button[aria-label="矩形 / 椭圆"]')).not.toBeNull();
+    expect(host.querySelector('button[aria-label="Rectangle / Ellipse"]')).not.toBeNull();
     setEditorTool.mockClear();
     for (const key of ['h', 'b', 'e', 'c']) {
       const event = new KeyboardEvent('keydown', { key, cancelable: true });
@@ -794,7 +792,7 @@ describe('screenshot selection modifiers', () => {
 
   it.each(['move', 'resize'])('uses the release position when capture is lost before pointerup during %s', async (gesture) => {
     const root = await edit();
-    const target = gesture === 'move' ? root : host.querySelector('button[aria-label="选择 se"]')!;
+    const target = gesture === 'move' ? root : host.querySelector('button[aria-label="Select se"]')!;
     const startPoint = gesture === 'move' ? { x: 150, y: 125 } : { x: 200, y: 150 };
     await point(target, 'pointerdown', startPoint.x, startPoint.y, { buttons: 1 });
     await point(target, 'pointermove', startPoint.x + 10, startPoint.y + 10, { buttons: 1 });
@@ -929,9 +927,9 @@ describe('screenshot selection modifiers', () => {
     await point(handle, 'pointerup', 260, 180, modifiers);
   });
 
-  it.each(['选择', '箭头', '画笔', '文字', '标号', '马赛克'])('uses Space over annotations to move the crop without switching the %s tool', async (label) => {
+  it.each(['Select', 'Arrow', 'Pen', 'Text', 'Number', 'Pixelate'])('uses Space over annotations to move the crop without switching the %s tool', async (label) => {
     const root = await edit();
-    if (label !== '选择') host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click();
+    if (label !== 'Select') host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click();
     await flush();
     setEditorTool.mockClear();
     hasObjectAtPointer.mockReturnValue(true);
@@ -1155,7 +1153,7 @@ describe('screenshot window hover', () => {
     expect(dimCount(350, 250)).toBe(1);
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     await flush();
-    expect(document.activeElement).toBe(host.querySelector('button[aria-label="选择"]'));
+    expect(document.activeElement).toBe(host.querySelector('button[aria-label="Select"]'));
     expect(host.querySelector('.shot__hover')).toBeNull();
     expect(host.querySelector<HTMLElement>('.shot__selection')!.style.width).toBe('200px');
     leaveScreen('capture-1');
@@ -1166,8 +1164,8 @@ describe('screenshot window hover', () => {
     expect(host.querySelector('.shot__dim, .shot__hover, .shot__selection')).toBeNull();
   });
 
-  it.each(['zh', 'en'] as const)('shows a preview border and loupe without handles or instructions in %s', async (locale) => {
-    setContext({ ...structuredClone(context), locale });
+  it('shows a preview border and loupe without handles or instructions', async () => {
+    setContext(structuredClone(context));
     await flush();
     expect(host.querySelector('.shot__hover')).not.toBeNull();
     expect(host.querySelector('.shot__handle, .shot__hint')).toBeNull();

@@ -2,7 +2,7 @@
   "name": "@moonshot-ai/vis",
   "version": "0.1.1",
   "private": true,
-  "description": "Debug visualization tool for kimi-code sessions",
+  "description": "Debug visualization tool for duck-code sessions",
   "license": "MIT",
   "type": "module",
   "scripts": {

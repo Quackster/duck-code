@@ -418,11 +418,11 @@ describe('agentsMdReminder path-carrying tools', () => {
     expect(reminderText(h)).toContain(subAgentsMd);
   });
 
-  it('discovers the .kimi-code/AGENTS.md variant alongside the plain one', async () => {
+  it('discovers the .duck-code/AGENTS.md variant alongside the plain one', async () => {
     const h = createHarness();
     const subDir = join(workDir, 'packages', 'kap-server');
-    const dotKimi = normalize(join(subDir, '.kimi-code', 'AGENTS.md'));
-    await writeAgentsMd(join(subDir, '.kimi-code'), 'dot kimi instructions');
+    const dotKimi = normalize(join(subDir, '.duck-code', 'AGENTS.md'));
+    await writeAgentsMd(join(subDir, '.duck-code'), 'dot kimi instructions');
     const plain = await writeAgentsMd(subDir);
 
     const result = await fire(h, didCtx('Read', { path: join(subDir, 'index.ts') }));
@@ -1473,7 +1473,7 @@ describe('agentsMdReminder Windows Bash paths', () => {
 });
 
 describe('agentsMdReminder remote environment binding', () => {
-  const sessionCwd = '/Users/local/Projects/kimi-code';
+  const sessionCwd = '/Users/local/Projects/duck-code';
   const remoteWorkDir = '/remote/work';
   const remoteSubDir = `${remoteWorkDir}/packages/kap-server`;
   const remoteAgentsMd = `${remoteSubDir}/AGENTS.md`;

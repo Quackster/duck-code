@@ -4,7 +4,7 @@ import {
   OAuthConnectionError,
   OAuthUnauthorizedError,
   RetryableRefreshError,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 
 /**
  * Classify an OAuth token-fetch failure into the public {@link KimiError}

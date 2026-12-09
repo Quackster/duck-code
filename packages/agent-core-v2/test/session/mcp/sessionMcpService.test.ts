@@ -842,7 +842,7 @@ describe('SessionMcpService pre-connect arbitration', () => {
       'workspace-only': stdioServer(),
     });
     const managedPolicy = stubManagedPolicyService({
-      mcpPath: '/etc/kimi/code/mcp.json',
+      mcpPath: '/etc/duck/code/mcp.json',
       mcpServers: { shared: stdioServer(), 'org-only': stdioServer() },
     });
     const spawn = vi.spyOn(HostProcessService.prototype, 'spawn');

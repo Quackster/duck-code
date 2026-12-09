@@ -445,7 +445,7 @@ describe('usePanelTabs agent transcript lifecycle', () => {
           id: 'task-row-7',
           agentId: 'agent-7',
           kind: 'subagent',
-          description: '分析 kimi-code-2 项目',
+          description: '分析 duck-code-2 项目',
           status: 'running',
           sessionId: 'session-1',
         },
@@ -453,7 +453,7 @@ describe('usePanelTabs agent transcript lifecycle', () => {
     });
     const panel = createPanel(client);
     panel.openAgentPanel('agent-7');
-    expect(panel.activeTab.value?.title).toBe('分析 kimi-code-2 项目');
+    expect(panel.activeTab.value?.title).toBe('分析 duck-code-2 项目');
   });
 
   it('heals a generic agent tab title when the task row appears later', async () => {
@@ -1123,10 +1123,10 @@ describe('usePanelTabs locale titles', () => {
     const tab = panel.activeTab.value!;
     expect(tab.title).toBe('en:panel.tabs.agent');
 
-    locale.value = 'zh';
+    locale.value = 'en-US';
     await nextTick();
     expect(panel.panelTabs.value.find((candidate) => candidate.id === tab.id)?.title).toBe(
-      'zh:panel.tabs.agent',
+      'en-US:panel.tabs.agent',
     );
   });
 
@@ -1141,10 +1141,10 @@ describe('usePanelTabs locale titles', () => {
     const tab = panel.openTab('inspector');
     expect(tab.title).toBe('en:panel.tabs.inspector');
 
-    locale.value = 'zh';
+    locale.value = 'en-US';
     await nextTick();
     expect(panel.panelTabs.value.find((candidate) => candidate.id === tab.id)?.title).toBe(
-      'zh:panel.tabs.inspector',
+      'en-US:panel.tabs.inspector',
     );
   });
 });

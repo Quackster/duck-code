@@ -1,4 +1,4 @@
-import { createKimiHarness } from '@moonshot-ai/kimi-code-sdk';
+import { createKimiHarness } from '@moonshot-ai/duck-code-sdk';
 
 import {
   smokeIdentityFromEnv,

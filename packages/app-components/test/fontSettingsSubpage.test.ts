@@ -31,7 +31,7 @@ afterEach(() => {
 
 const TARGETS: FontTarget[] = ['ui', 'transcript', 'code', 'terminal'];
 
-function mount(locale: 'en' | 'zh' = 'en') {
+function mount(locale: 'en' = 'en') {
   host = document.createElement('div');
   document.body.append(host);
   const Harness = defineComponent({
@@ -75,7 +75,7 @@ describe('font settings child page', () => {
     const { row } = mount();
     for (const target of TARGETS) expect(row(target)).not.toBeNull();
     expect(row('ui').textContent).toContain('UI font');
-    expect(row('ui').textContent).toContain('Kimi Code default');
+    expect(row('ui').textContent).toContain('Duck Code default');
     expect(row('transcript').textContent).toContain('Same as UI font');
     expect(row('ui').querySelector('[data-icon="chevron-right"]')).not.toBeNull();
   });
@@ -121,7 +121,6 @@ describe('font settings child page', () => {
 
   it.each([
     { locale: 'en' as const, label: 'Noto Sans SC' },
-    { locale: 'zh' as const, label: '思源黑体' },
   ])('shows the $locale Noto Sans SC display label without changing its identity', async ({ locale, label }) => {
     useFontPrefs().setFontPref('ui', { mode: 'custom', families: ['Noto Sans SC Variable'] });
     const { row, page } = mount(locale);
@@ -138,7 +137,7 @@ describe('font settings child page', () => {
     await flush();
     expect(page()?.textContent).toContain('Use your operating system’s default fonts');
     expect(page()?.textContent).not.toContain('This option sharpens text strokes on lower-resolution displays');
-    expect(page()?.textContent).toContain('Use the font pairing Kimi Code has always used');
+    expect(page()?.textContent).toContain('Use the font pairing Duck Code has always used');
     expect(page()?.textContent).toContain('Customize font stacks and their order, with CSS font fallback support');
     const info = page()?.querySelector('.fs-fallback-info');
     const tooltip = 'If a character is missing from a font earlier in the stack, a later font renders it. If the character is missing from every specified font, a system font renders it.';
@@ -150,16 +149,9 @@ describe('font settings child page', () => {
     {
       locale: 'en' as const,
       system: 'Use your operating system’s default fonts This option sharpens text strokes on lower-resolution displays',
-      kimi: 'Use the font pairing Kimi Code has always used',
+      kimi: 'Use the font pairing Duck Code has always used',
       custom: 'Customize font stacks and their order, with CSS font fallback support',
       tooltip: 'If a character is missing from a font earlier in the stack, a later font renders it. If the character is missing from every specified font, a system font renders it.',
-    },
-    {
-      locale: 'zh' as const,
-      system: '使用操作系统的默认字体在较低分辨率屏幕上使用此选项时，文字笔画会更加清晰锐利',
-      kimi: '使用 Kimi Code 一直以来使用的字体搭配',
-      custom: '自定义字体搭配和顺序，支持 CSS 字体回退机制',
-      tooltip: '如果顺序靠前的字体中缺失某个字符，则会使用顺序靠后的字体进行渲染。若某字符在所有指定字体中都缺失，则会使用系统自带字体渲染。',
     },
   ])('appends the Windows sentence and shows $locale copy', async ({ locale, system, kimi, custom, tooltip }) => {
     platform.windows = true;

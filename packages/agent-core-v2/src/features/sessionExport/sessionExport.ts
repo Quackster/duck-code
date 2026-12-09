@@ -29,7 +29,7 @@ export interface ExportSessionPreview {
 export interface ExportSessionManifest {
   readonly sessionId: string;
   readonly exportedAt: string;
-  readonly kimiCodeVersion: string;
+  readonly duckCodeVersion: string;
   readonly wireProtocolVersion: string;
   readonly os: string;
   readonly nodejsVersion: string;

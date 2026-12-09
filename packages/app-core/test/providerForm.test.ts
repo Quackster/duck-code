@@ -243,8 +243,8 @@ describe('buildUpdateProviderInput', () => {
 
 describe('isManagedOAuthProvider', () => {
   it('flags only the fixed managed id + kimi type pair', () => {
-    expect(isManagedOAuthProvider({ id: 'managed:kimi-code', type: 'kimi' })).toBe(true);
-    expect(isManagedOAuthProvider({ id: 'managed:kimi-code', type: 'openai' })).toBe(false);
+    expect(isManagedOAuthProvider({ id: 'managed:duck-code', type: 'kimi' })).toBe(true);
+    expect(isManagedOAuthProvider({ id: 'managed:duck-code', type: 'openai' })).toBe(false);
     expect(isManagedOAuthProvider({ id: 'my-kimi', type: 'kimi' })).toBe(false);
     expect(isManagedOAuthProvider({ id: 'my-openai', type: 'openai' })).toBe(false);
   });

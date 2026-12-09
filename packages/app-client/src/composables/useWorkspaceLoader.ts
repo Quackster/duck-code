@@ -19,7 +19,7 @@ export function useWorkspaceLoader() {
       store.mergeListedWorkspaces(await getClientApi().listWorkspaces(), requestedAt);
     } catch (err) {
       store.releaseUnseenWorkspaceIds(unseen);
-      logWarn('[kimi-code] listing the projects of unseen sessions failed', err);
+      logWarn('[duck-code] listing the projects of unseen sessions failed', err);
     }
   }
 

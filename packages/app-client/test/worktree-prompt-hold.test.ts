@@ -197,7 +197,7 @@ async function createRig(options: { worktree?: boolean } = {}) {
 describe('worktree first-prompt hold', () => {
   beforeEach(() => {
     resetStores();
-    modelsStore().setModels([{ id: 'kimi-k3', provider: 'managed:kimi-code', model: 'kimi-k3', maxContextSize: 0 }]);
+    modelsStore().setModels([{ id: 'kimi-k3', provider: 'managed:duck-code', model: 'kimi-k3', maxContextSize: 0 }]);
     modelsStore().setDraftModel(null);
     modelsStore().setDefaultModel(null);
     permissionsStore().$reset();
@@ -276,14 +276,14 @@ describe('worktree first-prompt hold', () => {
         promptId: 'held-skill',
         kind: 'skill',
         content: [{ type: 'image', source: { kind: 'file', fileId: 'f-1' } }],
-        skill: { name: 'review', path: '/workspace/.kimi-code/skills/review/SKILL.md', args: 'now' },
+        skill: { name: 'review', path: '/workspace/.duck-code/skills/review/SKILL.md', args: 'now' },
         failure: { code: 40401, msg: 'missing' },
       }),
       queued: {
         id: 'held-skill',
         text: '/review now',
         attachments: [{ kind: 'image', fileId: 'f-1' }],
-        skills: [{ name: 'review', path: '/workspace/.kimi-code/skills/review/SKILL.md', args: 'now' }],
+        skills: [{ name: 'review', path: '/workspace/.duck-code/skills/review/SKILL.md', args: 'now' }],
       },
     },
   ])('puts a failed held $name back in the queue after the client reloads', async ({ held, queued }) => {

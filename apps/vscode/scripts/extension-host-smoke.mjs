@@ -80,7 +80,7 @@ export async function runExtensionHostSmoke(options = {}) {
         "--skip-release-notes",
       ],
       extensionTestsEnv: {
-        KIMI_CODE_HOME: paths.kimiHome,
+        DUCK_CODE_HOME: paths.kimiHome,
         KIMI_VSCODE_SMOKE_OS_HOME: paths.osHome,
         KIMI_VSCODE_SMOKE_REPORT: paths.report,
         KIMI_VSCODE_SMOKE_VSIX: basename(vsixPath),
@@ -108,7 +108,7 @@ export async function runExtensionHostSmoke(options = {}) {
 
 function defaultVsixPath() {
   const arch = process.arch === "arm64" ? "arm64" : process.arch === "x64" ? "x64" : process.arch;
-  return join(appDir, "artifacts", "vsix", `kimi-code-${process.platform}-${arch}.vsix`);
+  return join(appDir, "artifacts", "vsix", `duck-code-${process.platform}-${arch}.vsix`);
 }
 
 async function writeHarnessManifest(directory) {

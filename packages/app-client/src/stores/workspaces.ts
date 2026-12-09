@@ -759,7 +759,7 @@ export const useWorkspacesStore = defineStore('kimi.workspaces', () => {
       removed = true;
       settleRemoval(id);
     } catch (err) {
-      logWarn('[kimi-code] deleteWorkspace registry cleanup failed for', id, err);
+      logWarn('[duck-code] deleteWorkspace registry cleanup failed for', id, err);
     }
     removeWorkspaceEntries(id);
     if (removed) {

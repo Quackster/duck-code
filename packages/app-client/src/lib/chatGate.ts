@@ -1,4 +1,4 @@
-import { isDaemonApiError, MANAGED_KIMI_CODE_PROVIDER_ID } from '@moonshot-ai/app-core/api';
+import { isDaemonApiError, MANAGED_DUCK_CODE_PROVIDER_ID } from '@moonshot-ai/app-core/api';
 
 export type ChatGateVerdict = 'ok' | 'login' | 'upgrade' | 'pick-model' | 'configure-model';
 
@@ -58,7 +58,7 @@ export function mapDaemonAuthError(
         details !== null && typeof details === 'object'
           ? (details as { provider_id?: unknown }).provider_id
           : undefined;
-      return providerId === MANAGED_KIMI_CODE_PROVIDER_ID ? 'login' : 'configure-model';
+      return providerId === MANAGED_DUCK_CODE_PROVIDER_ID ? 'login' : 'configure-model';
     }
     case AUTH_TOKEN_UNAUTHORIZED_CODE:
       return 'login';

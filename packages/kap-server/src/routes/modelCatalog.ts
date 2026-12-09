@@ -12,7 +12,7 @@ import {
   type ProvidersSection,
   type Scope,
 } from '@moonshot-ai/agent-core-v2';
-import { reconcileProviderCredentialUpdate } from '@moonshot-ai/kimi-code-oauth/provider-credential';
+import { reconcileProviderCredentialUpdate } from '@moonshot-ai/duck-code-oauth/provider-credential';
 import { setDefaultModelResponseSchema } from '@moonshot-ai/agent-core-v2/features/providerCatalog/catalog/model/catalog';
 import { refreshProviderModelsResponseSchema } from '@moonshot-ai/agent-core-v2/features/providerCatalog/config/discovery';
 import {

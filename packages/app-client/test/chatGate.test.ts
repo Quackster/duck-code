@@ -9,13 +9,13 @@ import {
 import { modelsStore } from '../src/stores/models';
 
 const models = [
-  { id: 'managed:kimi-code/kimi-k2', model: 'kimi-k2' },
+  { id: 'managed:duck-code/kimi-k2', model: 'kimi-k2' },
   { id: 'openai/gpt-4o', model: 'gpt-4o' },
 ];
 
 describe('resolveChatModel', () => {
   it('resolves the session model first when it is valid in the models table', () => {
-    expect(resolveChatModel('openai/gpt-4o', 'managed:kimi-code/kimi-k2', 'managed:kimi-code/kimi-k2', models)).toBe('openai/gpt-4o');
+    expect(resolveChatModel('openai/gpt-4o', 'managed:duck-code/kimi-k2', 'managed:duck-code/kimi-k2', models)).toBe('openai/gpt-4o');
   });
 
   it('matches a bare model name as well as the full id', () => {
@@ -23,9 +23,9 @@ describe('resolveChatModel', () => {
   });
 
   it('falls through session → draft → default in order', () => {
-    expect(resolveChatModel('', 'openai/gpt-4o', 'managed:kimi-code/kimi-k2', models)).toBe('openai/gpt-4o');
-    expect(resolveChatModel(null, null, 'managed:kimi-code/kimi-k2', models)).toBe('managed:kimi-code/kimi-k2');
-    expect(resolveChatModel(undefined, undefined, 'managed:kimi-code/kimi-k2', models)).toBe('managed:kimi-code/kimi-k2');
+    expect(resolveChatModel('', 'openai/gpt-4o', 'managed:duck-code/kimi-k2', models)).toBe('openai/gpt-4o');
+    expect(resolveChatModel(null, null, 'managed:duck-code/kimi-k2', models)).toBe('managed:duck-code/kimi-k2');
+    expect(resolveChatModel(undefined, undefined, 'managed:duck-code/kimi-k2', models)).toBe('managed:duck-code/kimi-k2');
   });
 
   it('returns null when the chain has no candidate', () => {
@@ -40,12 +40,12 @@ describe('resolveChatModel', () => {
   });
 
   it('returns null while the models cache is still empty (cold load window)', () => {
-    expect(resolveChatModel(null, null, 'managed:kimi-code/kimi-k2', [])).toBeNull();
+    expect(resolveChatModel(null, null, 'managed:duck-code/kimi-k2', [])).toBeNull();
   });
 
   it('an empty-string draft falls through to the default (`||` semantics, not `??`)', () => {
-    expect(resolveChatModel(null, '', 'managed:kimi-code/kimi-k2', models)).toBe('managed:kimi-code/kimi-k2');
-    expect(resolveChatModel('', '', 'managed:kimi-code/kimi-k2', models)).toBe('managed:kimi-code/kimi-k2');
+    expect(resolveChatModel(null, '', 'managed:duck-code/kimi-k2', models)).toBe('managed:duck-code/kimi-k2');
+    expect(resolveChatModel('', '', 'managed:duck-code/kimi-k2', models)).toBe('managed:duck-code/kimi-k2');
   });
 });
 
@@ -58,7 +58,7 @@ describe('modelsStore.resolveSendModel — the shared send-facing resolver', () 
 
   it('the session model wins while valid; a dangling session model never falls to another draft', () => {
     modelsStore().setDraftModel('openai/gpt-4o');
-    expect(modelsStore().resolveSendModel('managed:kimi-code/kimi-k2')).toBe('managed:kimi-code/kimi-k2');
+    expect(modelsStore().resolveSendModel('managed:duck-code/kimi-k2')).toBe('managed:duck-code/kimi-k2');
     expect(modelsStore().resolveSendModel('deleted/model')).toBeNull();
     expect(modelsStore().resolveSendModel('')).toBeNull();
     expect(modelsStore().resolveSendModel('', { includeDraft: true })).toBe('openai/gpt-4o');
@@ -74,7 +74,7 @@ describe('modelsStore.resolveSendModel — the shared send-facing resolver', () 
   it('a dangling draft/default never leaks through (validity is catalog-checked)', () => {
     modelsStore().setDraftModel('deleted/draft');
     modelsStore().setDefaultModel('deleted/default');
-    expect(modelsStore().resolveSendModel('managed:kimi-code/kimi-k2')).toBe('managed:kimi-code/kimi-k2');
+    expect(modelsStore().resolveSendModel('managed:duck-code/kimi-k2')).toBe('managed:duck-code/kimi-k2');
     expect(modelsStore().resolveSendModel(null)).toBeNull();
   });
 
@@ -82,7 +82,7 @@ describe('modelsStore.resolveSendModel — the shared send-facing resolver', () 
     modelsStore().setModels([]);
     modelsStore().setDraftModel('openai/gpt-4o');
     modelsStore().setDefaultModel('openai/gpt-4o');
-    expect(modelsStore().resolveSendModel('managed:kimi-code/kimi-k2')).toBeNull();
+    expect(modelsStore().resolveSendModel('managed:duck-code/kimi-k2')).toBeNull();
   });
 
   it('a bare model name (alias) resolves like the canonical id', () => {
@@ -115,16 +115,16 @@ describe('computeGateVerdict — the §2.3 matrix', () => {
   it('upgrade when a free account resolves a managed subscription model', () => {
     expect(
       computeGateVerdict(
-        input({ chatModel: 'managed:kimi-code/kimi-k2', chatModelManaged: true, signedIn: true, isFree: true }),
+        input({ chatModel: 'managed:duck-code/kimi-k2', chatModelManaged: true, signedIn: true, isFree: true }),
       ),
     ).toBe('upgrade');
   });
 
   it('ok on a managed model when membership is paid or not yet known', () => {
     expect(
-      computeGateVerdict(input({ chatModel: 'managed:kimi-code/kimi-k2', chatModelManaged: true, signedIn: true })),
+      computeGateVerdict(input({ chatModel: 'managed:duck-code/kimi-k2', chatModelManaged: true, signedIn: true })),
     ).toBe('ok');
-    expect(computeGateVerdict(input({ chatModel: 'managed:kimi-code/kimi-k2', chatModelManaged: true }))).toBe('ok');
+    expect(computeGateVerdict(input({ chatModel: 'managed:duck-code/kimi-k2', chatModelManaged: true }))).toBe('ok');
   });
 
   it('pick-model when models exist but none resolves, signed out', () => {
@@ -170,7 +170,7 @@ describe('mapDaemonAuthError', () => {
   });
 
   it('40111 token_missing on the managed provider → login', () => {
-    expect(mapDaemonAuthError(authError(40111, { provider_id: 'managed:kimi-code' }), { hasModels: true })).toBe('login');
+    expect(mapDaemonAuthError(authError(40111, { provider_id: 'managed:duck-code' }), { hasModels: true })).toBe('login');
   });
 
   it('40111 token_missing on a custom provider → configure-model', () => {
@@ -180,7 +180,7 @@ describe('mapDaemonAuthError', () => {
   it('40111 with missing / non-object / unknown details falls back to configure-model', () => {
     expect(mapDaemonAuthError(authError(40111), { hasModels: true })).toBe('configure-model');
     expect(mapDaemonAuthError(authError(40111, null), { hasModels: true })).toBe('configure-model');
-    expect(mapDaemonAuthError(authError(40111, 'managed:kimi-code'), { hasModels: true })).toBe('configure-model');
+    expect(mapDaemonAuthError(authError(40111, 'managed:duck-code'), { hasModels: true })).toBe('configure-model');
     expect(mapDaemonAuthError(authError(40111, { provider_id: 42 }), { hasModels: true })).toBe('configure-model');
     expect(mapDaemonAuthError(authError(40111, { provider_id: 'unknown:id' }), { hasModels: true })).toBe('configure-model');
   });

@@ -117,7 +117,7 @@ describe.runIf(process.platform === 'win32')('Windows named-pipe liveness', () =
     const first = currentProcessLiveness();
     const second = currentProcessLiveness();
 
-    expect(first).toMatch(new RegExp(`^kimi-code-live-${process.pid}-[0-9a-f]{32}$`));
+    expect(first).toMatch(new RegExp(`^duck-code-live-${process.pid}-[0-9a-f]{32}$`));
     expect(second).toBe(first);
     expect(processStampAlive({ pid: process.pid, startedAt: Date.now(), liveness: first })).toBe(
       true,
@@ -157,7 +157,7 @@ describe.runIf(process.platform === 'win32')('Windows named-pipe liveness', () =
   }
 
   it('detects when a child holding a liveness pipe is killed even if another pid is alive', async () => {
-    const liveness = `kimi-code-live-test-${process.pid}-${Date.now().toString(16)}`;
+    const liveness = `duck-code-live-test-${process.pid}-${Date.now().toString(16)}`;
     const child = await startChildWithPipe(liveness);
     if (child.pid === undefined) throw new Error('child has no pid');
 
@@ -174,7 +174,7 @@ describe.runIf(process.platform === 'win32')('Windows named-pipe liveness', () =
       processStampAlive({
         pid: process.pid,
         startedAt: Date.now(),
-        liveness: 'kimi-code-live-0-00000000000000000000000000000000',
+        liveness: 'duck-code-live-0-00000000000000000000000000000000',
       }),
     ).toBe(false);
   });
@@ -202,7 +202,7 @@ describe.runIf(process.platform === 'win32')('Windows named-pipe liveness', () =
       processStampAlive({
         pid: process.pid,
         startedAt: Date.now(),
-        liveness: 'kimi-code-live-0-00000000000000000000000000000000',
+        liveness: 'duck-code-live-0-00000000000000000000000000000000',
       }),
     ).toBe(true);
   });

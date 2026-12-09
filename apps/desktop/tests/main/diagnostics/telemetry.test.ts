@@ -23,7 +23,7 @@ const {
 }));
 
 vi.mock('electron', () => ({ nativeTheme: nativeThemeMock }));
-vi.mock('@moonshot-ai/kimi-code-sdk', () => ({ resolveKimiHome: resolveKimiHomeMock }));
+vi.mock('@moonshot-ai/duck-code-sdk', () => ({ resolveKimiHome: resolveKimiHomeMock }));
 vi.mock('@moonshot-ai/agent-core-v2', () => ({
   createCloudAppender: createCloudAppenderMock,
   IConfigService: 'IConfigService',
@@ -156,7 +156,7 @@ describe('wireDesktopTelemetry', () => {
     const [accessor, host] = createCloudAppenderMock.mock.calls[0]!;
     expect(accessor).toBe(core.accessor);
     expect(host.deviceId).toBe('device-1');
-    expect(host.appName).toBe('kimi-code-desktop');
+    expect(host.appName).toBe('duck-code-desktop');
     expect(host.uiMode).toBe('desktop');
     await expect(host.getAccessToken()).resolves.toBe('tok-1');
     expect(auth.getCachedAccessToken).toHaveBeenCalledOnce();
@@ -304,7 +304,7 @@ describe('super properties injection', () => {
     await writeFile(join(homeDir, 'device_id'), 'device-1');
     const appender = wiredTrack();
     const { core } = makeCore(undefined);
-    setRuntimeLocale('zh');
+    setRuntimeLocale('en');
 
     const handle = await wireDesktopTelemetry(core as never, EXISTING_DEVICE);
     expect(handle).not.toBeNull();
@@ -315,7 +315,7 @@ describe('super properties injection', () => {
       context: {},
       properties: {
         action: 'shown',
-        locale: 'zh',
+        locale: 'en',
         theme: 'light',
         days_since_install: 0,
         app_uptime_ms: expect.any(Number),

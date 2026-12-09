@@ -34,7 +34,7 @@ function tool(over: Partial<ToolCall> = {}, names = ['mcp__demo__alpha']): ToolC
   };
 }
 
-function mount(target: ToolCall, locale: 'en' | 'zh' = 'en', history = new Map<string, unknown>()): HTMLElement {
+function mount(target: ToolCall, locale: 'en' = 'en', history = new Map<string, unknown>()): HTMLElement {
   app = createApp({ render: () => h(SelectToolsTool, { tool: target }) });
   app.use(createKimiI18n({ locale }));
   app.provide(HistoryStateKey, history);
@@ -243,30 +243,30 @@ describe('SelectToolsTool', () => {
     expect(root.querySelector('.tl-name')?.textContent).toBe('Loaded 1 tool');
   });
 
-  it('renders Chinese loading, mixed, empty, failure, and detail copy', async () => {
+  it('renders loading, mixed, empty, failure, and detail copy', async () => {
     const target = reactive(tool({ status: 'running' }, ['alpha', 'beta']));
-    const root = mount(target, 'zh');
-    expect(root.querySelector('.tl-name')?.textContent).toBe('正在加载 2 个工具…');
+    const root = mount(target, 'en');
+    expect(root.querySelector('.tl-name')?.textContent).toBe('Loading 2 tools…');
     target.status = 'ok';
     target.resultText = 'Loaded: alpha\nAlready available: beta\nUnknown tool: missing. Not loadable.';
     await nextTick();
-    expect(root.querySelector('.tl-name')?.textContent).toBe('已加载 1 个工具 · 1 个工具已可用 · 1 个未知工具');
+    expect(root.querySelector('.tl-name')?.textContent).toBe('Loaded 1 tool · 1 tool already available · 1 unknown tool');
     await expand(root);
     expect([...root.querySelectorAll('.sts-fields dt')].map((el) => el.textContent)).toEqual([
-      '请求的工具', '已加载', '已可用', '未知工具',
+      'Requested tools', 'Loaded', 'Already available', 'Unknown tools',
     ]);
-    expect(root.textContent).not.toContain('选择工具');
+    expect(root.textContent).not.toContain('Select tools');
     target.resultText = '';
     await nextTick();
-    expect(root.querySelector('.tl-name')?.textContent).toBe('暂无结果');
+    expect(root.querySelector('.tl-name')?.textContent).toBe('No result');
     target.status = 'error';
     target.resultText = 'failure';
     await nextTick();
-    expect(root.querySelector('.tl-name')?.textContent).toBe('工具加载失败');
+    expect(root.querySelector('.tl-name')?.textContent).toBe('Couldn’t load tools');
   });
 
-  it('uses Chinese generic loading copy without a count', () => {
-    const root = mount(tool({ status: 'running', arg: '' }), 'zh');
-    expect(root.querySelector('.tl-name')?.textContent).toBe('正在加载工具…');
+  it('uses generic loading copy without a count', () => {
+    const root = mount(tool({ status: 'running', arg: '' }), 'en');
+    expect(root.querySelector('.tl-name')?.textContent).toBe('Loading tools…');
   });
 });

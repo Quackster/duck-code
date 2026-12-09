@@ -125,15 +125,15 @@ describe('splitQuoteBlocks — pairing only absorbs PLAIN text as the comment', 
       { type: 'sep', text: '\n\n' },
       { type: 'inline', text: '看 [a.ts](src/a.ts)' },
     ]);
-    expect(splitQuoteBlocks('> 引用\n\n[f](kimi-code-composer://attachments/1)')).toEqual([
+    expect(splitQuoteBlocks('> 引用\n\n[f](duck-code-composer://attachments/1)')).toEqual([
       { type: 'quote', text: '引用' },
       { type: 'sep', text: '\n\n' },
-      { type: 'inline', text: '[f](kimi-code-composer://attachments/1)' },
+      { type: 'inline', text: '[f](duck-code-composer://attachments/1)' },
     ]);
-    expect(splitQuoteBlocks('> 引用\n\n[x](kimi-code-composer://quote/%E5%BC%95%E7%94%A8)')).toEqual([
+    expect(splitQuoteBlocks('> 引用\n\n[x](duck-code-composer://quote/%E5%BC%95%E7%94%A8)')).toEqual([
       { type: 'quote', text: '引用' },
       { type: 'sep', text: '\n\n' },
-      { type: 'inline', text: '[x](kimi-code-composer://quote/%E5%BC%95%E7%94%A8)' },
+      { type: 'inline', text: '[x](duck-code-composer://quote/%E5%BC%95%E7%94%A8)' },
     ]);
   });
 });

@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   fetchCompleteFeedbackUpload,
   fetchCreateFeedbackUploadUrl,
-  kimiCodeFeedbackUploadCompleteUrl,
-  kimiCodeFeedbackUploadUrl,
+  duckCodeFeedbackUploadCompleteUrl,
+  duckCodeFeedbackUploadUrl,
   type CreateFeedbackUploadUrlBody,
 } from '../src/managed-feedback-upload';
 
@@ -19,15 +19,15 @@ const SAMPLE_BODY: CreateFeedbackUploadUrlBody = {
   feedback_id: 3,
 };
 
-describe('kimiCodeFeedbackUploadUrl', () => {
+describe('duckCodeFeedbackUploadUrl', () => {
   it('uses the feedback upload_url path', () => {
-    expect(kimiCodeFeedbackUploadUrl()).toBe('https://api.kimi.com/coding/v1/feedback/upload_url');
+    expect(duckCodeFeedbackUploadUrl()).toBe('https://api.kimi.com/coding/v1/feedback/upload_url');
   });
 });
 
-describe('kimiCodeFeedbackUploadCompleteUrl', () => {
+describe('duckCodeFeedbackUploadCompleteUrl', () => {
   it('uses the feedback upload_complete path', () => {
-    expect(kimiCodeFeedbackUploadCompleteUrl()).toBe(
+    expect(duckCodeFeedbackUploadCompleteUrl()).toBe(
       'https://api.kimi.com/coding/v1/feedback/upload_complete',
     );
   });

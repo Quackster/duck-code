@@ -88,7 +88,7 @@ function makeSink(
     transport,
     resolveRegion,
     context: {
-      appName: 'kimi-code-cli',
+      appName: 'duck-code-cli',
       version: '1.2.3',
       uiMode: 'shell',
       model: 'kimi-k2',
@@ -527,7 +527,7 @@ describe('EventSink', () => {
 
     expect('context' in event).toBe(false);
     expect(transport.saved[0]?.[0]?.context).toMatchObject({
-      app_name: 'kimi-code-cli',
+      app_name: 'duck-code-cli',
       version: '1.2.3',
       runtime: 'node',
       ui_mode: 'shell',
@@ -1048,7 +1048,7 @@ describe('telemetry bootstrap', () => {
     initializeTelemetry({
       homeDir: await tempHome(),
       deviceId: 'dev',
-      appName: 'kimi-code-cli',
+      appName: 'duck-code-cli',
       version: '1.2.3',
     });
     track('dropped');
@@ -1069,7 +1069,7 @@ describe('telemetry bootstrap', () => {
     initializeTelemetry({
       homeDir,
       deviceId: 'dev',
-      appName: 'kimi-code-cli',
+      appName: 'duck-code-cli',
       version: '1.2.3',
       initiallyEnabled: false,
     });
@@ -1088,7 +1088,7 @@ describe('telemetry bootstrap', () => {
     initializeTelemetry({
       homeDir: await tempHome(),
       deviceId: 'dev',
-      appName: 'kimi-code-cli',
+      appName: 'duck-code-cli',
       version: '1.2.3',
       initiallyEnabled: false,
     });
@@ -1104,7 +1104,7 @@ describe('telemetry bootstrap', () => {
     initializeTelemetry({
       homeDir: await tempHome(),
       deviceId: 'dev',
-      appName: 'kimi-code-cli',
+      appName: 'duck-code-cli',
       version: '1.2.3',
       initiallyEnabled: false,
       endpoint: 'https://mock.test/events',
@@ -1132,7 +1132,7 @@ describe('telemetry bootstrap', () => {
     initializeTelemetry({
       homeDir,
       deviceId: 'dev',
-      appName: 'kimi-code-cli',
+      appName: 'duck-code-cli',
       version: '1.2.3',
       endpoint: 'https://mock.test/events',
     });
@@ -1153,7 +1153,7 @@ describe('telemetry bootstrap', () => {
       homeDir: await tempHome(),
       deviceId: 'dev',
       sessionId: 'ses',
-      appName: 'kimi-code-cli',
+      appName: 'duck-code-cli',
       version: '1.2.3',
       endpoint: 'https://mock.test/events',
     });
@@ -1178,7 +1178,7 @@ describe('telemetry bootstrap', () => {
     initializeTelemetry({
       homeDir: await tempHome(),
       deviceId: 'dev',
-      appName: 'kimi-code-cli',
+      appName: 'duck-code-cli',
       version: '1.2.3',
       endpoint: 'https://mock.test/events',
     });
@@ -1197,7 +1197,7 @@ describe('telemetry bootstrap', () => {
     initializeTelemetry({
       homeDir: await tempHome(),
       deviceId: 'dev',
-      appName: 'kimi-code-cli',
+      appName: 'duck-code-cli',
       version: '1.2.3',
       onUnexpectedError,
     });
@@ -1215,7 +1215,7 @@ describe('telemetry bootstrap', () => {
     initializeTelemetry({
       homeDir: await tempHome(),
       deviceId: 'dev',
-      appName: 'kimi-code-cli',
+      appName: 'duck-code-cli',
       version: '1.2.3',
       model: 'model-a',
       endpoint: 'https://mock.test/events',
@@ -1244,7 +1244,7 @@ describe('telemetry bootstrap', () => {
       homeDir,
       deviceId: 'dev',
       sessionId: 'ses',
-      appName: 'kimi-code-cli',
+      appName: 'duck-code-cli',
       version: '1.2.3',
     });
     track('sync_flush');
@@ -1263,7 +1263,7 @@ describe('telemetry bootstrap', () => {
       homeDir,
       deviceId: 'dev',
       sessionId: 'ses',
-      appName: 'kimi-code-cli',
+      appName: 'duck-code-cli',
       version: '1.2.3',
     });
 

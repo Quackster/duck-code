@@ -1,1 +1,1 @@
-在本目录做任何改动之前，先读 `packages/agent-core-v2/docs/en/llm.md`（llm 模块的设计指南）。
+Before making any changes in this directory, read `packages/agent-core-v2/docs/en/llm.md` (the design guide for the llm module).

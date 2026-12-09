@@ -35,7 +35,7 @@ const buildInfo = (() => {
   return { version, sha, short: sha === '' ? '' : sha.slice(0, 8), built };
 })();
 
-const commitUrl = buildInfo.sha === '' ? '' : `https://github.com/MoonshotAI/kimi-code/commit/${buildInfo.sha}`;
+const commitUrl = buildInfo.sha === '' ? '' : `https://github.com/Quackster/duck-code/commit/${buildInfo.sha}`;
 
 function openCommit(): void {
   if (commitUrl === '') return;
@@ -163,10 +163,10 @@ const configuredTestTarget = computed(() => {
     ? runtimeEnv.appliedOverrides.value
     : runtimeEnv.overrides.value;
   const raw =
-    source.KIMI_CODE_BASE_URL ??
-    source.KIMI_CODE_OAUTH_HOST ??
-    source.KIMI_CODE_REMOTE_CONTROL_RELAY_URL ??
-    source.KIMI_CODE_HOME ??
+    source.DUCK_CODE_BASE_URL ??
+    source.DUCK_CODE_OAUTH_HOST ??
+    source.DUCK_CODE_REMOTE_CONTROL_RELAY_URL ??
+    source.DUCK_CODE_HOME ??
     '';
   return stripUrlProtocol(raw);
 });
@@ -198,7 +198,7 @@ function openActivePr(): void {
   const active = prPreview.active.value;
   if (active === null) return;
   closeMenu();
-  window.open(`https://github.com/MoonshotAI/kimi-code/pull/${active.pr}`, '_blank', 'noopener');
+  window.open(`https://github.com/Quackster/duck-code/pull/${active.pr}`, '_blank', 'noopener');
 }
 
 function openPrPreviewModal(): void {

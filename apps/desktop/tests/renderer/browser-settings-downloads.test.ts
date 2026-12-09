@@ -3,7 +3,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createApp, nextTick, type App } from 'vue';
 import { createI18n } from 'vue-i18n';
 import browser from '../../../../packages/app-i18n/src/locales/en/browser';
-import browserZh from '../../../../packages/app-i18n/src/locales/zh/browser';
 import type { BrowserDataSnapshot, BrowserDownloadItem } from '../../src/shared/browser-data';
 
 const mocks = vi.hoisted(() => ({
@@ -110,9 +109,9 @@ it('updates the global autoplay default from Browser settings', async () => {
   await nextTick();
   [...document.querySelectorAll<HTMLButtonElement>('[role="option"]')].find(item => item.textContent?.includes('Play sound'))!.click();
   await vi.waitFor(() => expect(mocks.update).toHaveBeenLastCalledWith({ sound: 'on' }));
-  expect(browserZh.settings.soundMuted).toBe('网页静音');
-  expect(browserZh.settings.autoplayBlock).toBe('阻止有声自动播放');
-  expect(browserZh.sites.autoplayStates.default).toBe('默认');
+  expect(browser.settings.soundMuted).toBe('Mute pages');
+  expect(browser.settings.autoplayBlock).toBe('Block audible autoplay');
+  expect(browser.sites.autoplayStates.default).toBe('Default');
 });
 
 it('renders the name, status and actions for each download state without the source link', async () => {
@@ -438,8 +437,8 @@ it('shows default-off subagent control directly below agent control and saves it
   expect(second.textContent).toContain('Let subagents control the built-in browser');
   expect(second.textContent).toContain('Allow background subagents to use the built-in browser. You can take control whenever needed');
   expect(rows[3]!.textContent).toContain('Default search engine');
-  expect(browserZh.settings.subagentControl).toBe('允许 subagent 控制浏览器');
-  expect(browserZh.settings.subagentControlHint).toBe('允许后台子智能体使用内置浏览器，你可以随时接管控制权');
+  expect(browser.settings.subagentControl).toBe('Let subagents control the built-in browser');
+  expect(browser.settings.subagentControlHint).toBe('Allow background subagents to use the built-in browser. You can take control whenever needed');
   const toggle = second.querySelector<HTMLButtonElement>('[role="switch"]')!;
   expect(toggle.getAttribute('aria-checked')).toBe('false');
   expect(toggle.disabled).toBe(false);
@@ -455,7 +454,7 @@ it('shows default-off agent local files below subagent control and saves it', as
   const row = host.querySelectorAll('.settings-group .row')[2]!;
   expect(row.textContent).toContain('Let agents open local files');
   expect(row.textContent).toContain('read any local file the browser can display');
-  expect(browserZh.settings.agentLocalFiles).toBe('允许智能体打开本地文件');
+  expect(browser.settings.agentLocalFiles).toBe('Let agents open local files');
   const toggle = row.querySelector<HTMLButtonElement>('[role="switch"]')!;
   expect(toggle.getAttribute('aria-checked')).toBe('false');
   toggle.click();

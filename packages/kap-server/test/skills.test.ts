@@ -133,7 +133,7 @@ describe('server-v2 /api/v1 skills', () => {
   }
 
   async function seedProjectSkill(root: string, name: string, type?: string): Promise<void> {
-    const dir = join(root, '.kimi-code', 'skills', name);
+    const dir = join(root, '.duck-code', 'skills', name);
     await mkdir(dir, { recursive: true });
     await writeFile(
       join(dir, 'SKILL.md'),
@@ -183,7 +183,7 @@ describe('server-v2 /api/v1 skills', () => {
       expect(updateConfig).not.toHaveProperty('isSubSkill');
     });
 
-    it('lists the check-kimi-code-docs builtin skill', async () => {
+    it('lists the check-duck-code-docs builtin skill', async () => {
       const id = await createSession();
       const { body } = await getJson<{ skills: SkillWire[] }>(
         `/api/v1/sessions/${id}/skills`,
@@ -191,7 +191,7 @@ describe('server-v2 /api/v1 skills', () => {
       expect(body.code).toBe(0);
       const skills = listSkillsResponseSchema.parse(body.data).skills;
 
-      const docsSkill = skills.find((s) => s.name === 'check-kimi-code-docs');
+      const docsSkill = skills.find((s) => s.name === 'check-duck-code-docs');
       expect(docsSkill).toBeDefined();
       expect(docsSkill).toMatchObject({ source: 'builtin' });
       expect(docsSkill?.description.length).toBeGreaterThan(0);
@@ -237,7 +237,7 @@ describe('server-v2 /api/v1 skills', () => {
 
         const found = listSkillsResponseSchema.parse(body.data).skills.filter((skill) => skill.name === 'e2e-checkout');
         expect(await Promise.all(found.map((skill) => realpath(skill.path)))).toEqual(
-          [join(worktree, '.kimi-code', 'skills', 'e2e-checkout', 'SKILL.md')],
+          [join(worktree, '.duck-code', 'skills', 'e2e-checkout', 'SKILL.md')],
         );
       },
     );
@@ -304,7 +304,7 @@ describe('server-v2 /api/v1 skills', () => {
     it('retains rich client metadata and ordered context through a single activation and cold resume', async () => {
       const id = await createSession();
       await createMainAgent(id);
-      const metadata = { display_text: 'Example skill · Save button', kimi_code_composer: { version: 1, doc: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'client-only literal' }] }] }, attachments: [], attachmentOrder: [] } };
+      const metadata = { display_text: 'Example skill · Save button', duck_code_composer: { version: 1, doc: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'client-only literal' }] }] }, attachments: [], attachmentOrder: [] } };
       const result = await postJson(`/api/v1/sessions/${id}/skills/update-config:activate`, { args: 'Example argument', attachments: [{ type: 'text', text: 'Captured page evidence' }, { type: 'text', text: 'Image association' }], metadata });
       expect(result.body.code).toBe(0);
       const items = readMainMessages(id);

@@ -55,7 +55,7 @@ export class RemoteSession {
       let connection: RemoteExecConnection;
       try {
         connection = await RemoteExecConnection.connect(bridge, {
-          clientName: 'kimi-code',
+          clientName: 'duck-code',
           clientVersion: options.clientVersion ?? '0.0.0',
           minExecutorVersion: options.minExecutorVersion,
           initializeTimeoutMs: options.initializeTimeoutMs,

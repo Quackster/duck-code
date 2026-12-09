@@ -197,7 +197,7 @@ describe('SessionRow pull request tag', () => {
           model: 'kimi',
           messageCount: 1,
           worktree: {
-            path: '/Users/me/.kimi-code/worktrees/wd/secret-wt',
+            path: '/Users/me/.duck-code/worktrees/wd/secret-wt',
             branch: 'kimi/secret-branch',
             setup: {
               status: 'ready',

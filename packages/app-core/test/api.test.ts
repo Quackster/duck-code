@@ -184,7 +184,7 @@ describe('DaemonEventSocket injection', () => {
 
     socket.connect();
 
-    expect(FakeWebSocket.last?.protocols).toEqual(['kimi-code.bearer.ws_tok']);
+    expect(FakeWebSocket.last?.protocols).toEqual(['duck-code.bearer.ws_tok']);
   });
 
   it('sends nothing when the socket opens', () => {

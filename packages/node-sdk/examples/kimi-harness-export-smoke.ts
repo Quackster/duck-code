@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { createKimiHarness } from '@moonshot-ai/kimi-code-sdk';
+import { createKimiHarness } from '@moonshot-ai/duck-code-sdk';
 
 import { smokeIdentityFromEnv } from './runtime-smoke-helpers';
 
@@ -16,7 +16,7 @@ async function main(): Promise<void> {
 
   const session = await harness.createSession({
     workDir,
-    model: 'kimi-code/kimi-for-coding',
+    model: 'duck-code/kimi-for-coding',
   });
   const summary = (await harness.listSessions({ workDir })).find((item) => item.id === session.id);
   if (summary === undefined) {

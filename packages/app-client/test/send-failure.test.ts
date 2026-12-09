@@ -70,15 +70,15 @@ describe('session occupancy notices', () => {
       t: translateWithClient,
     });
     const decision = confirmSessionOccupied(
-      occupiedError('kimi_code_desktop', 'Kimi Code Desktop'),
+      occupiedError('duck_code_desktop', 'Duck Code Desktop'),
       's1',
     );
 
     await vi.waitFor(() => expect(useConfirmDialog().current.value).toMatchObject({
-      message: 'warnings.sessionOccupied.messageWithClient:Kimi Code Desktop',
+      message: 'warnings.sessionOccupied.messageWithClient:Duck Code Desktop',
     }));
     expect(trackSpy).toHaveBeenCalledWith('occupied_prompt_shown', {
-      holder_client: 'kimi_code_desktop',
+      holder_client: 'duck_code_desktop',
       opener_client: 'web',
     });
     useConfirmDialog().settle(false);
@@ -92,14 +92,14 @@ describe('session occupancy notices', () => {
     });
     createSendFailureNotifier({ pushOperationFailure })(
       'sendPrompt',
-      occupiedError('kimi_code_cli', 'Kimi Code Web'),
+      occupiedError('duck_code_cli', 'Duck Code Web'),
       's1',
     );
 
     expect(warningsStore().warnings).toEqual([{
       severity: 'warning',
       title: 'warnings.sessionOccupied.title',
-      message: 'warnings.sessionOccupied.messageWithClient:Kimi Code Web',
+      message: 'warnings.sessionOccupied.messageWithClient:Duck Code Web',
       position: 'bottom-right',
     }]);
   });
@@ -107,7 +107,7 @@ describe('session occupancy notices', () => {
   it.each([undefined, ''])('falls back to the generic warning when the display name is %s', (displayName) => {
     createSendFailureNotifier({ pushOperationFailure })(
       'sendPrompt',
-      occupiedError('kimi_code_cli', displayName),
+      occupiedError('duck_code_cli', displayName),
       's1',
     );
 

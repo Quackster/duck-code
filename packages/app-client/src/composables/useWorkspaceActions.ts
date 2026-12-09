@@ -109,7 +109,7 @@ export function useWorkspaceActions({ t, refreshWorkspaceSkills }: UseWorkspaceA
       store.resetCreateWorkspaceAttempt();
       return true;
     } catch (err) {
-      logWarn('[kimi-code] addWorkspaceByPath failed for', trimmed, err);
+      logWarn('[duck-code] addWorkspaceByPath failed for', trimmed, err);
       return false;
     }
   }

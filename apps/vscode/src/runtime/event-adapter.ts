@@ -1,4 +1,4 @@
-import type { Event } from '@moonshot-ai/kimi-code-sdk';
+import type { Event } from '@moonshot-ai/duck-code-sdk';
 
 import { getUserMessage } from '../../shared/errors';
 import type {

@@ -104,8 +104,8 @@ export function firstSentForms(requests: readonly ModelRequest[]): ContextMessag
 
 export function describeStep(step: RichStep): string {
   return 'compact' in step
-    ? '- `POST /api/v1/sessions/{id}:compact` on its own KAP server (`kimi web`), waiting until the compaction completed'
-    : `- \`kimi -S {id} -p '${step.prompt}'\` (exit code ${step.exitCode})`;
+    ? '- `POST /api/v1/sessions/{id}:compact` on its own KAP server (`duck web`), waiting until the compaction completed'
+    : `- \`duck -S {id} -p '${step.prompt}'\` (exit code ${step.exitCode})`;
 }
 
 export async function writeRichSession(options: {

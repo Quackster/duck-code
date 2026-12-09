@@ -44,8 +44,8 @@ const EXCLUDED_SESSION_DIRS: ReadonlySet<string> = new Set([
   FILE_HISTORY_BLOB_PREFIX,
   SESSION_PRESENCE_DIR,
 ]);
-const SESSION_LOG_REL = 'logs/kimi-code.log';
-const GLOBAL_LOG_REL = 'logs/global/kimi-code.log';
+const SESSION_LOG_REL = 'logs/duck-code.log';
+const GLOBAL_LOG_REL = 'logs/global/duck-code.log';
 const WEB_LOG_REL = 'logs/kimi-web.jsonl';
 const DESKTOP_LOG_REL = 'logs/kimi-desktop.log';
 
@@ -102,7 +102,7 @@ export class SessionExportService implements ISessionExportService {
       globalLogPath: resolveGlobalLogPath(this.bootstrap.homeDir),
       desktopLogPath:
         input.includeDesktopLog === true
-          ? join(this.bootstrap.homeDir, 'logs', 'kimi-code-desktop.log')
+          ? join(this.bootstrap.homeDir, 'logs', 'duck-code-desktop.log')
           : undefined,
       webLog: options.webLog,
       signal: options.signal,

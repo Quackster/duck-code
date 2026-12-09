@@ -44,15 +44,15 @@ describe('GlobalLoading', () => {
       issue: { kind: 'network', message: 'fetch failed' },
     });
 
-    expect(lineOf(splash, '.gload-stage')).toBe('Connecting to the Kimi Code service… (retry 2)');
+    expect(lineOf(splash, '.gload-stage')).toBe('Connecting to the Duck Code service… (retry 2)');
     expect(lineOf(splash, '.gload-issue')).toBe('Cannot connect');
-    expect(lineOf(splash, '.gload-issue-detail')).toBe('Check your network connection and make sure the Kimi Code service is still running.');
+    expect(lineOf(splash, '.gload-issue-detail')).toBe('Check your network connection and make sure the Duck Code service is still running.');
   });
 
   it('shows no retry count before the first retry', async () => {
     const splash = await mountLoading({ stage: 'server', retries: 0, issue: null });
 
-    expect(lineOf(splash, '.gload-stage')).toBe('Connecting to the Kimi Code service…');
+    expect(lineOf(splash, '.gload-stage')).toBe('Connecting to the Duck Code service…');
     expect(splash.textContent).not.toContain('retry');
     expect(splash.querySelector('.gload-issue')).toBeNull();
   });
@@ -60,11 +60,11 @@ describe('GlobalLoading', () => {
   it('updates the count on every retry and keeps it on the stage the boot has reached', async () => {
     const props = reactive<LoadingProps>({ stage: 'server', retries: 1, issue: { kind: 'network', message: 'fetch failed' } });
     const splash = await mountLoading(props);
-    expect(lineOf(splash, '.gload-stage')).toBe('Connecting to the Kimi Code service… (retry 1)');
+    expect(lineOf(splash, '.gload-stage')).toBe('Connecting to the Duck Code service… (retry 1)');
 
     props.retries = 3;
     await nextTick();
-    expect(lineOf(splash, '.gload-stage')).toBe('Connecting to the Kimi Code service… (retry 3)');
+    expect(lineOf(splash, '.gload-stage')).toBe('Connecting to the Duck Code service… (retry 3)');
 
     props.stage = 'sessions';
     await nextTick();

@@ -25,7 +25,7 @@ const { Session } = await import('#/index');
 const tempDirs: string[] = [];
 
 const CONFIG_ENV_PATTERN =
-  /^(KIMI_MODEL_|KIMI_LOOP_|KIMI_MCP_|KIMI_WEB_|KIMI_IMAGE_|KIMI_CODE_BACKGROUND_|KIMI_CODE_MODEL_CATALOG_)/;
+  /^(KIMI_MODEL_|KIMI_LOOP_|KIMI_MCP_|KIMI_WEB_|KIMI_IMAGE_|DUCK_CODE_BACKGROUND_|DUCK_CODE_MODEL_CATALOG_)/;
 
 function scrubConfigEnv(): void {
   for (const [key, value] of Object.entries(process.env)) {
@@ -107,7 +107,7 @@ describe('Session skills', () => {
       'Review with secondary rules.',
     ]);
     await writeFile(
-      join(workDir, '.kimi-code', 'local.toml'),
+      join(workDir, '.duck-code', 'local.toml'),
       `[workspace]\nadditional_dir = [${JSON.stringify(additionalDir)}]\n`,
     );
     const harness = createKimiHarness({ homeDir, identity: TEST_IDENTITY });
@@ -204,7 +204,7 @@ describe('Session skills', () => {
         source: 'project',
         disableModelInvocation: true,
       });
-      expect(listed?.path.endsWith('/.kimi-code/skills/review/SKILL.md')).toBe(true);
+      expect(listed?.path.endsWith('/.duck-code/skills/review/SKILL.md')).toBe(true);
       expect(JSON.stringify(skills)).not.toContain('Review the requested file.');
     } finally {
       await harness.close();
@@ -275,12 +275,12 @@ describe('Session skills', () => {
     }
   });
 
-  it('resolves user brand skills from KIMI_CODE_HOME, not the OS home', async () => {
+  it('resolves user brand skills from DUCK_CODE_HOME, not the OS home', async () => {
     const homeDir = await makeTempDir(tempDirs, 'kimi-sdk-skills-home-');
     const processHome = await makeTempDir(tempDirs, 'kimi-sdk-skills-process-home-');
     const workDir = await makeTempDir(tempDirs, 'kimi-sdk-skills-work-');
     vi.stubEnv('HOME', processHome);
-    vi.stubEnv('KIMI_CODE_HOME', homeDir);
+    vi.stubEnv('DUCK_CODE_HOME', homeDir);
     await writeLegacyUserSkill(processHome, 'sdk-real-home-only', 'SDK real home skill');
     await writeBrandUserSkill(homeDir, 'sdk-sandbox-only', 'SDK sandbox skill');
     const harness = createKimiHarness({ identity: TEST_IDENTITY });
@@ -470,7 +470,7 @@ describe('KimiHarness workspace skills', () => {
 });
 
 async function writeSkill(workDir: string, name: string, lines: readonly string[]): Promise<void> {
-  const dir = join(workDir, '.kimi-code', 'skills', name);
+  const dir = join(workDir, '.duck-code', 'skills', name);
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, 'SKILL.md'), lines.join('\n'));
 }
@@ -480,7 +480,7 @@ async function writeLegacyUserSkill(
   name: string,
   description: string,
 ): Promise<void> {
-  await writeSkillFile(join(userHomeDir, '.kimi-code', 'skills', name), name, description);
+  await writeSkillFile(join(userHomeDir, '.duck-code', 'skills', name), name, description);
 }
 
 async function writeBrandUserSkill(

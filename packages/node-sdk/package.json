@@ -1,18 +1,18 @@
 {
-  "name": "@moonshot-ai/kimi-code-sdk",
+  "name": "@moonshot-ai/duck-code-sdk",
   "version": "0.25.0",
   "private": true,
-  "description": "TypeScript SDK for the Kimi Code Agent",
+  "description": "TypeScript SDK for the Duck Code Agent",
   "license": "MIT",
   "author": "Moonshot AI",
-  "homepage": "https://github.com/MoonshotAI/kimi-code/tree/main/packages/node-sdk#readme",
+  "homepage": "https://github.com/Quackster/duck-code/tree/main/packages/node-sdk#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MoonshotAI/kimi-code.git",
+    "url": "git+https://github.com/Quackster/duck-code.git",
     "directory": "packages/node-sdk"
   },
   "bugs": {
-    "url": "https://github.com/MoonshotAI/kimi-code/issues"
+    "url": "https://github.com/Quackster/duck-code/issues"
   },
   "keywords": [
     "kimi",
@@ -75,8 +75,8 @@
     "@google/genai": "^1.49.0",
     "@moonshot-ai/agent-core-v2": "workspace:^",
     "@moonshot-ai/core": "workspace:^",
-    "@moonshot-ai/kimi-code-oauth": "workspace:^",
-    "@moonshot-ai/kimi-code-product": "workspace:^",
+    "@moonshot-ai/duck-code-oauth": "workspace:^",
+    "@moonshot-ai/duck-code-product": "workspace:^",
     "@moonshot-ai/klient": "workspace:^",
     "@moonshot-ai/testkit": "workspace:^",
     "@types/yazl": "^2.4.6",

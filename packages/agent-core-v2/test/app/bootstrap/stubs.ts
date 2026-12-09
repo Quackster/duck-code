@@ -50,6 +50,6 @@ export function stubBootstrap(
 }
 
 export function registerBootstrapServices(reg: ServiceRegistration): void {
-  const homeDir = `/tmp/kimi-code-agent-core-v2-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const homeDir = `/tmp/duck-code-agent-core-v2-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   reg.defineInstance(IBootstrapService, stubBootstrap(homeDir));
 }

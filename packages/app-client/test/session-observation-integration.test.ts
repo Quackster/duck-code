@@ -79,7 +79,7 @@ async function setup() {
   let handlers!: KimiEventHandlers;
   const baselines = new Map<string, ConversationTurn[]>();
   const hostApi = {
-    listModels: vi.fn(async () => [{ id: 'remote-model', model: 'remote-model', provider: 'managed:kimi-code' }]),
+    listModels: vi.fn(async () => [{ id: 'remote-model', model: 'remote-model', provider: 'managed:duck-code' }]),
     getConfig: vi.fn(async () => ({ providers: {}, defaultModel: 'remote-model' })),
     listProviders: vi.fn(async () => []),
   };
@@ -249,7 +249,7 @@ it('applies account events from a host to that host only', async () => {
   await vi.waitFor(() => expect(h.modelsStore().activeModels.map((model) => model.id)).toEqual(['remote-model']));
   const configWrites = vi.spyOn(h.configStore(), 'noteConfigWrite');
 
-  h.hostApi.listModels.mockResolvedValue([{ id: 'remote-next', model: 'remote-next', provider: 'managed:kimi-code' }]);
+  h.hostApi.listModels.mockResolvedValue([{ id: 'remote-next', model: 'remote-next', provider: 'managed:duck-code' }]);
   h.hostEvent('dev', { type: 'modelCatalogChanged', changed: [], unchanged: [], failed: [] });
   await vi.waitFor(() => expect(h.modelsStore().activeModels.map((model) => model.id)).toEqual(['remote-next']));
 

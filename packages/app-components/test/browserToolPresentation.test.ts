@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { encode } from '@toon-format/toon';
 import type { ChatTurn, ToolCall } from '@moonshot-ai/app-core/client/types';
-import zh from '../../app-i18n/src/locales/zh/tools';
 import en from '../../app-i18n/src/locales/en/tools';
 import { getIcon, type IconName } from '@moonshot-ai/app-ui/icons';
 import {
@@ -14,7 +13,7 @@ import {
   isBrowserTool,
 } from '../src/chat/tool-calls/browserToolPresentation';
 
-function translate(locale = zh) {
+function translate(locale = en) {
   return (key: string, params: Record<string, string | number> = {}) => {
     let value: unknown = { tools: locale };
     for (const part of key.split('.')) value = (value as Record<string, unknown>)?.[part];
@@ -53,11 +52,11 @@ describe('browser tool presentation', () => {
   });
 
   it('recovers an element name from an earlier snapshot across turns', () => {
-    const input = tool('page.element.type_text', { snapshotId: 'snapshot-1', ref: 'e12', text: 'Kimi Code' });
+    const input = tool('page.element.type_text', { snapshotId: 'snapshot-1', ref: 'e12', text: 'Duck Code' });
     const contexts = browserToolContexts([turn([snapshot()]), turn([input])]);
     expect(contexts.get(input)).toMatchObject({ element: 'Search', page: 'Google' });
     expect(browserToolPresentation(input, contexts.get(input)!, translate())).toEqual({
-      label: '已输入', detail: '“Kimi Code” · Search', status: 'ok',
+      label: 'Typed', detail: '"Duck Code" · Search', status: 'ok',
     });
   });
 
@@ -79,7 +78,7 @@ describe('browser tool presentation', () => {
   it('does not resolve an earlier action from a later snapshot', () => {
     const click = tool('page.element.click', { snapshotId: 'snapshot-1', ref: 'e12' });
     const context = browserToolContexts([turn([click, snapshot()])]).get(click)!;
-    expect(browserToolPresentation(click, context, translate()).detail).toBe('页面元素');
+    expect(browserToolPresentation(click, context, translate()).detail).toBe('Page element');
   });
 
   it('uses ordered blocks and ignores unsuccessful snapshots', () => {
@@ -100,34 +99,34 @@ describe('browser tool presentation', () => {
   it('renders key combinations and distinguishes a failed operation from success', () => {
     const press = tool('page.element.press_key', { keys: ['Control', 'Enter'] }, { ok: false });
     expect(browserToolPresentation(press, { element: 'Search' }, translate())).toEqual({
-      label: '按键失败', detail: 'Control + Enter · Search', status: 'error',
+      label: 'Key press failed', detail: 'Control + Enter · Search', status: 'error',
     });
     press.status = 'running';
     press.output = undefined;
-    expect(browserToolPresentation(press, {}, translate()).label).toBe('正在按键');
+    expect(browserToolPresentation(press, {}, translate()).label).toBe('Pressing');
   });
 
   it('shows a lower bound when the element snapshot is truncated', () => {
     const inspected = tool('page.elements.snapshot', {}, { ok: true, elements: { elements: [{}, {}], truncated: true } });
-    expect(browserToolPresentation(inspected, {}, translate()).detail).toBe('至少 2 个元素');
+    expect(browserToolPresentation(inspected, {}, translate()).detail).toBe('At least 2 elements');
   });
 
   it('distinguishes checkbox states, double clicks, coordinates and scroll directions', () => {
-    expect(browserToolPresentation(tool('page.element.set_checked', { checked: false }), {}, translate()).label).toBe('已取消勾选');
-    expect(browserToolPresentation(tool('page.visual.click', { x: 45, y: 90, clickCount: 2 }), {}, translate())).toMatchObject({ label: '已双击', detail: '(45, 90)' });
-    expect(browserToolPresentation(tool('page.visual.scroll', { deltaX: 0, deltaY: -400 }), {}, translate()).detail).toBe('向上');
+    expect(browserToolPresentation(tool('page.element.set_checked', { checked: false }), {}, translate()).label).toBe('Unchecked');
+    expect(browserToolPresentation(tool('page.visual.click', { x: 45, y: 90, clickCount: 2 }), {}, translate())).toMatchObject({ label: 'Double-clicked', detail: '(45, 90)' });
+    expect(browserToolPresentation(tool('page.visual.scroll', { deltaX: 0, deltaY: -400 }), {}, translate()).detail).toBe('Up');
   });
 
   it('handles partial arguments and unknown operations without showing raw JSON in the summary', () => {
     const partial = { ...tool('page.element.fill'), arg: '{"operation":' };
-    expect(browserToolPresentation(partial, {}, translate()).label).toBe('浏览器操作已完成');
-    expect(browserToolPresentation(tool('__proto__'), {}, translate()).label).toBe('浏览器操作已完成');
-    expect(browserToolPresentation(tool('page.element.click', { protocol: 'other' }), {}, translate()).label).toBe('浏览器操作已完成');
+    expect(browserToolPresentation(partial, {}, translate()).label).toBe('Browser action completed');
+    expect(browserToolPresentation(tool('__proto__'), {}, translate()).label).toBe('Browser action completed');
+    expect(browserToolPresentation(tool('page.element.click', { protocol: 'other' }), {}, translate()).label).toBe('Browser action completed');
   });
 
   it('provides matching translations for each operation state', () => {
-    expect(Object.keys(en.browser.actions)).toEqual(Object.keys(zh.browser.actions));
-    for (const locale of [zh, en]) {
+    expect(Object.keys(en.browser.actions)).toEqual(Object.keys(en.browser.actions));
+    for (const locale of [en]) {
       for (const action of Object.values(locale.browser.actions)) {
         expect(Object.keys(action)).toEqual(['approval', 'running', 'ok', 'error']);
         expect(Object.values(action).every(Boolean)).toBe(true);
@@ -136,14 +135,13 @@ describe('browser tool presentation', () => {
   });
 });
 
-it('distinguishes visible tab switching from taking control in both locales', () => {
-  expect(browserToolPresentation(tool('browser.switch_tab'), { page: 'Example' }, translate()).label).toBe('已切换标签页');
-  expect(browserToolPresentation(tool('browser.switch_tab'), { page: 'Example' }, translate(en)).label).toBe('Switched tab');
+it('distinguishes visible tab switching from taking control', () => {
+  expect(browserToolPresentation(tool('browser.switch_tab'), { page: 'Example' }, translate()).label).toBe('Switched tab');
 });
 
 
 describe('browser approval presentation', () => {
-  it.each([zh, en])('provides approval wording for every browser action in both languages', locale => {
+  it.each([en])('provides approval wording for every browser action', locale => {
     for (const action of Object.values(locale.browser.actions)) {
       expect(action.approval).toBeTruthy();
       expect(action.approval).not.toBe(action.running);
@@ -152,7 +150,6 @@ describe('browser approval presentation', () => {
 
   it('shows a prospective action and the complete destination URL', () => {
     const input = { protocol: 'kimi.browser/1.0.0', operation: 'tab.navigate', url: 'https://example.com/settings?tab=privacy' };
-    expect(browserApprovalPresentation(input, translate(zh))).toMatchObject({ label: '打开页面', detail: input.url });
     expect(browserApprovalPresentation(input, translate(en))).toMatchObject({ label: 'Open page', detail: input.url });
   });
 
@@ -160,7 +157,6 @@ describe('browser approval presentation', () => {
     for (const operation of ['tab.search', 'browser.create_tab']) {
       const input = { protocol: 'kimi.browser/1.0.0', operation, query: 'biomap company' };
       expect(browserApprovalPresentation(input, translate(en))).toMatchObject({ label: 'Search the web', detail: 'biomap company' });
-      expect(browserApprovalPresentation(input, translate(zh))).toMatchObject({ label: '搜索网页', detail: 'biomap company' });
     }
     const searched = tool('tab.search', { query: 'biomap company' }, { ok: true, operation: 'tab.search', search: { engine: 'bing' }, tab: { tabId: 'tab-1', url: 'https://www.bing.com/search?q=biomap+company' } });
     expect(browserToolPresentation(searched, {}, translate(en))).toMatchObject({ label: 'Searched', detail: 'biomap company' });
@@ -170,7 +166,7 @@ describe('browser approval presentation', () => {
     const query = `  first line\n  secret   ${'x'.repeat(200)} tail  `;
     const input = { protocol: 'kimi.browser/1.0.0', operation: 'tab.search', tabId: 'tab-1', query };
     expect(browserApprovalPresentation(input, translate(en)).detail).toBe(query.trim());
-    expect(browserApprovalPresentation({ ...input, operation: 'browser.create_tab' }, translate(zh)).detail).toBe(query.trim());
+    expect(browserApprovalPresentation({ ...input, operation: 'browser.create_tab' }, translate(en)).detail).toBe(query.trim());
     const running = { ...tool('tab.search', { query }), status: 'running' as const };
     expect(browserToolPresentation(running, {}, translate(en)).detail).toHaveLength(160);
   });
@@ -178,17 +174,16 @@ describe('browser approval presentation', () => {
   it('distinguishes right clicks and unchecked state before approval', () => {
     expect(browserApprovalPresentation({ protocol: 'kimi.browser/1.0.0', operation: 'page.visual.click', button: 'right', x: 20, y: 30 }, translate(en)))
       .toMatchObject({ label: 'Right-click page element', detail: '(20, 30)' });
-    expect(browserApprovalPresentation({ protocol: 'kimi.browser/1.0.0', operation: 'page.element.set_checked', checked: false }, translate(zh)))
-      .toMatchObject({ label: '取消勾选选项' });
+    expect(browserApprovalPresentation({ protocol: 'kimi.browser/1.0.0', operation: 'page.element.set_checked', checked: false }, translate(en)))
+      .toMatchObject({ label: 'Uncheck option' });
   });
 
   it('uses a localized browser label when operation data is unavailable', () => {
-    expect(browserApprovalPresentation({}, translate(zh)).label).toBe('使用浏览器');
     expect(browserApprovalPresentation({}, translate(en)).label).toBe('Use browser');
   });
 });
 
-it.each([zh, en])('does not present a guarded-click miss as a successful click', locale => {
+it.each([en])('does not present a guarded-click miss as a successful click', locale => {
   const missed = tool('page.visual.click_if_interactive', { x: 30, y: 40 }, { ok: true, click: { outcome: 'no_target', nearby: [{ ref: 'e1', name: 'Save' }] } });
   const presentation = browserToolPresentation(missed, {}, translate(locale));
   expect(presentation.label).toBe(locale.browser.noClickTarget);
@@ -234,12 +229,6 @@ describe('browser tool parsing cache', () => {
   });
 });
 
-it('keeps the browser detail labels identical across locales', () => {
-  const keys = (value: unknown, prefix = ''): string[] => value !== null && typeof value === 'object'
-    ? Object.entries(value).flatMap(([key, item]) => keys(item, `${prefix}${key}.`))
-    : [prefix];
-  expect(keys(en.browser.detail)).toEqual(keys(zh.browser.detail));
-});
 
 describe('browser tool glyph', () => {
   it('gives each kind of action its own registered icon', () => {

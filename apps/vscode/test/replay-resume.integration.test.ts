@@ -9,7 +9,7 @@ import {
   type Event,
   type KimiHarness,
   type Session,
-} from "@moonshot-ai/kimi-code-sdk";
+} from "@moonshot-ai/duck-code-sdk";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -52,7 +52,7 @@ async function createReplayRig(): Promise<ReplayRig> {
   const replies = provider.route("replay", () => true);
   const harness = createKimiHarness({
     homeDir,
-    identity: { productName: "kimi-code-vscode", version: "test", platform: "kimi_code_vscode" },
+    identity: { productName: "duck-code-vscode", version: "test", platform: "duck_code_vscode" },
   });
   await harness.setConfig({
     providers: {

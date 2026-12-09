@@ -1,10 +1,9 @@
 import { expect, it } from 'vitest';
 import { browserTabMenuItems } from '../../src/renderer/lib/browserTabMenu';
-import zh from '../../../../packages/app-i18n/src/locales/zh/browser';
 import en from '../../../../packages/app-i18n/src/locales/en/browser';
 
-it.each([zh, en])('provides the requested actions in order with icons and localized labels', locale => {
-  const t = (key: string) => key.split('.').slice(1).reduce((value: any, part) => value[part], locale) as string;
+it('provides the requested actions in order with icons and localized labels', () => {
+  const t = (key: string) => key.split('.').slice(1).reduce((value: any, part) => value[part], en) as string;
   const items = browserTabMenuItems(t, { canOpen: true, canFork: true, hasUrl: true, hasWebUrl: true, canCopyUrl: true, muted: false, index: 0, count: 2 });
   const actions = items.filter(item => item.kind === 'item');
   expect(actions.map(item => item.id)).toEqual(['new-right', 'reload', 'duplicate', 'rename', 'copy-url', 'open-external', 'mute', 'fork', 'close', 'close-others', 'close-to-right']);

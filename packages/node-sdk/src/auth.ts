@@ -8,17 +8,17 @@ import {
 } from '#/config/index';
 import { timeoutOutcome } from '@moonshot-ai/agent-core-v2/_base/utils/promise';
 import {
-  applyManagedKimiCodeConfig,
-  applyManagedKimiCodeLogoutConfig,
+  applyManagedDuckCodeConfig,
+  applyManagedDuckCodeLogoutConfig,
   describeManagedOAuthFailure,
   DeviceCodeExpiredError,
   DeviceCodeTimeoutError,
-  KIMI_CODE_PROVIDER_NAME,
+  DUCK_CODE_PROVIDER_NAME,
   KimiOAuthToolkit,
   kimiRegionLoginHosts,
   OAuthError,
-  resolveKimiCodeLoginAuth,
-  resolveKimiCodeRuntimeAuth,
+  resolveDuckCodeLoginAuth,
+  resolveDuckCodeRuntimeAuth,
   type AuthManagedUsageResult,
   type AuthManagedUserInfoResult,
   type AuthStatus,
@@ -34,7 +34,7 @@ import {
   type ManagedWorkspacesResult,
   type OAuthRefreshOutcome,
   type WorkspaceTarget,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 
 import { mapOAuthTokenError } from '#/oauth-error';
 import type { TelemetryClient } from '#/telemetry';
@@ -44,7 +44,7 @@ export type KimiAuthLoginOptions = Omit<KimiOAuthLoginOptions, 'provisionConfig'
    * Explicit region choice from the login UI ('mainland-cn' / 'global'). Maps
    * to the region profile's OAuth/API hosts — including for 'mainland-cn', so
    * switching back overrides a persisted global login. Yields to
-   * `KIMI_CODE_OAUTH_HOST` / `KIMI_CODE_BASE_URL` env overrides and to
+   * `DUCK_CODE_OAUTH_HOST` / `DUCK_CODE_BASE_URL` env overrides and to
    * explicit `oauthHost` / `baseUrl` options.
    */
   readonly region?: KimiRegion;
@@ -116,8 +116,8 @@ export class KimiAuthFacade {
         configPath: options.configPath,
         read: () => store.read(),
         write: (config) => store.write(config),
-        apply: applyManagedKimiCodeConfig,
-        remove: applyManagedKimiCodeLogoutConfig,
+        apply: applyManagedDuckCodeConfig,
+        remove: applyManagedDuckCodeLogoutConfig,
       },
     });
   }
@@ -127,13 +127,13 @@ export class KimiAuthFacade {
   }
 
   async login(
-    providerName: string | undefined = KIMI_CODE_PROVIDER_NAME,
+    providerName: string | undefined = DUCK_CODE_PROVIDER_NAME,
     options: KimiAuthLoginOptions = {},
   ): Promise<KimiAuthLoginResult> {
     const { region, ...loginOptions } = options;
     const regionHosts = region === undefined ? undefined : kimiRegionLoginHosts(region);
     const auth = this.resolveManagedAuth(providerName);
-    const loginAuth = resolveKimiCodeLoginAuth({
+    const loginAuth = resolveDuckCodeLoginAuth({
       configuredBaseUrl: auth.baseUrl,
       configuredOAuthRef: auth.oauthRef,
       requestedBaseUrl: loginOptions.baseUrl ?? regionHosts?.baseUrl,
@@ -169,7 +169,7 @@ export class KimiAuthFacade {
         error instanceof DeviceCodeExpiredError || error instanceof DeviceCodeTimeoutError;
       const failure = describeManagedOAuthFailure(error);
       this.options.telemetry?.track('oauth_login_finished', {
-        provider: providerName ?? KIMI_CODE_PROVIDER_NAME,
+        provider: providerName ?? DUCK_CODE_PROVIDER_NAME,
         status: cancelled ? 'cancelled' : expired ? 'expired' : 'denied',
         duration_ms: Date.now() - startedAt,
         already_logged_in: false,
@@ -216,7 +216,7 @@ export class KimiAuthFacade {
       (await this.toolkit.getCachedAccessToken(providerName, oauthRef)) !== undefined
     ) {
       telemetry.track('logout', {
-        provider: providerName ?? KIMI_CODE_PROVIDER_NAME,
+        provider: providerName ?? DUCK_CODE_PROVIDER_NAME,
         trigger: options?.reason === 'revoked' ? 'revoked' : 'user',
       });
       if (telemetry.flush !== undefined) {
@@ -274,7 +274,7 @@ export class KimiAuthFacade {
 
   async switchWorkspace(
     target: WorkspaceTarget,
-    providerName: string | undefined = KIMI_CODE_PROVIDER_NAME,
+    providerName: string | undefined = DUCK_CODE_PROVIDER_NAME,
   ): Promise<KimiAuthWorkspaceSwitchResult> {
     const startedAt = Date.now();
     const auth = this.resolveRuntimeManagedAuth(providerName);
@@ -289,7 +289,7 @@ export class KimiAuthFacade {
     } catch (error) {
       const failure = describeManagedOAuthFailure(error);
       this.options.telemetry?.track('oauth_workspace_switch_finished', {
-        provider: providerName ?? KIMI_CODE_PROVIDER_NAME,
+        provider: providerName ?? DUCK_CODE_PROVIDER_NAME,
         target_type: target.kind,
         business_id: target.kind === 'business' ? target.businessId : '',
         outcome: 'error',
@@ -371,7 +371,7 @@ export class KimiAuthFacade {
     readonly oauthRef?: OAuthRef | undefined;
     readonly baseUrl?: string | undefined;
   } {
-    const name = providerName ?? KIMI_CODE_PROVIDER_NAME;
+    const name = providerName ?? DUCK_CODE_PROVIDER_NAME;
     const config = loadRuntimeConfigSafe(this.options.configPath).config;
     const provider = config.providers[name];
     return {
@@ -385,7 +385,7 @@ export class KimiAuthFacade {
     readonly baseUrl?: string | undefined;
   } {
     const auth = this.resolveManagedAuth(providerName);
-    return resolveKimiCodeRuntimeAuth({
+    return resolveDuckCodeRuntimeAuth({
       configuredBaseUrl: auth.baseUrl,
       configuredOAuthRef: auth.oauthRef,
     });
@@ -395,9 +395,9 @@ export class KimiAuthFacade {
     providerName: string | undefined,
     oauthRef?: OAuthRef,
   ): OAuthRef | undefined {
-    if ((providerName ?? KIMI_CODE_PROVIDER_NAME) !== KIMI_CODE_PROVIDER_NAME) return oauthRef;
+    if ((providerName ?? DUCK_CODE_PROVIDER_NAME) !== DUCK_CODE_PROVIDER_NAME) return oauthRef;
     const auth = this.resolveManagedAuth(providerName);
-    return resolveKimiCodeRuntimeAuth({
+    return resolveDuckCodeRuntimeAuth({
       configuredBaseUrl: auth.baseUrl,
       configuredOAuthRef: oauthRef ?? auth.oauthRef,
     }).oauthRef;

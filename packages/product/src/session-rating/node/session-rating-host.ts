@@ -57,7 +57,7 @@ import {
 } from '#/session-rating/common/survey-popup-config';
 import { IProviderCatalogService } from '@moonshot-ai/agent-core-v2/features/providerCatalog/catalog/providerCatalogService';
 
-export const SESSION_RATING_PREVIEW_ENV = 'KIMI_CODE_SESSION_RATING_PREVIEW';
+export const SESSION_RATING_PREVIEW_ENV = 'DUCK_CODE_SESSION_RATING_PREVIEW';
 
 const CLIENT_CONFIG_CACHE_DIR = join('cache', 'client-configs');
 
@@ -142,7 +142,9 @@ export class SessionRatingHost implements IDisposable {
       const oauth = core.accessor.get(IOAuthToolkit);
       const client = new ClientConfigClient({
         region: () => auth.getRegion(),
-        baseUrlOverride: () => bootstrap.getEnv('KIMI_CODE_BASE_URL'),
+        baseUrlOverride: () =>
+          bootstrap.getEnv('DUCK_CODE_CLIENT_CONFIGS_BASE_URL') ??
+          bootstrap.getEnv('DUCK_CODE_BASE_URL'),
         cacheDir: () => join(bootstrap.homeDir, CLIENT_CONFIG_CACHE_DIR),
       });
       this.config = new LazyConfigFeed(() =>

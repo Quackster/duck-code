@@ -45,8 +45,8 @@ mention 序列化为一个 Markdown 内联链接，四种 kind：
 |---|---|---|
 | file | `[name](path)` | `[README.md](docs/README.md)` |
 | folder | `[name](path/)` — 以尾部 `/` 标识 | `[apps](apps/)` |
-| skill | `[name](kimi-code://skill/<name>)` — 伪 scheme，服务端从不解析，是写给模型的自描述标记 | `[deploy](kimi-code://skill/deploy)` |
-| session | `[title](kimi-code://sessions/<sessionId>)` — 与应用内路由 `/sessions/<sessionId>` 同形；桌面端同时把它注册为系统深链，点击即打开该会话 | `[修复登录跳转](kimi-code://sessions/session_1)` |
+| skill | `[name](duck-code://skill/<name>)` — 伪 scheme，服务端从不解析，是写给模型的自描述标记 | `[deploy](duck-code://skill/deploy)` |
+| session | `[title](duck-code://sessions/<sessionId>)` — 与应用内路由 `/sessions/<sessionId>` 同形；桌面端同时把它注册为系统深链，点击即打开该会话 | `[修复登录跳转](duck-code://sessions/session_1)` |
 
 `name` 的语义：file/folder 是 basename，skill 是技能名，session 是会话标题。
 
@@ -81,8 +81,8 @@ label 的编码是**两组规则按序叠加**（MUST，顺序不可换——`%`
 ### 4.3 按 kind 的补充
 
 - folder：序列化前保证 path 以 `/` 结尾（没有则补上）。
-- skill：dest 为 `kimi-code://skill/` + 按 §4.2 规则编码为**单段**的 name（括号亦被编码——CommonMark bare destination 不允许不平衡括号，而 canonical 字符集根本不含括号）；label 仍是技能名本身（经 §4.1 转义）。解析侧经 `decodeURIComponent` 还原，两种历史形态均可读。
-- session：attrs 的 path 为 `<sessionId>`；dest 为 `kimi-code://sessions/` + 按 §4.2 编码为**单段**的 sessionId；label 是会话标题（经 §4.1 转义）。纯文本只携带会话身份：发送时 app-client 在提交副本末尾追加 `<referenced_sessions>` 块，每个被引用的会话一行，写明会话 id、标题与主 agent 事件日志的绝对路径 `<home_dir>/sessions/<workspaceId>/<sessionId>/agents/main/wire.jsonl`（`home_dir` 取自服务端 `GET /meta`，`workspaceId` 取自该会话的 `workspace_id`——未加载的会话在提交前经 `GET /sessions/<sessionId>` 补查；目录布局见 Kimi Code 文档「数据路径」），由模型自行读取；服务端未返回 `home_dir`、会话已不存在或属于远端主机时，对应条目不出现在该块中。composer doc、草稿与 transcript 中的用户消息展示不含该块。
+- skill：dest 为 `duck-code://skill/` + 按 §4.2 规则编码为**单段**的 name（括号亦被编码——CommonMark bare destination 不允许不平衡括号，而 canonical 字符集根本不含括号）；label 仍是技能名本身（经 §4.1 转义）。解析侧经 `decodeURIComponent` 还原，两种历史形态均可读。
+- session：attrs 的 path 为 `<sessionId>`；dest 为 `duck-code://sessions/` + 按 §4.2 编码为**单段**的 sessionId；label 是会话标题（经 §4.1 转义）。纯文本只携带会话身份：发送时 app-client 在提交副本末尾追加 `<referenced_sessions>` 块，每个被引用的会话一行，写明会话 id、标题与主 agent 事件日志的绝对路径 `<home_dir>/sessions/<workspaceId>/<sessionId>/agents/main/wire.jsonl`（`home_dir` 取自服务端 `GET /meta`，`workspaceId` 取自该会话的 `workspace_id`——未加载的会话在提交前经 `GET /sessions/<sessionId>` 补查；目录布局见 Duck Code 文档「数据路径」），由模型自行读取；服务端未返回 `home_dir`、会话已不存在或属于远端主机时，对应条目不出现在该块中。composer doc、草稿与 transcript 中的用户消息展示不含该块。
 
 ## 5. 解析规则（文本 → doc）
 
@@ -120,8 +120,8 @@ label / dest 的合法性判定遵循 CommonMark（由 micromark 负责）：lab
 
 对**未解码的 raw dest** 按序判定（分类必须在解码前：`%23notes.md` 在 raw 形态不以 `#` 开头，判为 file，解码后还原成 `#notes.md`；若先解码，锚点守卫会误拒自家文本形态）：
 
-1. 以 `kimi-code://skill/` 开头**且尾部非空**（必须带技能名；空尾部的 `[x](kimi-code://skill/)` 会解码出空名，是死 pill 且无法 round-trip）→ **skill**。
-2. 以 `kimi-code://sessions/` 开头**且尾部恰为一段非空段**（不含 `/`、`?`、`#`，解码后仍不含 `/`）→ **session**。其它尾部（空段、多段、带 query 或 fragment）不判为 session，继续走下面的 scheme 排除，按字面文本处理。历史形态 `kimi-code://session/<workspaceId>/<sessionId>`（尾部恰为两段非空段，各段解码后不含 `/`）同样判为 session，只取第二段作为 sessionId（§10）。
+1. 以 `duck-code://skill/` 开头**且尾部非空**（必须带技能名；空尾部的 `[x](duck-code://skill/)` 会解码出空名，是死 pill 且无法 round-trip）→ **skill**。
+2. 以 `duck-code://sessions/` 开头**且尾部恰为一段非空段**（不含 `/`、`?`、`#`，解码后仍不含 `/`）→ **session**。其它尾部（空段、多段、带 query 或 fragment）不判为 session，继续走下面的 scheme 排除，按字面文本处理。历史形态 `duck-code://session/<workspaceId>/<sessionId>`（尾部恰为两段非空段，各段解码后不含 `/`）同样判为 session，只取第二段作为 sessionId（§10）。
 3. 以 `#` 开头（页内锚点）或以 `?` 开头（query-only 导航，如 `[下一页](?page=2)`）→ 非 mention。自家纯文本的 `#`/`?` 开头文件名已按 §4.2 编码为 `%23`/`%3F`，raw 形态不会命中这两条。
 4. 以 `//` 开头（protocol-relative URL，`//host/path` 是网络目标）→ 非 mention。自家纯文本的 `//` 开头路径已按 §4.2 把第二个 `/` 编码为 `%2F`。
 5. 匹配 URI scheme（`^[a-zA-Z][a-zA-Z0-9+.-]*:`）且**不是**单字母 Windows 盘符 → 非 mention。盘符形态：`C:\…` / `C:/…`，以及渲染器 URI 规范化后的 `C:%5C…`（真 Markdown 渲染器会把反斜杠 dest 编成 `%5C`，消息侧 href 以此形态到达，仍须判为 file）。
@@ -145,17 +145,17 @@ attachment 序列化为带 **composer 私有 scheme** 的 Markdown 内联链接�
 
 | kind | 形态 | 例 |
 |---|---|---|
-| file | `[name](kimi-code-composer://attachments/<attId>)` | `[report.pdf](kimi-code-composer://attachments/9f3k2h1x)` |
-| folder | `[name/](kimi-code-composer://attachments/<attId>)` — name 带尾 `/` | `[assets/](kimi-code-composer://attachments/ab12cd34)` |
-| image | `[name](kimi-code-composer://attachments/<attId>)` — 与 file 同形 | `[shot.png](kimi-code-composer://attachments/zx21cd34)` |
-| video | `[name](kimi-code-composer://attachments/<attId>)` — 与 file 同形 | `[demo.mp4](kimi-code-composer://attachments/qw90mn56)` |
+| file | `[name](duck-code-composer://attachments/<attId>)` | `[report.pdf](duck-code-composer://attachments/9f3k2h1x)` |
+| folder | `[name/](duck-code-composer://attachments/<attId>)` — name 带尾 `/` | `[assets/](duck-code-composer://attachments/ab12cd34)` |
+| image | `[name](duck-code-composer://attachments/<attId>)` — 与 file 同形 | `[shot.png](duck-code-composer://attachments/zx21cd34)` |
+| video | `[name](duck-code-composer://attachments/<attId>)` — 与 file 同形 | `[demo.mp4](duck-code-composer://attachments/qw90mn56)` |
 
 - label = name，按 §4.1 转义；folder 的尾 `/` 保留在 name 里，兼任 kind 标记（POSIX 与 Windows 文件名都不含 `/`，解析时以 label 尾 `/` 判定 kind）。**file/image/video 三者同形，文本自身不带 kind 区分**——kind 一律从消费面的元数据恢复（composer 内是 AttachmentStore entry，消息面是 payload 部件，剪贴板是 flavor entries），见 §6.2。**唯一的例外是提交重写出的序号形态**：media 的提交序号带 `m` 前缀（`attachments/m<index>`，见 §6.4），消息面凭此自描述地区分两类序号，旧消息（只有 file 序号）的按位映射永不漂移。
-- dest = `kimi-code-composer://attachments/` + **逐字** attId。attId 由 `newAttId()` 生成（8 位 base36），字符集天然 bare-destination-safe，因此**不需要** §4.2 的编码层——与 mention 路径不同，id 不含任何需要转义的字符。
+- dest = `duck-code-composer://attachments/` + **逐字** attId。attId 由 `newAttId()` 生成（8 位 base36），字符集天然 bare-destination-safe，因此**不需要** §4.2 的编码层——与 mention 路径不同，id 不含任何需要转义的字符。
 
 ### 6.2 解析与分类
 
-解析复用 §5 的同一 micromark 管线（同一候选扫描、同一逐行边界）：候选先查 `kimi-code-composer://attachments/` 前缀（**尾部非空**——空 attId 的 `[x](kimi-code-composer://attachments/)` 保持字面文本）判为 attachment，否则才走 §5.3 的 mention 分类。attId 逐字取 dest 尾部（序列化器逐字写入，不解码），label 按 §4.1 逆规则解码出 name。kind 的判定分两层：label 尾 `/` → folder；否则**暂记 file 占位**——file/image/video 在文本上同形（§6.1），真正的 kind 由消费面的元数据给出：composer 内由 AttachmentStore 恢复，消息面由 payload 部件决定，剪贴板由 flavor entries 给出。Store 暂不可用时 name/kind 快照保证 pill 可降级显示，但发送门会拒绝 active 且无资源的 attId。
+解析复用 §5 的同一 micromark 管线（同一候选扫描、同一逐行边界）：候选先查 `duck-code-composer://attachments/` 前缀（**尾部非空**——空 attId 的 `[x](duck-code-composer://attachments/)` 保持字面文本）判为 attachment，否则才走 §5.3 的 mention 分类。attId 逐字取 dest 尾部（序列化器逐字写入，不解码），label 按 §4.1 逆规则解码出 name。kind 的判定分两层：label 尾 `/` → folder；否则**暂记 file 占位**——file/image/video 在文本上同形（§6.1），真正的 kind 由消费面的元数据给出：composer 内由 AttachmentStore 恢复，消息面由 payload 部件决定，剪贴板由 flavor entries 给出。Store 暂不可用时 name/kind 快照保证 pill 可降级显示，但发送门会拒绝 active 且无资源的 attId。
 
 ### 6.3 命名空间隔离（设计动机）
 
@@ -209,8 +209,8 @@ composer 内复制（选区覆盖 attachment pill 时）除 text/plain、text/ht
 
 quote（划词动作的引用 excerpt）是第三类 inline atom，attrs `{ text }`（完整引用文本，可跨行）。与 attachment 的根本区别：quote **自包含**——没有上传状态，全部元数据就是引用文本本身，直接编码进 dest，因此不需要 inventory / AttachmentStore / sidecar。
 
-- 文本形态：`[excerpt](kimi-code-composer://quote/<encoded>)`。label 是首行截断的显示摘要（§4.1 转义；解析时不读回，重新序列化按 attrs 重算），dest 是完整引用文本按 §4.2 同一 canonical 字母表编码（`/` 也编为 `%2F`，换行为 `%0A`，非 ASCII 保持字面），一层 `decodeURIComponent` 还原。
-- 分类：候选先查 attachments 前缀，再查 quote 前缀（**尾部非空**——空 quote 的 `[x](kimi-code-composer://quote/)` 保持字面文本），最后才走 §5.3 的 mention 分类；三族构造性不相交（§6.3 同理）。
+- 文本形态：`[excerpt](duck-code-composer://quote/<encoded>)`。label 是首行截断的显示摘要（§4.1 转义；解析时不读回，重新序列化按 attrs 重算），dest 是完整引用文本按 §4.2 同一 canonical 字母表编码（`/` 也编为 `%2F`，换行为 `%0A`，非 ASCII 保持字面），一层 `decodeURIComponent` 还原。
+- 分类：候选先查 attachments 前缀，再查 quote 前缀（**尾部非空**——空 quote 的 `[x](duck-code-composer://quote/)` 保持字面文本），最后才走 §5.3 的 mention 分类；三族构造性不相交（§6.3 同理）。
 - 提交时重写（app-client `rewriteQuoteLinks`）：只作用于**发送出去的文本副本**——每个 quote 链接重写为其 `> ` blockquote 块（每行加 `> ` 前缀，尾部空行），并吃掉紧随链接的一个空格（插入时的 caret 分隔符）；链接前不是空行 run 时补完整空行分隔（消息侧按空行 run 切块，块必须落在 chunk 首才折叠）；块后的原始文本一律垫到 ≥3 换行的分隔（评论配对边界恰好是一个空行——attr 评论骑在块内，手打/既有后缀文本永不被吸成评论）。输出与文本时代 `> 引用\n\n[评论]` 逐字节一致（app-client 的 quote-selection 测试逐条断言）；composer doc 与持久化草稿保持链接形态，composer 私有 scheme 永不进 transcript / 模型 prompt。
 - 插入（`buildQuoteInsertion`）：在 caret 处**内联**落点（mention 同款）——pill + caret 空格替换当前选区，前面紧贴非空白字符时补前导空格；多个标注在同一行累积，不再各占段落；单事务、可撤销，caret 落在插入内容之后。
 - 消息表面不消费 quote 链接：漏网的手敲链接在 `ComposerText` 里降级为纯引用文本，不渲染 scheme；text/plain 复制同样降级为纯引用文本（§6.5 末条）。
@@ -219,7 +219,7 @@ quote（划词动作的引用 excerpt）是第三类 inline atom，attrs `{ text
 
 粘贴的纯文本超过 `PASTED_TEXT_MIN_CHARS`（2,000 字符）或 `PASTED_TEXT_MIN_LINES`（40 行）时，`handlePaste` 不再展开成段落，而是插入一个 `pasted_text` inline atom，attrs `{ text }`（换行规范化为 `\n` 的完整原文）。与 quote 同为自包含：没有上传、没有 inventory。composer 自有 flavor 的粘贴（§6.5）不走这条路。
 
-- 文本形态：`[excerpt](kimi-code-composer://pasted-text/<encoded>)`。label 是首个非空行截断到 24 个字素的摘要（只扫描该行开头的有限片段，超长首行不会整行切分；解析时不读回）；序列化结果按原文缓存最近 8 条，避免每次 doc 变化都重新编码大段原文，dest 按 §4.2 同一字母表编码完整原文。
+- 文本形态：`[excerpt](duck-code-composer://pasted-text/<encoded>)`。label 是首个非空行截断到 24 个字素的摘要（只扫描该行开头的有限片段，超长首行不会整行切分；解析时不读回）；序列化结果按原文缓存最近 8 条，避免每次 doc 变化都重新编码大段原文，dest 按 §4.2 同一字母表编码完整原文。
 - 分类：在 quote 前缀之前判定，尾部非空才成立；与其它族构造性不相交。
 - 提交时重写（app-client `rewriteInlineLinksForSubmit` = `rewriteQuoteLinks` 之后再 `expandPastedTextLinks`）：链接原样替换为原文，不加分隔、不吃空格。`editText` / `restoreText` / 历史保留链接形态，召回时还原成 pill。
 - 交互：悬停或聚焦显示 tooltip，只含摘要、行数与字符数（按码点计）和操作按钮（不渲染原文，避免超长文本拖垮 tooltip）；点击（transcript 内 Enter / Space 同效）固定 tooltip，直到点击外部、Esc 或失焦。操作：「查看文本」打开对话框展示原文并可复制；消息内只读，composer 内可编辑，内容改动后「关闭」变为「保存」，保存在单个可撤销事务里改写该 pill 的原文（清空则删除 pill），有未保存改动时关闭对话框需确认放弃。
@@ -265,7 +265,7 @@ editor 的 @token 替换、caret 放置等需要在「序列化文本偏移」�
 |---|---|---|
 | 发送消息 | doc → text | 整 doc 序列化；提交副本上的 attachment 链接按 §6.4 重写（1..N index / folder mention 化）后，进 daemon transcript 与模型 prompt |
 | 草稿恢复 / 历史召回 / 队列重载 / 编辑重发 | text → doc | 解析，文本全部来自 daemon 的纯文本存储 |
-| 粘贴 / 拖入文本 | text → slice | 同一解析器；复制的 pill 以链接形式粘回成 pill；composer 内部复制另走自定义 flavor（§6.5）。解析前先把不在任何链接内的裸会话地址 `kimi-code://sessions/<sessionId>` 改写成 session 链接，label 取宿主提供的会话标题；宿主暂时查不到标题时先用 sessionId，异步取到后以不进 History 的事务改名 |
+| 粘贴 / 拖入文本 | text → slice | 同一解析器；复制的 pill 以链接形式粘回成 pill；composer 内部复制另走自定义 flavor（§6.5）。解析前先把不在任何链接内的裸会话地址 `duck-code://sessions/<sessionId>` 改写成 session 链接，label 取宿主提供的会话标题；宿主暂时查不到标题时先用 sessionId，异步取到后以不进 History 的事务改名 |
 | 用户/队列气泡渲染 | text → DOM（pillify） | 气泡是纯文本，原地解析出 pill（mention 与 attachment），不走 Markdown |
 | assistant 消息渲染 | Markdown 渲染 + href 分类 | 真渲染器产出 anchor，再按 §5.3 装饰成 pill |
 | TUI / 手敲 | 直接写文本 | 同一语法，app 端读取即生效 |
@@ -274,7 +274,7 @@ editor 的 @token 替换、caret 放置等需要在「序列化文本偏移」�
 
 新增内容类型（后续 PR）时：
 
-- **优先占用新的 dest 形态**：新的伪 scheme（`kimi-code://<type>/…`）或新的可判定路径约定，并在 §5.3 的分类链里加一条，位置要在「scheme 排除」之前。attachment（§6）是本条的首个实例：占用私有 scheme `kimi-code-composer://attachments/`，分类分流位于 mention 判定之前（§6.2）。
+- **优先占用新的 dest 形态**：新的伪 scheme（`duck-code://<type>/…`）或新的可判定路径约定，并在 §5.3 的分类链里加一条，位置要在「scheme 排除」之前。attachment（§6）是本条的首个实例：占用私有 scheme `duck-code-composer://attachments/`，分类分流位于 mention 判定之前（§6.2）。
 - **未知形态必须降级为字面文本**：旧客户端读到新形态时，按 §5 的自然拒绝路径保留原文，不得报错或吞字符。
 - **不改写存量文本**：新版本的序列化输出变更只允许影响新产生的内容；历史 transcript 里的旧形态必须继续可解析。
 
@@ -287,16 +287,16 @@ editor 的 @token 替换、caret 放置等需要在「序列化文本偏移」�
 | `[a b.ts](<src/a b.ts>)` | file pill（path=`src/a b.ts`） | 历史 angle 形态，仍可读（§10） |
 | `[a%2Fb.md](a%252Fb.md)` | file pill（path=`a%2Fb.md`） | 字面 `%` → `%25`，解码还原，不会变成路径分隔符 |
 | `[apps](apps/)` | folder pill（path=`apps/`） | 尾 `/` 标识 folder |
-| `[发布](kimi-code://skill/deploy)` | skill pill（name=`deploy`） | label 被规范化掉，身份取 dest |
-| `[修复登录](kimi-code://sessions/session_1)` | session pill（name=`修复登录`，path=`session_1`） | 会话引用（§3），label 即标题 |
-| `[x](kimi-code://sessions/wd_app_0123456789ab/session_1)` | 纯文本 | session 尾部多于一段（§5.3） |
-| `[修复登录](kimi-code://session/wd_app_0123456789ab/session_1)` | session pill（path=`session_1`） | 历史形态仍可读（§5.3），重新序列化为 `kimi-code://sessions/session_1` |
-| `[report.pdf](kimi-code-composer://attachments/9f3k2h1x)` | attachment pill（file，attId=`9f3k2h1x`） | attachment 基本形态（§6.1） |
-| `[assets/](kimi-code-composer://attachments/ab12cd34)` | attachment pill（folder） | name 尾 `/` 兼任 kind 标记（§6.1） |
-| `[a.pdf](kimi-code-composer://attachments/2)` | attachment pill（file，attId=`2`） | §6.4 提交重写后的 index 形态，解析规则相同 |
-| `[x](kimi-code-composer://attachments/)` | 纯文本 | 空 attId 不被解析（§6.2） |
-| `[CDN 侧分两层](kimi-code-composer://quote/CDN%20侧分两层)` | quote pill（text=`CDN 侧分两层`） | quote 基本形态（§6.6）：dest 即完整引用，空格 → `%20`、非 ASCII 字面 |
-| `[x](kimi-code-composer://quote/)` | 纯文本 | 空 quote 不被解析（§6.6） |
+| `[发布](duck-code://skill/deploy)` | skill pill（name=`deploy`） | label 被规范化掉，身份取 dest |
+| `[修复登录](duck-code://sessions/session_1)` | session pill（name=`修复登录`，path=`session_1`） | 会话引用（§3），label 即标题 |
+| `[x](duck-code://sessions/wd_app_0123456789ab/session_1)` | 纯文本 | session 尾部多于一段（§5.3） |
+| `[修复登录](duck-code://session/wd_app_0123456789ab/session_1)` | session pill（path=`session_1`） | 历史形态仍可读（§5.3），重新序列化为 `duck-code://sessions/session_1` |
+| `[report.pdf](duck-code-composer://attachments/9f3k2h1x)` | attachment pill（file，attId=`9f3k2h1x`） | attachment 基本形态（§6.1） |
+| `[assets/](duck-code-composer://attachments/ab12cd34)` | attachment pill（folder） | name 尾 `/` 兼任 kind 标记（§6.1） |
+| `[a.pdf](duck-code-composer://attachments/2)` | attachment pill（file，attId=`2`） | §6.4 提交重写后的 index 形态，解析规则相同 |
+| `[x](duck-code-composer://attachments/)` | 纯文本 | 空 attId 不被解析（§6.2） |
+| `[CDN 侧分两层](duck-code-composer://quote/CDN%20侧分两层)` | quote pill（text=`CDN 侧分两层`） | quote 基本形态（§6.6）：dest 即完整引用，空格 → `%20`、非 ASCII 字面 |
+| `[x](duck-code-composer://quote/)` | 纯文本 | 空 quote 不被解析（§6.6） |
 | `![img](a.png)` | 纯文本 | 图片语法不被解析 |
 | `\[a](b)` | 纯文本 | 转义的 `[` 不是起点 |
 | `prefix [unfinished [README](README.md)` | text `prefix [unfinished ` + file pill | 链接不能嵌套，内层链接优先（CommonMark） |
@@ -306,4 +306,4 @@ editor 的 @token 替换、caret 放置等需要在「序列化文本偏移」�
 | `[a](C:\x\y.ts)` | file pill | 手敲盘符形态：豁免 scheme 排除（§5.3） |
 | `` `[a](b)` `` | text `` ` `` + file pill（path=`b`） + text `` ` `` | 反引号是字面文本，code 定界符内的链接照样被解析（round-trip 不变式，§5.1） |
 | `[a](b "title")` | 纯文本 | 带 title 的链接不是 mention（§5.2） |
-| `[x(1)](kimi-code://skill/x%281%29)` | skill pill（name=`x(1)`） | 技能名括号经百分号编码（§4.3），bare dest 保持平衡 |
+| `[x(1)](duck-code://skill/x%281%29)` | skill pill（name=`x(1)`） | 技能名括号经百分号编码（§4.3），bare dest 保持平衡 |

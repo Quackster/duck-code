@@ -232,7 +232,7 @@ function createSession(): AppSession {
     busy: true,
     archived: false,
     cwd: '/workspace',
-    model: 'kimi-code',
+    model: 'duck-code',
     usage: {
       inputTokens: 0,
       outputTokens: 0,
@@ -1531,7 +1531,7 @@ describe('useWorkspaceState — createGoal from an empty composer', () => {
       }],
     });
     const text = docToText(doc);
-    expect(text).toContain('kimi-code-composer://');
+    expect(text).toContain('duck-code-composer://');
     const state = emptyComposerState();
     const ws = createWorkspaceRig(state, goalDeps());
 
@@ -2630,7 +2630,7 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
     const saveGoalSpy = vi.spyOn(modeStore(), 'saveGoalModeToStorage');
     const ws = createWorkspaceRig(state, deps);
     const prompt = ws.createPromptEnvelope({
-      text: 'ship with [deploy](kimi-code://skill/deploy) and [review](kimi-code://skill/review)',
+      text: 'ship with [deploy](duck-code://skill/deploy) and [review](duck-code://skill/review)',
       skills: [{ name: 'deploy' }, { name: 'review' }],
     });
 
@@ -2925,7 +2925,7 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
       sess_1: [
         {
           text: 'review this',
-          editText: '[deploy](kimi-code://skill/deploy) [review](kimi-code://skill/review) review this',
+          editText: '[deploy](duck-code://skill/deploy) [review](duck-code://skill/review) review this',
           attachments: [],
           skills: [{ name: 'deploy' }, { name: 'review' }],
           permissionMode: 'manual',
@@ -2950,7 +2950,7 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
     await flushOnce();
     expect(promptStore().queuedBySession.sess_1?.[0]).toEqual(expect.objectContaining({
       id: 'id-skills',
-      editText: '[deploy](kimi-code://skill/deploy) [review](kimi-code://skill/review) review this',
+      editText: '[deploy](duck-code://skill/deploy) [review](duck-code://skill/review) review this',
       skills: [{ name: 'deploy' }, { name: 'review' }],
     }));
     expect(apiMock.submitPrompt).toHaveBeenCalledTimes(3);
@@ -3007,7 +3007,7 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
     apiMock.getSession.mockResolvedValueOnce({ id: 'session_elsewhere', workspaceId: 'wd_api_0123456789ab' });
     const ws = createWorkspaceRig(createState(), promptDeps({ activity: computed(() => 'idle') }));
 
-    await ws.steerPromptDirect(ws.createPromptEnvelope({ text: 'see [Elsewhere](kimi-code://sessions/session_elsewhere)' }));
+    await ws.steerPromptDirect(ws.createPromptEnvelope({ text: 'see [Elsewhere](duck-code://sessions/session_elsewhere)' }));
 
     expect(apiMock.getSession).toHaveBeenCalledOnce();
     expect(apiMock.submitPrompt).toHaveBeenCalledOnce();
@@ -3049,11 +3049,11 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
     promptStore().queuedBySession = {
       sess_1: [
         {
-          text: 'use [a.pdf](kimi-code-composer://attachments/1)',
+          text: 'use [a.pdf](duck-code-composer://attachments/1)',
           attachments: [{ fileId: 'f_a', kind: 'file', name: 'a.pdf', mediaType: 'application/pdf', size: 1 }],
         },
         {
-          text: 'and [b.pdf](kimi-code-composer://attachments/1) plus [c.pdf](kimi-code-composer://attachments/2)',
+          text: 'and [b.pdf](duck-code-composer://attachments/1) plus [c.pdf](duck-code-composer://attachments/2)',
           attachments: [
             { fileId: 'f_b', kind: 'file', name: 'b.pdf', mediaType: 'application/pdf', size: 2 },
             { fileId: 'f_img', kind: 'image' },
@@ -3065,7 +3065,7 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
     const ws = createWorkspaceRig(state, promptDeps());
 
     await ws.steerPrompt(ws.createPromptEnvelope({
-      text: 'live [d.pdf](kimi-code-composer://attachments/1)',
+      text: 'live [d.pdf](duck-code-composer://attachments/1)',
       attachments: [
         { fileId: 'f_d', kind: 'file', name: 'd.pdf', mediaType: 'application/pdf', size: 4 },
       ],
@@ -3096,18 +3096,18 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
     promptStore().queuedBySession = {
       sess_1: [
         {
-          text: 'first [Image 1](kimi-code-composer://attachments/m1)',
+          text: 'first [Image 1](duck-code-composer://attachments/m1)',
           attachments: [{ fileId: 'f_img', kind: 'image', name: 'photo.png', mediaOrdinal: 1 }],
         },
         {
-          text: 'second [视频 1](kimi-code-composer://attachments/m1)',
+          text: 'second [视频 1](duck-code-composer://attachments/m1)',
           attachments: [{ fileId: 'f_vid', kind: 'video', name: 'clip.mp4', mediaOrdinal: 1 }],
         },
       ],
     };
     const ws = createWorkspaceRig(state, promptDeps());
     const livePrompt = ws.createPromptEnvelope({
-      text: 'live [Image 1](kimi-code-composer://attachments/m1)',
+      text: 'live [Image 1](duck-code-composer://attachments/m1)',
       attachments: [{ fileId: 'f_live', kind: 'image', name: 'live.png', mediaOrdinal: 1 }],
     });
 
@@ -3127,7 +3127,7 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
         ],
       }),
     );
-    expect(livePrompt.text).toBe('live [Image 1](kimi-code-composer://attachments/m1)');
+    expect(livePrompt.text).toBe('live [Image 1](duck-code-composer://attachments/m1)');
   });
 
   it('keeps a queued bundled prompt’s skills when steering the queue head', async () => {
@@ -3136,7 +3136,7 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
     promptStore().queuedBySession = {
       sess_1: [
         {
-          text: 'deploy [deploy](kimi-code://skill/deploy) then [review](kimi-code://skill/review)',
+          text: 'deploy [deploy](duck-code://skill/deploy) then [review](duck-code://skill/review)',
           skills: [{ name: 'deploy' }, { name: 'review' }],
           id: 'q_skill',
         },
@@ -3152,7 +3152,7 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
         content: [
           {
             type: 'text',
-            text: 'deploy [deploy](kimi-code://skill/deploy) then [review](kimi-code://skill/review)',
+            text: 'deploy [deploy](duck-code://skill/deploy) then [review](duck-code://skill/review)',
           },
         ],
         skills: [{ name: 'deploy' }, { name: 'review' }],
@@ -3165,9 +3165,9 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
     promptStore().inFlightBySession = { sess_1: true };
     promptStore().queuedBySession = {
       sess_1: [
-        { text: 'first [deploy](kimi-code://skill/deploy)', skills: [{ name: 'deploy' }], id: 'q1' },
+        { text: 'first [deploy](duck-code://skill/deploy)', skills: [{ name: 'deploy' }], id: 'q1' },
         {
-          text: 'then [review](kimi-code://skill/review) + [deploy](kimi-code://skill/deploy)',
+          text: 'then [review](duck-code://skill/review) + [deploy](duck-code://skill/deploy)',
           skills: [{ name: 'review' }],
           id: 'q2',
         },
@@ -3184,8 +3184,8 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
           {
             type: 'text',
             text:
-              'first [deploy](kimi-code://skill/deploy)\n\n' +
-              'then [review](kimi-code://skill/review) + [deploy](kimi-code://skill/deploy)\n\n' +
+              'first [deploy](duck-code://skill/deploy)\n\n' +
+              'then [review](duck-code://skill/review) + [deploy](duck-code://skill/deploy)\n\n' +
               'live text',
           },
         ],
@@ -3235,13 +3235,13 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
     promptStore().inFlightBySession = { sess_1: true };
     promptStore().queuedBySession = {
       sess_1: [
-        { text: 'queued [deploy](kimi-code://skill/deploy)', skills: [{ name: 'deploy' }], id: 'q1' },
+        { text: 'queued [deploy](duck-code://skill/deploy)', skills: [{ name: 'deploy' }], id: 'q1' },
       ],
     };
     const ws = createWorkspaceRig(state, promptDeps());
 
     await ws.steerPrompt(ws.createPromptEnvelope({
-      text: 'live [review](kimi-code://skill/review) + [deploy](kimi-code://skill/deploy)',
+      text: 'live [review](duck-code://skill/review) + [deploy](duck-code://skill/deploy)',
       skills: [{ name: 'review' }, { name: 'deploy' }],
     }));
 
@@ -3252,8 +3252,8 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
           {
             type: 'text',
             text:
-              'queued [deploy](kimi-code://skill/deploy)\n\n' +
-              'live [review](kimi-code://skill/review) + [deploy](kimi-code://skill/deploy)',
+              'queued [deploy](duck-code://skill/deploy)\n\n' +
+              'live [review](duck-code://skill/review) + [deploy](duck-code://skill/deploy)',
           },
         ],
         skills: [{ name: 'deploy' }, { name: 'review' }],
@@ -3270,7 +3270,7 @@ describe('useWorkspaceState — snapshot prompt recovery', () => {
     const ws = createWorkspaceRig(state, promptDeps());
 
     const outcome = await ws.steerPrompt(ws.createPromptEnvelope({
-      text: 'live [deploy](kimi-code://skill/deploy)',
+      text: 'live [deploy](duck-code://skill/deploy)',
       skills: [{ name: 'deploy' }],
     }));
 
@@ -5512,7 +5512,7 @@ describe('useWorkspaceState — grouped initial session load (view=by_workspace)
 
     await ws.load();
 
-    expect(state.sessions.find((s) => s.id === 'sess_1')?.model).toBe('kimi-code');
+    expect(state.sessions.find((s) => s.id === 'sess_1')?.model).toBe('duck-code');
   });
 
   it('backfills the active session into the swapped pool when it falls outside the first pages', async () => {
@@ -5863,7 +5863,7 @@ describe('useWorkspaceState — queued prompt keeps the editable draft (editText
     const state = createState();
     const ws = createWorkspaceRig(state, createDeps());
     const wire = '> 引用';
-    const draft = '[引用](kimi-code-composer://quote/%E5%BC%95%E7%94%A8) ';
+    const draft = '[引用](duck-code-composer://quote/%E5%BC%95%E7%94%A8) ';
 
     await ws.sendPrompt(ws.createPromptEnvelope({ text: wire }), draft);
 
@@ -6102,7 +6102,7 @@ describe('setNotifyUserEnabled', () => {
       profile: 'cli',
       enabled: false,
       source: 'default',
-      env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+      env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
     };
     apiMock.setConfig.mockRejectedValueOnce(new Error('write conflict'));
     expect(await configStore().setNotifyUserEnabled(true)).toBe(false);
@@ -6120,7 +6120,7 @@ describe('setNotifyUserEnabled', () => {
       profile: 'cli',
       enabled: false,
       source: 'default',
-      env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+      env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
     };
     expect(await configStore().setNotifyUserEnabled(true)).toBe(true);
     expect(apiMock.setConfig).toHaveBeenCalledWith({ experimental: { cli: { notify_user: true } } });
@@ -6131,7 +6131,7 @@ describe('setNotifyUserEnabled', () => {
       profile: 'desktop',
       enabled: false,
       source: 'default',
-      env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+      env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
     };
     apiMock.setConfig.mockClear();
     expect(await configStore().setNotifyUserEnabled(true)).toBe(true);
@@ -6162,14 +6162,14 @@ describe('setNotifyUserEnabled', () => {
         profile: 'desktop',
         enabled: false,
         source: 'default',
-        env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+        env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
       },
       experimentalFeatures: [
         {
           id: 'notify_user',
           title: 'NotifyUser tool',
           description: 'Progress updates',
-          env: 'KIMI_CODE_EXPERIMENTAL_NOTIFY_USER',
+          env: 'DUCK_CODE_EXPERIMENTAL_NOTIFY_USER',
           stage: 'beta',
           effectTiming: 'next-session',
           enabled: false,
@@ -6181,7 +6181,7 @@ describe('setNotifyUserEnabled', () => {
           id: 'tower',
           title: 'Tower mode',
           description: 'Multi-agent mode',
-          env: 'KIMI_CODE_EXPERIMENTAL_TOWER',
+          env: 'DUCK_CODE_EXPERIMENTAL_TOWER',
           stage: 'experimental',
           effectTiming: 'restart',
           enabled: true,
@@ -6266,14 +6266,14 @@ describe('setNotifyUserEnabled', () => {
           profile: 'cli',
           enabled: false,
           source: 'default',
-          env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+          env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
         },
         experimentalFeatures: [
           {
             id: 'context_inspector',
             title: 'Context usage',
             description: 'Context inspector',
-            env: 'KIMI_CODE_EXPERIMENTAL_CONTEXT_INSPECTOR',
+            env: 'DUCK_CODE_EXPERIMENTAL_CONTEXT_INSPECTOR',
             stage: 'beta',
             effectTiming: 'immediate',
             enabled: false,
@@ -6284,7 +6284,7 @@ describe('setNotifyUserEnabled', () => {
             id: 'session_mentions',
             title: 'Session mentions',
             description: 'Reference sessions',
-            env: 'KIMI_CODE_EXPERIMENTAL_SESSION_MENTIONS',
+            env: 'DUCK_CODE_EXPERIMENTAL_SESSION_MENTIONS',
             stage: 'experimental',
             effectTiming: 'immediate',
             enabled: false,
@@ -6295,7 +6295,7 @@ describe('setNotifyUserEnabled', () => {
             id: 'sidebar_multi_tab',
             title: 'Tabbed session list',
             description: 'Open / Done / Projects tabs',
-            env: 'KIMI_CODE_EXPERIMENTAL_SIDEBAR_MULTI_TAB',
+            env: 'DUCK_CODE_EXPERIMENTAL_SIDEBAR_MULTI_TAB',
             stage: 'experimental',
             effectTiming: 'immediate',
             enabled: false,
@@ -6320,14 +6320,14 @@ describe('setNotifyUserEnabled', () => {
           profile: 'cli',
           enabled: false,
           source: 'default',
-          env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+          env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
         },
         experimentalFeatures: [
           {
             id: 'context_inspector',
             title: 'Context usage',
             description: 'Context inspector',
-            env: 'KIMI_CODE_EXPERIMENTAL_CONTEXT_INSPECTOR',
+            env: 'DUCK_CODE_EXPERIMENTAL_CONTEXT_INSPECTOR',
             stage: 'beta',
             effectTiming: 'immediate',
             enabled: true,
@@ -6339,7 +6339,7 @@ describe('setNotifyUserEnabled', () => {
             id: 'session_mentions',
             title: 'Session mentions',
             description: 'Reference sessions',
-            env: 'KIMI_CODE_EXPERIMENTAL_SESSION_MENTIONS',
+            env: 'DUCK_CODE_EXPERIMENTAL_SESSION_MENTIONS',
             stage: 'experimental',
             effectTiming: 'immediate',
             enabled: true,
@@ -6351,7 +6351,7 @@ describe('setNotifyUserEnabled', () => {
             id: 'sidebar_multi_tab',
             title: 'Tabbed session list',
             description: 'Open / Done / Projects tabs',
-            env: 'KIMI_CODE_EXPERIMENTAL_SIDEBAR_MULTI_TAB',
+            env: 'DUCK_CODE_EXPERIMENTAL_SIDEBAR_MULTI_TAB',
             stage: 'experimental',
             effectTiming: 'immediate',
             enabled: true,
@@ -6393,14 +6393,14 @@ describe('setNotifyUserEnabled', () => {
         profile: 'cli',
         enabled: false,
         source: 'default',
-        env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+        env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
       },
       experimentalFeatures: [
         {
           id: 'context_inspector',
           title: 'Context usage',
           description: 'Context inspector',
-          env: 'KIMI_CODE_EXPERIMENTAL_CONTEXT_INSPECTOR',
+          env: 'DUCK_CODE_EXPERIMENTAL_CONTEXT_INSPECTOR',
           stage: 'beta',
           effectTiming: 'immediate',
           enabled: false,
@@ -6427,7 +6427,7 @@ describe('setNotifyUserEnabled', () => {
       profile: 'cli',
       enabled: false,
       source: 'default',
-      env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+      env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
     };
 
     let resolveFirstMeta!: (value: unknown) => void;
@@ -6462,7 +6462,7 @@ describe('setNotifyUserEnabled', () => {
         profile: 'cli',
         enabled: false,
         source: 'config',
-        env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+        env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
         configValue: false,
       },
       experimentalFeatures: [
@@ -6470,7 +6470,7 @@ describe('setNotifyUserEnabled', () => {
           id: 'notify_user',
           title: 'NotifyUser tool',
           description: 'Progress updates',
-          env: 'KIMI_CODE_EXPERIMENTAL_NOTIFY_USER',
+          env: 'DUCK_CODE_EXPERIMENTAL_NOTIFY_USER',
           stage: 'beta',
           effectTiming: 'next-session',
           enabled: false,
@@ -6493,7 +6493,7 @@ describe('setNotifyUserEnabled', () => {
         profile: 'cli',
         enabled: true,
         source: 'config',
-        env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+        env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
         configValue: true,
       },
       experimentalFeatures: [
@@ -6501,7 +6501,7 @@ describe('setNotifyUserEnabled', () => {
           id: 'notify_user',
           title: 'NotifyUser tool',
           description: 'Progress updates',
-          env: 'KIMI_CODE_EXPERIMENTAL_NOTIFY_USER',
+          env: 'DUCK_CODE_EXPERIMENTAL_NOTIFY_USER',
           stage: 'beta',
           effectTiming: 'next-session',
           enabled: true,
@@ -6594,14 +6594,14 @@ describe('setNotifyUserEnabled', () => {
         profile: 'cli',
         enabled: false,
         source: 'default',
-        env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+        env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
       },
       experimentalFeatures: [
         {
           id: 'context_inspector',
           title: 'Context usage',
           description: 'Context inspector',
-          env: 'KIMI_CODE_EXPERIMENTAL_CONTEXT_INSPECTOR',
+          env: 'DUCK_CODE_EXPERIMENTAL_CONTEXT_INSPECTOR',
           stage: 'beta',
           effectTiming: 'immediate',
           enabled: serverContextConfigured,
@@ -6613,7 +6613,7 @@ describe('setNotifyUserEnabled', () => {
           id: 'session_mentions',
           title: 'Session mentions',
           description: 'Session mentions',
-          env: 'KIMI_CODE_EXPERIMENTAL_SESSION_MENTIONS',
+          env: 'DUCK_CODE_EXPERIMENTAL_SESSION_MENTIONS',
           stage: 'experimental',
           effectTiming: 'immediate',
           enabled: serverMentionsConfigured,
@@ -6673,14 +6673,14 @@ describe('setNotifyUserEnabled', () => {
           profile: 'cli',
           enabled: false,
           source: 'default',
-          env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+          env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
         },
         experimentalFeatures: [
           {
             id: 'tower',
             title: 'Tower mode',
             description: 'Tower',
-            env: 'KIMI_CODE_EXPERIMENTAL_TOWER',
+            env: 'DUCK_CODE_EXPERIMENTAL_TOWER',
             stage: 'experimental',
             effectTiming: 'restart',
             enabled: towerEnabled,
@@ -6719,7 +6719,7 @@ describe('setPromptPredictionEnabled', () => {
       profile: 'cli',
       enabled: false,
       source: 'default',
-      env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+      env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
     };
   });
 

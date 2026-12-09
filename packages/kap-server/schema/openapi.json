@@ -6837,8 +6837,8 @@
     }
   },
   "info": {
-    "description": "REST API for the Kimi Code local server. All JSON responses are wrapped in a uniform envelope `{ code, msg, data, request_id }`.",
-    "title": "Kimi Code Server API",
+    "description": "REST API for the Duck Code local server. All JSON responses are wrapped in a uniform envelope `{ code, msg, data, request_id }`.",
+    "title": "Duck Code Server API",
     "version": "0.0.0-fixture"
   },
   "openapi": "3.0.3",
@@ -7238,7 +7238,7 @@
     },
     "/api/v1/config": {
       "get": {
-        "description": "Get the global Kimi configuration (secrets redacted)",
+        "description": "Get the global Duck Code configuration (secrets redacted)",
         "responses": {
           "200": {
             "content": {
@@ -7256,7 +7256,7 @@
         ]
       },
       "post": {
-        "description": "Update the global Kimi configuration (merge semantics)",
+        "description": "Update the global Duck Code configuration (merge semantics)",
         "requestBody": {
           "content": {
             "application/json": {

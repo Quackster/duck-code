@@ -50,7 +50,7 @@ describe('SettingsDialog Lab two-tier layout', () => {
       '../../src/renderer/components/settings/SettingsDialog.vue'
     );
 
-    i18n.global.locale.value = 'zh';
+    i18n.global.locale.value = 'en';
     useSidebarTabs().setSidebarTabs(false);
     useContextInspector().setContextInspectorEnabled(false);
 
@@ -63,14 +63,14 @@ describe('SettingsDialog Lab two-tier layout', () => {
       profile: 'desktop',
       enabled: false,
       source: 'default',
-      env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+      env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
     };
     configStore().experimentalFeatures = [
       {
         id: 'context_inspector',
         title: 'Context usage',
         description: 'Context inspector',
-        env: 'KIMI_CODE_EXPERIMENTAL_CONTEXT_INSPECTOR',
+        env: 'DUCK_CODE_EXPERIMENTAL_CONTEXT_INSPECTOR',
         stage: 'beta',
         effectTiming: 'immediate',
         enabled: false,
@@ -82,7 +82,7 @@ describe('SettingsDialog Lab two-tier layout', () => {
         id: 'prompt_prediction',
         title: 'Prompt prediction',
         description: 'Next prompt placeholder',
-        env: 'KIMI_CODE_EXPERIMENTAL_PROMPT_PREDICTION',
+        env: 'DUCK_CODE_EXPERIMENTAL_PROMPT_PREDICTION',
         stage: 'beta',
         effectTiming: 'immediate',
         enabled: false,
@@ -93,7 +93,7 @@ describe('SettingsDialog Lab two-tier layout', () => {
         id: 'notify_user',
         title: 'Progress updates',
         description: 'Progress updates',
-        env: 'KIMI_CODE_EXPERIMENTAL_NOTIFY_USER',
+        env: 'DUCK_CODE_EXPERIMENTAL_NOTIFY_USER',
         stage: 'experimental',
         effectTiming: 'next-session',
         enabled: false,
@@ -105,7 +105,7 @@ describe('SettingsDialog Lab two-tier layout', () => {
         id: 'wait_for',
         title: 'WaitFor tool',
         description: 'Wait for background tasks',
-        env: 'KIMI_CODE_EXPERIMENTAL_WAIT_FOR',
+        env: 'DUCK_CODE_EXPERIMENTAL_WAIT_FOR',
         stage: 'experimental',
         effectTiming: 'immediate',
         enabled: false,
@@ -116,7 +116,7 @@ describe('SettingsDialog Lab two-tier layout', () => {
         id: 'session_mentions',
         title: 'Session mentions',
         description: 'Reference sessions',
-        env: 'KIMI_CODE_EXPERIMENTAL_SESSION_MENTIONS',
+        env: 'DUCK_CODE_EXPERIMENTAL_SESSION_MENTIONS',
         stage: 'experimental',
         effectTiming: 'immediate',
         enabled: false,
@@ -127,7 +127,7 @@ describe('SettingsDialog Lab two-tier layout', () => {
         id: 'sidebar_multi_tab',
         title: 'Tabbed session list',
         description: 'Open / Done / Projects tabs',
-        env: 'KIMI_CODE_EXPERIMENTAL_SIDEBAR_MULTI_TAB',
+        env: 'DUCK_CODE_EXPERIMENTAL_SIDEBAR_MULTI_TAB',
         stage: 'experimental',
         effectTiming: 'immediate',
         enabled: false,
@@ -138,7 +138,7 @@ describe('SettingsDialog Lab two-tier layout', () => {
         id: 'tower',
         title: 'Tower mode',
         description: 'Multi-agent mode',
-        env: 'KIMI_CODE_EXPERIMENTAL_TOWER',
+        env: 'DUCK_CODE_EXPERIMENTAL_TOWER',
         stage: 'experimental',
         effectTiming: 'restart',
         enabled: true,
@@ -150,7 +150,7 @@ describe('SettingsDialog Lab two-tier layout', () => {
         id: 'read_media_merged',
         title: 'Merged Read tool',
         description: 'Merged Read tool',
-        env: 'KIMI_CODE_EXPERIMENTAL_READ_MEDIA_MERGED',
+        env: 'DUCK_CODE_EXPERIMENTAL_READ_MEDIA_MERGED',
         stage: 'experimental',
         effectTiming: 'immediate',
         enabled: false,
@@ -193,24 +193,22 @@ describe('SettingsDialog Lab two-tier layout', () => {
 
     const generalPanel = document.querySelectorAll('section.panel')[0]!;
     expect(
-      generalPanel.querySelector('button[role="switch"][aria-label="多标签页的会话列表"]'),
+      generalPanel.querySelector('button[role="switch"][aria-label="Tabbed session list"]'),
     ).toBeNull();
 
     const labTabButton = [...document.querySelectorAll<HTMLButtonElement>('button.tab')].find((btn) =>
-      btn.textContent?.includes('实验室'),
+      btn.textContent?.includes('Lab'),
     );
     expect(labTabButton).not.toBeUndefined();
     labTabButton!.click();
     await flush();
 
     const bodyText = document.body.textContent ?? '';
-    expect(bodyText).toContain('Beta 功能');
-    expect(bodyText).toContain('即将推出的新功能，可能不稳定');
-    expect(bodyText).toContain('实验性功能');
-    expect(bodyText).toContain('Agent 体验与形态探索，尚未定型，可能不稳定');
-    expect(bodyText).not.toContain('抢先体验');
-    expect(bodyText).not.toContain('先锋探索');
-    expect(bodyText).toContain('重启 Kimi Code 后生效');
+    expect(bodyText).toContain('Beta');
+    expect(bodyText).toContain('Upcoming features that may be unstable');
+    expect(bodyText).toContain('Experimental');
+    expect(bodyText).toContain('Agent explorations — still evolving and may be unstable');
+    expect(bodyText).toContain('Restart Duck Code to apply changes.');
 
     const labPanel = [...document.querySelectorAll<HTMLElement>('section.panel')].find(
       (el) => el.style.display !== 'none',
@@ -219,42 +217,42 @@ describe('SettingsDialog Lab two-tier layout', () => {
     expect(labSections).toHaveLength(2);
     expect(
       labSections[0]!.querySelector('.lab-beta-toggle-label')?.textContent,
-    ).toBe('全部');
+    ).toBe('All');
     expect(
-      labSections[0]!.querySelector('.lab-sec-head button[role="switch"][aria-label="开启全部 Beta 功能"]'),
+      labSections[0]!.querySelector('.lab-sec-head button[role="switch"][aria-label="Enable all Beta features"]'),
     ).not.toBeNull();
     expect(
-      labSections[0]!.querySelector('.settings-group button[role="switch"][aria-label="开启全部 Beta 功能"]'),
+      labSections[0]!.querySelector('.settings-group button[role="switch"][aria-label="Enable all Beta features"]'),
     ).toBeNull();
     expect(labSections[0]!.querySelectorAll('.settings-group .row')).toHaveLength(2);
     expect(labSections[1]!.querySelectorAll('.settings-group .row')).toHaveLength(6);
 
     const betaMasterSwitch = document.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="开启全部 Beta 功能"]',
+      'button[role="switch"][aria-label="Enable all Beta features"]',
     )!;
     const contextSwitch = document.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="上下文用量"]',
+      'button[role="switch"][aria-label="Context usage"]',
     )!;
     const promptPredictionSwitch = document.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="提示词预测"]',
+      'button[role="switch"][aria-label="Prompt prediction"]',
     )!;
     const notifySwitch = document.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="进展更新"]',
+      'button[role="switch"][aria-label="Progress updates"]',
     )!;
     const waitForSwitch = document.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="等待后台任务"]',
+      'button[role="switch"][aria-label="Wait for background tasks"]',
     )!;
     const readMediaMergedSwitch = document.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="统一读取图片和视频"]',
+      'button[role="switch"][aria-label="Read images and videos with Read"]',
     )!;
     const sessionMentionsSwitch = document.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="引用会话"]',
+      'button[role="switch"][aria-label="Session mentions"]',
     )!;
     const sidebarTabsSwitch = document.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="多标签页的会话列表"]',
+      'button[role="switch"][aria-label="Tabbed session list"]',
     )!;
     const towerSwitch = document.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="Tower 多 Agent 协作模式"]',
+      'button[role="switch"][aria-label="Tower multi-agent mode"]',
     )!;
 
     expect(contextSwitch.getAttribute('aria-checked')).toBe('false');
@@ -277,8 +275,8 @@ describe('SettingsDialog Lab two-tier layout', () => {
       betaMasterSwitch.click();
       await flush();
       const confirmDialog = document.querySelector<HTMLElement>('.confirm-dialog__message');
-      expect(confirmDialog?.textContent).toContain('后续新增的 Beta 功能也会默认开启');
-      expect(confirmDialog?.textContent).toContain('Beta 功能可能不稳定');
+      expect(confirmDialog?.textContent).toContain('new Beta features added later will also be on by default');
+      expect(confirmDialog?.textContent).toContain('Beta features may be unstable');
       document.querySelector<HTMLButtonElement>('.confirm-dialog__confirm')!.click();
       await vi.waitFor(() => expect(betaMasterSwitch.getAttribute('aria-checked')).toBe('true'));
       await flush();
@@ -373,8 +371,8 @@ describe('SettingsDialog Lab two-tier layout', () => {
 
     expect(promptPredictionSwitch.disabled).toBe(true);
     expect(waitForSwitch.disabled).toBe(true);
-    expect(document.body.textContent).toContain('KIMI_CODE_EXPERIMENTAL_PROMPT_PREDICTION');
-    expect(document.body.textContent).toContain('KIMI_CODE_EXPERIMENTAL_WAIT_FOR');
+    expect(document.body.textContent).toContain('DUCK_CODE_EXPERIMENTAL_PROMPT_PREDICTION');
+    expect(document.body.textContent).toContain('DUCK_CODE_EXPERIMENTAL_WAIT_FOR');
 
     configStore().experimentalBeta = { ...configStore().experimentalBeta!, enabled: true, source: 'env' };
     await flush();
@@ -384,7 +382,7 @@ describe('SettingsDialog Lab two-tier layout', () => {
     configStore().experimentalBeta = null;
     await flush();
     expect(
-      document.querySelector<HTMLButtonElement>('button[role="switch"][aria-label="开启全部 Beta 功能"]'),
+      document.querySelector<HTMLButtonElement>('button[role="switch"][aria-label="Enable all Beta features"]'),
     ).toBeNull();
     expect(contextSwitch.disabled).toBe(true);
     expect(notifySwitch.disabled).toBe(true);

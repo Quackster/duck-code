@@ -1,5 +1,5 @@
 import { readApiErrorMessage } from './api-error';
-import { kimiCodeBaseUrl } from './managed-usage';
+import { duckCodeBaseUrl } from './managed-usage';
 import { isRecord } from './utils';
 
 export interface FetchChatTitleOk {
@@ -15,8 +15,8 @@ export interface FetchChatTitleError {
 
 export type FetchChatTitleResult = FetchChatTitleOk | FetchChatTitleError;
 
-export function kimiCodeToolsUrl(baseUrl?: string): string {
-  return `${(baseUrl ?? kimiCodeBaseUrl()).replace(/\/+$/, '')}/tools`;
+export function duckCodeToolsUrl(baseUrl?: string): string {
+  return `${(baseUrl ?? duckCodeBaseUrl()).replace(/\/+$/, '')}/tools`;
 }
 
 export async function fetchChatTitle(

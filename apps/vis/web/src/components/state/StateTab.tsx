@@ -154,7 +154,7 @@ function ManifestCard({ meta }: { meta: ImportInfo }) {
   const m = meta.manifest;
   const candidates: [string, string | undefined][] = [
     ['original session', m?.sessionId],
-    ['kimi-code version', m?.kimiCodeVersion],
+    ['duck-code version', m?.duckCodeVersion],
     ['wire protocol', m?.wireProtocolVersion],
     ['os', m?.os],
     ['node', m?.nodejsVersion],

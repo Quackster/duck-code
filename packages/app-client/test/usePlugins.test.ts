@@ -1652,28 +1652,6 @@ describe('usePlugins', () => {
     });
   });
 
-  it('matches a language-only UI locale to a regional marketplace locale', async () => {
-    apiMock.listPluginMarketplace.mockResolvedValue([{
-      id: 'regional',
-      tier: 'official' as const,
-      displayName: 'Regional',
-      source: 'regional',
-      locale: {
-        'zh-cn': {
-          shortDescription: '区域短描述',
-          longDescription: '区域长介绍',
-        },
-      },
-    }]);
-    const { officialRows, refresh } = usePlugins({ locale: 'zh' });
-    await refresh();
-
-    expect(officialRows.value[0]).toMatchObject({
-      shortDescription: '区域短描述',
-      longDescription: '区域长介绍',
-    });
-  });
-
   it('prefers the default regional locale for a language-only UI locale', async () => {
     apiMock.listPluginMarketplace.mockResolvedValue([{
       id: 'regional',

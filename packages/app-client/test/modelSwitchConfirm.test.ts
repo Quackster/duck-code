@@ -14,7 +14,7 @@ const CLOUD_CONFIG = {
       from: 'kimi-k2.5',
       to: 'kimi-k2-turbo-preview',
       session_type: 'old',
-      hint: { en: 'Cache lost.', zh: '缓存失效。' },
+      hint: { en: 'Cache lost.' },
     },
   ],
 };
@@ -249,7 +249,7 @@ describe('waitCompactionSettled', () => {
 describe('effort switch store', () => {
   it('loads effort_switch_confirm and settles the load state', async () => {
     const config = {
-      descriptions: { enable: true, items: { low: { en: 'Light reasoning.', zh: '轻量思考。' } } },
+      descriptions: { enable: true, items: { low: { en: 'Light reasoning.' } } },
       confirm: { enable: true, rules: [{ from: 'low', to: 'high', session_type: 'all' }] },
     };
     const getClientConfig = stubApi(async () => config);

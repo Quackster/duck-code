@@ -40,34 +40,34 @@ tools exist and the user didn't name one, ask which.
 Config lives in three files; on key collision, later entries in this
 precedence order override earlier ones.
 
-The kimi-code runtime resolves the user-global directory as `KIMI_CODE_HOME`
-first, falling back to `~/.kimi-code`. Before touching the user-global file,
+The duck-code runtime resolves the user-global directory as `DUCK_CODE_HOME`
+first, falling back to `~/.duck-code`. Before touching the user-global file,
 resolve the actual directory with Bash so you don't read or write the wrong
-one. Check whether `KIMI_CODE_HOME` is set and fall back to `~/.kimi-code`
+one. Check whether `DUCK_CODE_HOME` is set and fall back to `~/.duck-code`
 when it is empty:
 
 ```bash
-echo "$KIMI_CODE_HOME"
-echo "$HOME/.kimi-code"
+echo "$DUCK_CODE_HOME"
+echo "$HOME/.duck-code"
 ```
 
 Use the first line when it is non-empty; otherwise use the second line. In the
-rest of this skill, `<KIMI_CODE_HOME>` means that resolved data root —
-**never assume `~/.kimi-code`**.
+rest of this skill, `<DUCK_CODE_HOME>` means that resolved data root —
+**never assume `~/.duck-code`**.
 
-- User-global: `<KIMI_CODE_HOME>/mcp.json`. Use for servers you want
+- User-global: `<DUCK_CODE_HOME>/mcp.json`. Use for servers you want
   everywhere.
 - Project-root: `<project root>/.mcp.json`, where project root is found
   by walking up from `<cwd>` to the nearest `.git`, or is `<cwd>` when
   there is none. Use for Claude-compatible, repo-shared, or cross-agent
   servers.
-- Project-local: `<project root>/.kimi-code/mcp.json`. Use for
+- Project-local: `<project root>/.duck-code/mcp.json`. Use for
   Kimi-specific overrides; Kimi does not read this file from
   subdirectories. When `<cwd>` is not the project root, say in the
   announcement before the write that Kimi loads this file for sessions
   anywhere in this git checkout, while a project opened directly at
   `<cwd>` (for example one created for this folder in the desktop app)
-  reads `<cwd>/.kimi-code/mcp.json` instead.
+  reads `<cwd>/.duck-code/mcp.json` instead.
 
 Mention once that project-root and project-local stdio entries spawn
 commands at session start, so they should only live in trusted repos.
@@ -108,7 +108,7 @@ For changes, the flow is:
 1. **Pick a scope.** Infer it from the user's words when you can
    (global / everywhere / all projects → user-global; root / repo /
    shared / cross-agent / Claude / `.mcp.json` → project-root; cwd /
-   current directory / Kimi-specific / `.kimi-code` → project-local). When
+   current directory / Kimi-specific / `.duck-code` → project-local). When
    the request is genuinely scope-less, use one `AskUserQuestion` to ask
    user-global vs project-root vs project-local, defaulting to
    user-global. Use plain text for every other question — `AskUserQuestion`
@@ -126,7 +126,7 @@ For changes, the flow is:
 3. **Write and tell them how to reload MCP servers.** Preserve unrelated
    entries and the `mcpServers` wrapper. MCP servers load at session
    start, so tell the user to start a new session (for example `/new`) or
-   restart `kimi-code` for the change to take effect.
+   restart `duck-code` for the change to take effect.
 
 ## Secrets
 

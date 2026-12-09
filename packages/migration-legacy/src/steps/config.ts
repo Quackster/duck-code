@@ -180,6 +180,65 @@ const LEGACY_PROVIDER_TYPE_MAP: Readonly<Record<string, string>> = {
   gemini: 'google-genai',
 };
 
+const LEGACY_PROVIDER_RENAMES: Readonly<Record<string, string>> = {
+  'managed:kimi-code': 'managed:duck-code',
+};
+
+const LEGACY_OAUTH_KEY_RENAMES: Readonly<Record<string, string>> = {
+  'oauth/kimi-code': 'oauth/duck-code',
+};
+
+function renameLegacyManagedConfig(parsed: Record<string, unknown>): Record<string, unknown> {
+  const providers = parsed['providers'];
+  const providerRenames = new Map<string, string>();
+  let changed = false;
+  if (isRecord(providers)) {
+    const renamed: Record<string, unknown> = {};
+    for (const [name, prov] of Object.entries(providers)) {
+      const nextName = LEGACY_PROVIDER_RENAMES[name] ?? name;
+      if (nextName !== name) providerRenames.set(name, nextName);
+      if (isRecord(prov)) {
+        const oauth = prov['oauth'];
+        if (isRecord(oauth)) {
+          const key = oauth['key'];
+          const nextKey = typeof key === 'string' ? LEGACY_OAUTH_KEY_RENAMES[key] : undefined;
+          if (nextKey !== undefined) {
+            renamed[nextName] = { ...prov, oauth: { ...oauth, key: nextKey } };
+            changed = true;
+            continue;
+          }
+        }
+      }
+      renamed[nextName] = prov;
+      if (nextName !== name) changed = true;
+    }
+    if (changed) parsed = { ...parsed, providers: renamed };
+  }
+  if (providerRenames.size === 0) return parsed;
+  const models = parsed['models'];
+  if (isRecord(models)) {
+    const renamedModels: Record<string, unknown> = {};
+    for (const [name, model] of Object.entries(models)) {
+      if (isRecord(model)) {
+        const provider = model['provider'];
+        const nextProvider = typeof provider === 'string' ? providerRenames.get(provider) : undefined;
+        if (nextProvider !== undefined) {
+          renamedModels[name] = { ...model, provider: nextProvider };
+          continue;
+        }
+      }
+      renamedModels[name] = model;
+    }
+    parsed = { ...parsed, models: renamedModels };
+  }
+  const defaultProvider = parsed['default_provider'];
+  if (typeof defaultProvider === 'string') {
+    const nextProvider = providerRenames.get(defaultProvider);
+    if (nextProvider !== undefined) parsed = { ...parsed, default_provider: nextProvider };
+  }
+  return parsed;
+}
+
 function mapLegacyProviderTypes(parsed: Record<string, unknown>): Record<string, unknown> {
   const providers = parsed['providers'];
   if (!isRecord(providers)) return parsed;
@@ -237,7 +296,9 @@ export async function migrateConfigStep(input: ConfigStepInput): Promise<ConfigS
     return { ...emptyResult(), sourceUnreadable: true };
   }
   const deviceIdCopied = await copyDeviceId(input.sourceHome, input.targetHome);
-  const parsed: Record<string, unknown> = mapLegacyProviderTypes(source.parsed);
+  const parsed: Record<string, unknown> = renameLegacyManagedConfig(
+    mapLegacyProviderTypes(source.parsed),
+  );
 
   const configPath = targetConfigFile(input.targetHome);
   let targetText: string | undefined;

@@ -103,7 +103,7 @@ class FakeOAuthServer {
 let server: FakeOAuthServer;
 
 const TEST_DEVICE_HEADERS: DeviceHeaders = {
-  'X-Msh-Platform': 'kimi_code_cli',
+  'X-Msh-Platform': 'duck_code_cli',
   'X-Msh-Version': '0.0.0-test',
   'X-Msh-Device-Name': 'test-device',
   'X-Msh-Device-Model': 'test-model',
@@ -119,7 +119,7 @@ function expectNoDeviceHeaders(headers: Record<string, string>): void {
 
 function flowConfig(): OAuthFlowConfig {
   return {
-    name: 'kimi-code',
+    name: 'duck-code',
     oauthHost: server.host,
     clientId: 'test-client-id',
   };
@@ -211,10 +211,10 @@ describe('requestDeviceAuthorization', () => {
     });
     await requestAuth();
     const recorded = server.recorded[0]!;
-    expect(recorded.headers['x-msh-platform']).toBe('kimi_code_cli');
+    expect(recorded.headers['x-msh-platform']).toBe('duck_code_cli');
     expect(recorded.headers['x-msh-device-id']).toBe('test-device-id');
     expect(recorded.headers['x-msh-version']).toBe('0.0.0-test');
-    expect(recorded.headers['user-agent'] ?? '').not.toContain('kimi-code-cli');
+    expect(recorded.headers['user-agent'] ?? '').not.toContain('duck-code-cli');
   });
 
   it('omits X-Msh-* device headers when deviceHeaders are absent', async () => {
@@ -657,7 +657,7 @@ describe('switchWorkspaceToken', () => {
   });
 
   function flowConfig(): OAuthFlowConfig {
-    return { name: 'kimi-code', oauthHost: server.host, clientId: 'cid-123' };
+    return { name: 'duck-code', oauthHost: server.host, clientId: 'cid-123' };
   }
 
   it('sends workspace_switch grant with explicit empty business_id for personal and id for business', async () => {
@@ -667,7 +667,7 @@ describe('switchWorkspaceToken', () => {
         access_token: 'personal-at',
         refresh_token: 'personal-rt',
         expires_in: 3600,
-        scope: 'kimi-code',
+        scope: 'duck-code',
         token_type: 'Bearer',
       },
     });
@@ -677,7 +677,7 @@ describe('switchWorkspaceToken', () => {
         access_token: 'biz-at',
         refresh_token: 'biz-rt',
         expires_in: 3600,
-        scope: 'kimi-code',
+        scope: 'duck-code',
         token_type: 'Bearer',
       },
     });

@@ -192,15 +192,15 @@ describe('useComposerDraft attachment sidecar', () => {
   it('degrades draft-text attachment links whose entries did not survive', () => {
     globalThis.localStorage.setItem(
       draftStorageKey(undefined),
-      '看看 [截图](kimi-code-composer://attachments/dead0001) 和 [a.pdf](kimi-code-composer://attachments/a1b2c3d4)',
+      '看看 [截图](duck-code-composer://attachments/dead0001) 和 [a.pdf](duck-code-composer://attachments/a1b2c3d4)',
     );
     globalThis.localStorage.setItem(draftAttachmentsStorageKey(undefined), JSON.stringify([fileEntry()]));
     const fresh = useComposerDraft({ sessionId: () => undefined });
-    expect(fresh.text.value).toBe('看看 截图 和 [a.pdf](kimi-code-composer://attachments/a1b2c3d4)');
+    expect(fresh.text.value).toBe('看看 截图 和 [a.pdf](duck-code-composer://attachments/a1b2c3d4)');
   });
 
   it('degrades every attachment link when the sidecar is absent', () => {
-    globalThis.localStorage.setItem(draftStorageKey('s9'), ' draft [x.png](kimi-code-composer://attachments/zz000001)');
+    globalThis.localStorage.setItem(draftStorageKey('s9'), ' draft [x.png](duck-code-composer://attachments/zz000001)');
     const fresh = useComposerDraft({ sessionId: () => 's9' });
     expect(fresh.text.value).toBe(' draft x.png');
   });

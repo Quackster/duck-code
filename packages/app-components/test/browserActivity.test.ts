@@ -1,10 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createKimiI18n } from '@moonshot-ai/app-i18n';
 import type { ChatTurn, ToolCall } from '@moonshot-ai/app-core/client/types';
 import { summarizeActivity, summarizeLive, type ActivitySummaryItem, type SummaryClause } from '@moonshot-ai/app-core/lib';
-import zh from '../../app-i18n/src/locales/zh/tools';
 import en from '../../app-i18n/src/locales/en/tools';
-import zhBrowser from '../../app-i18n/src/locales/zh/browser';
 import enBrowser from '../../app-i18n/src/locales/en/browser';
 import type { ActivityItem } from '../src/chatTurnRendering';
 import { BrowserPageTracker, browserPageKey, readableBrowserUrl } from '../src/chat/tool-calls/browserPages';
@@ -12,12 +10,8 @@ import { browserClauseProvider, digestBrowserActivity } from '../src/chat/tool-c
 import { foldBrowserRetries } from '../src/chat/tool-calls/browserRetries';
 import { browserToolContexts, browserToolPresentation } from '../src/chat/tool-calls/browserToolPresentation';
 
-const i18n = createKimiI18n({ locale: 'zh' });
+const i18n = createKimiI18n({ locale: 'en' });
 const t = (key: string, params?: Record<string, unknown>) => (params === undefined ? i18n.global.t(key) : i18n.global.t(key, params as never));
-
-afterEach(() => {
-  i18n.global.locale.value = 'zh';
-});
 
 const SEARCH = 'https://notes.example/search?keyword=jeju';
 const POST_A = 'https://notes.example/explore/a';
@@ -224,15 +218,15 @@ describe('browser activity clauses', () => {
   it('summarizes a finished run by pages and the most frequent actions', () => {
     const { list, contextOf } = research();
     const summary = summarizeActivity(t, summaryItems(list), { durationMs: 175_000, providers: [browserClauseProvider(t, { contextOf })] });
-    expect(render(summary.clauses)).toBe('浏览了 3 个页面，读了 2 个 · 点击 3 次（1 失败） · 截图 1 次 · 2m55s(faint)');
-    expect(summary.detail).toBe('共 10 次浏览器操作：新建标签页 1、查看页面元素 2、点击页面元素 3（1 失败）、读取页面文字 2、返回上一页 1、截取页面截图 1');
+    expect(render(summary.clauses)).toBe('Visited 3 pages, read 2 · 3 clicks (1 failed) · 1 screenshot · 2m55s(faint)');
+    expect(summary.detail).toBe('10 browser actions: Open a new tab 1, Inspect page elements 2, Click page element 3 (1 failed), Read page text 2, Go back 1, Capture page screenshot 1');
   });
 
   it('reports recovered failures as retries and keeps unrelated failures visible', () => {
     const { tools, list, contextOf } = research();
     const navigate = call('tab.navigate', { tabId: 'tab-1', url: POST_A }, failure('NAVIGATION_FAILED'), 'error');
     const summary = summarizeActivity(t, summaryItems([...list, navigate]), { providers: [browserClauseProvider(t, { contextOf, recovered: new Set([tools.staleB]) })] });
-    expect(render(summary.clauses)).toBe('浏览了 3 个页面，读了 2 个 · 点击 2 次 · 截图 1 次 · 另有 1 次失败 · 重试 1 次(faint)');
+    expect(render(summary.clauses)).toBe('Visited 3 pages, read 2 · 2 clicks · 1 screenshot · 1 more failed · Retried 1 time(faint)');
   });
 
   it('describes a run on the page already open by what it read and did', () => {
@@ -249,17 +243,17 @@ describe('browser activity clauses', () => {
     const all = [...Object.values(tools), ...later, ...clicks];
     const contexts = browserToolContexts([{ id: 'turn', sessionId: 'session', role: 'assistant', no: 1, text: '', tools: all }]);
     const provider = browserClauseProvider(t, { contextOf: (tool) => contexts.get(tool) });
-    expect(render(summarizeActivity(t, summaryItems(later), { providers: [provider] }).clauses)).toBe('读了 1 个页面 · 截图 1 次 · 滚动 1 次');
-    expect(render(summarizeActivity(t, summaryItems(clicks), { providers: [provider] }).clauses)).toBe('点击 2 次');
+    expect(render(summarizeActivity(t, summaryItems(later), { providers: [provider] }).clauses)).toBe('Read 1 page · 1 screenshot · 1 scroll');
+    expect(render(summarizeActivity(t, summaryItems(clicks), { providers: [provider] }).clauses)).toBe('2 clicks');
     const digest = digestBrowserActivity(later, { context: (tool) => contexts.get(tool as ToolCall) });
     expect(digest.pages).toEqual([{ url: POST_B, label: '东线保姆级攻略 - 笔记', titled: true, read: true, visits: 0 }]);
     const live = summarizeLive(t, summaryItems(later), null, [provider]);
-    expect(render(live.done)).toBe('已读 1 个页面(faint)');
+    expect(render(live.done)).toBe('Read 1 page(faint)');
     const elsewhere = call('tab.navigate', { tabId: 'tab-2', url: 'https://other.example/x' }, ok({ tab: { tabId: 'tab-2', url: 'https://other.example/x', title: 'X' } }));
     const readOld = call('page.text.snapshot', { tabId: 'tab-1' }, ok({ text: { blocks: [] } }));
     const withTabs = browserToolContexts([{ id: 'turn', sessionId: 'session', role: 'assistant', no: 1, text: '', tools: [...Object.values(tools), elsewhere, readOld] }]);
     const mixed = summarizeActivity(t, summaryItems([elsewhere, readOld]), { providers: [browserClauseProvider(t, { contextOf: (tool) => withTabs.get(tool) })] });
-    expect(render(mixed.clauses)).toBe('浏览了 1 个页面 · 读了 1 个页面');
+    expect(render(mixed.clauses)).toBe('Visited 1 page · Read 1 page');
     expect(contextOf(tools.readA)).toMatchObject({ url: POST_A, title: '城山日出峰这样走' });
   });
 
@@ -267,18 +261,18 @@ describe('browser activity clauses', () => {
     const invalid: ToolCall = { ...call('page.text.snapshot', { tabId: 'tab-9', scope: 'document' }), status: 'error', output: ['Invalid kimi.browser/1.0.0 request. /scope: must be object'] };
     const read = call('page.text.snapshot', { tabId: 'tab-9', scope: { kind: 'document' } }, ok({ text: { blocks: [] } }));
     const provider = browserClauseProvider(t, { recovered: new Set([invalid]) });
-    expect(render(summarizeActivity(t, summaryItems([invalid, read]), { providers: [provider] }).clauses)).toBe('执行了 2 次浏览器操作 · 重试 1 次(faint)');
-    expect(render(summarizeLive(t, summaryItems([invalid, read]), null, [provider]).done)).toBe('已执行了 2 次浏览器操作(faint) · 重试 1 次(faint)');
+    expect(render(summarizeActivity(t, summaryItems([invalid, read]), { providers: [provider] }).clauses)).toBe('Ran 2 browser actions · Retried 1 time(faint)');
+    expect(render(summarizeLive(t, summaryItems([invalid, read]), null, [provider]).done)).toBe('Ran 2 browser actions(faint) · Retried 1 time(faint)');
     const unrecovered = browserClauseProvider(t);
-    expect(render(summarizeActivity(t, summaryItems([invalid, read]), { providers: [unrecovered] }).clauses)).toBe('执行了 2 次浏览器操作（1 失败）');
-    expect(render(summarizeLive(t, summaryItems([invalid, read]), null, [unrecovered]).done)).toBe('已执行了 2 次浏览器操作(faint)（1 失败）(faint)');
+    expect(render(summarizeActivity(t, summaryItems([invalid, read]), { providers: [unrecovered] }).clauses)).toBe('Ran 2 browser actions (1 failed)');
+    expect(render(summarizeLive(t, summaryItems([invalid, read]), null, [unrecovered]).done)).toBe('Ran 2 browser actions(faint) (1 failed)(faint)');
   });
 
   it('keeps the generic clause when no page was reached', () => {
     const state = call('browser.get_state', {}, ok({ browser: { tabs: [] } }));
     const summary = summarizeActivity(t, summaryItems([state]), { providers: [browserClauseProvider(t)] });
-    expect(render(summary.clauses)).toBe('执行了 1 次浏览器操作');
-    expect(summary.detail).toBe('共 1 次浏览器操作：查看浏览器状态 1');
+    expect(render(summary.clauses)).toBe('Ran 1 browser action');
+    expect(summary.detail).toBe('1 browser action: Inspect browser state 1');
   });
 
   it('counts the call in flight in the hover breakdown', () => {
@@ -287,8 +281,8 @@ describe('browser activity clauses', () => {
     const running: ToolCall = { ...call('page.text.snapshot', { tabId: 'tab-1' }), status: 'running', output: undefined };
     const items = summaryItems([opened, running]);
     const live = summarizeLive(t, items, items[1]!, [provider]);
-    expect(live.detail).toBe('共 2 次浏览器操作：新建标签页 1、读取页面文字 1');
-    expect(summarizeLive(t, summaryItems([running]), summaryItems([running])[0]!, [provider]).detail).toBe('共 1 次浏览器操作：读取页面文字 1');
+    expect(live.detail).toBe('2 browser actions: Open a new tab 1, Read page text 1');
+    expect(summarizeLive(t, summaryItems([running]), summaryItems([running])[0]!, [provider]).detail).toBe('1 browser action: Read page text 1');
   });
 
   it('narrates the running call with its target while live', () => {
@@ -297,16 +291,16 @@ describe('browser activity clauses', () => {
     const running = (tool: ToolCall): ToolCall => ({ ...tool, status: 'running', output: undefined });
     const readA = running(tools.readA);
     const live = summarizeLive(t, summaryItems([tools.create, tools.list, tools.openA, readA]), { kind: 'tool', tool: readA }, [provider]);
-    expect(render([live.current!])).toBe('正在读取页面文字「城山日出峰这样走」');
-    expect(render(live.done)).toBe('已浏览 2 个页面(faint)');
+    expect(render([live.current!])).toBe('Reading page text “城山日出峰这样走”');
+    expect(render(live.done)).toBe('Visited 2 pages(faint)');
     const openB = { ...running(tools.openB) };
     const clicking = summarizeLive(t, summaryItems([tools.create, openB]), { kind: 'tool', tool: openB }, [browserClauseProvider(t, { contextOf: (tool) => tool === openB ? contextOf(tools.openB) : contextOf(tool) })]);
-    expect(render([clicking.current!])).toBe('正在点击「东线保姆级攻略」');
+    expect(render([clicking.current!])).toBe('Clicking “东线保姆级攻略”');
     const create = running(tools.create);
-    expect(render([summarizeLive(t, summaryItems([create]), { kind: 'tool', tool: create }, [provider]).current!])).toBe('正在新建标签页「notes.example/search」');
+    expect(render([summarizeLive(t, summaryItems([create]), { kind: 'tool', tool: create }, [provider]).current!])).toBe('Opening new tab “notes.example/search”');
     const typing = call('page.element.fill', { tabId: 'tab-1', snapshotId: 'el-1', ref: 'e1', text: 'secret' }, undefined, 'running');
     const text = render([summarizeLive(t, summaryItems([typing]), { kind: 'tool', tool: typing }, [browserClauseProvider(t, { contextOf: () => ({ element: '一个非常非常非常非常非常非常长的输入框名称用于截断' }) })]).current!]);
-    expect(text).toBe('正在填写「一个非常非常非常非常非常非常长的输入框名…」');
+    expect(text).toBe('Filling “一个非常非常非常非常非常非常长的输入框名…”');
     expect(text).not.toContain('secret');
   });
 
@@ -319,7 +313,7 @@ describe('browser activity clauses', () => {
       const typing = call('page.element.fill', { tabId: 'tab-1', snapshotId: 'el-1', ref: 'e1' }, undefined, 'running');
       const provider = fresh.browserClauseProvider(t, { contextOf: () => ({ element: '一个非常非常非常非常非常非常长的输入框名称用于截断' }) });
       const live = summarizeLive(t, summaryItems([typing]), { kind: 'tool', tool: typing }, [provider]);
-      expect(render([live.current!])).toBe('正在填写「一个非常非常非常非常非常非常长的输入框名…」');
+      expect(render([live.current!])).toBe('Filling “一个非常非常非常非常非常非常长的输入框名…”');
     } finally {
       Reflect.set(Intl, 'Segmenter', original);
     }
@@ -339,9 +333,9 @@ describe('browser activity clauses', () => {
       ? Object.entries(value).flatMap(([key, child]) => keys(child, `${prefix}${key}.`))
       : [prefix.slice(0, -1)];
     for (const section of ['activity', 'sources', 'retry', 'live'] as const) {
-      expect(keys(en.browser[section])).toEqual(keys(zh.browser[section]));
+      expect(keys(en.browser[section])).toEqual(keys(en.browser[section]));
     }
-    expect(typeof zhBrowser.controlOutOfView).toBe('string');
+    expect(typeof enBrowser.controlOutOfView).toBe('string');
     expect(typeof enBrowser.controlOutOfView).toBe('string');
   });
 });
@@ -354,7 +348,7 @@ describe('browser retry folding', () => {
       call('tab.search', { tabId: 'tab-1', query: 'jeju food' }, undefined, 'running'),
       call('browser.create_tab', { query: 'jeju food' }, undefined, 'running'),
     ]) {
-      expect(render([summarizeLive(t, summaryItems([running]), { kind: 'tool', tool: running }, [provider]).current!])).toBe('正在搜索「jeju food」');
+      expect(render([summarizeLive(t, summaryItems([running]), { kind: 'tool', tool: running }, [provider]).current!])).toBe('Searching “jeju food”');
     }
     const searched = call('tab.search', { tabId: 'tab-1', query: 'jeju food' }, ok({ search: { engine: 'bing' }, tab: tab(results, 'jeju food - Search') }));
     expect(digestBrowserActivity([searched]).pages).toMatchObject([{ url: results, visits: 1 }]);

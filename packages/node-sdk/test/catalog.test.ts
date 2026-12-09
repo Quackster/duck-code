@@ -63,12 +63,12 @@ describe('fetchCatalog', () => {
       'https://x/api.json',
       {
         fetchImpl: fetchMock as unknown as typeof fetch,
-        userAgent: 'kimi-code-cli/1.2.3',
+        userAgent: 'duck-code-cli/1.2.3',
       },
     );
     const withUa = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     const withUaHeaders = withUa[1].headers as Record<string, string>;
-    expect(withUaHeaders['User-Agent']).toBe('kimi-code-cli/1.2.3');
+    expect(withUaHeaders['User-Agent']).toBe('duck-code-cli/1.2.3');
     expect(withUaHeaders['Accept']).toBe('application/json');
 
     fetchMock.mockClear();

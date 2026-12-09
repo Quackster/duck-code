@@ -161,8 +161,8 @@ async function openRowEditor(index = 0): Promise<void> {
 
 describe('HostTestResult', () => {
   it.each([
-    ['executor_not_found', '.etr-install-command', 'curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash'],
-    ['executor_outdated', '.etr-update-command', 'kimi upgrade'],
+    ['executor_not_found', '.etr-install-command', 'curl -fsSL https://code.kimi.com/duck-code/install.sh | bash'],
+    ['executor_outdated', '.etr-update-command', 'duck upgrade'],
   ] as const)('copies the recovery command for %s', async (failure, selector, command) => {
     const writeText = vi.fn(async () => undefined);
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
@@ -891,7 +891,7 @@ describe('HostsPanel connection test steps', () => {
     saveButton().click();
     await vi.waitFor(() => expect(host.querySelector('.etr-install-command')).not.toBeNull());
     expect(host.querySelector('.etr-step')).toBeNull();
-    expect(host.querySelector('.etr-reason')?.textContent).toContain('Kimi Code CLI');
+    expect(host.querySelector('.etr-reason')?.textContent).toContain('Duck Code CLI');
   });
 
   it('opens the raw output when an unclassified failure has no reason and copies it', async () => {

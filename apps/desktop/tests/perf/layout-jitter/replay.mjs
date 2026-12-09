@@ -13,7 +13,7 @@ import '../../../src/renderer/style.css';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
 const shown = ref(false);
-const i18n = createKimiI18n({ locale: 'zh' });
+const i18n = createKimiI18n({ locale: 'en' });
 initClientApi({ listTurnFileChanges: async () => [], getFileUrl: value => value });
 setKimiClientDeps({ t: i18n.global.t });
 useTurnFolding().setTurnFolding(true);
@@ -264,7 +264,7 @@ window.tableCrossing = async () => {
 
 async function toggleBash(where) {
   await resetWidth();
-  tasks.value = Array.from({ length: 5 }, (_, i) => ({ id: `bash-${i}`, name: `cd kimi-code && pnpm install > /tmp/kimi-install-${i}.log`, kind: 'bash', state: 'done', timing: '1 分 58 秒', runInBackground: true }));
+  tasks.value = Array.from({ length: 5 }, (_, i) => ({ id: `bash-${i}`, name: `cd duck-code && pnpm install > /tmp/kimi-install-${i}.log`, kind: 'bash', state: 'done', timing: '1 分 58 秒', runInBackground: true }));
   await until(() => document.querySelector('[data-pill="bash"]'), 'bash pill');
   if (where === 'bottom') await attachBottom();
   else await detachTo(0.45);

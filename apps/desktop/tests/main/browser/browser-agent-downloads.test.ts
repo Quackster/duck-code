@@ -22,10 +22,10 @@ describe('agent download location', () => {
     expect(resolveAgentDownloadLocation({ access: 'unknown', downloads: '/Users/me/Downloads', env: {} })).toMatchObject({ path: '/Users/me/Downloads', fallback: false, access: 'unknown' });
   });
 
-  it('falls back to the Kimi Code home when Downloads access is denied', () => {
-    expect(resolveAgentDownloadLocation({ access: 'denied', downloads: '/Users/me/Downloads', env: {} })).toEqual({ path: join(homedir(), '.kimi-code', 'browser', 'downloads'), custom: false, fallback: true, access: 'denied' });
-    expect(resolveAgentDownloadLocation({ access: 'denied', downloads: '/Users/me/Downloads', env: { KIMI_CODE_HOME: '/opt/kimi' } }).path).toBe(join('/opt/kimi', 'browser', 'downloads'));
-    expect(agentDownloadFallbackDirectory({ KIMI_CODE_HOME: '' })).toBe(join(homedir(), '.kimi-code', 'browser', 'downloads'));
+  it('falls back to the Duck Code home when Downloads access is denied', () => {
+    expect(resolveAgentDownloadLocation({ access: 'denied', downloads: '/Users/me/Downloads', env: {} })).toEqual({ path: join(homedir(), '.duck-code', 'browser', 'downloads'), custom: false, fallback: true, access: 'denied' });
+    expect(resolveAgentDownloadLocation({ access: 'denied', downloads: '/Users/me/Downloads', env: { DUCK_CODE_HOME: '/opt/kimi' } }).path).toBe(join('/opt/kimi', 'browser', 'downloads'));
+    expect(agentDownloadFallbackDirectory({ DUCK_CODE_HOME: '' })).toBe(join(homedir(), '.duck-code', 'browser', 'downloads'));
   });
 
   it('prefers a custom folder over Downloads and the fallback', () => {

@@ -8,7 +8,7 @@ import {
   log,
   resolveGlobalLogPath,
   resolveKimiHome,
-} from '@moonshot-ai/kimi-code-sdk';
+} from '@moonshot-ai/duck-code-sdk';
 
 type MarkerLevel = 'error' | 'warn';
 
@@ -32,7 +32,7 @@ const USAGE = `Usage:
 
 Options:
   -s, --session <id>   Existing session id to resume and mark
-      --home <dir>     Kimi home dir; defaults to KIMI_CODE_HOME or ~/.kimi-code
+      --home <dir>     Duck Code home dir; defaults to DUCK_CODE_HOME or ~/.duck-code
       --level <level>  error | warn; defaults to error
   -m, --message <text> Marker text; defaults to MANUAL_SESSION_LOG_MARKER_<timestamp>
   -h, --help           Show this help
@@ -42,7 +42,7 @@ async function main(): Promise<void> {
   const options = parseCliArgs();
   const resolvedHome = resolveKimiHome(options.homeDir);
   const harness = createKimiHarness({
-    identity: { productName: 'kimi-code-cli', version: 'log-marker', platform: 'kimi_code_cli' },
+    identity: { productName: 'duck-code-cli', version: 'log-marker', platform: 'duck_code_cli' },
     homeDir: options.homeDir,
   });
 
@@ -54,7 +54,7 @@ async function main(): Promise<void> {
       throw new Error(`Session "${session.id}" resumed without a sessionDir summary`);
     }
 
-    sessionLogPath = join(sessionDir, 'logs', 'kimi-code.log');
+    sessionLogPath = join(sessionDir, 'logs', 'duck-code.log');
     const payload = {
       sessionId: session.id,
       purpose: 'manual-log-marker',
@@ -89,7 +89,7 @@ async function main(): Promise<void> {
     process.stderr.write(
       [
         'error: marker was not found in the session log.',
-        'Check that KIMI_LOG_LEVEL is not "off" and that the session id exists in this KIMI_CODE_HOME.',
+        'Check that KIMI_LOG_LEVEL is not "off" and that the session id exists in this DUCK_CODE_HOME.',
         '',
       ].join('\n'),
     );

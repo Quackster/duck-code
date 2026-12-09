@@ -5,12 +5,12 @@ import { pathToFileURL } from 'node:url';
 
 import { IPluginMarketplaceService, IPluginService } from '@moonshot-ai/agent-core-v2';
 import {
-  KIMI_CODE_PROVIDER_NAME,
+  DUCK_CODE_PROVIDER_NAME,
   KIMI_REGION_PROFILES,
   KimiOAuthToolkit,
   OAuthUnauthorizedError,
-  resolveKimiCodeOAuthRef,
-} from '@moonshot-ai/kimi-code-oauth';
+  resolveDuckCodeOAuthRef,
+} from '@moonshot-ai/duck-code-oauth';
 import { removeDirectory, zipArchive } from '@moonshot-ai/testkit/fixtures';
 import {
   serviceError,
@@ -559,7 +559,7 @@ describe('server-v2 /api/v1 plugins', () => {
 
   it('fans out invalidated over WS on install and remove', async () => {
     const ws = new WebSocket(`${base.replace('http', 'ws')}/api/v1/ws`, [
-      `kimi-code.bearer.${bearerToken(server!)}`,
+      `duck-code.bearer.${bearerToken(server!)}`,
     ]);
     const types: string[] = [];
     try {
@@ -613,7 +613,7 @@ describe('server-v2 /api/v1 plugins', () => {
 
     await server?.close();
     server = await startServer({
-      hostIdentity: { ...TEST_HOST_IDENTITY, platform: 'kimi_code_desktop' },
+      hostIdentity: { ...TEST_HOST_IDENTITY, platform: 'duck_code_desktop' },
       host: '127.0.0.1',
       port: 0,
       homeDir: home!,
@@ -788,8 +788,8 @@ describe('server-v2 /api/v1 plugins', () => {
 
   it('treats the explicitly marked dev catalog as the default capability catalog', async () => {
     await server?.close();
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', catalogUrl);
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_FROM_DEV_SERVER', '1');
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', catalogUrl);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_FROM_DEV_SERVER', '1');
     server = await startServer({
       hostIdentity: TEST_HOST_IDENTITY,
       host: '127.0.0.1',
@@ -836,8 +836,8 @@ describe('server-v2 /api/v1 plugins', () => {
 
   it('maps the canonical WebBridge entry and projects legacy installed state', async () => {
     await server?.close();
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', catalogUrl);
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_FROM_DEV_SERVER', '1');
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', catalogUrl);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_FROM_DEV_SERVER', '1');
     server = await startServer({
       hostIdentity: TEST_HOST_IDENTITY,
       host: '127.0.0.1',
@@ -889,7 +889,7 @@ describe('server-v2 /api/v1 plugins', () => {
     expect(rejected.body.msg).toContain('install "kimi-browser-extension" instead');
 
     await server?.close();
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_FROM_DEV_SERVER', undefined);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_FROM_DEV_SERVER', undefined);
     server = await startServer({
       hostIdentity: TEST_HOST_IDENTITY,
       host: '127.0.0.1',
@@ -1214,8 +1214,8 @@ describe('server-v2 /api/v1 plugins', () => {
 
   it('keeps capability rows for managed base URL overrides', async () => {
     await server?.close();
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_BASE_URL', services.baseUrl);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', services.baseUrl);
     vi.spyOn(KimiOAuthToolkit.prototype, 'tokenProvider').mockReturnValue({
       getAccessToken: async () => 'managed-token',
     });
@@ -1241,8 +1241,8 @@ describe('server-v2 /api/v1 plugins', () => {
   it('keeps strict metadata requirements for the managed catalog', async () => {
     await server?.close();
     catalog.plugins[0]!['version'] = undefined;
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_BASE_URL', services.baseUrl);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', services.baseUrl);
     vi.spyOn(KimiOAuthToolkit.prototype, 'tokenProvider').mockReturnValue({
       getAccessToken: async () => 'managed-token',
     });
@@ -1265,8 +1265,8 @@ describe('server-v2 /api/v1 plugins', () => {
   it('derives the default catalog and retries protected artifacts with managed OAuth', async () => {
     await server?.close();
     useDemoArtifact({ host: services, requireToken: true });
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_BASE_URL', `${services.baseUrl}/`);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', `${services.baseUrl}/`);
     vi.spyOn(KimiOAuthToolkit.prototype, 'tokenProvider').mockReturnValue({
       getAccessToken: async () => 'managed-token',
     });
@@ -1309,8 +1309,8 @@ describe('server-v2 /api/v1 plugins', () => {
   it('strips managed credentials and device identity on cross-origin redirects', async () => {
     await server?.close();
     const archive = useDemoArtifact({ host: services });
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_BASE_URL', `${services.baseUrl}/`);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', `${services.baseUrl}/`);
     vi.spyOn(KimiOAuthToolkit.prototype, 'tokenProvider').mockReturnValue({
       getAccessToken: async () => 'managed-token',
     });
@@ -1372,8 +1372,8 @@ describe('server-v2 /api/v1 plugins', () => {
   it('sanitizes cross-origin redirects after an authenticated artifact retry', async () => {
     await server?.close();
     const archive = useDemoArtifact({ host: services });
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_BASE_URL', `${services.baseUrl}/`);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', `${services.baseUrl}/`);
     vi.spyOn(KimiOAuthToolkit.prototype, 'tokenProvider').mockReturnValue({
       getAccessToken: async () => 'managed-token',
     });
@@ -1431,8 +1431,8 @@ describe('server-v2 /api/v1 plugins', () => {
   it('does not send managed OAuth to a third-party artifact host after a 401', async () => {
     await server?.close();
     useDemoArtifact({ requireToken: true });
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_BASE_URL', services.baseUrl);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', services.baseUrl);
     vi.spyOn(KimiOAuthToolkit.prototype, 'tokenProvider').mockReturnValue({
       getAccessToken: async () => 'managed-token',
     });
@@ -1461,8 +1461,8 @@ describe('server-v2 /api/v1 plugins', () => {
   it('does not retry managed OAuth when a codegw artifact redirects to a third-party origin', async () => {
     await server?.close();
     const archive = useDemoArtifact({ host: services });
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_BASE_URL', services.baseUrl);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', services.baseUrl);
     vi.spyOn(KimiOAuthToolkit.prototype, 'tokenProvider').mockReturnValue({
       getAccessToken: async () => 'managed-token',
     });
@@ -1508,11 +1508,11 @@ describe('server-v2 /api/v1 plugins', () => {
     const emptyHome = await mkdtemp(join(tmpdir(), 'kimi-global-plugin-home-'));
     createdDirs.push(emptyHome);
     await writeFile(join(emptyHome, 'region'), 'global');
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_BASE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_OAUTH_HOST', undefined);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_OAUTH_HOST', undefined);
     vi.stubEnv('KIMI_OAUTH_HOST', undefined);
-    vi.stubEnv('KIMI_CODE_REGION_MARKER', 'on');
+    vi.stubEnv('DUCK_CODE_REGION_MARKER', 'on');
     const tokenProvider = vi.spyOn(KimiOAuthToolkit.prototype, 'tokenProvider').mockReturnValue({
       getAccessToken: async () => 'managed-token',
     });
@@ -1542,8 +1542,8 @@ describe('server-v2 /api/v1 plugins', () => {
     ).toBe(true);
     expect(catalogRequests().map((request) => request.authorization)).toEqual(['Bearer managed-token']);
     expect(tokenProvider).toHaveBeenCalledWith(
-      KIMI_CODE_PROVIDER_NAME,
-      resolveKimiCodeOAuthRef({ baseUrl: KIMI_REGION_PROFILES.global.baseUrl }),
+      DUCK_CODE_PROVIDER_NAME,
+      resolveDuckCodeOAuthRef({ baseUrl: KIMI_REGION_PROFILES.global.baseUrl }),
     );
   });
 
@@ -1556,7 +1556,7 @@ describe('server-v2 /api/v1 plugins', () => {
     const envBaseUrl = 'http://env.example.test/coding/v1/';
     const envCatalogUrl = 'http://env.example.test/coding/v1/plugins/marketplace';
     const providerOAuthHost = 'https://auth.provider.example.test';
-    const providerOAuthRef = resolveKimiCodeOAuthRef({
+    const providerOAuthRef = resolveDuckCodeOAuthRef({
       baseUrl: providerBaseUrl,
       oauthHost: providerOAuthHost,
     });
@@ -1564,22 +1564,22 @@ describe('server-v2 /api/v1 plugins', () => {
     await writeFile(
       join(providerHome, 'config.toml'),
       [
-        '[providers."managed:kimi-code"]',
+        '[providers."managed:duck-code"]',
         'type = "kimi"',
         `base_url = "${providerBaseUrl}"`,
         '',
-        '[providers."managed:kimi-code".oauth]',
+        '[providers."managed:duck-code".oauth]',
         'storage = "file"',
         `key = "${providerOAuthRef.key}"`,
         `oauth_host = "${providerOAuthHost}"`,
         '',
       ].join('\n'),
     );
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_BASE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_OAUTH_HOST', undefined);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_OAUTH_HOST', undefined);
     vi.stubEnv('KIMI_OAUTH_HOST', undefined);
-    vi.stubEnv('KIMI_CODE_REGION_MARKER', 'on');
+    vi.stubEnv('DUCK_CODE_REGION_MARKER', 'on');
     const tokenProvider = vi.spyOn(KimiOAuthToolkit.prototype, 'tokenProvider').mockReturnValue({
       getAccessToken: async () => 'managed-token',
     });
@@ -1608,10 +1608,10 @@ describe('server-v2 /api/v1 plugins', () => {
     expect(
       vi.mocked(globalThis.fetch).mock.calls.some(([input]) => fetchInputUrl(input) === providerCatalogUrl),
     ).toBe(true);
-    expect(tokenProvider).toHaveBeenCalledWith(KIMI_CODE_PROVIDER_NAME, providerOAuthRef);
+    expect(tokenProvider).toHaveBeenCalledWith(DUCK_CODE_PROVIDER_NAME, providerOAuthRef);
 
     await server.close();
-    vi.stubEnv('KIMI_CODE_BASE_URL', envBaseUrl);
+    vi.stubEnv('DUCK_CODE_BASE_URL', envBaseUrl);
     server = await startServer({
       hostIdentity: TEST_HOST_IDENTITY,
       host: '127.0.0.1',
@@ -1628,8 +1628,8 @@ describe('server-v2 /api/v1 plugins', () => {
       vi.mocked(globalThis.fetch).mock.calls.some(([input]) => fetchInputUrl(input) === envCatalogUrl),
     ).toBe(true);
     expect(tokenProvider).toHaveBeenLastCalledWith(
-      KIMI_CODE_PROVIDER_NAME,
-      resolveKimiCodeOAuthRef({ baseUrl: envBaseUrl }),
+      DUCK_CODE_PROVIDER_NAME,
+      resolveDuckCodeOAuthRef({ baseUrl: envBaseUrl }),
     );
   });
 
@@ -1637,8 +1637,8 @@ describe('server-v2 /api/v1 plugins', () => {
     await server?.close();
     const emptyHome = await mkdtemp(join(tmpdir(), 'kimi-empty-plugin-home-'));
     createdDirs.push(emptyHome);
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_BASE_URL', services.baseUrl);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', services.baseUrl);
     server = await startServer({
       hostIdentity: TEST_HOST_IDENTITY,
       host: '127.0.0.1',
@@ -1658,10 +1658,10 @@ describe('server-v2 /api/v1 plugins', () => {
 
   it('does not hide rejected managed credentials as anonymous catalog access', async () => {
     await server?.close();
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_BASE_URL', services.baseUrl);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', services.baseUrl);
     const failure = new OAuthUnauthorizedError(
-      'Stored token for "kimi-code" was rejected; re-login required.',
+      'Stored token for "duck-code" was rejected; re-login required.',
     );
     vi.spyOn(KimiOAuthToolkit.prototype, 'tokenProvider').mockReturnValue({
       getAccessToken: async () => {
@@ -1687,8 +1687,8 @@ describe('server-v2 /api/v1 plugins', () => {
 
   it('does not retry a real catalog HTTP 401 anonymously', async () => {
     await server?.close();
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_BASE_URL', services.baseUrl);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', services.baseUrl);
     vi.spyOn(KimiOAuthToolkit.prototype, 'tokenProvider').mockReturnValue({
       getAccessToken: async () => 'managed-token',
     });
@@ -1712,8 +1712,8 @@ describe('server-v2 /api/v1 plugins', () => {
 
   it('does not fall back to the source checkout when the default catalog fails', async () => {
     await server?.close();
-    vi.stubEnv('KIMI_CODE_PLUGIN_MARKETPLACE_URL', undefined);
-    vi.stubEnv('KIMI_CODE_BASE_URL', services.baseUrl);
+    vi.stubEnv('DUCK_CODE_PLUGIN_MARKETPLACE_URL', undefined);
+    vi.stubEnv('DUCK_CODE_BASE_URL', services.baseUrl);
     vi.spyOn(KimiOAuthToolkit.prototype, 'tokenProvider').mockReturnValue({
       getAccessToken: async () => 'managed-token',
     });

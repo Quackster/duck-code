@@ -1,5 +1,5 @@
 ---
-"kimi-code-app": patch
+"duck-code-app": patch
 ---
 
 Fix the Interrupt button briefly disappearing right after sending a message.

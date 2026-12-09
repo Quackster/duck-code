@@ -1498,9 +1498,9 @@ describe('SessionEventBroadcaster', () => {
       bc.addGlobalTarget(globalView.target);
 
       const changed = [
-        { provider_id: 'managed:kimi-code', provider_name: 'Kimi Code', added: 2, removed: 1 },
+        { provider_id: 'managed:duck-code', provider_name: 'Duck Code', added: 2, removed: 1 },
       ];
-      const failed = [{ provider: 'managed:kimi-code', reason: 'network disabled' }];
+      const failed = [{ provider: 'managed:duck-code', reason: 'network disabled' }];
       eventBus.emit({
         type: 'event.model_catalog.changed',
         payload: { changed, unchanged: ['openai-main'], failed },
@@ -1593,7 +1593,7 @@ describe('SessionEventBroadcaster', () => {
       });
 
       const changed = [
-        { provider_id: 'managed:kimi-code', provider_name: 'Kimi Code', added: 1, removed: 0 },
+        { provider_id: 'managed:duck-code', provider_name: 'Duck Code', added: 1, removed: 0 },
       ];
       eventBus.emit({
         type: 'event.model_catalog.changed',

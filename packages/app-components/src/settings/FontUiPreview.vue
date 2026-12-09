@@ -8,7 +8,7 @@ import {
   isWindowsDesktop,
 } from '@moonshot-ai/app-core/lib';
 import { Avatar, Badge, Icon, IconButton } from '@moonshot-ai/app-ui';
-import KimiCodeWordmark from '../KimiCodeWordmark.vue';
+import DuckCodeWordmark from '../DuckCodeWordmark.vue';
 import KimiMascotPeek from '../KimiMascotPeek.vue';
 import { FontPreviewBrandKey, fontPreviewChrome, type FontPreviewChrome } from './fontPreviewChrome';
 
@@ -64,7 +64,7 @@ onBeforeUnmount(() => observer?.disconnect());
       <header v-if="titleBar" class="fup-titlebar">
         <span class="fup-titlebar-brand">
           <component :is="brand" v-if="brand" :size="24" variant="theme" />
-          <span>Kimi Code</span>
+          <span>Duck Code</span>
         </span>
         <IconButton class="fup-titlebar-toggle" size="sm"><Icon name="panel-collapse" /></IconButton>
         <span class="fup-menubar">
@@ -101,7 +101,7 @@ onBeforeUnmount(() => observer?.disconnect());
           <div v-else-if="chrome === 'plain'" class="fup-ch">
             <span class="fup-ch-brand">
               <component :is="brand" v-if="brand" :size="22" variant="theme" />
-              <span class="fup-ch-name">Kimi Code</span>
+              <span class="fup-ch-name">Duck Code</span>
             </span>
             <IconButton size="sm"><Icon name="panel-collapse" /></IconButton>
           </div>
@@ -120,7 +120,7 @@ onBeforeUnmount(() => observer?.disconnect());
             </div>
           </div>
           <div class="fup-sessions">
-            <div class="fup-gh"><Icon class="fup-gh-folder" name="folder" /><span class="fup-gh-name">kimi-code</span></div>
+            <div class="fup-gh"><Icon class="fup-gh-folder" name="folder" /><span class="fup-gh-name">duck-code</span></div>
             <div class="fup-se">
               <span class="fup-lead" />
               <span class="fup-t">{{ t('settings.fontPreviewUiSessionOne') }}</span>
@@ -154,7 +154,7 @@ onBeforeUnmount(() => observer?.disconnect());
           </div>
           <div class="fup-content">
             <div class="fup-spacer" />
-            <div class="fup-hint"><KimiCodeWordmark class="fup-wordmark" /></div>
+            <div class="fup-hint"><DuckCodeWordmark class="fup-wordmark" /></div>
             <div class="fup-pill-row">
               <span class="fup-chip">
                 <Icon name="folder-closed" />

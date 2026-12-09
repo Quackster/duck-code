@@ -258,7 +258,7 @@ describe('modelThinking', () => {
   });
 
   describe('thinkingLevelToPersist', () => {
-    const subscription = (partial: ModelThinkingInfo) => ({ ...partial, provider: 'managed:kimi-code' });
+    const subscription = (partial: ModelThinkingInfo) => ({ ...partial, provider: 'managed:duck-code' });
     const fiveEfforts = ['low', 'medium', 'high', 'xhigh', 'max'];
 
     it.each([
@@ -623,7 +623,7 @@ describe('useModelProviderState thinking on model selection', () => {
   it('strips attachment links from skill arguments without changing optimistic content or media', async () => {
     const state = createState({ activeSession: { id: 'session-1', model: effortAppModel.id }, defaultModel: booleanAppModel.id });
     const provider = createModelProvider(state);
-    const args = 'Compare [Image 1](kimi-code-composer://attachments/m1) and [Image 2](kimi-code-composer://attachments/m2)';
+    const args = 'Compare [Image 1](duck-code-composer://attachments/m1) and [Image 2](duck-code-composer://attachments/m2)';
     const input = [
       { clientId: 'm1', kind: 'image' as const, fileId: 'image-a', name: 'first.png' },
       { clientId: 'm2', kind: 'image' as const, fileId: 'image-b', sessionId: 'session-1', name: 'second.png' },
@@ -664,14 +664,14 @@ describe('useModelProviderState thinking on model selection', () => {
       { attId: 'm1', key: 'image-a', kind: 'image', name: 'Image 1', fileId: 'image-a', uploading: false, refCount: 1 },
       { attId: 'shot', key: 'blob:shot', kind: 'image', name: 'shot.png', purpose: 'browser-screenshot', fileId: 'shot-file', uploading: false, refCount: 0 },
     ], ['m1', 'shot'], { references: [{ id: 'ref-example', captureId: capture.id, comment: 'Rename it' }], captures: [capture] });
-    const pending = provider.activateSkill('example-skill', 'Use [Image 1](kimi-code-composer://attachments/m1) with [Save](kimi-code-composer://browser-references/ref-example)', [{ clientId: 'm1', kind: 'image', fileId: 'image-a', name: 'first.png' }, { clientId: 'shot', kind: 'image', fileId: 'shot-file' }], undefined, { snapshot });
+    const pending = provider.activateSkill('example-skill', 'Use [Image 1](duck-code-composer://attachments/m1) with [Save](duck-code-composer://browser-references/ref-example)', [{ clientId: 'm1', kind: 'image', fileId: 'image-a', name: 'first.png' }, { clientId: 'shot', kind: 'image', fileId: 'shot-file' }], undefined, { snapshot });
     snapshot.browserReferences![0]!.comment = 'later mutation';
     await expect(pending).resolves.toBe(true);
     const [sid, skill, args, attachments, options] = apiMock.activateSkill.mock.calls[0]!;
     expect([sid, skill, args]).toEqual(['session-1', 'example-skill', 'Use Image 1 with <browser_ref id="ref-example">Save</browser_ref>']);
     expect(promptStore().optimisticMessagesBySession['session-1']?.at(-1)?.metadata?.['origin']).toMatchObject({ skillArgs: args });
-    expect(options.metadata.kimi_code_composer.browserReferences[0].comment).toBe('Rename it');
-    expect(options.metadata.kimi_code_composer.attachments).toHaveLength(2);
+    expect(options.metadata.duck_code_composer.browserReferences[0].comment).toBe('Rename it');
+    expect(options.metadata.duck_code_composer.attachments).toHaveLength(2);
     expect(options).not.toHaveProperty('content');
     expect(attachments[0].text).toContain('<browser_capture id="capture"');
     expect(attachments.slice(1)).toEqual([
@@ -1166,7 +1166,7 @@ describe('useModelProviderState provider refresh failures', () => {
 
   it('surfaces the provider display name and the failure reason', async () => {
     apiMock.refreshAllProviders.mockResolvedValue(
-      refreshResult([{ provider: 'kimi-code', reason: 'API key expired' }], ['managed:kimi-code']),
+      refreshResult([{ provider: 'duck-code', reason: 'API key expired' }], ['managed:duck-code']),
     );
     const { provider, pushOperationFailure } = createRefreshHarness();
 
@@ -1182,7 +1182,7 @@ describe('useModelProviderState provider refresh failures', () => {
 
   it('does not repeat an identical failure on the next refresh', async () => {
     apiMock.refreshAllProviders.mockResolvedValue(
-      refreshResult([{ provider: 'kimi-code', reason: 'API key expired' }]),
+      refreshResult([{ provider: 'duck-code', reason: 'API key expired' }]),
     );
     const { provider, pushOperationFailure } = createRefreshHarness();
 
@@ -1194,8 +1194,8 @@ describe('useModelProviderState provider refresh failures', () => {
 
   it('notifies again when the failure reason changes', async () => {
     apiMock.refreshAllProviders
-      .mockResolvedValueOnce(refreshResult([{ provider: 'kimi-code', reason: 'API key expired' }]))
-      .mockResolvedValueOnce(refreshResult([{ provider: 'kimi-code', reason: 'network unreachable' }]));
+      .mockResolvedValueOnce(refreshResult([{ provider: 'duck-code', reason: 'API key expired' }]))
+      .mockResolvedValueOnce(refreshResult([{ provider: 'duck-code', reason: 'network unreachable' }]));
     const { provider, pushOperationFailure } = createRefreshHarness();
 
     await provider.refreshAllProviders();
@@ -1206,9 +1206,9 @@ describe('useModelProviderState provider refresh failures', () => {
 
   it('notifies again after the provider recovers and fails anew', async () => {
     apiMock.refreshAllProviders
-      .mockResolvedValueOnce(refreshResult([{ provider: 'kimi-code', reason: 'API key expired' }]))
-      .mockResolvedValueOnce(refreshResult([], ['kimi-code']))
-      .mockResolvedValueOnce(refreshResult([{ provider: 'kimi-code', reason: 'API key expired' }]));
+      .mockResolvedValueOnce(refreshResult([{ provider: 'duck-code', reason: 'API key expired' }]))
+      .mockResolvedValueOnce(refreshResult([], ['duck-code']))
+      .mockResolvedValueOnce(refreshResult([{ provider: 'duck-code', reason: 'API key expired' }]));
     const { provider, pushOperationFailure } = createRefreshHarness();
 
     await provider.refreshAllProviders();
@@ -1221,15 +1221,15 @@ describe('useModelProviderState provider refresh failures', () => {
   it('a single-provider refresh only clears the signature of that provider', async () => {
     apiMock.refreshAllProviders.mockResolvedValue(
       refreshResult([
-        { provider: 'kimi-code', reason: 'API key expired' },
+        { provider: 'duck-code', reason: 'API key expired' },
         { provider: 'free-tokens', reason: 'HTTP 500' },
       ]),
     );
-    apiMock.refreshProvider.mockResolvedValue(refreshResult([], ['kimi-code']));
+    apiMock.refreshProvider.mockResolvedValue(refreshResult([], ['duck-code']));
     const { provider, pushOperationFailure } = createRefreshHarness();
 
     await provider.refreshAllProviders();
-    await provider.refreshProvider('kimi-code');
+    await provider.refreshProvider('duck-code');
     await provider.refreshAllProviders();
 
     expect(pushOperationFailure).toHaveBeenCalledTimes(3);
@@ -1240,11 +1240,11 @@ describe('useModelProviderState provider refresh failures', () => {
 
   it('notifies again after any provider config change, even with an identical failure', async () => {
     apiMock.refreshAllProviders.mockResolvedValue(
-      refreshResult([{ provider: 'kimi-code', reason: 'API key expired' }]),
+      refreshResult([{ provider: 'duck-code', reason: 'API key expired' }]),
     );
     apiMock.addProvider.mockResolvedValue({});
     apiMock.updateProvider.mockResolvedValue({});
-    apiMock.deleteProvider.mockResolvedValue({ deleted: 'kimi-code' });
+    apiMock.deleteProvider.mockResolvedValue({ deleted: 'duck-code' });
     apiMock.importCatalogProvider.mockResolvedValue({ provider: {}, modelsImported: 0 });
     apiMock.importCustomRegistry.mockResolvedValue({ providers: [], modelsImported: 0 });
     const { provider, pushOperationFailure } = createRefreshHarness();
@@ -1253,13 +1253,13 @@ describe('useModelProviderState provider refresh failures', () => {
     await provider.refreshAllProviders();
     expect(pushOperationFailure).toHaveBeenCalledTimes(1);
 
-    await provider.updateProvider('kimi-code', { type: 'kimi', models: [] });
+    await provider.updateProvider('duck-code', { type: 'kimi', models: [] });
     await provider.refreshAllProviders();
-    await provider.deleteProvider('kimi-code');
+    await provider.deleteProvider('duck-code');
     await provider.refreshAllProviders();
     await provider.addProvider({ type: 'kimi' });
     await provider.refreshAllProviders();
-    await provider.importCatalogProvider({ catalogId: 'kimi-code' });
+    await provider.importCatalogProvider({ catalogId: 'duck-code' });
     await provider.refreshAllProviders();
     await provider.importCustomRegistry({ url: 'https://example.test/api.json' });
     await provider.refreshAllProviders();
@@ -1269,14 +1269,14 @@ describe('useModelProviderState provider refresh failures', () => {
 
   it('refreshes the active SSH host catalog and account instead of the local catalog', async () => {
     const remoteModel: AppModel = {
-      id: 'managed:kimi-code/remote-model',
-      provider: 'managed:kimi-code',
+      id: 'managed:duck-code/remote-model',
+      provider: 'managed:duck-code',
       model: 'remote-model',
       maxContextSize: 262144,
       capabilities: ['thinking'],
     };
     const remoteApi = {
-      refreshAllProviders: vi.fn(async () => refreshResult([], ['managed:kimi-code'])),
+      refreshAllProviders: vi.fn(async () => refreshResult([], ['managed:duck-code'])),
       listModels: vi.fn(async () => [remoteModel]),
       listProviders: vi.fn(async () => []),
       getConfig: vi.fn(async () => ({ defaultModel: remoteModel.id })),
@@ -1318,7 +1318,7 @@ describe('useModelProviderState provider refresh failures', () => {
   });
 
   it('deduplicates refresh failures per host without suppressing or clearing other hosts', async () => {
-    const failure = refreshResult([{ provider: 'managed:kimi-code', reason: 'HTTP 401' }]);
+    const failure = refreshResult([{ provider: 'managed:duck-code', reason: 'HTTP 401' }]);
     const makeHostApi = () => ({
       refreshAllProviders: vi.fn(async () => failure),
       listModels: vi.fn(async () => []),
@@ -1350,7 +1350,7 @@ describe('useModelProviderState provider refresh failures', () => {
     await provider.refreshAllProviders();
     expect(pushOperationFailure).toHaveBeenCalledTimes(3);
 
-    hostA.refreshAllProviders.mockResolvedValue(refreshResult([], ['managed:kimi-code']));
+    hostA.refreshAllProviders.mockResolvedValue(refreshResult([], ['managed:duck-code']));
     modelsStore().setActiveHost('host-a');
     await provider.refreshAllProviders();
     modelsStore().setActiveHost('host-b');

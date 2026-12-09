@@ -23,8 +23,8 @@ async function mainSwarmMode(kap: ScenarioFixtures['kap'], sessionId: string): P
   return frame['swarm_mode'];
 }
 
-describe('KIMI_CODE_SWARM=1', () => {
-  const test = base.extend<ScenarioFixtures>(scenarioFixtures({ env: { KIMI_CODE_SWARM: '1' } }));
+describe('DUCK_CODE_SWARM=1', () => {
+  const test = base.extend<ScenarioFixtures>(scenarioFixtures({ env: { DUCK_CODE_SWARM: '1' } }));
 
   test('enters swarm mode on new sessions, allows exit, and re-enters on the next session', async ({ kap, model }) => {
     const first = await kap.createSession();
@@ -78,8 +78,8 @@ describe('KIMI_CODE_SWARM=1', () => {
   });
 });
 
-describe.each(['1', 'true', ' TRUE ', 'yes', 'on'])('KIMI_CODE_SWARM=%j', (value) => {
-  const test = base.extend<ScenarioFixtures>(scenarioFixtures({ env: { KIMI_CODE_SWARM: value } }));
+describe.each(['1', 'true', ' TRUE ', 'yes', 'on'])('DUCK_CODE_SWARM=%j', (value) => {
+  const test = base.extend<ScenarioFixtures>(scenarioFixtures({ env: { DUCK_CODE_SWARM: value } }));
 
   test('starts new sessions with swarm mode active', async ({ kap }) => {
     const session = await kap.createSession();
@@ -94,8 +94,8 @@ describe.each([
   ['false', 'false'],
   ['off', 'off'],
   ['invalid', 'invalid'],
-])('KIMI_CODE_SWARM=%s', (_label, value) => {
-  const test = base.extend<ScenarioFixtures>(scenarioFixtures({ env: { KIMI_CODE_SWARM: value } }));
+])('DUCK_CODE_SWARM=%s', (_label, value) => {
+  const test = base.extend<ScenarioFixtures>(scenarioFixtures({ env: { DUCK_CODE_SWARM: value } }));
 
   test('keeps new sessions out of swarm mode', async ({ kap }) => {
     const session = await kap.createSession();
@@ -103,8 +103,8 @@ describe.each([
   });
 });
 
-describe('KIMI_CODE_SWARM=0', () => {
-  const test = base.extend<ScenarioFixtures>(scenarioFixtures({ env: { KIMI_CODE_SWARM: '0' } }));
+describe('DUCK_CODE_SWARM=0', () => {
+  const test = base.extend<ScenarioFixtures>(scenarioFixtures({ env: { DUCK_CODE_SWARM: '0' } }));
 
   test('rejects AgentSwarm until the user turns swarm mode on', async ({ kap, model }) => {
     const session = await kap.createSession();

@@ -113,7 +113,7 @@ const businessWorkspace: ManagedWorkspace = {
   roles: ['ROLE_MEMBER'],
 };
 
-function mountMobileSettingsSheet(locale: 'zh' | 'en' = 'zh', initialOpen = true): {
+function mountMobileSettingsSheet(locale: 'en' = 'en', initialOpen = true): {
   el: HTMLDivElement;
   open: Ref<boolean>;
   onUpdateModelValue: ReturnType<typeof vi.fn>;
@@ -186,15 +186,15 @@ describe('MobileSettingsSheet enterprise workspace behavior', () => {
 
     window.history.replaceState({}, '', '/devices/dev-1/?rc=1');
     try {
-      const { el, open, onUpdateModelValue } = mountMobileSettingsSheet('zh');
+      const { el, open, onUpdateModelValue } = mountMobileSettingsSheet('en');
       await nextTick();
       await nextTick();
 
       const groupTitles = [...el.querySelectorAll<HTMLElement>('.group-title')].map((node) =>
         node.textContent?.trim(),
       );
-      expect(groupTitles).toContain('工作空间');
-      expect(el.textContent).not.toContain('退出登录');
+      expect(groupTitles).toContain('Workspace');
+      expect(el.textContent).not.toContain('Sign out');
       expect(el.querySelector('.srow.acct.out')).toBeNull();
       expect(el.textContent).not.toContain('biz_acme_991');
 
@@ -216,7 +216,7 @@ describe('MobileSettingsSheet enterprise workspace behavior', () => {
       expect(mockToast).toHaveBeenCalledExactlyOnceWith({
         variant: 'success',
         position: 'bottom-right',
-        title: '当前身份已切换为「Acme Studio」，后续用量计入对应空间',
+        title: 'Switched to Acme Studio. Usage will be billed accordingly.',
       });
     } finally {
       window.history.replaceState({}, '', previousUrl);
@@ -224,11 +224,6 @@ describe('MobileSettingsSheet enterprise workspace behavior', () => {
   });
 
   it.each([
-    {
-      locale: 'zh' as const,
-      fallback: '未设置',
-      toastTitle: '当前身份已切换为「未设置」，后续用量计入对应空间',
-    },
     {
       locale: 'en' as const,
       fallback: 'Not set',
@@ -274,7 +269,7 @@ describe('MobileSettingsSheet enterprise workspace behavior', () => {
   it('does not render the workspace section for a pure personal account', async () => {
     mockManagedWorkspaces.value = [personalWorkspace];
 
-    const { el } = mountMobileSettingsSheet('zh');
+    const { el } = mountMobileSettingsSheet('en');
     await nextTick();
     await nextTick();
 
@@ -282,9 +277,9 @@ describe('MobileSettingsSheet enterprise workspace behavior', () => {
     const groupTitles = [...el.querySelectorAll<HTMLElement>('.group-title')].map((node) =>
       node.textContent?.trim(),
     );
-    expect(groupTitles).not.toContain('工作空间');
+    expect(groupTitles).not.toContain('Workspace');
     expect(el.querySelectorAll('.mobile-ws-row')).toHaveLength(0);
-    expect(el.querySelector('.srow.acct.out')?.textContent).toContain('退出登录');
+    expect(el.querySelector('.srow.acct.out')?.textContent).toContain('Sign out');
   });
 
   it('shows the localized disabled-workspace toast when switchManagedWorkspace fails with business_workspace_disabled', async () => {
@@ -300,7 +295,7 @@ describe('MobileSettingsSheet enterprise workspace behavior', () => {
         message: 'Workspace service temporarily unavailable',
       });
 
-    const { el, open, onUpdateModelValue } = mountMobileSettingsSheet('zh');
+    const { el, open, onUpdateModelValue } = mountMobileSettingsSheet('en');
     await nextTick();
     await nextTick();
 
@@ -316,8 +311,8 @@ describe('MobileSettingsSheet enterprise workspace behavior', () => {
     expect(mockToast).toHaveBeenNthCalledWith(1, {
       variant: 'danger',
       position: 'bottom-right',
-      title: '企业空间已停用',
-      message: '请联系企业管理员恢复使用',
+      title: 'Business workspace disabled',
+      message: 'Disabled. Contact your workspace administrator.',
     });
     expect(open.value).toBe(true);
     expect(onUpdateModelValue).not.toHaveBeenCalled();
@@ -329,7 +324,7 @@ describe('MobileSettingsSheet enterprise workspace behavior', () => {
     expect(mockToast).toHaveBeenNthCalledWith(2, {
       variant: 'danger',
       position: 'bottom-right',
-      title: '切换工作空间失败',
+      title: 'Unable to switch workspace',
       message: 'Workspace service temporarily unavailable',
     });
   });
@@ -338,7 +333,7 @@ describe('MobileSettingsSheet enterprise workspace behavior', () => {
     mockManagedWorkspaces.value = [personalWorkspace, businessWorkspace];
     mockManagedWorkspacesError.value = 'Workspace service unavailable';
 
-    const closed = mountMobileSettingsSheet('zh', false);
+    const closed = mountMobileSettingsSheet('en', false);
     await nextTick();
     expect(mockProbeManagedMembership).not.toHaveBeenCalled();
 
@@ -348,7 +343,7 @@ describe('MobileSettingsSheet enterprise workspace behavior', () => {
     expect(mockProbeManagedMembership).toHaveBeenCalledTimes(1);
 
     const retryButton = [...closed.el.querySelectorAll<HTMLButtonElement>('button')].find(
-      (btn) => btn.textContent?.trim() === '重试',
+      (btn) => btn.textContent?.trim() === 'Retry',
     );
     if (!retryButton) throw new Error('Expected mobile workspace retry button');
     expect(retryButton.disabled).toBe(false);
@@ -369,7 +364,7 @@ describe('MobileSettingsSheet enterprise workspace behavior', () => {
     host?.remove();
     mockProbeManagedMembership.mockClear();
 
-    mountMobileSettingsSheet('zh', true);
+    mountMobileSettingsSheet('en', true);
     await nextTick();
     expect(mockProbeManagedMembership).toHaveBeenCalledTimes(1);
   });
@@ -404,7 +399,7 @@ describe('MobileSettingsSheet enterprise workspace behavior', () => {
       cobaltWorkspace,
     ];
 
-    const { el } = mountMobileSettingsSheet('zh', true);
+    const { el } = mountMobileSettingsSheet('en', true);
     await nextTick();
     await nextTick();
 
@@ -423,7 +418,7 @@ describe('MobileSettingsSheet enterprise workspace behavior', () => {
     await nextTick();
 
     expect(el.querySelector('.mobile-ws-search')).toBeNull();
-    expect(el.textContent).not.toContain('没有找到匹配的工作空间');
+    expect(el.textContent).not.toContain('No matching workspaces');
     const remainingRows = [...el.querySelectorAll<HTMLButtonElement>('.mobile-ws-row')];
     expect(remainingRows).toHaveLength(3);
     expect(remainingRows.map((row) => row.textContent)).toEqual([

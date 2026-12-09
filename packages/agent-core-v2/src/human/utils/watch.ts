@@ -595,7 +595,7 @@ export function createWatchService(runtime: WatchRuntime = NODE_WATCH_RUNTIME): 
 
 const defaultService = createWatchService();
 
-export const WATCH_ENV = 'KIMI_CODE_WATCH';
+export const WATCH_ENV = 'DUCK_CODE_WATCH';
 
 const TRUE_WATCH_ENV = new Set(['1', 'true', 'yes', 'on']);
 const FALSE_WATCH_ENV = new Set(['0', 'false', 'no', 'off']);
@@ -756,7 +756,7 @@ function planCandidateWatches(
       if (parent === current) break;
       current = parent;
     }
-    if (watchPathExists(current) && !isKimiCodeDir(current)) notify.add(current);
+    if (watchPathExists(current) && !isDuckCodeDir(current)) notify.add(current);
     else pending.add(candidate);
   }
   return {
@@ -766,9 +766,9 @@ function planCandidateWatches(
   };
 }
 
-function isKimiCodeDir(path: string): boolean {
+function isDuckCodeDir(path: string): boolean {
   const name = basename(path);
-  return process.platform === 'win32' ? name.toLowerCase() === '.kimi-code' : name === '.kimi-code';
+  return process.platform === 'win32' ? name.toLowerCase() === '.duck-code' : name === '.duck-code';
 }
 
 function isCandidateRelated(root: string, candidates: readonly string[], path: string): boolean {

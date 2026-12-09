@@ -5,7 +5,7 @@ import { cloneRecord, isPlainObject, setDefined } from '#/app/config/toml';
 import { EXPERIMENTAL_PROFILES, type ExperimentalProfile } from './flagRegistry';
 
 export const BETA_MASTER_CONFIG_KEY = 'beta';
-export const MASTER_ENV = 'KIMI_CODE_EXPERIMENTAL_FLAG';
+export const MASTER_ENV = 'DUCK_CODE_EXPERIMENTAL_FLAG';
 export const LEGACY_CLI_ONLY_EXPERIMENTAL_KEYS: ReadonlySet<string> = new Set([
   'notify_user',
 ]);

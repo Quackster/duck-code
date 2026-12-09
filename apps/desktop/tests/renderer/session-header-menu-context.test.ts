@@ -108,7 +108,7 @@ it('copies the session deep link from the menu', () => {
   const item = menu.items().find(item => item.kind === 'item' && item.label === 'header.copySessionLink');
   if (item?.kind !== 'item') throw new Error('Missing copy link action');
   menu.onSelect(item.id);
-  expect(copyTextToClipboard).toHaveBeenCalledExactlyOnceWith('kimi-code://sessions/A');
+  expect(copyTextToClipboard).toHaveBeenCalledExactlyOnceWith('duck-code://sessions/A');
   app.unmount();
 });
 

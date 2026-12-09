@@ -6,8 +6,8 @@ import { log } from '../diagnostics/log';
 export type ServerRegion = 'mainland-cn' | 'global';
 
 export const SERVER_REGION_PROFILES: Record<ServerRegion, { cdnBase: string; siteBase: string }> = {
-  'mainland-cn': { cdnBase: 'https://code.kimi.com/kimi-code', siteBase: 'https://www.kimi.com' },
-  global: { cdnBase: 'https://code.kimi.ai/kimi-code', siteBase: 'https://www.kimi.ai' },
+  'mainland-cn': { cdnBase: 'https://code.kimi.com/duck-code', siteBase: 'https://www.kimi.com' },
+  global: { cdnBase: 'https://code.kimi.ai/duck-code', siteBase: 'https://www.kimi.ai' },
 };
 
 let cachedRegion: ServerRegion = 'mainland-cn';

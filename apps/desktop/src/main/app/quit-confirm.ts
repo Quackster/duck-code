@@ -1,4 +1,4 @@
-import { app, dialog } from 'electron';
+import { dialog } from 'electron';
 import type { BaseWindow, MessageBoxOptions } from 'electron';
 
 import { embeddedServerOrigin } from '../server/connect';
@@ -47,57 +47,31 @@ interface QuitConfirmStrings {
   updateConfirm: string;
 }
 
-const QUIT_CONFIRM_STRINGS: Record<TrayLocale, QuitConfirmStrings> = {
-  zh: {
-    title: '退出 Kimi Code？',
-    detail: '还有会话在进行，退出会中断它们。',
-    detailRemoteControl: '远程控制正在运行，退出客户端会停止远程控制',
-    detailBoth: '还有会话在进行，退出会中断它们；远程控制正在运行，退出客户端会停止远程控制',
-    cancel: '取消',
-    quit: '退出',
-    updateTitle: '重启并更新 Kimi Code？',
-    updateDetail: '还有会话在进行，重启会中断它们。',
-    updateDetailSessions: '以下会话正在进行，重启会中断它们：',
-    updateMoreSessions: '以及其他 {count} 个会话',
-    updateDetailRemoteControl: '远程控制正在运行，重启会中断远程控制',
-    updateContinueSessions: '重启后继续这些会话',
-    updateConfirm: '重启并更新',
-  },
-  en: {
-    title: 'Quit Kimi Code?',
+const QUIT_CONFIRM_STRINGS: QuitConfirmStrings = {
+    title: 'Quit Duck Code?',
     detail: 'Sessions are still in progress on this machine and will be interrupted if you quit.',
     detailRemoteControl: 'Remote Control is running. Quitting the app will stop it',
     detailBoth:
       'Sessions are still in progress and will be interrupted. Remote Control is also running — quitting the app will stop it',
     cancel: 'Cancel',
     quit: 'Quit',
-    updateTitle: 'Restart and update Kimi Code?',
+    updateTitle: 'Restart and update Duck Code?',
     updateDetail: 'Sessions are still in progress on this machine and will be interrupted by the restart.',
     updateDetailSessions: 'These sessions are still in progress and will be interrupted by the restart:',
     updateMoreSessions: 'and {count} more',
     updateDetailRemoteControl: 'Remote Control is running and will be interrupted by the restart',
     updateContinueSessions: 'Continue these sessions after restart',
     updateConfirm: 'Restart & Update',
-  },
 };
 
-let quitConfirmLocale: TrayLocale | null = null;
-
-export function setQuitConfirmLocale(locale: TrayLocale | null): void {
-  quitConfirmLocale = locale;
-}
+export function setQuitConfirmLocale(_locale: TrayLocale | null): void {}
 
 function effectiveQuitConfirmLocale(): TrayLocale {
-  if (quitConfirmLocale !== null) return quitConfirmLocale;
-  try {
-    return app.getLocale().toLowerCase().startsWith('zh') ? 'zh' : 'en';
-  } catch {
-    return 'en';
-  }
+  return 'en';
 }
 
-export function quitConfirmStrings(locale: TrayLocale): QuitConfirmStrings {
-  return QUIT_CONFIRM_STRINGS[locale];
+export function quitConfirmStrings(_locale: TrayLocale): QuitConfirmStrings {
+  return QUIT_CONFIRM_STRINGS;
 }
 
 export function hasBusySession(payload: unknown): boolean {

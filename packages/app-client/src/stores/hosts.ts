@@ -139,12 +139,12 @@ export const useHostsStore = defineStore('kimi.hosts', () => {
       if (stillCopying()) setProviderCopy(hostId, { status: 'done', result });
       if (result.providers.length > 0) {
         void modelsStore().loadHostCatalog(hostId).catch((err: unknown) => {
-          logWarn('[kimi-code] loading models from SSH host failed', hostId, err);
+          logWarn('[duck-code] loading models from SSH host failed', hostId, err);
         });
         void loadAccount(hostId);
       }
     } catch (err) {
-      logWarn('[kimi-code] copying model providers to SSH host failed', hostId, err);
+      logWarn('[duck-code] copying model providers to SSH host failed', hostId, err);
       if (stillCopying()) setProviderCopy(hostId, { status: 'failed' });
     }
   }
@@ -163,7 +163,7 @@ export const useHostsStore = defineStore('kimi.hosts', () => {
         }, HOST_META_RETRY_DELAY_MS);
       } else {
         feedbackSupport.delete(hostId);
-        logWarn('[kimi-code] loading SSH host metadata failed', hostId, err);
+        logWarn('[duck-code] loading SSH host metadata failed', hostId, err);
       }
     }
   }
@@ -193,7 +193,7 @@ export const useHostsStore = defineStore('kimi.hosts', () => {
       }
       setAccount(hostId, { status: 'signedIn', modelsReady: auth.modelsReady });
     } catch (err) {
-      logWarn('[kimi-code] loading the Kimi account of SSH host failed', hostId, err);
+      logWarn('[duck-code] loading the Kimi account of SSH host failed', hostId, err);
     }
   }
 
@@ -201,7 +201,7 @@ export const useHostsStore = defineStore('kimi.hosts', () => {
     await getDeviceApi(hostId).logout();
     await loadAccount(hostId);
     void modelsStore().loadHostCatalog(hostId).catch((err: unknown) => {
-      logWarn('[kimi-code] loading models from SSH host failed', hostId, err);
+      logWarn('[duck-code] loading models from SSH host failed', hostId, err);
     });
   }
 
@@ -240,7 +240,7 @@ export const useHostsStore = defineStore('kimi.hosts', () => {
     loginHostId.value = null;
     void loadAccount(hostId);
     void modelsStore().loadHostCatalog(hostId).catch((err: unknown) => {
-      logWarn('[kimi-code] loading models from SSH host failed', hostId, err);
+      logWarn('[duck-code] loading models from SSH host failed', hostId, err);
     });
   }
 

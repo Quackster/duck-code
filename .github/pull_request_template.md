@@ -1,9 +1,9 @@
 <!--
-Thank you for your contribution to Kimi Code!
+Thank you for your contribution to Duck Code!
 External PRs are accepted for approved bug fixes only: link an issue that a maintainer has approved (an `/approve` comment). External feature PRs are not accepted.
 外部 PR 仅接受获批准的 bug 修复：请链接维护者已批准（`/approve` 评论）的 issue；不接受外部 feature PR。
 
-See https://github.com/MoonshotAI/kimi-code/blob/main/CONTRIBUTING.md for more.
+See https://github.com/Quackster/duck-code/blob/main/CONTRIBUTING.md for more.
 -->
 
 <!-- If the UI changes, start with a "Screenshots / Recordings" section here, above "Requirement or Bug",
@@ -58,7 +58,7 @@ See https://github.com/MoonshotAI/kimi-code/blob/main/CONTRIBUTING.md for more.
 
 ## Checklist
 
-- [ ] I have read the [CONTRIBUTING](https://github.com/MoonshotAI/kimi-code/blob/main/CONTRIBUTING.md) document.
+- [ ] I have read the [CONTRIBUTING](https://github.com/Quackster/duck-code/blob/main/CONTRIBUTING.md) document.
 - [ ] I have linked a related issue (external PRs: issue must have a maintainer's `/approve`).
 - [ ] I have added tests that prove my feature works.
 - [ ] The behavior-change table above is complete, and every removed behavior or flipped default is named in the changeset and either has an escape hatch or was explicitly approved by a maintainer in this PR.

@@ -140,7 +140,7 @@ describe('openInApp', () => {
     const lstat = () => ({ isFile: () => true, isSymbolicLink: () => false });
     for (const ext of ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'DOCX']) {
       const path = ext === 'docx'
-        ? '/Users/moonshot/Downloads/kimi code desktop/自研代码变更说明-KimiCode-侧边栏和session首页.docx'
+        ? '/Users/moonshot/Downloads/duck code desktop/自研代码变更说明-DuckCode-侧边栏和session首页.docx'
         : `/work/docs/report.${ext}`;
       expect(await openInApp('system', path, { platform: 'darwin', shell, lstat })).toEqual({ ok: true });
       expect(shell.openPath).toHaveBeenLastCalledWith(path);
@@ -754,10 +754,10 @@ describe('openInApp (win32)', () => {
         'start',
         '"PowerShell"',
         '/D',
-        '"%KIMI_CODE_OPEN_IN_DIR%"',
+        '"%DUCK_CODE_OPEN_IN_DIR%"',
         join('D:\\Win', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
       ],
-      { consoleWindow: true, env: { KIMI_CODE_OPEN_IN_DIR: targetPath } },
+      { consoleWindow: true, env: { DUCK_CODE_OPEN_IN_DIR: targetPath } },
     );
   });
 
@@ -799,10 +799,10 @@ describe('openInApp (win32)', () => {
   });
 
   it.each([
-    ['D:\\OpenSource\\kimi-code-app/hello.ts', 'D:\\OpenSource\\kimi-code-app\\hello.ts', false],
+    ['D:\\OpenSource\\duck-code-app/hello.ts', 'D:\\OpenSource\\duck-code-app\\hello.ts', false],
     ['C:/work/中文 folder/notes.md', 'C:\\work\\中文 folder\\notes.md', false],
     ['//server/share/project/notes.md', '\\\\server\\share\\project\\notes.md', false],
-    ['D:\\OpenSource/kimi-code-app', 'D:\\OpenSource\\kimi-code-app', true],
+    ['D:\\OpenSource/duck-code-app', 'D:\\OpenSource\\duck-code-app', true],
   ])('normalizes Explorer target %s', async (input, normalized, directory) => {
     const shell = { openPath: vi.fn().mockResolvedValue(''), showItemInFolder: vi.fn() };
     const isDir = vi.fn().mockReturnValue(directory);
@@ -816,7 +816,7 @@ describe('openInApp (win32)', () => {
   });
 
   it.each([
-    ['D:\\OpenSource\\kimi-code-app/notes.md', 'D:\\OpenSource\\kimi-code-app\\notes.md'],
+    ['D:\\OpenSource\\duck-code-app/notes.md', 'D:\\OpenSource\\duck-code-app\\notes.md'],
     ['C:/work/中文 folder/notes.md', 'C:\\work\\中文 folder\\notes.md'],
     ['//server/share/project/notes.md', '\\\\server\\share\\project\\notes.md'],
   ])('normalizes the system default-open target %s', async (input, normalized) => {

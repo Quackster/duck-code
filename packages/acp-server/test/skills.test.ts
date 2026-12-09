@@ -121,9 +121,9 @@ describe('acp-server skills / available commands', () => {
     model = createFakeModel();
     await model.listen();
     await writeKimiConfig(homeDir, fakeModelConfig(model, { type: 'openai' }));
-    await mkdir(join(homeDir, '.kimi-code', 'skills', 'acp-fixture'), { recursive: true });
+    await mkdir(join(homeDir, '.duck-code', 'skills', 'acp-fixture'), { recursive: true });
     await writeFile(
-      join(homeDir, '.kimi-code', 'skills', 'acp-fixture', 'SKILL.md'),
+      join(homeDir, '.duck-code', 'skills', 'acp-fixture', 'SKILL.md'),
       '---\nname: acp-fixture\ndescription: ACP fixture skill\n---\n\n' +
         '# ACP Fixture\n\nAlways answer with the word FIXTURE.\n',
     );
@@ -294,7 +294,7 @@ describe('acp-server skills / available commands', () => {
     model = createFakeModel();
     await model.listen();
     await writeKimiConfig(homeDir, fakeModelConfig(model, { type: 'openai' }));
-    const bundle = join(homeDir, '.kimi-code', 'skills', 'bundle');
+    const bundle = join(homeDir, '.duck-code', 'skills', 'bundle');
     await mkdir(join(bundle, 'child'), { recursive: true });
     await writeFile(
       join(bundle, 'SKILL.md'),

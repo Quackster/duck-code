@@ -203,7 +203,7 @@ describe('acp-server session lifecycle', () => {
         sessionId: string;
       };
       const core = c.server.core.accessor;
-      expect(core.get(IBootstrapService).clientIdentity.platform).toBe('kimi_code_cli');
+      expect(core.get(IBootstrapService).clientIdentity.platform).toBe('duck_code_cli');
 
       const handle = core.get(ISessionManager).get(created.sessionId);
       expect(handle).toBeDefined();

@@ -146,7 +146,7 @@ describe('PluginManager', () => {
         event: 'Stop',
         command: 'echo stop',
         cwd: root,
-        env: { KIMI_CODE_HOME: home, KIMI_PLUGIN_ROOT: root },
+        env: { DUCK_CODE_HOME: home, KIMI_PLUGIN_ROOT: root },
       },
     ]);
     await expect(manager.enabledCommands()).resolves.toEqual([
@@ -184,7 +184,7 @@ describe('PluginManager', () => {
           },
         },
         mcpServers: {
-          mac: { command: 'sh', args: ['./bin/kimi-cu-mcp'] },
+          mac: { command: 'sh', args: ['./bin/duck-cu-mcp'] },
         },
       }),
       'utf8',
@@ -312,7 +312,7 @@ describe('PluginManager', () => {
           },
         },
         mcpServers: {
-          mac: { command: 'sh', args: ['./bin/kimi-cu-mcp'] },
+          mac: { command: 'sh', args: ['./bin/duck-cu-mcp'] },
         },
       }),
       'utf8',

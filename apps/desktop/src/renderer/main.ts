@@ -40,13 +40,13 @@ import { consumeSessionIntent } from './lib/session-intent';
 import { reportStartupMilestone } from './lib/startupMilestones';
 import './style.css';
 
-const desktopVariant = typeof __KIMI_CODE_DESKTOP__ !== 'undefined' && __KIMI_CODE_DESKTOP__;
+const desktopVariant = typeof __DUCK_CODE_DESKTOP__ !== 'undefined' && __DUCK_CODE_DESKTOP__;
 
 configureTrace(
   desktopVariant
     ? {
-        logPrefix: '[kimi-code]',
-        logFilePrefix: 'kimi-code-log',
+        logPrefix: '[duck-code]',
+        logFilePrefix: 'duck-code-log',
         ignoreWindowError: isBenignWindowError,
         onRendererError: reportRendererError,
       }

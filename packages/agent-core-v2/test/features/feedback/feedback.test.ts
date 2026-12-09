@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { KIMI_CODE_PROVIDER_NAME } from '@moonshot-ai/kimi-code-oauth';
+import { DUCK_CODE_PROVIDER_NAME } from '@moonshot-ai/duck-code-oauth';
 import { createKimiServices, type KimiServices } from '@moonshot-ai/testkit/services';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,7 +18,7 @@ import { IProviderCatalogService } from '#/features/providerCatalog/catalog/prov
 const SUBMIT = {
   content: 'test',
   sessionId: 's1',
-  version: 'kimi-code-1.0.0',
+  version: 'duck-code-1.0.0',
   os: 'Darwin',
   model: 'acme/k3',
 };
@@ -143,17 +143,17 @@ describe('FeedbackService', () => {
           feedbackUrl: at('/registry/v1/feedback'),
           env: { OPENAI_API_KEY: 'YOUR_ENV_API_KEY' },
         },
-        [KIMI_CODE_PROVIDER_NAME]: {
+        [DUCK_CODE_PROVIDER_NAME]: {
           type: 'kimi',
           baseUrl: at('/managed/v1'),
-          oauth: { storage: 'file', key: 'oauth/kimi-code' },
+          oauth: { storage: 'file', key: 'oauth/duck-code' },
         },
       },
       models: {
         'acme/gpt': { provider: 'acme', model: 'gpt', maxContextSize: 131072 },
       },
       oauth: {
-        status: async () => ({ loggedIn: true, provider: KIMI_CODE_PROVIDER_NAME }),
+        status: async () => ({ loggedIn: true, provider: DUCK_CODE_PROVIDER_NAME }),
       },
     });
 
@@ -192,17 +192,17 @@ describe('FeedbackService', () => {
     const svc = service({
       providers: {
         acme: { type: 'openai', baseUrl: 'https://registry.example.test/v1', apiKey: 'YOUR_API_KEY' },
-        [KIMI_CODE_PROVIDER_NAME]: {
+        [DUCK_CODE_PROVIDER_NAME]: {
           type: 'kimi',
           baseUrl: at('/managed/v1'),
-          oauth: { storage: 'file', key: 'oauth/kimi-code' },
+          oauth: { storage: 'file', key: 'oauth/duck-code' },
         },
       },
       models: {
         'acme/gpt': { provider: 'acme', model: 'gpt', maxContextSize: 131072 },
       },
       oauth: {
-        status: async () => ({ loggedIn: true, provider: KIMI_CODE_PROVIDER_NAME }),
+        status: async () => ({ loggedIn: true, provider: DUCK_CODE_PROVIDER_NAME }),
         getCachedAccessToken: async () => 'managed-token',
         resolveTokenProvider: () => ({ getAccessToken: async () => 'managed-token' }),
       },

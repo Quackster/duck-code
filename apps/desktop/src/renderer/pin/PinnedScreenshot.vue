@@ -6,8 +6,8 @@ import { pinResizeEdgeAt, type PinResizeEdge } from '../../shared/screenshot-pin
 
 const params = new URLSearchParams(location.search);
 const source = computed(() => params.get('src') ?? '');
-const imageDescription = params.get('locale') === 'zh' ? '已贴图的截图' : 'Pinned screenshot';
-const closeLabel = params.get('locale') === 'zh' ? '关闭' : 'Close';
+const imageDescription = 'Pinned screenshot';
+const closeLabel = 'Close';
 const bridge = window.pinBridge as PinBridge | undefined;
 let drag: { pointerId: number; x: number; y: number; edge: PinResizeEdge | null } | null = null;
 const resizeEdge = ref<PinResizeEdge | null>(null);

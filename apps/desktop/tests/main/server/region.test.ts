@@ -39,11 +39,11 @@ describe('parseServerRegionEnvelope', () => {
 describe('serverRegionProfile', () => {
   it('maps regions to their CDN / site roots', () => {
     expect(serverRegionProfile('mainland-cn')).toEqual({
-      cdnBase: 'https://code.kimi.com/kimi-code',
+      cdnBase: 'https://code.kimi.com/duck-code',
       siteBase: 'https://www.kimi.com',
     });
     expect(serverRegionProfile('global')).toEqual({
-      cdnBase: 'https://code.kimi.ai/kimi-code',
+      cdnBase: 'https://code.kimi.ai/duck-code',
       siteBase: 'https://www.kimi.ai',
     });
   });

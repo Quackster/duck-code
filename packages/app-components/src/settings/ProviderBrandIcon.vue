@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { MANAGED_KIMI_CODE_PROVIDER_ID } from '@moonshot-ai/app-core/api';
+import { MANAGED_DUCK_CODE_PROVIDER_ID } from '@moonshot-ai/app-core/api';
 import { matchProviderPreset, matchProviderPresetByBaseUrl } from '@moonshot-ai/app-core/lib';
 import { useKimiWebClient } from '@moonshot-ai/app-client/client';
 import kimiSvg from '@lobehub/icons-static-svg/icons/kimi.svg?raw';
@@ -34,7 +34,7 @@ const client = useKimiWebClient();
 const provider = computed(() => client.providers.value.find((p) => p.id === props.id));
 
 const brand = computed<Brand | null>(() => {
-  if (props.id === MANAGED_KIMI_CODE_PROVIDER_ID) return 'kimi';
+  if (props.id === MANAGED_DUCK_CODE_PROVIDER_ID) return 'kimi';
   return (
     matchProviderPreset(props.id, client.presetCatalogProviders.value)?.preset.icon ??
     matchProviderPresetByBaseUrl(provider.value?.baseUrl, client.presetCatalogProviders.value)

@@ -30,6 +30,14 @@ import { oldMd5BucketName } from './sessions/workdir-bucket.js';
 
 const MD5_HEX_RE = /^[0-9a-f]{32}$/;
 
+const LEGACY_OAUTH_CREDENTIAL_RENAMES: Readonly<Record<string, string>> = {
+  'kimi-code': 'duck-code',
+};
+
+function normalizeOAuthCredentialName(name: string): string {
+  return LEGACY_OAUTH_CREDENTIAL_RENAMES[name] ?? name;
+}
+
 interface WorkdirMeta {
   readonly path: string;
   readonly kaos: string;
@@ -49,7 +57,10 @@ export async function detectMigration(opts: { sourcePath: string; skillsSourcePa
     n.endsWith('.json'),
   );
   const oauthCredentials = new Set<string>(
-    credentialFiles.map((n) => n.slice(0, -'.json'.length)).filter((n) => n.length > 0),
+    credentialFiles
+      .map((n) => n.slice(0, -'.json'.length))
+      .filter((n) => n.length > 0)
+      .map(normalizeOAuthCredentialName),
   );
   if (sourceConfig.kind === 'toml' || sourceConfig.kind === 'json') {
     const providers = sourceConfig.parsed['providers'];
@@ -61,7 +72,7 @@ export async function detectMigration(opts: { sourcePath: string; skillsSourcePa
         const key = oauth['key'];
         if (typeof key !== 'string' || key === '') continue;
         const name = key.split('/').pop();
-        if (name !== undefined && name !== '') oauthCredentials.add(name);
+        if (name !== undefined && name !== '') oauthCredentials.add(normalizeOAuthCredentialName(name));
       }
     }
   }

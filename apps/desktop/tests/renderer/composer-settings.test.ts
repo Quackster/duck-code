@@ -40,7 +40,7 @@ async function mountSettings() {
   const { default: SettingsDialog } = await import(
     '../../src/renderer/components/settings/SettingsDialog.vue'
   );
-  i18n.global.locale.value = 'zh';
+  i18n.global.locale.value = 'en';
   initClientApi(createFakeKimiWebApi({ setConfig: vi.fn().mockResolvedValue({ providers: {} }), getMeta: vi.fn().mockResolvedValue(null) } as never));
   setKimiClientDeps({ t: (key: string) => key } as never);
 
@@ -77,7 +77,7 @@ describe('SettingsDialog Composer inline slash switch', () => {
       (el) => el.style.display !== 'none',
     )!;
     const section = [...panel.querySelectorAll<HTMLElement>('section.sec')].find((sec) =>
-      sec.querySelector('.sec-title')?.textContent?.includes('输入框'),
+      sec.querySelector('.sec-title')?.textContent?.includes('Composer'),
     )!;
     expect(section).toBeDefined();
     return section;
@@ -86,10 +86,10 @@ describe('SettingsDialog Composer inline slash switch', () => {
   it('renders ON by default under Agent -> Composer and persists toggles across remounts', async () => {
     await mountSettings();
     const composerSection = await openComposerSection();
-    expect(composerSection.textContent).toContain('在正文中输入 / 打开技能列表，选中后插入技能标签');
+    expect(composerSection.textContent).toContain('Type / in a draft to open the skills list and insert a skill tag');
 
     const toggle = () =>
-      composerSection.querySelector<HTMLButtonElement>('button[role="switch"][aria-label="正文中使用 / 唤起技能"]')!;
+      composerSection.querySelector<HTMLButtonElement>('button[role="switch"][aria-label="Use / for skills in drafts"]')!;
     expect(toggle().getAttribute('aria-checked')).toBe('true');
     expect(localStorage.getItem(KEY)).toBeNull();
 
@@ -103,7 +103,7 @@ describe('SettingsDialog Composer inline slash switch', () => {
     await mountSettings();
     const remountedSection = await openComposerSection();
     const remountedSwitch = remountedSection.querySelector<HTMLButtonElement>(
-      'button[role="switch"][aria-label="正文中使用 / 唤起技能"]',
+      'button[role="switch"][aria-label="Use / for skills in drafts"]',
     )!;
     expect(remountedSwitch.getAttribute('aria-checked')).toBe('false');
 

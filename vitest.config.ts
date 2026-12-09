@@ -7,7 +7,7 @@ export default defineConfig({
     sequence: { sequencer: TimedSequencer },
     projects: [
       'packages/*',
-      'apps/kimi-code',
+      'apps/duck-code',
       'apps/vis/server',
       'apps/vis/web',
       'apps/desktop',

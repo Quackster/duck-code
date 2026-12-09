@@ -6,7 +6,7 @@ import { IPC } from '../../../src/main/ipc/ipc-channels';
 const windows: OverlayWindow[] = [];
 const ipc = Object.assign(new EventEmitter(), { handle: vi.fn() });
 const focus = vi.fn();
-const app = Object.assign(new EventEmitter(), { isPackaged: false, getPath: (): string => '/Applications/Kimi Code Preview.app/Contents/MacOS/Kimi Code Preview', focus, hide: vi.fn(), getName: (): string => 'Kimi Code Preview', relaunch: vi.fn(), quit: vi.fn(), exit: vi.fn() });
+const app = Object.assign(new EventEmitter(), { isPackaged: false, getPath: (): string => '/Applications/Duck Code Preview.app/Contents/MacOS/Duck Code Preview', focus, hide: vi.fn(), getName: (): string => 'Duck Code Preview', relaunch: vi.fn(), quit: vi.fn(), exit: vi.fn() });
 const getMediaAccessStatus = vi.fn();
 const showMessageBox = vi.fn();
 const openExternal = vi.fn();
@@ -485,9 +485,9 @@ describe('screen recording permissions', () => {
     })));
   });
 
-  it.each(['Kimi Code', 'Kimi Code Preview', 'Kimi Code Canary'])('uses the installed macOS name %s instead of the internal package name', async (product) => {
+  it.each(['Duck Code', 'Duck Code Preview', 'Duck Code Canary'])('uses the installed macOS name %s instead of the internal package name', async (product) => {
     app.isPackaged = true;
-    const name = vi.spyOn(app, 'getName').mockReturnValue('kimi-code-app');
+    const name = vi.spyOn(app, 'getName').mockReturnValue('duck-code-app');
     const path = vi.spyOn(app, 'getPath').mockReturnValue(`/Applications/${product}.app/Contents/MacOS/${product}`);
     getMediaAccessStatus.mockReturnValue('denied');
     try {
@@ -506,7 +506,7 @@ describe('screen recording permissions', () => {
     getMediaAccessStatus.mockReturnValue('not-determined');
     const result = capture.captureScreenshot();
     await vi.advanceTimersByTimeAsync(0);
-    expect(guidance()).toMatchObject({ kind: 'permission', canRequest: true, appName: 'Kimi Code Preview' });
+    expect(guidance()).toMatchObject({ kind: 'permission', canRequest: true, appName: 'Duck Code Preview' });
     expect(captureNativeScreenshotFrames).not.toHaveBeenCalled();
     await guideAction('request');
     expect(guidance()).toMatchObject({ phase: 'ready', canRequest: false });
@@ -663,7 +663,7 @@ describe('screen recording permissions', () => {
     await guideAction('reveal', guidance()!.captureId, { id: 123 });
     expect(showItemInFolder).not.toHaveBeenCalled();
     await guideAction('reveal');
-    expect(showItemInFolder).toHaveBeenCalledWith('/Applications/Kimi Code Preview.app');
+    expect(showItemInFolder).toHaveBeenCalledWith('/Applications/Duck Code Preview.app');
     await guideAction('restart');
     expect(app.relaunch).toHaveBeenCalledOnce();
     expect(app.quit).toHaveBeenCalledOnce();

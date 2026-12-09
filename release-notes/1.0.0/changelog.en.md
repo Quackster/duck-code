@@ -1,6 +1,6 @@
 ### Features
 
-- Kimi Code Desktop 1.0.0 is here — an AI coding assistant on your desktop.
+- Duck Code Desktop 1.0.0 is here — an AI coding assistant on your desktop.
 - See tool calls, thinking, and file changes as they happen; approvals required for sensitive actions.
 - Review plans, run long tasks in the background, and work with multiple agents in parallel.
 - Browse the web in the side panel and share page context with the agent.

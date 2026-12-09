@@ -15,7 +15,7 @@ jobs:
   changes:
     name: Detect desktop native changes
     runs-on: ubuntu-latest
-    if: github.repository == 'MoonshotAI/kimi-code' && github.event.pull_request.head.repo.full_name == 'MoonshotAI/kimi-code'
+    if: github.repository == 'Quackster/duck-code' && github.event.pull_request.head.repo.full_name == 'Quackster/duck-code'
     outputs:
       native_changed: ${{ steps.detect.outputs.native_changed }}
     steps:
@@ -37,8 +37,8 @@ jobs:
           if ! git diff --quiet "$BASE_SHA" HEAD -- apps/desktop/native; then
             changed="true"
           else
-            git fetch --depth=1 origin 'refs/tags/kimi-code-desktop@*-canary.*:refs/tags/kimi-code-desktop@*-canary.*' || true
-            latest_canary_tag="$(git tag -l 'kimi-code-desktop@*-canary.*' --sort=-creatordate | head -n 1)"
+            git fetch --depth=1 origin 'refs/tags/duck-code-desktop@*-canary.*:refs/tags/duck-code-desktop@*-canary.*' || true
+            latest_canary_tag="$(git tag -l 'duck-code-desktop@*-canary.*' --sort=-creatordate | head -n 1)"
             if [ -n "$latest_canary_tag" ] && ! git diff --quiet "$latest_canary_tag" HEAD -- apps/desktop/native; then
               changed="true"
             fi
@@ -99,13 +99,13 @@ jobs:
           retention-days: 1
 
   publish:
-    name: Publish Kimi Code preview
+    name: Publish Duck Code preview
     runs-on: ubuntu-latest
     needs: [changes, native]
     if: >-
       always() &&
-      github.repository == 'MoonshotAI/kimi-code' &&
-      github.event.pull_request.head.repo.full_name == 'MoonshotAI/kimi-code' &&
+      github.repository == 'Quackster/duck-code' &&
+      github.event.pull_request.head.repo.full_name == 'Quackster/duck-code' &&
       needs.changes.result == 'success' &&
       (needs.native.result == 'success' || needs.native.result == 'skipped')
     steps:
@@ -127,15 +127,15 @@ jobs:
       - name: Build package dependencies
         run: pnpm run build:packages
 
-      - name: Generate Kimi Code built-in catalog
+      - name: Generate Duck Code built-in catalog
         shell: bash
         run: |
-          CATALOG_FILE="$RUNNER_TEMP/kimi-code-built-in-catalog.json"
-          node apps/kimi-code/scripts/update-catalog.mjs --out "$CATALOG_FILE"
-          echo "KIMI_CODE_BUILT_IN_CATALOG_FILE=$CATALOG_FILE" >> "$GITHUB_ENV"
+          CATALOG_FILE="$RUNNER_TEMP/duck-code-built-in-catalog.json"
+          node apps/duck-code/scripts/update-catalog.mjs --out "$CATALOG_FILE"
+          echo "DUCK_CODE_BUILT_IN_CATALOG_FILE=$CATALOG_FILE" >> "$GITHUB_ENV"
 
-      - name: Build Kimi Code package
-        run: pnpm --filter @moonshot-ai/kimi-code run build
+      - name: Build Duck Code package
+        run: pnpm --filter @moonshot-ai/duck-code run build
 
       - name: Download desktop native artifacts
         if: needs.changes.outputs.native_changed == 'true'
@@ -158,8 +158,8 @@ jobs:
           NATIVE_CHANGED: ${{ needs.changes.outputs.native_changed }}
         run: |
           set -euo pipefail
-          pnpm --filter kimi-code-app run build:renderer
-          pnpm --filter kimi-code-app exec tsdown
+          pnpm --filter duck-code-app run build:renderer
+          pnpm --filter duck-code-app exec tsdown
           NATIVE_STAGE_ARGS=()
           if [ "$NATIVE_CHANGED" = "true" ]; then
             NORMALIZED_NATIVE="$RUNNER_TEMP/desktop-native"
@@ -181,5 +181,5 @@ jobs:
           --commentWithSha
           --packageManager=pnpm,npm
           --no-template
-          './apps/kimi-code'
+          './apps/duck-code'
           './apps/desktop/dist-app/pr-preview-pkg'

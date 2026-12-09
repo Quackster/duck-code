@@ -584,11 +584,11 @@ describe('ConfigService env overlay (live)', () => {
 
     expect(config.get(BUILTIN_PRODUCT_SKILLS_SECTION)).toBe(true);
 
-    env['KIMI_CODE_BUILTIN_PRODUCT_SKILLS'] = '0';
+    env['DUCK_CODE_BUILTIN_PRODUCT_SKILLS'] = '0';
     expect(config.get(BUILTIN_PRODUCT_SKILLS_SECTION)).toBe(false);
 
     await config.replace(BUILTIN_PRODUCT_SKILLS_SECTION, true);
-    delete env['KIMI_CODE_BUILTIN_PRODUCT_SKILLS'];
+    delete env['DUCK_CODE_BUILTIN_PRODUCT_SKILLS'];
     expect(config.get(BUILTIN_PRODUCT_SKILLS_SECTION)).toBe(true);
 
     disposables.dispose();
@@ -609,11 +609,11 @@ describe('ConfigService env overlay (live)', () => {
     await config.replace(BUILTIN_PRODUCT_SKILLS_SECTION, false);
 
     for (const invalid of ['', '   ', 'maybe']) {
-      env['KIMI_CODE_BUILTIN_PRODUCT_SKILLS'] = invalid;
+      env['DUCK_CODE_BUILTIN_PRODUCT_SKILLS'] = invalid;
       expect(config.get(BUILTIN_PRODUCT_SKILLS_SECTION)).toBe(false);
     }
 
-    env['KIMI_CODE_BUILTIN_PRODUCT_SKILLS'] = 'on';
+    env['DUCK_CODE_BUILTIN_PRODUCT_SKILLS'] = 'on';
     expect(config.get(BUILTIN_PRODUCT_SKILLS_SECTION)).toBe(true);
 
     disposables.dispose();
@@ -674,11 +674,11 @@ describe('ConfigService env overlay (live)', () => {
     const config = ix.get(IConfigService);
     await config.ready;
 
-    await config.replace('defaultModel', 'kimi-code/kimi-k2');
-    expect(config.get<string>('defaultModel')).toBe('kimi-code/kimi-k2');
+    await config.replace('defaultModel', 'duck-code/kimi-k2');
+    expect(config.get<string>('defaultModel')).toBe('duck-code/kimi-k2');
 
     await config.set('defaultModel', undefined);
-    expect(config.get<string>('defaultModel')).toBe('kimi-code/kimi-k2');
+    expect(config.get<string>('defaultModel')).toBe('duck-code/kimi-k2');
 
     await config.replace('defaultModel', undefined);
     expect(config.get<string>('defaultModel')).toBeUndefined();
@@ -1349,11 +1349,11 @@ describe('config deprecations', () => {
 
     const { config, disposables } = await createConfig(
       {
-        KIMI_CODE_GLOBAL_SEARCH: '1',
-        KIMI_CODE_SEARCH_WORKER: '1',
-        KIMI_CODE_SEARCH_SYNC_SESSION_CAP: '10',
-        KIMI_CODE_SEARCH_SYNC_DEBOUNCE_MS: '25',
-        KIMI_CODE_PERSISTENCE_MINIDB_READMODEL: 'true',
+        DUCK_CODE_GLOBAL_SEARCH: '1',
+        DUCK_CODE_SEARCH_WORKER: '1',
+        DUCK_CODE_SEARCH_SYNC_SESSION_CAP: '10',
+        DUCK_CODE_SEARCH_SYNC_DEBOUNCE_MS: '25',
+        DUCK_CODE_PERSISTENCE_MINIDB_READMODEL: 'true',
       },
       '[database]\nbase = false\nglobal_search = true\nsearch = true\nsearch_sync_session_cap = 10\nsearch_sync_debounce_ms = 25\n',
     );
@@ -1373,10 +1373,10 @@ describe('config deprecations', () => {
       });
     }
     for (const env of [
-      'KIMI_CODE_GLOBAL_SEARCH',
-      'KIMI_CODE_SEARCH_WORKER',
-      'KIMI_CODE_SEARCH_SYNC_SESSION_CAP',
-      'KIMI_CODE_SEARCH_SYNC_DEBOUNCE_MS',
+      'DUCK_CODE_GLOBAL_SEARCH',
+      'DUCK_CODE_SEARCH_WORKER',
+      'DUCK_CODE_SEARCH_SYNC_SESSION_CAP',
+      'DUCK_CODE_SEARCH_SYNC_DEBOUNCE_MS',
     ]) {
       expect(diagnostics).toContainEqual({
         domain: DATABASE_SECTION,

@@ -97,7 +97,7 @@ const CATALOGUED_PROVIDER = {
   type: 'kimi',
   apiKey: 'test-key',
   baseUrl: 'https://api.example/v1',
-  model: 'kimi-code',
+  model: 'duck-code',
 } as const;
 const CATALOGUED_MODEL_CAPABILITIES = {
   image_in: true,
@@ -520,7 +520,7 @@ describe('FullCompaction', () => {
       initialConfig: oauthOptions.initialConfig,
     });
     ctx.configure();
-    await ctx.rpc.setModel({ model: 'kimi-code' });
+    await ctx.rpc.setModel({ model: 'duck-code' });
     ctx.newEvents();
     ctx.appendExchange(1, 'old user one', 'old assistant one', 20);
     ctx.appendExchange(2, 'recent user two', 'recent assistant two', 80);
@@ -704,8 +704,8 @@ describe('FullCompaction', () => {
     await ctx.expectResumeMatches();
   });
 
-  it('retries any compaction request error indefinitely when KIMI_CODE_INFINITE_RETRY is set', async () => {
-    vi.stubEnv('KIMI_CODE_INFINITE_RETRY', '1');
+  it('retries any compaction request error indefinitely when DUCK_CODE_INFINITE_RETRY is set', async () => {
+    vi.stubEnv('DUCK_CODE_INFINITE_RETRY', '1');
     model().lane('compaction').script(
       httpError(400, { message: 'endpoint broken', retryAfterMs: 1 }),
       httpError(404, { message: 'model not found', retryAfterMs: 1 }),
@@ -729,8 +729,8 @@ describe('FullCompaction', () => {
     await ctx.expectResumeMatches();
   });
 
-  it('lets context overflow reach compaction shrink instead of retrying when KIMI_CODE_INFINITE_RETRY is set', async () => {
-    vi.stubEnv('KIMI_CODE_INFINITE_RETRY', '1');
+  it('lets context overflow reach compaction shrink instead of retrying when DUCK_CODE_INFINITE_RETRY is set', async () => {
+    vi.stubEnv('DUCK_CODE_INFINITE_RETRY', '1');
     model().lane('compaction').script(httpError(400, { message: 'context length exceeded' }), say('Recovered compacted summary.'));
     const ctx = await openTestAgent({ model: model() });
     ctx.configure({
@@ -1063,7 +1063,7 @@ describe('FullCompaction', () => {
         agent_id: 'main',
         from: 'compacting',
         mode: 'agent',
-        model: 'kimi-code',
+        model: 'duck-code',
         protocol: 'openai',
         provider_type: 'kimi',
       },
@@ -3716,7 +3716,7 @@ describe('FullCompaction', () => {
 
 describe('FullCompaction context recovery pointer', () => {
   const newModel = useTestkitModels();
-  const JOURNAL_HOME = '/home/user/.kimi-code';
+  const JOURNAL_HOME = '/home/user/.duck-code';
 
   interface ApplyCompactionArgs {
     readonly summary?: string;
@@ -3946,17 +3946,17 @@ function oauthTestAgentOptions(
 } {
   return {
     initialConfig: {
-      defaultModel: 'kimi-code',
+      defaultModel: 'duck-code',
       providers: {
-        'managed:kimi-code': {
+        'managed:duck-code': {
           type: 'google-genai',
           baseUrl: 'https://api.example/v1',
-          oauth: { storage: 'file', key: 'oauth/kimi-code' },
+          oauth: { storage: 'file', key: 'oauth/duck-code' },
         },
       },
       models: {
-        'kimi-code': {
-          provider: 'managed:kimi-code',
+        'duck-code': {
+          provider: 'managed:duck-code',
           model: 'kimi-for-coding',
           maxContextSize: 1_000_000,
         },

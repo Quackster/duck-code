@@ -12,7 +12,7 @@ function makeSession(id: string, updatedAt: string): AppSession {
     busy: false,
     archived: false,
     cwd: '/workspace',
-    model: 'kimi-code',
+    model: 'duck-code',
     usage: {
       inputTokens: 0,
       outputTokens: 0,

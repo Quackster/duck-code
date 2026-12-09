@@ -53,7 +53,7 @@ vi.mock('node:fs/promises', async (importOriginal) => ({
   ...(await importOriginal<typeof import('node:fs/promises')>()),
   stat: mocks.stat,
 }));
-vi.mock('@moonshot-ai/kimi-code-sdk', () => ({
+vi.mock('@moonshot-ai/duck-code-sdk', () => ({
   resolveKimiHome: () => '/tmp/kimi-test',
 }));
 vi.mock('../../../src/main/server/embedded-server', () => ({

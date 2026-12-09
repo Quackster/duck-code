@@ -1,4 +1,4 @@
-import { MANAGED_KIMI_CODE_PROVIDER_ID, type AppModel, type ThinkingLevel } from '../api/types';
+import { MANAGED_DUCK_CODE_PROVIDER_ID, type AppModel, type ThinkingLevel } from '../api/types';
 
 export type ThinkingAvailability = 'toggle' | 'always-on' | 'unsupported';
 
@@ -91,7 +91,7 @@ export function thinkingLevelToPersist(
   model: (ModelThinkingInfo & Pick<AppModel, 'provider'>) | undefined,
   level: ThinkingLevel,
 ): ThinkingLevel {
-  if (model?.provider !== MANAGED_KIMI_CODE_PROVIDER_ID) return level;
+  if (model?.provider !== MANAGED_DUCK_CODE_PROVIDER_ID) return level;
   const efforts = effortsOf(model);
   const picked = efforts.indexOf(level);
   if (picked < 0) return level;

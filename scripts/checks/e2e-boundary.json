@@ -15,7 +15,7 @@
   ],
   "testSwitches": [
     {
-      "name": "KIMI_CODE_CLOCK_FILE",
+      "name": "DUCK_CODE_CLOCK_FILE",
       "files": [
         "tests/e2e/surfaces/environment.ts"
       ],

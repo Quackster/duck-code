@@ -20,7 +20,7 @@ const preset = kimiRendererViteConfig({
   defines: {
     __KIMI_DEV_PROXY_TARGET__: JSON.stringify(''),
     __KIMI_CLIENT_VERSION__: JSON.stringify(pkg.version),
-    __KIMI_CODE_DESKTOP__: JSON.stringify(true),
+    __DUCK_CODE_DESKTOP__: JSON.stringify(true),
   },
 });
 

@@ -12,7 +12,7 @@ import {
 import { fromCoreMessage } from '@moonshot-ai/agent-core-v2/human/message';
 import { fromPersistentWireRecord } from '@moonshot-ai/agent-core-v2/wire/wireService';
 
-import { SurveyTurnCounter } from '@moonshot-ai/kimi-code-product/session-rating/node';
+import { SurveyTurnCounter } from '@moonshot-ai/duck-code-product/session-rating/node';
 
 import type { ContextMessage } from '#/context';
 import {

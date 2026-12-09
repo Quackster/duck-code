@@ -33,13 +33,13 @@ describe('lib/log', () => {
     const bridgeLog = vi.fn();
     setBridge({ log: bridgeLog });
 
-    logWarn('[kimi-code] dev backend switch failed:', 'beta');
-    expect(warnSpy).toHaveBeenCalledWith('[kimi-code] dev backend switch failed:', 'beta');
-    expect(bridgeLog).toHaveBeenCalledWith('warn', '[kimi-code] dev backend switch failed:', 'beta');
+    logWarn('[duck-code] dev backend switch failed:', 'beta');
+    expect(warnSpy).toHaveBeenCalledWith('[duck-code] dev backend switch failed:', 'beta');
+    expect(bridgeLog).toHaveBeenCalledWith('warn', '[duck-code] dev backend switch failed:', 'beta');
 
-    logError('[kimi-code] operation failed: x', new Error('kaput'));
+    logError('[duck-code] operation failed: x', new Error('kaput'));
     expect(errorSpy).toHaveBeenCalledOnce();
-    expect(bridgeLog).toHaveBeenCalledWith('error', '[kimi-code] operation failed: x', expect.any(Error));
+    expect(bridgeLog).toHaveBeenCalledWith('error', '[duck-code] operation failed: x', expect.any(Error));
 
     logInfo('hello');
     expect(infoSpy).toHaveBeenCalledWith('hello');

@@ -1,5 +1,5 @@
 ---
-"@moonshot-ai/kimi-code-oauth": patch
+"@moonshot-ai/duck-code-oauth": patch
 ---
 
-Remove the unused `KIMI_CODE_PLATFORM` export.
+Remove the unused `DUCK_CODE_PLATFORM` export.

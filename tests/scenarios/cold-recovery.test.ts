@@ -16,7 +16,7 @@ const greetings = corpora.filter(corpus => recipeOf(corpus) === 'greeting');
 const CORPUS_TIMEOUT_MS = 90_000;
 
 function startServer(home: TestHome): Promise<KapProcess> {
-  return KapProcess.start({ home, env: { KIMI_CODE_PERSISTENCE_MINIDB_READMODEL: undefined } });
+  return KapProcess.start({ home, env: { DUCK_CODE_PERSISTENCE_MINIDB_READMODEL: undefined } });
 }
 
 async function subscribe(server: KapProcess, sessionId: string): Promise<KapSocket> {

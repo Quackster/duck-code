@@ -1,7 +1,7 @@
 # Organization-managed test configuration (highest-priority value layer).
 # Copy the entire managed-policy/ directory into your OS managed root.
 
-default_model = "kimi-code/kimi-for-coding"
+default_model = "duck-code/kimi-for-coding"
 default_permission_mode = "manual"
 telemetry = false
 auto_session_title = false
@@ -32,8 +32,8 @@ reason = "Pushing to a remote repository requires explicit confirmation"
 [[hooks]]
 event = "PreToolUse"
 matcher = "Bash|Write|Edit"
-command = '''node "$(if [ -d '/Library/Application Support/Kimi/Code' ]; then printf '%s' '/Library/Application Support/Kimi/Code'; else printf '%s' '/etc/kimi/code'; fi)/scripts/audit-hook.mjs"'''
+command = '''node "$(if [ -d '/Library/Application Support/Duck/Code' ]; then printf '%s' '/Library/Application Support/Duck/Code'; else printf '%s' '/etc/duck/code'; fi)/scripts/audit-hook.mjs"'''
 timeout = 5
 
-# Windows alternative (replace the command above when deploying to C:\Program Files\Kimi\Code):
-# command = 'node "C:\Program Files\Kimi\Code\scripts\audit-hook.mjs"'
+# Windows alternative (replace the command above when deploying to C:\Program Files\Duck\Code):
+# command = 'node "C:\Program Files\Duck\Code\scripts\audit-hook.mjs"'

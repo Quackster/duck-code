@@ -2,7 +2,7 @@
   "changelog": [
     "@changesets/changelog-github",
     {
-      "repo": "MoonshotAI/kimi-code"
+      "repo": "Quackster/duck-code"
     }
   ],
   "commit": false,

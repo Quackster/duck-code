@@ -9,9 +9,9 @@ import { compareCanaryVersions, parseCanaryVersion } from '../canary-release.mjs
 import { outputTail, report, resultsOf } from './results.mjs';
 
 const USAGE = 'Usage: node scripts/release-smoke/desktop.mjs --work <dir> (--canary [--repo <owner/name>] | --installer <file> | --app <executable>) [--results <file>] [--timeout-seconds 240]';
-const TAG_PREFIX = 'kimi-code-desktop@';
+const TAG_PREFIX = 'duck-code-desktop@';
 const ASSETS = { darwin: '*-mac-arm64.zip', win32: '*-win-x64.exe', linux: '*-linux-x86_64.AppImage' };
-const LINUX_EXECUTABLES = ['kimi-code-canary', 'kimi-code'];
+const LINUX_EXECUTABLES = ['duck-code-canary', 'duck-code'];
 const LAUNCH_RECORD = /^desktop-launch-[a-z]+\.json$/;
 const TRAY_MISSING = '[tray] icon not found';
 const OBSERVE_MS = 5000;
@@ -118,7 +118,7 @@ function install(installer, work) {
 }
 
 function launch(executable, work) {
-  const env = { ...process.env, KIMI_CODE_HOME: join(work, 'kimi-home'), KIMI_DISABLE_TELEMETRY: '1', KIMI_DESKTOP_NO_SHELL_ENV: '1' };
+  const env = { ...process.env, DUCK_CODE_HOME: join(work, 'kimi-home'), KIMI_DISABLE_TELEMETRY: '1', KIMI_DESKTOP_NO_SHELL_ENV: '1' };
   for (const name of ['GH_TOKEN', 'GITHUB_TOKEN', 'ELECTRON_RUN_AS_NODE']) delete env[name];
   const child = spawn(executable, launchArgs(process.platform), { env, stdio: ['ignore', 'pipe', 'pipe'] });
   const app = { child, pid: child.pid, stdout: '', stderr: '', exit: null };
@@ -197,7 +197,7 @@ function trayCheck(app) {
 async function checkDesktop(app, work, timeoutMs, artifact) {
   const deadline = Date.now() + timeoutMs;
   const logs = join(work, 'kimi-home', 'logs');
-  const log = () => readText(join(logs, 'kimi-code-desktop.log'));
+  const log = () => readText(join(logs, 'duck-code-desktop.log'));
   const checks = [];
   const ready = await until(app, deadline, () => {
     const steps = startupSteps(log(), app.pid);

@@ -106,8 +106,8 @@ describe('createToolExecutorHookRegistry', () => {
   });
 
   // 来源：Issue #437 / #4437 的 executor 决策子集，只验证拒绝和改写，不断言权限服务存储或规则匹配。
-  // https://github.com/MoonshotAI/kimi-code/issues/437
-  // https://github.com/MoonshotAI/kimi-code/issues/4437
+  // https://github.com/Quackster/duck-code/issues/437
+  // https://github.com/Quackster/duck-code/issues/4437
   it('chains permitting rewrites until a rejection and skips later hooks', async () => {
     const later = vi.fn();
     const composed = registeredToolExecutorHook([

@@ -14,5 +14,5 @@
 ### Bug Fixes
 
 - Fixed forking sessions with very long history always timing out.
-- Fixed request timeouts misreported as "cannot connect to the Kimi server".
+- Fixed request timeouts misreported as "cannot connect to the Duck Code server".
 - Fixed the slash command panel staying visible after switching sessions or losing focus.

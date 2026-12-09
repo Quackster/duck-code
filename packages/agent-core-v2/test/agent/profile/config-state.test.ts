@@ -66,7 +66,7 @@ describe('ConfigState model capabilities', () => {
         },
       },
       models: {
-        'kimi-code/kimi-for-coding': {
+        'duck-code/kimi-for-coding': {
           provider: 'kimi',
           model: 'kimi-for-coding',
           maxContextSize: 1_000_000,
@@ -76,11 +76,11 @@ describe('ConfigState model capabilities', () => {
       },
     };
 
-    profile.update({ modelAlias: 'kimi-code/kimi-for-coding' });
+    profile.update({ modelAlias: 'duck-code/kimi-for-coding' });
 
-    expect(profile.getModel()).toBe('kimi-code/kimi-for-coding');
-    expect(ctx.modelResolver.get('kimi-code/kimi-for-coding').spec.name).toBe('kimi-for-coding');
-    expect(ctx.modelResolver.get('kimi-code/kimi-for-coding').spec.maxContextSize).toBe(1_000_000);
+    expect(profile.getModel()).toBe('duck-code/kimi-for-coding');
+    expect(ctx.modelResolver.get('duck-code/kimi-for-coding').spec.name).toBe('kimi-for-coding');
+    expect(ctx.modelResolver.get('duck-code/kimi-for-coding').spec.maxContextSize).toBe(1_000_000);
     expect(profile.getModelCapabilities()).toMatchObject({
       image_in: true,
       video_in: true,
@@ -100,7 +100,7 @@ describe('ConfigState model capabilities', () => {
         },
       },
       models: {
-        'kimi-code/kimi-for-coding': {
+        'duck-code/kimi-for-coding': {
           provider: 'kimi',
           model: 'kimi-for-coding',
           maxContextSize: 1_000_000,
@@ -108,7 +108,7 @@ describe('ConfigState model capabilities', () => {
         },
       },
     };
-    profile.update({ modelAlias: 'kimi-code/kimi-for-coding' });
+    profile.update({ modelAlias: 'duck-code/kimi-for-coding' });
     const before = ctx.allEvents.filter((entry) => entry.event === 'agent.status.updated').length;
 
     profile.republishStatus();
@@ -116,7 +116,7 @@ describe('ConfigState model capabilities', () => {
     const statuses = ctx.allEvents.filter((entry) => entry.event === 'agent.status.updated');
     expect(statuses).toHaveLength(before + 1);
     expect(statuses.at(-1)?.args).toMatchObject({
-      model: 'kimi-code/kimi-for-coding',
+      model: 'duck-code/kimi-for-coding',
       maxContextTokens: 1_000_000,
     });
   });
@@ -141,7 +141,7 @@ describe('ConfigState model capabilities', () => {
         },
       },
       models: {
-        'kimi-code/kimi-for-coding': {
+        'duck-code/kimi-for-coding': {
           provider: 'kimi',
           model: 'kimi-for-coding',
           maxContextSize: 1_000_000,
@@ -150,7 +150,7 @@ describe('ConfigState model capabilities', () => {
         },
       },
     };
-    profile.update({ modelAlias: 'kimi-code/kimi-for-coding' });
+    profile.update({ modelAlias: 'duck-code/kimi-for-coding' });
     profile.setThinking('off');
     records.length = 0;
 
@@ -164,7 +164,7 @@ describe('ConfigState model capabilities', () => {
         effort: 'low',
         from: 'off',
         mode: 'agent',
-        model: 'kimi-code/kimi-for-coding',
+        model: 'duck-code/kimi-for-coding',
         protocol: 'openai',
         provider_type: 'kimi',
       },
@@ -181,7 +181,7 @@ describe('ConfigState model capabilities', () => {
         },
       },
       models: {
-        'kimi-code/kimi-for-coding': {
+        'duck-code/kimi-for-coding': {
           provider: 'kimi',
           model: 'kimi-for-coding',
           maxContextSize: 1_000_000,
@@ -189,10 +189,10 @@ describe('ConfigState model capabilities', () => {
       },
     };
 
-    profile.update({ modelAlias: 'kimi-code/kimi-for-coding' });
+    profile.update({ modelAlias: 'duck-code/kimi-for-coding' });
 
     expect(ctx.get(ITelemetryService).getContext()).toMatchObject({
-      model: 'kimi-code/kimi-for-coding',
+      model: 'duck-code/kimi-for-coding',
       provider_type: 'kimi',
       protocol: 'openai',
     });
@@ -216,7 +216,7 @@ describe('ConfigState model capabilities', () => {
         },
       },
       models: {
-        'kimi-code/kimi-for-coding': {
+        'duck-code/kimi-for-coding': {
           provider: 'kimi',
           model: 'kimi-for-coding',
           maxContextSize: 1_000_000,
@@ -230,7 +230,7 @@ describe('ConfigState model capabilities', () => {
       telemetryServices(recordingTelemetry(resumedRecords)),
       wireRecordPersistenceServices(
         new InMemoryWireRecordPersistence([
-          { type: 'config.update', agentId: 'main', modelAlias: 'kimi-code/kimi-for-coding' },
+          { type: 'config.update', agentId: 'main', modelAlias: 'duck-code/kimi-for-coding' },
         ]),
       ),
     );
@@ -247,7 +247,7 @@ describe('ConfigState model capabilities', () => {
 
       expect(configSnapshots).toHaveBeenCalledTimes(1);
       expect(resumed.get(ITelemetryService).getContext()).toMatchObject({
-        model: 'kimi-code/kimi-for-coding',
+        model: 'duck-code/kimi-for-coding',
         provider_type: 'kimi',
         protocol: 'openai',
       });
@@ -271,7 +271,7 @@ describe('ConfigState model capabilities', () => {
       expect(setRequester).toHaveBeenCalledTimes(4);
 
       await config.set('models', {
-        'kimi-code/kimi-for-coding': {
+        'duck-code/kimi-for-coding': {
           provider: 'kimi',
           model: 'kimi-for-coding',
           maxContextSize: 1_000_000,
@@ -308,15 +308,15 @@ describe('ConfigState model capabilities', () => {
         },
       },
       models: {
-        'kimi-code': {
+        'duck-code': {
           provider: 'kimi',
-          model: 'kimi-code',
+          model: 'duck-code',
           maxContextSize: 128_000,
         },
       },
     };
 
-    profile.update({ modelAlias: 'kimi-code' });
+    profile.update({ modelAlias: 'duck-code' });
 
     expect(profile.getModelCapabilities()).toMatchObject({
       image_in: false,
@@ -398,9 +398,9 @@ describe('ConfigState prompt cache hint', () => {
         },
       },
       models: {
-        'kimi-code': {
+        'duck-code': {
           provider: 'kimi',
-          model: 'kimi-code',
+          model: 'duck-code',
           maxContextSize: 128_000,
         },
       },
@@ -421,9 +421,9 @@ describe('ConfigState prompt cache hint', () => {
   });
 
   it('uses session id as a provider prompt cache hint without storing it on Agent', () => {
-    profile.update({ modelAlias: 'kimi-code' });
+    profile.update({ modelAlias: 'duck-code' });
 
-    const model = ctx.modelResolver.get('kimi-code');
+    const model = ctx.modelResolver.get('duck-code');
     expect(model.protocol).toBe('openai');
     expect(model.providerType).toBe('kimi');
     expect('sessionId' in ctx).toBe(false);
@@ -441,20 +441,20 @@ describe('ConfigState thinking clamp for always-thinking models', () => {
     kimiConfig = {
       providers: { kimi: { type: 'kimi', apiKey: 'test-key', baseUrl: 'https://api.example.test/v1' } },
       models: {
-        'kimi-code/deep': {
+        'duck-code/deep': {
           provider: 'kimi',
           model: 'kimi-deep-coder',
           maxContextSize: 128_000,
           capabilities: ['thinking', 'always_thinking', 'tool_use'],
           supportEfforts: ['low', 'high', 'max'],
         },
-        'kimi-code/toggle': {
+        'duck-code/toggle': {
           provider: 'kimi',
           model: 'kimi-for-coding',
           maxContextSize: 128_000,
           capabilities: ['thinking'],
         },
-        'kimi-code/custom': {
+        'duck-code/custom': {
           provider: 'kimi',
           model: 'kimi-custom-coder',
           maxContextSize: 128_000,
@@ -462,7 +462,7 @@ describe('ConfigState thinking clamp for always-thinking models', () => {
           supportEfforts: ['low', 'medium', 'max'],
           defaultEffort: 'max',
         },
-        'kimi-code/ultra': {
+        'duck-code/ultra': {
           provider: 'kimi',
           model: 'kimi-ultra',
           maxContextSize: 128_000,
@@ -470,7 +470,7 @@ describe('ConfigState thinking clamp for always-thinking models', () => {
           supportEfforts: ['low', 'high', 'ultra'],
           defaultEffort: 'ultra',
         },
-        'kimi-code/compatible': {
+        'duck-code/compatible': {
           provider: 'kimi',
           protocol: 'anthropic',
           model: 'compatible-model',
@@ -498,13 +498,13 @@ describe('ConfigState thinking clamp for always-thinking models', () => {
   });
 
   it('clamps thinkingLevel off to the configured effort', () => {
-    profile.update({ modelAlias: 'kimi-code/deep', thinkingLevel: 'off' });
+    profile.update({ modelAlias: 'duck-code/deep', thinkingLevel: 'off' });
 
     expect(profile.data().thinkingLevel).toBe('high');
   });
 
   it('sends the clamped thinking effort in the per-turn intent after thinking was set off', async () => {
-    profile.update({ modelAlias: 'kimi-code/deep', thinkingLevel: 'off' });
+    profile.update({ modelAlias: 'duck-code/deep', thinkingLevel: 'off' });
     model().script(say('ok'));
 
     await generateOperation(requester, new AbortController().signal);
@@ -514,48 +514,48 @@ describe('ConfigState thinking clamp for always-thinking models', () => {
   });
 
   it('keeps thinking off working for toggleable models', () => {
-    profile.update({ modelAlias: 'kimi-code/toggle', thinkingLevel: 'off' });
+    profile.update({ modelAlias: 'duck-code/toggle', thinkingLevel: 'off' });
 
     expect(profile.data().thinkingLevel).toBe('off');
   });
 
   it('resolves an explicit on request to the model default effort', () => {
-    profile.update({ modelAlias: 'kimi-code/custom', thinkingLevel: 'on' });
+    profile.update({ modelAlias: 'duck-code/custom', thinkingLevel: 'on' });
 
     expect(profile.data().thinkingLevel).toBe('max');
   });
 
   it('re-clamps when switching to an always-on model after thinking was off', () => {
-    profile.update({ modelAlias: 'kimi-code/toggle', thinkingLevel: 'off' });
+    profile.update({ modelAlias: 'duck-code/toggle', thinkingLevel: 'off' });
     expect(profile.data().thinkingLevel).toBe('off');
 
-    profile.update({ modelAlias: 'kimi-code/deep' });
+    profile.update({ modelAlias: 'duck-code/deep' });
     expect(profile.data().thinkingLevel).toBe('high');
   });
 
   it('falls back to the target default when a model switch carries an unsupported effort', () => {
-    profile.update({ modelAlias: 'kimi-code/ultra', thinkingLevel: 'ultra' });
+    profile.update({ modelAlias: 'duck-code/ultra', thinkingLevel: 'ultra' });
 
-    profile.update({ modelAlias: 'kimi-code/custom' });
+    profile.update({ modelAlias: 'duck-code/custom' });
 
     expect(profile.data().thinkingLevel).toBe('max');
   });
 
   it('projects an inherited concrete effort to on when switching to a boolean model', () => {
-    profile.update({ modelAlias: 'kimi-code/ultra', thinkingLevel: 'ultra' });
+    profile.update({ modelAlias: 'duck-code/ultra', thinkingLevel: 'ultra' });
 
-    profile.update({ modelAlias: 'kimi-code/toggle' });
+    profile.update({ modelAlias: 'duck-code/toggle' });
 
     expect(profile.data().thinkingLevel).toBe('on');
   });
 
   it('rejects an unsupported effort explicitly set on the current Kimi model', () => {
-    profile.update({ modelAlias: 'kimi-code/custom' });
+    profile.update({ modelAlias: 'duck-code/custom' });
 
     expect(() => {
       profile.setThinking('ultra');
     }).toThrow(
-      'Thinking effort "ultra" is not supported by model "kimi-code/custom"',
+      'Thinking effort "ultra" is not supported by model "duck-code/custom"',
     );
   });
 
@@ -563,7 +563,7 @@ describe('ConfigState thinking clamp for always-thinking models', () => {
     [' HIGH ', 'high'],
     ['OFF', 'off'],
   ])('normalizes runtime effort %j to %s before validation', (input, expected) => {
-    profile.update({ modelAlias: 'kimi-code/ultra' });
+    profile.update({ modelAlias: 'duck-code/ultra' });
 
     profile.setThinking(input);
 
@@ -571,7 +571,7 @@ describe('ConfigState thinking clamp for always-thinking models', () => {
   });
 
   it('uses the model default when the runtime effort is blank', () => {
-    profile.update({ modelAlias: 'kimi-code/custom', thinkingLevel: 'low' });
+    profile.update({ modelAlias: 'duck-code/custom', thinkingLevel: 'low' });
 
     profile.setThinking('   ');
 
@@ -579,7 +579,7 @@ describe('ConfigState thinking clamp for always-thinking models', () => {
   });
 
   it('preserves unlisted efforts with a warning for Kimi-managed Anthropic models', () => {
-    profile.update({ modelAlias: 'kimi-code/compatible', thinkingLevel: 'max' });
+    profile.update({ modelAlias: 'duck-code/compatible', thinkingLevel: 'max' });
 
     expect(() => {
       profile.setThinking('high');
@@ -597,7 +597,7 @@ describe('ConfigState thinking clamp for always-thinking models', () => {
   });
 
   it('clamps off to the model default for always-on models, on any transport', () => {
-    profile.update({ modelAlias: 'kimi-code/compatible', thinkingLevel: 'max' });
+    profile.update({ modelAlias: 'duck-code/compatible', thinkingLevel: 'max' });
 
     expect(() => {
       profile.setThinking('off');
@@ -617,16 +617,16 @@ describe('ConfigState.provider applies global KIMI_MODEL_* request config', () =
     kimiConfig = {
       providers: { kimi: { type: 'kimi', apiKey: 'test-key', baseUrl: 'https://api.example.test/v1' } },
       models: {
-        'kimi-code': {
+        'duck-code': {
           provider: 'kimi',
-          model: 'kimi-code',
+          model: 'duck-code',
           maxContextSize: 128_000,
           capabilities: ['thinking'],
         },
-        'kimi-code-anthropic': {
+        'duck-code-anthropic': {
           provider: 'kimi',
           protocol: 'anthropic',
-          model: 'kimi-code-anthropic',
+          model: 'duck-code-anthropic',
           maxContextSize: 128_000,
           capabilities: ['thinking'],
           supportEfforts: ['low', 'high'],
@@ -657,7 +657,7 @@ describe('ConfigState.provider applies global KIMI_MODEL_* request config', () =
     vi.stubEnv('KIMI_MODEL_TEMPERATURE', '0.3');
     await createAgentWithEnv();
 
-    profile.update({ modelAlias: 'kimi-code' });
+    profile.update({ modelAlias: 'duck-code' });
     model().script(say('ok'));
     await generateOperation(requester, new AbortController().signal);
 
@@ -669,7 +669,7 @@ describe('ConfigState.provider applies global KIMI_MODEL_* request config', () =
     vi.stubEnv('KIMI_MODEL_THINKING_KEEP', 'all');
     await createAgentWithEnv();
 
-    profile.update({ modelAlias: 'kimi-code', thinkingLevel: 'high' });
+    profile.update({ modelAlias: 'duck-code', thinkingLevel: 'high' });
     model().script(say('ok'));
     await generateOperation(requester, new AbortController().signal);
 
@@ -681,7 +681,7 @@ describe('ConfigState.provider applies global KIMI_MODEL_* request config', () =
     vi.stubEnv('KIMI_MODEL_THINKING_KEEP', 'all');
     await createAgentWithEnv();
 
-    profile.update({ modelAlias: 'kimi-code', thinkingLevel: 'off' });
+    profile.update({ modelAlias: 'duck-code', thinkingLevel: 'off' });
     model().script(say('ok'));
     await generateOperation(requester, new AbortController().signal);
 
@@ -693,7 +693,7 @@ describe('ConfigState.provider applies global KIMI_MODEL_* request config', () =
     vi.stubEnv('KIMI_MODEL_THINKING_EFFORT', 'max');
     await createAgentWithEnv();
 
-    profile.update({ modelAlias: 'kimi-code-anthropic', thinkingLevel: 'high' });
+    profile.update({ modelAlias: 'duck-code-anthropic', thinkingLevel: 'high' });
     expect(profile.data().thinkingLevel).toBe('high');
     expect(profile.resolveModelContext().thinkingLevel).toBe('max');
     const statusEvent = ctx?.allEvents.findLast(
@@ -702,7 +702,7 @@ describe('ConfigState.provider applies global KIMI_MODEL_* request config', () =
         (event.args as { thinkingEffort?: unknown } | undefined)?.thinkingEffort !== undefined,
     );
     expect(statusEvent?.args).toMatchObject({
-      model: 'kimi-code-anthropic',
+      model: 'duck-code-anthropic',
       thinkingEffort: 'max',
     });
 

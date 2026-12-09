@@ -558,7 +558,7 @@ describe('foldWireRecords', () => {
           created_at: 0,
         },
       ]),
-    ).toThrow('Upgrade Kimi Code');
+    ).toThrow('Upgrade Duck Code');
   });
 
   it('clears replay-visible state on context.clear without touching earlier replay records', () => {

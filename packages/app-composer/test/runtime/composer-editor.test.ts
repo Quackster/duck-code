@@ -9,7 +9,7 @@ import { composerSchema, docToText, posToTextOffset, quoteNode, removeAttachment
 import { buildSlashItems, modeCommandFor, parseSlash } from '@moonshot-ai/app-core/lib';
 import { attachmentInventory } from '../../src/features/attachment/inventory';
 
-const WIRE = 'see [a.pdf](kimi-code-composer://attachments/aaaaaaaa) and [b.pdf](kimi-code-composer://attachments/bbbbbbbb)';
+const WIRE = 'see [a.pdf](duck-code-composer://attachments/aaaaaaaa) and [b.pdf](duck-code-composer://attachments/bbbbbbbb)';
 
 function entry(overrides?: Partial<AttachmentEntry>): AttachmentEntry {
   return {
@@ -50,7 +50,7 @@ function submitExecutesCommand(source: string, towerEnabled = false): boolean {
 }
 
 function fileLink(attId: string, name = 'a.pdf'): string {
-  return `[${name}](kimi-code-composer://attachments/${attId})`;
+  return `[${name}](duck-code-composer://attachments/${attId})`;
 }
 
 function commandState(text: string, reviveMentions = false, towerEnabled?: boolean): EditorState {
@@ -234,7 +234,7 @@ describe('createAttachmentErrorDecorations', () => {
   });
 
   it('marks every pill referencing the errored entry (refCount > 1) and unmarks on recovery', () => {
-    const twice = 'see [a.pdf](kimi-code-composer://attachments/aaaaaaaa) twice [a.pdf](kimi-code-composer://attachments/aaaaaaaa)';
+    const twice = 'see [a.pdf](duck-code-composer://attachments/aaaaaaaa) twice [a.pdf](duck-code-composer://attachments/aaaaaaaa)';
     const entries = [entry({ error: 'upload-interrupted' })];
     const errored = EditorState.create({
       schema: composerSchema,
@@ -253,7 +253,7 @@ describe('composerPlugins inventory rebuild', () => {
     const sessionA = entry({ attId: '1', key: 'blob:1', fileId: 'f_a' });
     const mounted = EditorState.create({
       schema: composerSchema,
-      doc: textToDoc('[a.pdf](kimi-code-composer://attachments/1)', { reviveMentions: true }),
+      doc: textToDoc('[a.pdf](duck-code-composer://attachments/1)', { reviveMentions: true }),
       plugins: composerPlugins([sessionA], (attId) => attId === sessionA.attId ? sessionA : undefined),
     });
     expect(attachmentInventory(mounted).orderedIds).toEqual(['1']);
@@ -262,7 +262,7 @@ describe('composerPlugins inventory rebuild', () => {
     const sessionB = entry({ attId: '1', key: 'blob:1', name: 'b.pdf', fileId: 'f_b' });
     const switched = EditorState.create({
       schema: composerSchema,
-      doc: textToDoc('[b.pdf](kimi-code-composer://attachments/1)', { reviveMentions: true }),
+      doc: textToDoc('[b.pdf](duck-code-composer://attachments/1)', { reviveMentions: true }),
       plugins: composerPlugins([sessionB], (attId) => attId === sessionB.attId ? sessionB : undefined),
     });
     expect(attachmentInventory(switched).orderedIds).toEqual(['1']);
@@ -271,7 +271,7 @@ describe('composerPlugins inventory rebuild', () => {
   it('re-inits to EMPTY by default — a rebuild inherits nothing', () => {
     const cleared = EditorState.create({
       schema: composerSchema,
-      doc: textToDoc('[a.pdf](kimi-code-composer://attachments/1)', { reviveMentions: true }),
+      doc: textToDoc('[a.pdf](duck-code-composer://attachments/1)', { reviveMentions: true }),
       plugins: composerPlugins([], () => undefined),
     });
     expect(attachmentInventory(cleared).orderedIds).toEqual([]);
@@ -292,7 +292,7 @@ describe('composerPlugins inventory rebuild', () => {
     const current = entry({ attId: '1', key: 'blob:1', fileId: 'f_a' });
     const rebuilt = EditorState.create({
       schema: composerSchema,
-      doc: textToDoc('edited @tok [a.pdf](kimi-code-composer://attachments/1)', { reviveMentions: true }),
+      doc: textToDoc('edited @tok [a.pdf](duck-code-composer://attachments/1)', { reviveMentions: true }),
       plugins: composerPlugins([current], (attId) => attId === current.attId ? current : undefined),
     });
     expect(attachmentInventory(rebuilt).orderedIds).toEqual(['1']);
@@ -307,7 +307,7 @@ describe('composerPlugins inventory rebuild', () => {
   });
 
   it('keeps active identity independent of the currently rendered references', () => {
-    const draft = 'see [a.pdf](kimi-code-composer://attachments/aaaaaaaa)';
+    const draft = 'see [a.pdf](duck-code-composer://attachments/aaaaaaaa)';
     const uploaded = entry({ attId: 'aaaaaaaa', key: 'blob:aaaaaaaa', fileId: 'f_ready' });
     EditorState.create({
       schema: composerSchema,

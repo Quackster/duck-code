@@ -85,8 +85,7 @@ describe('external link failures', () => {
       );
       expect(mocks.showFailureFeedback).toHaveBeenCalledWith(
         'external-link',
-        expect.any(Object),
-        expect.any(Object),
+        { title: "Couldn't open link", detail: "Couldn't open your browser. Copy the link and open it manually", ok: 'OK', copyLink: 'Copy link' },
         'https://example.com/docs?token=secret',
       );
     } finally {

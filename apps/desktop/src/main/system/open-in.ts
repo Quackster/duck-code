@@ -230,7 +230,7 @@ interface WindowsAppSpec {
   ): { command: string; args: string[]; env?: NodeJS.ProcessEnv } | null;
 }
 
-const OPEN_IN_DIR_ENV = 'KIMI_CODE_OPEN_IN_DIR';
+const OPEN_IN_DIR_ENV = 'DUCK_CODE_OPEN_IN_DIR';
 
 function firstExisting(paths: string[], exists: (path: string) => boolean): string | null {
   for (const candidate of paths) {

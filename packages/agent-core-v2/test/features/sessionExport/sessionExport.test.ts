@@ -93,7 +93,7 @@ describe('sessionExport', () => {
     await mkdir(join(sessionDir, 'agents', 'main'), { recursive: true });
     await mkdir(join(sessionDir, 'logs'), { recursive: true });
     await writeFile(join(sessionDir, 'state.json'), '{}\n', 'utf-8');
-    await writeFile(join(sessionDir, 'logs', 'kimi-code.log'), '{"msg":"session"}\n', 'utf-8');
+    await writeFile(join(sessionDir, 'logs', 'duck-code.log'), '{"msg":"session"}\n', 'utf-8');
     await writeFile(
       join(sessionDir, 'agents', 'main', 'wire.jsonl'),
       [
@@ -102,7 +102,7 @@ describe('sessionExport', () => {
       ].join('\n'),
       'utf-8',
     );
-    const globalLogPath = join(tmp, 'logs', 'kimi-code.log');
+    const globalLogPath = join(tmp, 'logs', 'duck-code.log');
     await mkdir(join(tmp, 'logs'), { recursive: true });
     await writeFile(globalLogPath, '{"msg":"global"}\n', 'utf-8');
 
@@ -127,19 +127,19 @@ describe('sessionExport', () => {
     expect(result.entries).toEqual([
       'manifest.json',
       'agents/main/wire.jsonl',
-      'logs/kimi-code.log',
+      'logs/duck-code.log',
       'state.json',
-      'logs/global/kimi-code.log',
+      'logs/global/duck-code.log',
     ]);
     expect(result.manifest).toMatchObject({
       sessionId: 'ses_demo',
-      kimiCodeVersion: '1.0.0-test',
+      duckCodeVersion: '1.0.0-test',
       title: 'Demo',
       workspaceDir: '/workspace/demo',
       sessionFirstActivity: '2023-11-14T22:13:20.000Z',
       sessionLastActivity: '2023-11-14T22:13:25.000Z',
-      sessionLogPath: 'logs/kimi-code.log',
-      globalLogPath: 'logs/global/kimi-code.log',
+      sessionLogPath: 'logs/duck-code.log',
+      globalLogPath: 'logs/global/duck-code.log',
     });
   });
 
@@ -193,7 +193,7 @@ describe('sessionExport', () => {
   it('keeps the session log bound when it rotates as wire scanning starts', async () => {
     const tmp = await mkdtemp(join(tmpdir(), 'session-export-test-'));
     const sessionDir = join(tmp, 'sessions', 'ws_demo', 'ses_rotating_log');
-    const logPath = join(sessionDir, 'logs', 'kimi-code.log');
+    const logPath = join(sessionDir, 'logs', 'duck-code.log');
     const rotatedPath = `${logPath}.1`;
     const wirePath = join(sessionDir, 'agents', 'main', 'wire.jsonl');
     const outputPath = join(tmp, 'rotating-log.zip');
@@ -225,9 +225,9 @@ describe('sessionExport', () => {
       });
 
       expect(rotated).toBe(true);
-      expect(result.manifest.sessionLogPath).toBe('logs/kimi-code.log');
-      expect(result.entries).toContain('logs/kimi-code.log');
-      await expect(readZipEntry(outputPath, 'logs/kimi-code.log')).resolves.toEqual(log);
+      expect(result.manifest.sessionLogPath).toBe('logs/duck-code.log');
+      expect(result.entries).toContain('logs/duck-code.log');
+      await expect(readZipEntry(outputPath, 'logs/duck-code.log')).resolves.toEqual(log);
     } finally {
       fsOpenHook.afterOpen = undefined;
     }
@@ -237,7 +237,7 @@ describe('sessionExport', () => {
     const tmp = await mkdtemp(join(tmpdir(), 'session-export-test-'));
     const sessionDir = join(tmp, 'sessions', 'ws_demo', 'ses_rotating_global');
     const wirePath = join(sessionDir, 'agents', 'main', 'wire.jsonl');
-    const globalLogPath = join(tmp, 'logs', 'kimi-code.log');
+    const globalLogPath = join(tmp, 'logs', 'duck-code.log');
     const rotatedPath = `${globalLogPath}.1`;
     const outputPath = join(tmp, 'rotating-global.zip');
     const log = Buffer.from('global log before rotation\n', 'utf8');
@@ -270,9 +270,9 @@ describe('sessionExport', () => {
       });
 
       expect(rotated).toBe(true);
-      expect(result.manifest.globalLogPath).toBe('logs/global/kimi-code.log');
-      expect(result.entries).toContain('logs/global/kimi-code.log');
-      await expect(readZipEntry(outputPath, 'logs/global/kimi-code.log')).resolves.toEqual(log);
+      expect(result.manifest.globalLogPath).toBe('logs/global/duck-code.log');
+      expect(result.entries).toContain('logs/global/duck-code.log');
+      await expect(readZipEntry(outputPath, 'logs/global/duck-code.log')).resolves.toEqual(log);
     } finally {
       fsOpenHook.afterOpen = undefined;
     }
@@ -281,8 +281,8 @@ describe('sessionExport', () => {
   it('closes pre-opened logs when manifest creation fails before writer ownership', async () => {
     const tmp = await mkdtemp(join(tmpdir(), 'session-export-test-'));
     const sessionDir = join(tmp, 'sessions', 'ws_demo', 'ses_invalid_manifest');
-    const sessionLogPath = join(sessionDir, 'logs', 'kimi-code.log');
-    const globalLogPath = join(tmp, 'logs', 'kimi-code.log');
+    const sessionLogPath = join(sessionDir, 'logs', 'duck-code.log');
+    const globalLogPath = join(tmp, 'logs', 'duck-code.log');
     const wirePath = join(sessionDir, 'agents', 'main', 'wire.jsonl');
     const outputPath = join(tmp, 'invalid-manifest.zip');
     await mkdir(join(sessionDir, 'logs'), { recursive: true });
@@ -335,7 +335,7 @@ describe('sessionExport', () => {
     const sessionDir = join(tmp, 'sessions', 'ws_demo', 'ses_unreadable_global');
     await mkdir(sessionDir, { recursive: true });
     await writeFile(join(sessionDir, 'state.json'), '{}\n', 'utf-8');
-    const globalLogPath = join(tmp, 'logs', 'kimi-code.log');
+    const globalLogPath = join(tmp, 'logs', 'duck-code.log');
 
     const outputPath = join(tmp, 'unreadable-global.zip');
     const result = await exportSessionDirectory({
@@ -355,7 +355,7 @@ describe('sessionExport', () => {
 
     await expect(stat(outputPath)).resolves.toMatchObject({ size: expect.any(Number) });
     expect(result.manifest.globalLogPath).toBeUndefined();
-    expect(result.entries).not.toContain('logs/global/kimi-code.log');
+    expect(result.entries).not.toContain('logs/global/duck-code.log');
   });
 
   it('archives more than 300 session files without exhausting file handles', async () => {
@@ -446,7 +446,7 @@ describe('sessionExport', () => {
         manifest: testManifest('ses_extra_conflict'),
         sessionDir: tmp,
         sessionFiles: [],
-        extraEntries: [{ source, target: 'logs/global/kimi-code.log' }],
+        extraEntries: [{ source, target: 'logs/global/duck-code.log' }],
       }),
     ).rejects.toMatchObject({ code: 'session.export_output_conflict' });
     expect(closeCalls).toBe(1);
@@ -455,7 +455,7 @@ describe('sessionExport', () => {
 
   it('archives a bound session log after its path is rotated', async () => {
     const tmp = await mkdtemp(join(tmpdir(), 'session-export-test-'));
-    const logPath = join(tmp, 'logs', 'kimi-code.log');
+    const logPath = join(tmp, 'logs', 'duck-code.log');
     const rotatedPath = `${logPath}.1`;
     const outputPath = join(tmp, 'rotated-log.zip');
     const original = Buffer.from('before rotation\n', 'utf8');
@@ -479,8 +479,8 @@ describe('sessionExport', () => {
         sessionDir: tmp,
         sessionFiles: [{ path: logPath, source }],
       }),
-    ).resolves.toContain('logs/kimi-code.log');
-    await expect(readZipEntry(outputPath, 'logs/kimi-code.log')).resolves.toEqual(original);
+    ).resolves.toContain('logs/duck-code.log');
+    await expect(readZipEntry(outputPath, 'logs/duck-code.log')).resolves.toEqual(original);
     expect(closeCalls).toBe(1);
   });
 
@@ -520,7 +520,7 @@ describe('sessionExport', () => {
     const sessionDir = join(tmp, 'sessions', 'ws_demo', 'ses_desktop_log');
     await mkdir(sessionDir, { recursive: true });
     await writeFile(join(sessionDir, 'state.json'), '{}\n', 'utf-8');
-    const desktopLogPath = join(tmp, 'logs', 'kimi-code-desktop.log');
+    const desktopLogPath = join(tmp, 'logs', 'duck-code-desktop.log');
     await mkdir(join(tmp, 'logs'), { recursive: true });
     const desktopLog = '2026-07-27T00:00:00.000Z INFO  [renderer] hello\n';
     await writeFile(desktopLogPath, desktopLog, 'utf-8');
@@ -632,7 +632,7 @@ describe('sessionExport', () => {
     const sessionDir = join(tmp, 'sessions', 'ws_demo', 'ses_locked_extras');
     const wirePath = join(sessionDir, 'agents', 'main', 'wire.jsonl');
     const lockedPaths = new Set([
-      join(sessionDir, 'logs', 'kimi-code.log'),
+      join(sessionDir, 'logs', 'duck-code.log'),
       join(sessionDir, 'media', 'locked.png'),
       join(sessionDir, 'state.json.tmp-1'),
     ]);
@@ -680,7 +680,7 @@ describe('sessionExport', () => {
   it('reopens pre-opened optional logs after a locked non-core file forces a retry', async () => {
     const tmp = await mkdtemp(join(tmpdir(), 'session-export-test-'));
     const sessionDir = join(tmp, 'sessions', 'ws_demo', 'ses_locked_media_with_logs');
-    const sessionLogPath = join(sessionDir, 'logs', 'kimi-code.log');
+    const sessionLogPath = join(sessionDir, 'logs', 'duck-code.log');
     const wirePath = join(sessionDir, 'agents', 'main', 'wire.jsonl');
     const lockedMediaPath = join(sessionDir, 'media', 'locked.png');
     const globalLogPath = join(tmp, 'logs', 'global.log');
@@ -722,21 +722,21 @@ describe('sessionExport', () => {
       expect(result.entries).toEqual([
         'manifest.json',
         'agents/main/wire.jsonl',
-        'logs/kimi-code.log',
+        'logs/duck-code.log',
         'state.json',
-        'logs/global/kimi-code.log',
+        'logs/global/duck-code.log',
         'logs/kimi-desktop.log',
       ]);
       expect(result.skippedFiles).toBe(1);
       expect(result.lockRetries).toBe(3);
       expect(result.manifest).toMatchObject({
-        sessionLogPath: 'logs/kimi-code.log',
-        globalLogPath: 'logs/global/kimi-code.log',
+        sessionLogPath: 'logs/duck-code.log',
+        globalLogPath: 'logs/global/duck-code.log',
         desktopLogPath: 'logs/kimi-desktop.log',
         skippedFiles: 1,
       });
-      await expect(readZipEntry(outputPath, 'logs/kimi-code.log')).resolves.toEqual(Buffer.from('session log\n'));
-      await expect(readZipEntry(outputPath, 'logs/global/kimi-code.log')).resolves.toEqual(Buffer.from('global log\n'));
+      await expect(readZipEntry(outputPath, 'logs/duck-code.log')).resolves.toEqual(Buffer.from('session log\n'));
+      await expect(readZipEntry(outputPath, 'logs/global/duck-code.log')).resolves.toEqual(Buffer.from('global log\n'));
       await expect(readZipEntry(outputPath, 'logs/kimi-desktop.log')).resolves.toEqual(Buffer.from('desktop log\n'));
       expect(openedLogHandles.length).toBeGreaterThanOrEqual(6);
       for (const handle of openedLogHandles) {
@@ -752,7 +752,7 @@ describe('sessionExport', () => {
   it('omits an optional log that becomes locked while reopening for a retry pass', async () => {
     const tmp = await mkdtemp(join(tmpdir(), 'session-export-test-'));
     const sessionDir = join(tmp, 'sessions', 'ws_demo', 'ses_retry_locked_global');
-    const sessionLogPath = join(sessionDir, 'logs', 'kimi-code.log');
+    const sessionLogPath = join(sessionDir, 'logs', 'duck-code.log');
     const scratchPath = join(sessionDir, 'scratch.tmp');
     const globalLogPath = join(tmp, 'logs', 'global.log');
     const outputPath = join(tmp, 'retry-locked-global.zip');
@@ -790,16 +790,16 @@ describe('sessionExport', () => {
 
       expect(scratchLockFailures).toBe(1);
       expect(globalLockFailures).toBe(4);
-      expect(result.entries).toEqual(['manifest.json', 'logs/kimi-code.log', 'state.json']);
+      expect(result.entries).toEqual(['manifest.json', 'logs/duck-code.log', 'state.json']);
       expect(result.skippedFiles).toBe(2);
-      expect(result.manifest.sessionLogPath).toBe('logs/kimi-code.log');
+      expect(result.manifest.sessionLogPath).toBe('logs/duck-code.log');
       expect(result.manifest.globalLogPath).toBeUndefined();
       expect(result.manifest.skippedFiles).toBe(2);
       const archivedManifest = JSON.parse((await readZipEntry(outputPath, 'manifest.json')).toString('utf8')) as Record<string, unknown>;
-      expect(archivedManifest['sessionLogPath']).toBe('logs/kimi-code.log');
+      expect(archivedManifest['sessionLogPath']).toBe('logs/duck-code.log');
       expect(archivedManifest['globalLogPath']).toBeUndefined();
       expect(archivedManifest['skippedFiles']).toBe(2);
-      await expect(readZipEntry(outputPath, 'logs/kimi-code.log')).resolves.toEqual(Buffer.from('session log\n'));
+      await expect(readZipEntry(outputPath, 'logs/duck-code.log')).resolves.toEqual(Buffer.from('session log\n'));
     } finally {
       fsOpenHook.afterOpen = undefined;
       vi.useRealTimers();
@@ -1069,7 +1069,7 @@ describe('sessionExport', () => {
     } satisfies Partial<Error2>);
 
     await mkdir(join(tmp, 'logs'), { recursive: true });
-    await writeFile(join(tmp, 'logs', 'kimi-code.log'), 'global log\n', 'utf8');
+    await writeFile(join(tmp, 'logs', 'duck-code.log'), 'global log\n', 'utf8');
     const fallbackZip = join(tmp, 'fallback-global.zip');
     const fallbackResult = await ix.get(ISessionExportService).export({
       sessionId: '',
@@ -1077,7 +1077,7 @@ describe('sessionExport', () => {
       includeGlobalLog: true,
       version: '1.0.0-test',
     });
-    expect(fallbackResult.entries).toEqual(['manifest.json', 'logs/global/kimi-code.log']);
+    expect(fallbackResult.entries).toEqual(['manifest.json', 'logs/global/duck-code.log']);
   });
 
   it('previews session files excluding file-history and resolves the latest main requestId', async () => {
@@ -1437,7 +1437,7 @@ function testManifest(sessionId: string): ExportSessionManifest {
   return {
     sessionId,
     exportedAt: '2026-01-01T00:00:00.000Z',
-    kimiCodeVersion: '1.0.0-test',
+    duckCodeVersion: '1.0.0-test',
     wireProtocolVersion: '1',
     os: 'test',
     nodejsVersion: 'test',

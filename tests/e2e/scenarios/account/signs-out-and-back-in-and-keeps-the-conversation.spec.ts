@@ -7,7 +7,7 @@ scenario(
   {
     kimiAccount: 'only',
     except: {
-      acp: 'Product gap: after logout and a sign-in from the terminal, kimi acp keeps answering the session the editor already had with "Model … is not configured in config.toml"; only a new session picks up the account again.',
+      acp: 'Product gap: after logout and a sign-in from the terminal, duck acp keeps answering the session the editor already had with "Model … is not configured in config.toml"; only a new session picks up the account again.',
     },
   },
   async ({ product, model, kimi }) => {

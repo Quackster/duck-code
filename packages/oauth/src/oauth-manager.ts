@@ -142,7 +142,7 @@ export class OAuthManager {
           deviceHeaders: this.resolveDeviceHeaders(),
         }));
     const envConfigDir =
-      process.env['NODE_ENV'] === 'test' ? process.env['KIMI_CODE_HOME'] : undefined;
+      process.env['NODE_ENV'] === 'test' ? process.env['DUCK_CODE_HOME'] : undefined;
     this.configDir = options.configDir ?? envConfigDir;
   }
 

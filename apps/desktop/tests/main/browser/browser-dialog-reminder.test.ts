@@ -118,8 +118,8 @@ it('tells the agent where the app saved a download on its own', () => {
 });
 
 it('injects undelivered dialogs once at the start of a main agent turn, per session, and cleans up on delete and quit', async () => {
-  vi.stubEnv('KIMI_CODE_EXPERIMENTAL_PERSISTENCE_MINIDB_READMODEL', 'false');
-  vi.stubEnv('KIMI_CODE_EXPERIMENTAL_SEARCH_WORKER', 'false');
+  vi.stubEnv('DUCK_CODE_EXPERIMENTAL_PERSISTENCE_MINIDB_READMODEL', 'false');
+  vi.stubEnv('DUCK_CODE_EXPERIMENTAL_SEARCH_WORKER', 'false');
   const home = await mkdtemp(join(tmpdir(), 'desktop-browser-dialog-reminder-'));
   const queued = new Map<string, BrowserDialogReminder | undefined>();
   const source = {

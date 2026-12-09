@@ -17,7 +17,7 @@ const SCENARIO_SUPPORT = ['tests/e2e/support/scenario', 'tests/e2e/support/scena
 const TESTKIT_MODEL = '@moonshot-ai/testkit/model';
 const TESTKIT_FIXTURES = '@moonshot-ai/testkit/fixtures';
 const PLAYWRIGHT = '@playwright/test';
-const KIMI_NAME = /KIMI_[A-Z0-9_]+/g;
+const KIMI_NAME = /(?:KIMI|DUCK)_[A-Z0-9_]+/g;
 const TABLE_RULE = 'exceptions';
 
 const ALLOWED_EVERYWHERE = new Set([
@@ -83,14 +83,14 @@ export const BACKDOOR_PATTERNS = [
   pattern('/asyncapi.json', NO_PRODUCT_API),
   pattern('Authorization', NO_PRODUCT_API, /\bAuthorization\b/g),
   pattern('Bearer ', NO_PRODUCT_API, /\bBearer /g),
-  pattern('kimi-code.bearer.', NO_PRODUCT_API),
+  pattern('duck-code.bearer.', NO_PRODUCT_API),
   pattern('server.token', NO_PRODUCT_API),
   pattern('--debug-endpoints', NO_DEBUG_SWITCH, /(?<![\w-])--debug-endpoints(?![\w-])/g),
   pattern('--dangerous-bypass-auth', NO_DEBUG_SWITCH, /(?<![\w-])--dangerous-bypass-auth(?![\w-])/g),
   pattern('--socket', NO_DEBUG_SWITCH, /(?<![\w-])--socket(?![\w-])/g),
   pattern('--allow-remote-shutdown', NO_DEBUG_SWITCH, /(?<![\w-])--allow-remote-shutdown(?![\w-])/g),
-  pattern('KIMI_CODE_DISABLE_HOST_CHECK', NO_DEBUG_SWITCH, /\bKIMI_CODE_DISABLE_HOST_CHECK\b/g),
-  pattern('KIMI_CODE_CORS_ORIGINS', NO_DEBUG_SWITCH, /\bKIMI_CODE_CORS_ORIGINS\b/g),
+  pattern('DUCK_CODE_DISABLE_HOST_CHECK', NO_DEBUG_SWITCH, /\bDUCK_CODE_DISABLE_HOST_CHECK\b/g),
+  pattern('DUCK_CODE_CORS_ORIGINS', NO_DEBUG_SWITCH, /\bDUCK_CODE_CORS_ORIGINS\b/g),
   pattern('kimi_onboarded', NO_URL_FLAG, /\bkimi_onboarded\b/g),
   pattern('kimi_desktop', NO_URL_FLAG, /\bkimi_desktop\b/g),
   pattern('kimi_origin', NO_URL_FLAG, /\bkimi_origin\b/g),
@@ -152,7 +152,7 @@ const RULES = {
     fix: `Use only the product, model and workspace fixtures. ${EXCEPTION_NOTE}`,
   },
   'kimi-names': {
-    title: 'tests/e2e uses a KIMI_* name that is not documented for users',
+    title: 'tests/e2e uses a KIMI_*/DUCK_* name that is not documented for users',
     why: `Drivers must not cover for the product. Setup may only use what a user can use, and ${DOCS_FILE} decides which variables are public; a test-only product switch can change the behaviour under test.`,
     fix: `Use a documented variable, or register the switch under testSwitches in ${TABLE_FILE} with the files that use it and a reason showing that it only changes environment-level side effects. CODEOWNERS review that table.`,
   },
@@ -349,7 +349,7 @@ function applyExceptions(found, entries, checked) {
     const label = `exception ${String(entry.rule)} ${JSON.stringify(entry.pattern)} in ${String(entry.file)}`;
     if (!hasReason(entry)) problems.push(tableFinding(label, 'state why this file needs the pattern in a non-empty reason'));
     if (!EXCEPTABLE_RULES.includes(entry.rule)) {
-      problems.push(tableFinding(label, `rule must be one of ${EXCEPTABLE_RULES.join(', ')}; an undocumented KIMI_* name goes under testSwitches`));
+      problems.push(tableFinding(label, `rule must be one of ${EXCEPTABLE_RULES.join(', ')}; an undocumented KIMI_*/DUCK_* name goes under testSwitches`));
       continue;
     }
     if (!checked.has(entry.file)) {
@@ -369,8 +369,8 @@ function applyTestSwitches(found, entries, checked) {
   for (const entry of entries) {
     const label = `test switch ${String(entry.name)}`;
     if (!hasReason(entry)) problems.push(tableFinding(label, 'state in a non-empty reason why the switch only changes environment-level side effects'));
-    if (typeof entry.name !== 'string' || !/^KIMI_[A-Z0-9_]+$/.test(entry.name)) {
-      problems.push(tableFinding(label, 'name must be one KIMI_* variable name'));
+    if (typeof entry.name !== 'string' || !/^(?:KIMI|DUCK)_[A-Z0-9_]+$/.test(entry.name)) {
+      problems.push(tableFinding(label, 'name must be one KIMI_* or DUCK_* variable name'));
       continue;
     }
     if (!Array.isArray(entry.files) || entry.files.length === 0) {
@@ -442,7 +442,7 @@ export function main(args) {
   }
   for (const required of [TABLE_FILE, DOCS_FILE]) {
     if (existsSync(join(ROOT, required))) continue;
-    process.stderr.write(`✗ e2e-boundary: ${required} is missing, so the check cannot decide which exceptions and KIMI_* names are allowed. Restore it.\n`);
+    process.stderr.write(`✗ e2e-boundary: ${required} is missing, so the check cannot decide which exceptions and KIMI_*/DUCK_* names are allowed. Restore it.\n`);
     return 1;
   }
   const table = JSON.parse(readFileSync(join(ROOT, TABLE_FILE), 'utf8'));

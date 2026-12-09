@@ -10,11 +10,11 @@ import {
   fetchCompleteFeedbackUpload,
   fetchCreateFeedbackUploadUrl,
   fetchSubmitFeedback,
-  KIMI_CODE_PROVIDER_NAME,
-  kimiCodeFeedbackUrl,
-  resolveKimiCodeRuntimeAuth,
+  DUCK_CODE_PROVIDER_NAME,
+  duckCodeFeedbackUrl,
+  resolveDuckCodeRuntimeAuth,
   type SubmitFeedbackBody,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 import { ILogService } from '#/_base/log/log';
 import { IOAuthService } from '#/features/auth/auth';
 import { IBootstrapService } from '#/app/bootstrap/bootstrap';
@@ -110,7 +110,7 @@ export class FeedbackService implements IFeedbackService {
     const result =
       target.kind === 'custom'
         ? await fetchSubmitFeedback(target.url, target.token, body, { headers: target.headers })
-        : await fetchSubmitFeedback(kimiCodeFeedbackUrl(target.baseUrl), target.token, body);
+        : await fetchSubmitFeedback(duckCodeFeedbackUrl(target.baseUrl), target.token, body);
     if (result.kind === 'error') return { kind: 'error', message: result.message };
 
     const level = input.attachmentLevel;
@@ -229,7 +229,7 @@ export class FeedbackService implements IFeedbackService {
           sessionId: input.sessionId,
           outputPath: archivePath,
           includeGlobalLog: true,
-          version: input.version.replace(/^kimi-code-/, '') || input.version,
+          version: input.version.replace(/^duck-code-/, '') || input.version,
           installSource: input.installSource,
           shellEnv: input.shellEnv,
         });
@@ -392,19 +392,19 @@ export class FeedbackService implements IFeedbackService {
   }
 
   private async managedTarget(refresh: boolean): Promise<FeedbackTarget> {
-    const provider = this.providerCatalog.getProviderConfig(KIMI_CODE_PROVIDER_NAME);
-    const auth = resolveKimiCodeRuntimeAuth({
+    const provider = this.providerCatalog.getProviderConfig(DUCK_CODE_PROVIDER_NAME);
+    const auth = resolveDuckCodeRuntimeAuth({
       configuredBaseUrl: provider?.baseUrl,
       configuredOAuthRef: provider?.oauth,
     });
     if (!refresh) {
-      const status = await this.oauth.status(KIMI_CODE_PROVIDER_NAME);
+      const status = await this.oauth.status(DUCK_CODE_PROVIDER_NAME);
       if (!status.loggedIn) return { kind: 'needs-login' };
-      const token = await this.oauth.getCachedAccessToken(KIMI_CODE_PROVIDER_NAME, auth.oauthRef);
+      const token = await this.oauth.getCachedAccessToken(DUCK_CODE_PROVIDER_NAME, auth.oauthRef);
       if (token === undefined) return { kind: 'needs-login' };
       return { kind: 'managed', baseUrl: auth.baseUrl, token };
     }
-    const tokenProvider = this.oauth.resolveTokenProvider(KIMI_CODE_PROVIDER_NAME, auth.oauthRef);
+    const tokenProvider = this.oauth.resolveTokenProvider(DUCK_CODE_PROVIDER_NAME, auth.oauthRef);
     if (tokenProvider === undefined) return { kind: 'needs-login' };
     try {
       return { kind: 'managed', baseUrl: auth.baseUrl, token: await tokenProvider.getAccessToken() };

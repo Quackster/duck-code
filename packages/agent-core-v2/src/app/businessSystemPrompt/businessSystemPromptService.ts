@@ -1,9 +1,9 @@
 import {
-  KIMI_CODE_PROVIDER_NAME,
+  DUCK_CODE_PROVIDER_NAME,
   KIMI_REGION_PROFILES,
   OAuthUnauthorizedError,
-  resolveKimiCodeRuntimeAuth,
-} from '@moonshot-ai/kimi-code-oauth';
+  resolveDuckCodeRuntimeAuth,
+} from '@moonshot-ai/duck-code-oauth';
 
 import { Disposable } from '#/_base/di/lifecycle';
 import { ScopeActivation, registerScopedService } from '#/_base/di/scope';
@@ -26,7 +26,7 @@ import {
   type FetchBusinessSystemPromptOptions,
 } from './businessSystemPrompt';
 
-const ENABLED_HOST_PLATFORMS = new Set(['kimi_code_cli', 'kimi_code_desktop']);
+const ENABLED_HOST_PLATFORMS = new Set(['duck_code_cli', 'duck_code_desktop']);
 
 interface RefreshResult {
   readonly outcome:
@@ -66,7 +66,7 @@ export class BusinessSystemPromptService
     this.enabled = ENABLED_HOST_PLATFORMS.has(bootstrap.clientIdentity.platform);
     this._register(
       oauth.onDidChangeIdentity((event) => {
-        if (event.provider !== KIMI_CODE_PROVIDER_NAME) return;
+        if (event.provider !== DUCK_CODE_PROVIDER_NAME) return;
         if (event.kind === 'logged_out') {
           this.clear();
         } else {
@@ -162,7 +162,7 @@ export class BusinessSystemPromptService
     const auth = this.resolveManagedAuth();
     if (auth === undefined) return { outcome: { kind: 'skipped' } };
     const tokenProvider = this.oauth.resolveTokenProvider(
-      KIMI_CODE_PROVIDER_NAME,
+      DUCK_CODE_PROVIDER_NAME,
       auth.oauthRef,
     );
     if (tokenProvider === undefined) {
@@ -212,7 +212,7 @@ export class BusinessSystemPromptService
     readonly oauthRef: OAuthRef;
     readonly identityKey: string;
   } | undefined {
-    const provider = this.providers.getProviderConfig(KIMI_CODE_PROVIDER_NAME);
+    const provider = this.providers.getProviderConfig(DUCK_CODE_PROVIDER_NAME);
     if (
       provider === undefined ||
       !isOAuthCatalogVendor(provider.type) ||
@@ -220,7 +220,7 @@ export class BusinessSystemPromptService
     ) {
       return undefined;
     }
-    const runtime = resolveKimiCodeRuntimeAuth({
+    const runtime = resolveDuckCodeRuntimeAuth({
       configuredBaseUrl: provider.baseUrl,
       configuredOAuthRef: provider.oauth,
       env: kimiRegionEnv(this.bootstrap),

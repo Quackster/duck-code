@@ -84,7 +84,7 @@ function mountComposer(): void {
       onSubmit: (payload: { text: string }) => { submitted.push(payload.text); },
     }),
   });
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   app.mount(host);
 }
 
@@ -95,7 +95,7 @@ function editorApi(): ComposerEditorApi {
 }
 
 function inputEl(): HTMLElement {
-  return host.querySelector<HTMLElement>('[aria-label="消息输入框"]')!;
+  return host.querySelector<HTMLElement>('[aria-label="Message input"]')!;
 }
 
 function slashMenuEl(): HTMLElement | null {
@@ -180,7 +180,7 @@ describe('Composer inline slash menu', () => {
     expect(menu).not.toBeNull();
     const names = optionNames();
     expect(names).toEqual(['review', 'release-notes']);
-    expect(host.querySelector('.slash-section-label')?.textContent).toBe('技能');
+    expect(host.querySelector('.slash-section-label')?.textContent).toBe('Skills');
     expect(names).not.toContain('clear');
     expect(names).not.toContain('plan');
     expect(names).not.toContain('status');
@@ -342,7 +342,7 @@ describe('Composer inline slash menu', () => {
 
     host.querySelector<HTMLButtonElement>('.composer-attach')?.click();
     await nextTick();
-    const slashEntry = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.includes('命令'));
+    const slashEntry = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.includes('Commands'));
     expect(slashEntry).toBeDefined();
     slashEntry!.click();
     await nextTick();
@@ -414,7 +414,7 @@ describe('Composer inline slash menu', () => {
     ed.setSelectionRange(caret, caret);
     host.querySelector<HTMLButtonElement>('.composer-attach')?.click();
     await nextTick();
-    const mentionEntry = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.includes('提及'));
+    const mentionEntry = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.includes('Mention'));
     expect(mentionEntry).toBeDefined();
     mentionEntry!.click();
     await nextTick();
@@ -458,7 +458,7 @@ describe('Composer inline slash menu', () => {
 
     host.querySelector<HTMLButtonElement>('.composer-attach')?.click();
     await nextTick();
-    const slashEntry = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.includes('命令'));
+    const slashEntry = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.includes('Commands'));
     slashEntry!.click();
     await nextTick();
     await nextTick();
@@ -558,7 +558,7 @@ describe('Composer inline slash menu', () => {
 
     host.querySelector<HTMLButtonElement>('.composer-attach')?.click();
     await nextTick();
-    const slashEntry = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.includes('命令'));
+    const slashEntry = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent?.includes('Commands'));
     expect(slashEntry).toBeDefined();
     slashEntry!.click();
     await nextTick();

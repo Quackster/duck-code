@@ -83,14 +83,14 @@ describe('withRcQuery', () => {
   });
 
   it('carries rc and from, ignoring other params', () => {
-    expect(withRcQuery('/sessions/abc', '?rc=1&from=kimi_code_cli&debug=1')).toBe(
-      '/sessions/abc?rc=1&from=kimi_code_cli',
+    expect(withRcQuery('/sessions/abc', '?rc=1&from=duck_code_cli&debug=1')).toBe(
+      '/sessions/abc?rc=1&from=duck_code_cli',
     );
   });
 
   it('carries each param independently and in stable order', () => {
     expect(withRcQuery('/', '?rc=1')).toBe('/?rc=1');
-    expect(withRcQuery('/', '?from=kimi_code_cli')).toBe('/?from=kimi_code_cli');
-    expect(withRcQuery('/', '?from=kimi_code_cli&rc=1')).toBe('/?rc=1&from=kimi_code_cli');
+    expect(withRcQuery('/', '?from=duck_code_cli')).toBe('/?from=duck_code_cli');
+    expect(withRcQuery('/', '?from=duck_code_cli&rc=1')).toBe('/?rc=1&from=duck_code_cli');
   });
 });

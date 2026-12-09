@@ -74,7 +74,7 @@ describe('selectContextItems', () => {
 describe('splitSystemPromptParts', () => {
   it('splits top-level markdown sections while ignoring headings inside code fences', () => {
     const prompt = [
-      'You are Kimi Code.',
+      'You are Duck Code.',
       '',
       '# Project information',
       '',
@@ -90,7 +90,7 @@ describe('splitSystemPromptParts', () => {
     ].join('\n');
 
     expect(splitSystemPromptParts(prompt)).toEqual([
-      { kind: 'text', name: undefined, text: 'You are Kimi Code.' },
+      { kind: 'text', name: undefined, text: 'You are Duck Code.' },
       {
         kind: 'text',
         name: 'Project information',
@@ -115,14 +115,14 @@ describe('context routes on restored sessions and dynamic tools', () => {
     await writeFile(
       join(home, 'config.toml'),
       [
-        'default_model = "kimi-code/k3"',
+        'default_model = "duck-code/k3"',
         '',
-        '[providers.kimi-code]',
+        '[providers.duck-code]',
         'type = "kimi"',
         'api_key = "test-key"',
         '',
-        '[models."kimi-code/k3"]',
-        'provider = "kimi-code"',
+        '[models."duck-code/k3"]',
+        'provider = "duck-code"',
         'model = "k3"',
         'protocol = "openai"',
         'max_context_size = 262144',
@@ -185,10 +185,10 @@ describe('context routes on restored sessions and dynamic tools', () => {
     const main = lifecycle.handleOf('main')!;
     const loop = main.accessor.get(IAgentLoopService);
     await loop.setProfile({
-      modelAlias: 'kimi-code/k3',
+      modelAlias: 'duck-code/k3',
       profileName: 'agent',
       thinkingLevel: 'high',
-      systemPrompt: 'You are Kimi Code.',
+      systemPrompt: 'You are Duck Code.',
     });
     await loop.initializeHistory([
       { role: 'user', content: [{ type: 'text', text: 'summarize the repository layout' }] },
@@ -226,10 +226,10 @@ describe('context routes on restored sessions and dynamic tools', () => {
     const loop = main.accessor.get(IAgentLoopService);
 
     await loop.setProfile({
-      modelAlias: 'kimi-code/k3',
+      modelAlias: 'duck-code/k3',
       profileName: 'agent',
       thinkingLevel: 'high',
-      systemPrompt: 'You are Kimi Code.\n\n# Skills\n\nAvailable skill: demo-skill',
+      systemPrompt: 'You are Duck Code.\n\n# Skills\n\nAvailable skill: demo-skill',
     });
     const dynamicSchema: ContextMessage = {
       role: 'system',
@@ -257,12 +257,12 @@ describe('context routes on restored sessions and dynamic tools', () => {
     await closeSessionById(server!.core.accessor, sid);
 
     const summary = await getJson<ContextSummary>(`/api/v1/sessions/${sid}/context/summary`);
-    expect(summary.model).toBe('kimi-code/k3');
+    expect(summary.model).toBe('duck-code/k3');
     const systemGroup = summary.groups.find((g) => g.role === 'system');
     expect(systemGroup).toBeDefined();
     expect(systemGroup!.count).toBeGreaterThanOrEqual(1);
     expect(systemGroup!.tokens).toBe(
-      estimateTokens('You are Kimi Code.\n\n# Skills\n\nAvailable skill: demo-skill'),
+      estimateTokens('You are Duck Code.\n\n# Skills\n\nAvailable skill: demo-skill'),
     );
 
     const page = await getJson<ContextItemsResponse>(`/api/v1/sessions/${sid}/context/items`);
@@ -276,7 +276,7 @@ describe('context routes on restored sessions and dynamic tools', () => {
       `/api/v1/sessions/${sid}/context/items/system`,
     );
     expect(systemDetail.parts).toEqual([
-      { kind: 'text', text: 'You are Kimi Code.', tokens: estimateTokens('You are Kimi Code.') },
+      { kind: 'text', text: 'You are Duck Code.', tokens: estimateTokens('You are Duck Code.') },
       {
         kind: 'text',
         name: 'Skills',
@@ -357,7 +357,7 @@ describe('context routes on restored sessions and dynamic tools', () => {
     const sub = lifecycle.handleOf('agent-7')!;
     const loop = sub.accessor.get(IAgentLoopService);
     await loop.setProfile({
-      modelAlias: 'kimi-code/k3',
+      modelAlias: 'duck-code/k3',
       profileName: 'agent',
       thinkingLevel: 'high',
       systemPrompt: 'You are a subagent.',
@@ -386,10 +386,10 @@ describe('context routes on restored sessions and dynamic tools', () => {
     const main = live.accessor.get(IAgentLifecycleService).handleOf('main')!;
     const loop = main.accessor.get(IAgentLoopService);
     await loop.setProfile({
-      modelAlias: 'kimi-code/k3',
+      modelAlias: 'duck-code/k3',
       profileName: 'agent',
       thinkingLevel: 'high',
-      systemPrompt: 'You are Kimi Code.',
+      systemPrompt: 'You are Duck Code.',
     });
     const call = (id: string, name: string): ToolCall => ({ type: 'function', id, name, arguments: '{}' });
     await loop.initializeHistory([

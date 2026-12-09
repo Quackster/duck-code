@@ -47,7 +47,7 @@ describe('matchProviderPreset', () => {
   });
 
   it('matches by candidate catalog ids', () => {
-    expect(matchProviderPreset('kimi-code-plan-cn')?.preset.key).toBe('kimi-for-coding');
+    expect(matchProviderPreset('duck-code-plan-cn')?.preset.key).toBe('kimi-for-coding');
   });
 
   it('matches by catalog display name when entries are provided', () => {
@@ -61,7 +61,7 @@ describe('matchProviderPreset', () => {
   });
 
   it('matches by candidate entry display name', () => {
-    const entries = [{ id: 'kimi-code-plan-cn', name: 'Kimi For Coding (kimi.com)' }];
+    const entries = [{ id: 'duck-code-plan-cn', name: 'Kimi For Coding (kimi.com)' }];
     expect(matchProviderPreset('Kimi For Coding', entries)?.preset.key).toBe('kimi-for-coding');
   });
 
@@ -109,8 +109,8 @@ describe('presetCatalogId', () => {
   const preset = PROVIDER_PRESETS[0]!;
 
   it('prefers newer candidate ids when present', () => {
-    const entries = [{ id: 'kimi-code-plan-cn' }, { id: 'kimi-for-coding' }];
-    expect(presetCatalogId(preset, entries)).toBe('kimi-code-plan-cn');
+    const entries = [{ id: 'duck-code-plan-cn' }, { id: 'kimi-for-coding' }];
+    expect(presetCatalogId(preset, entries)).toBe('duck-code-plan-cn');
   });
 
   it('falls back to older ids when newer ones are absent', () => {
@@ -181,11 +181,11 @@ describe('kimiCodingProviderFor', () => {
       type: 'kimi',
       baseUrl: 'https://api.kimi.ai/coding/v1',
     });
-    expect(kimiCodingProviderFor('kimi-code-plan-cn')).toEqual({
+    expect(kimiCodingProviderFor('duck-code-plan-cn')).toEqual({
       type: 'kimi',
       baseUrl: 'https://api.kimi.com/coding/v1',
     });
-    expect(kimiCodingProviderFor('kimi-code-plan-global')).toEqual({
+    expect(kimiCodingProviderFor('duck-code-plan-global')).toEqual({
       type: 'kimi',
       baseUrl: 'https://api.kimi.ai/coding/v1',
     });

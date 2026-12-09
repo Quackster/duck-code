@@ -72,12 +72,12 @@ function mountComposer(deferSubmitReset = false): void {
       deferSubmitReset,
     }),
   });
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   app.mount(host);
 }
 
 function inputText(): string {
-  return host.querySelector('[aria-label="消息输入框"]')?.textContent ?? '';
+  return host.querySelector('[aria-label="Message input"]')?.textContent ?? '';
 }
 
 beforeEach(() => {
@@ -127,7 +127,7 @@ describe('undo draft across session switches', () => {
     composer.loadForEdit('保留到真正发送', submitted);
     await nextTick();
 
-    const input = host.querySelector('[aria-label="消息输入框"]')!;
+    const input = host.querySelector('[aria-label="Message input"]')!;
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await nextTick();
     expect(inputText()).toBe('保留到真正发送');
@@ -143,7 +143,7 @@ describe('undo draft across session switches', () => {
     const submitted = createComposerSnapshot(textToDoc('第一条'), [], []);
     composer.loadForEdit('第一条', submitted);
     await nextTick();
-    host.querySelector('[aria-label="消息输入框"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    host.querySelector('[aria-label="Message input"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await nextTick();
 
     composer.loadForEdit('下一条', createComposerSnapshot(textToDoc('下一条'), [], []));
@@ -194,7 +194,7 @@ describe('undo draft across session switches', () => {
         ref: (value) => { if (value) current = value as { loadForEdit: (value: string, snapshot?: ComposerDocumentSnapshot) => void }; },
       }),
     });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     clientState.activeSessionId!.value = 'created-session';
     app.mount(host);
     await nextTick();

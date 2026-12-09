@@ -64,10 +64,10 @@ describe('Kimi identity factories', () => {
     const headers = createKimiDeviceHeaders({
       homeDir: tempHome(),
       version: '1.2.3-test',
-      platform: 'kimi_code_cli',
+      platform: 'duck_code_cli',
     });
 
-    expect(headers['X-Msh-Platform']).toBe('kimi_code_cli');
+    expect(headers['X-Msh-Platform']).toBe('duck_code_cli');
     expect(headers['X-Msh-Version']).toBe('1.2.3-test');
     expect(headers['X-Msh-Device-Name']).toBeTruthy();
     expect(headers['X-Msh-Device-Model']).toBeTruthy();
@@ -75,30 +75,30 @@ describe('Kimi identity factories', () => {
     expect(headers['X-Msh-Device-Id']).toMatch(/^[0-9a-f-]+$/);
   });
 
-  it('creates kimi-code-cli User-Agent and appends suffix only to UA', () => {
+  it('creates duck-code-cli User-Agent and appends suffix only to UA', () => {
     expect(
       createKimiUserAgent({
-        productName: 'kimi-code-cli',
+        productName: 'duck-code-cli',
         version: '1.2.3',
       }),
-    ).toBe('kimi-code-cli/1.2.3');
+    ).toBe('duck-code-cli/1.2.3');
     expect(
       createKimiUserAgent({
-        productName: 'kimi-code-cli',
+        productName: 'duck-code-cli',
         version: '1.2.3',
         userAgentSuffix: 'wire 4.5.6',
       }),
-    ).toBe('kimi-code-cli/1.2.3 (wire 4.5.6)');
+    ).toBe('duck-code-cli/1.2.3 (wire 4.5.6)');
   });
 
   it('honors an explicit X-Msh-Platform value', () => {
     const headers = createKimiDeviceHeaders({
       homeDir: tempHome(),
       version: '1.2.3-test',
-      platform: 'kimi_code_desktop',
+      platform: 'duck_code_desktop',
     });
 
-    expect(headers['X-Msh-Platform']).toBe('kimi_code_desktop');
+    expect(headers['X-Msh-Platform']).toBe('duck_code_desktop');
   });
 
   it('rejects an empty, whitespace, or all-non-ASCII platform instead of emitting a bad header', () => {
@@ -114,21 +114,21 @@ describe('Kimi identity factories', () => {
     const headers = createKimiDeviceHeaders({
       homeDir: tempHome(),
       version: '1.2.3',
-      platform: 'kimi_code_桌面\n',
+      platform: 'duck_code_桌面\n',
     });
-    expect(headers['X-Msh-Platform']).toBe('kimi_code_');
+    expect(headers['X-Msh-Platform']).toBe('duck_code_');
   });
 
   it('merges User-Agent and device headers into default headers', () => {
     const headers = createKimiDefaultHeaders({
       homeDir: tempHome(),
-      productName: 'kimi-code-cli',
+      productName: 'duck-code-cli',
       version: '1.2.3',
-      platform: 'kimi_code_cli',
+      platform: 'duck_code_cli',
     });
 
-    expect(headers['User-Agent']).toBe('kimi-code-cli/1.2.3');
-    expect(headers['X-Msh-Platform']).toBe('kimi_code_cli');
+    expect(headers['User-Agent']).toBe('duck-code-cli/1.2.3');
+    expect(headers['X-Msh-Platform']).toBe('duck_code_cli');
     expect(headers['X-Msh-Version']).toBe('1.2.3');
     expect(headers['X-Msh-Device-Id']).toMatch(/^[0-9a-f-]+$/);
   });
@@ -136,25 +136,25 @@ describe('Kimi identity factories', () => {
   it('threads the identity platform into default headers', () => {
     const headers = createKimiDefaultHeaders({
       homeDir: tempHome(),
-      productName: 'kimi-code-desktop',
+      productName: 'duck-code-desktop',
       version: '0.0.13',
-      platform: 'kimi_code_desktop',
+      platform: 'duck_code_desktop',
     });
 
-    expect(headers['User-Agent']).toBe('kimi-code-desktop/0.0.13');
-    expect(headers['X-Msh-Platform']).toBe('kimi_code_desktop');
+    expect(headers['User-Agent']).toBe('duck-code-desktop/0.0.13');
+    expect(headers['X-Msh-Platform']).toBe('duck_code_desktop');
   });
 });
 
 describe('ascii header value sanitization', () => {
   it('strips a trailing newline from a header value', () => {
-    const ua = createKimiUserAgent({ productName: 'kimi-code-cli', version: '6.8.0-101\n' });
-    expect(ua).toBe('kimi-code-cli/6.8.0-101');
+    const ua = createKimiUserAgent({ productName: 'duck-code-cli', version: '6.8.0-101\n' });
+    expect(ua).toBe('duck-code-cli/6.8.0-101');
   });
 
   it('drops non-ASCII codepoints while keeping the ASCII remainder', () => {
-    const ua = createKimiUserAgent({ productName: 'kimi-code-cli', version: 'héllo' });
-    expect(ua).toBe('kimi-code-cli/hllo');
+    const ua = createKimiUserAgent({ productName: 'duck-code-cli', version: 'héllo' });
+    expect(ua).toBe('duck-code-cli/hllo');
   });
 
   it('uses the unknown fallback when every hostname codepoint is non-ASCII', async () => {

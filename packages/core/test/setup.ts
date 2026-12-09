@@ -6,7 +6,7 @@ import { setClock } from '#/utils/clock';
 import { setLog, type LogArgs, type LogImpl } from '#/utils/log';
 import { setNow } from '#/utils/now';
 
-const verbose = process.env['KIMI_CODE_TEST_VERBOSE'];
+const verbose = process.env['DUCK_CODE_TEST_VERBOSE'];
 const envVerbose = verbose !== undefined && verbose !== '' && verbose !== '0';
 
 const logger = pino({ level: envVerbose ? 'debug' : 'silent' });

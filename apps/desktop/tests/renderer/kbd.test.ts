@@ -14,7 +14,7 @@ const IconStub = (name: string) =>
 
 function mountKbd(
   keys: string[] | string,
-  options: { variant?: 'default' | 'button'; locale?: 'en' | 'zh'; literal?: boolean } = {},
+  options: { variant?: 'default' | 'button'; locale?: 'en'; literal?: boolean } = {},
 ): HTMLElement {
   appHost = document.createElement('div');
   document.body.appendChild(appHost);
@@ -111,9 +111,9 @@ describe('Kbd glyph icons', () => {
   });
 
   it('localizes the accessible names', () => {
-    const host = mountKbd(['shift', 'arrowup'], { locale: 'zh' });
+    const host = mountKbd(['shift', 'arrowup'], { locale: 'en' });
     const names = [...host.querySelectorAll('.ui-kbd__sr')].map((el) => el.textContent);
-    expect(names).toEqual(['Shift', '上箭头']);
+    expect(names).toEqual(['Shift', 'Up arrow']);
   });
 
   it('renders word keys and unknown names as text', () => {

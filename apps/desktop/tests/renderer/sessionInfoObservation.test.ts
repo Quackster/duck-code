@@ -54,7 +54,7 @@ describe('SessionInfoPanel observation', () => {
     host = document.createElement('div');
     document.body.append(host);
     app = createApp(SessionInfoPanel, { sessionId: 's1', mode: 'floating' });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     await nextTick();
 
@@ -86,7 +86,7 @@ describe('SessionInfoPanel observation', () => {
     host = document.createElement('div');
     document.body.append(host);
     app = createApp(SessionInfoPanel, { sessionId: 's1', mode: 'floating' });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     await vi.waitFor(() => expect(host!.querySelector('.sif-branch')?.textContent).toBe('main'));
     expect(host.querySelector('.sif-created')).toBeNull();
@@ -105,6 +105,6 @@ describe('SessionInfoPanel observation', () => {
 
     expect(getGitStatusBatch.mock.calls.at(-1)?.slice(0, 2)).toEqual(['s1', { roots: ['/worktrees/s1'], includePullRequest: false, includeUntracked: true }]);
     expect(host.querySelector('.sif')?.getAttribute('data-folder')).toBe('/worktrees/s1');
-    expect(host.querySelector('.sif-created')?.textContent).toBe('工作树-基于 main 创建');
+    expect(host.querySelector('.sif-created')?.textContent).toBe('Worktree from main');
   });
 });

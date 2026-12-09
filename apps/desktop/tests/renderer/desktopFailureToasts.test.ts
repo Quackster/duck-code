@@ -6,20 +6,8 @@ import { desktopFailureNotice, observeDesktopFailureToasts } from '../../src/ren
 const url = 'https://example.com/docs?token=secret';
 
 describe('desktop failure toasts', () => {
-  it('uses the current renderer locale for both failure kinds', () => {
-    const i18n = createKimiI18n({ locale: 'zh' });
-    expect(desktopFailureNotice('external-link', i18n.global.t, url)).toEqual({
-      severity: 'warning',
-      title: '无法打开链接',
-      message: '系统未能调起浏览器，请复制链接后手动打开',
-      copyLink: { label: '复制链接', copiedLabel: '已复制链接', url },
-    });
-    expect(desktopFailureNotice('screenshot-save', i18n.global.t)).toEqual({
-      severity: 'warning',
-      title: '无法保存截图',
-      message: '请选择其他保存位置后重试',
-    });
-    i18n.global.locale.value = 'en';
+  it('uses the English copy for both failure kinds', () => {
+    const i18n = createKimiI18n({ locale: 'en' });
     expect(desktopFailureNotice('external-link', i18n.global.t, url)).toEqual({
       severity: 'warning',
       title: "Couldn't open link",

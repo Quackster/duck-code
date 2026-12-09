@@ -3,26 +3,26 @@ import { z } from 'zod';
 import { fetchManagedJson, type ManagedEndpointFetchOptions } from './managed-fetch';
 import { isRecord } from './utils';
 
-export const DEFAULT_KIMI_CODE_BASE_URL = 'https://api.kimi.com/coding/v1';
-export const GLOBAL_KIMI_CODE_BASE_URL = 'https://api.kimi.ai/coding/v1';
+export const DEFAULT_DUCK_CODE_BASE_URL = 'https://api.kimi.com/coding/v1';
+export const GLOBAL_DUCK_CODE_BASE_URL = 'https://api.kimi.ai/coding/v1';
 
-export function kimiCodeBaseUrl(): string {
-  return (process.env['KIMI_CODE_BASE_URL'] ?? DEFAULT_KIMI_CODE_BASE_URL).replace(/\/+$/, '');
+export function duckCodeBaseUrl(): string {
+  return (process.env['DUCK_CODE_BASE_URL'] ?? DEFAULT_DUCK_CODE_BASE_URL).replace(/\/+$/, '');
 }
 
-export function kimiCodeUsageUrl(): string {
-  return `${kimiCodeBaseUrl()}/usages`;
+export function duckCodeUsageUrl(): string {
+  return `${duckCodeBaseUrl()}/usages`;
 }
 
-export function isManagedKimiCodeBaseUrl(baseUrl: string | undefined): boolean {
+export function isManagedDuckCodeBaseUrl(baseUrl: string | undefined): boolean {
   if (baseUrl === undefined) return false;
   const candidate = parseNormalizedUrl(baseUrl);
   if (candidate === undefined) return false;
-  const envOverride = process.env['KIMI_CODE_BASE_URL'];
+  const envOverride = process.env['DUCK_CODE_BASE_URL'];
   const managed =
     envOverride !== undefined
       ? [envOverride]
-      : [DEFAULT_KIMI_CODE_BASE_URL, GLOBAL_KIMI_CODE_BASE_URL];
+      : [DEFAULT_DUCK_CODE_BASE_URL, GLOBAL_DUCK_CODE_BASE_URL];
   return managed.some((url) => parseNormalizedUrl(url) === candidate);
 }
 

@@ -75,39 +75,39 @@ describe('mergeShellEnv', () => {
     expect(applied).toEqual(['GH_TOKEN']);
   });
 
-  it('imports power-user KIMI_* config while isolating Desktop from login-shell KIMI_CODE_EXPERIMENTAL_*', () => {
+  it('imports power-user KIMI_* config while isolating Desktop from login-shell DUCK_CODE_EXPERIMENTAL_*', () => {
     const target: Record<string, string | undefined> = {};
     const applied = mergeShellEnv(target, {
-      KIMI_CODE_HOME: '/Users/x/.kimi-code-2',
-      KIMI_CODE_OAUTH_HOST: 'https://auth-test.example.com',
+      DUCK_CODE_HOME: '/Users/x/.duck-code-2',
+      DUCK_CODE_OAUTH_HOST: 'https://auth-test.example.com',
       KIMI_OAUTH_HOST: 'https://auth-test.example.com',
-      KIMI_CODE_BASE_URL: 'https://api-test.example.com/coding/v1',
-      KIMI_CODE_EXPERIMENTAL_FLAG: '1',
-      KIMI_CODE_EXPERIMENTAL_NOTIFY_USER: '1',
+      DUCK_CODE_BASE_URL: 'https://api-test.example.com/coding/v1',
+      DUCK_CODE_EXPERIMENTAL_FLAG: '1',
+      DUCK_CODE_EXPERIMENTAL_NOTIFY_USER: '1',
       KIMI_LOG_LEVEL: 'debug',
-      KIMI_CODE_DEBUG: '1',
+      DUCK_CODE_DEBUG: '1',
       KIMI_DISABLE_TELEMETRY: '1',
     });
     expect(applied).toEqual([
-      'KIMI_CODE_HOME',
-      'KIMI_CODE_OAUTH_HOST',
+      'DUCK_CODE_HOME',
+      'DUCK_CODE_OAUTH_HOST',
       'KIMI_OAUTH_HOST',
-      'KIMI_CODE_BASE_URL',
+      'DUCK_CODE_BASE_URL',
       'KIMI_LOG_LEVEL',
-      'KIMI_CODE_DEBUG',
+      'DUCK_CODE_DEBUG',
       'KIMI_DISABLE_TELEMETRY',
     ]);
-    expect(target['KIMI_CODE_HOME']).toBe('/Users/x/.kimi-code-2');
-    expect(target['KIMI_CODE_EXPERIMENTAL_FLAG']).toBeUndefined();
-    expect(target['KIMI_CODE_EXPERIMENTAL_NOTIFY_USER']).toBeUndefined();
+    expect(target['DUCK_CODE_HOME']).toBe('/Users/x/.duck-code-2');
+    expect(target['DUCK_CODE_EXPERIMENTAL_FLAG']).toBeUndefined();
+    expect(target['DUCK_CODE_EXPERIMENTAL_NOTIFY_USER']).toBeUndefined();
   });
 
-  it('preserves explicit KIMI_CODE_EXPERIMENTAL_* variables already present in Desktop launch env', () => {
+  it('preserves explicit DUCK_CODE_EXPERIMENTAL_* variables already present in Desktop launch env', () => {
     const target: Record<string, string | undefined> = {
-      KIMI_CODE_EXPERIMENTAL_FLAG: '1',
+      DUCK_CODE_EXPERIMENTAL_FLAG: '1',
     };
-    mergeShellEnv(target, { KIMI_CODE_EXPERIMENTAL_FLAG: '0' });
-    expect(target['KIMI_CODE_EXPERIMENTAL_FLAG']).toBe('1');
+    mergeShellEnv(target, { DUCK_CODE_EXPERIMENTAL_FLAG: '0' });
+    expect(target['DUCK_CODE_EXPERIMENTAL_FLAG']).toBe('1');
   });
 
   it('blacklists KIMI_* secrets and out-of-band endpoint overrides', () => {
@@ -116,8 +116,8 @@ describe('mergeShellEnv', () => {
       KIMI_API_KEY: 'sk',
       KIMI_WEB_SEARCH_API_KEY: 'sk',
       KIMI_FUTURE_API_KEY: 'sk',
-      KIMI_CODE_PASSWORD: 'pw',
-      KIMI_CODE_CUSTOM_HEADERS: 'X: y',
+      DUCK_CODE_PASSWORD: 'pw',
+      DUCK_CODE_CUSTOM_HEADERS: 'X: y',
       KIMI_BASE_URL: 'https://relay.example.com',
       KIMI_WEB_SEARCH_BASE_URL: 'https://relay.example.com',
       KIMI_WEB_FETCH_BASE_URL: 'https://relay.example.com',
@@ -141,9 +141,9 @@ describe('mergeShellEnv', () => {
   it('blacklists server defenses, dev switches, and internal plumbing', () => {
     const target: Record<string, string | undefined> = {};
     const applied = mergeShellEnv(target, {
-      KIMI_CODE_CORS_ORIGINS: 'https://evil.example.com',
-      KIMI_CODE_ALLOWED_HOSTS: 'evil.example.com',
-      KIMI_CODE_DISABLE_HOST_CHECK: '1',
+      DUCK_CODE_CORS_ORIGINS: 'https://evil.example.com',
+      DUCK_CODE_ALLOWED_HOSTS: 'evil.example.com',
+      DUCK_CODE_DISABLE_HOST_CHECK: '1',
       KIMI_DISABLE_OAUTH_LOCK: '1',
       KIMI_SERVER_URL: 'http://127.0.0.1:1',
       KIMI_RENDERER_DEV_URL: 'http://127.0.0.1:5174',

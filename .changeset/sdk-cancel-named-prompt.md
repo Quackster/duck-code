@@ -1,5 +1,5 @@
 ---
-'@moonshot-ai/kimi-code-sdk': minor
+'@moonshot-ai/duck-code-sdk': minor
 '@moonshot-ai/klient': patch
 ---
 

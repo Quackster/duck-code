@@ -1,6 +1,6 @@
 Unicode true
 !include "LogicLib.nsh"
-!define APP_EXECUTABLE_FILENAME "Kimi Code.exe"
+!define APP_EXECUTABLE_FILENAME "Duck Code.exe"
 !include "${PROTOCOL_INCLUDE}"
 
 Name "Protocol registration test"

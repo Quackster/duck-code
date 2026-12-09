@@ -75,12 +75,12 @@ function readZip(path: string): Promise<Map<string, string>> {
 }
 
 async function seedHome(): Promise<string> {
-  const home = await mkdtemp(join(tmpdir(), 'kimi-export-home-'));
+  const home = await mkdtemp(join(tmpdir(), 'duck-export-home-'));
   const logs = join(home, 'logs');
-  await put(join(logs, 'kimi-code-desktop.log'), 'desktop current\n');
-  await put(join(logs, 'kimi-code-desktop.log.1'), 'desktop rotated\n');
-  await put(join(logs, 'kimi-code.log'), 'core current\n');
-  await put(join(logs, 'kimi-code.log.2'), 'core rotated\n');
+  await put(join(logs, 'duck-code-desktop.log'), 'desktop current\n');
+  await put(join(logs, 'duck-code-desktop.log.1'), 'desktop rotated\n');
+  await put(join(logs, 'duck-code.log'), 'core current\n');
+  await put(join(logs, 'duck-code.log.2'), 'core rotated\n');
   await put(join(logs, 'feedback-upload.log'), 'unrelated\n');
   await put(join(logs, 'desktop-launch-stable.json'), '{"stage":"ui-ready"}');
   await put(join(logs, 'desktop-incidents', 'white-screen.json'), '{"kind":"not-mounted"}');
@@ -91,8 +91,8 @@ async function seedHome(): Promise<string> {
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  mocks.paths.downloads = await mkdtemp(join(tmpdir(), 'kimi-export-downloads-'));
-  mocks.paths.temp = await mkdtemp(join(tmpdir(), 'kimi-export-temp-'));
+  mocks.paths.downloads = await mkdtemp(join(tmpdir(), 'duck-export-downloads-'));
+  mocks.paths.temp = await mkdtemp(join(tmpdir(), 'duck-export-temp-'));
   vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
   vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
 });
@@ -103,10 +103,10 @@ describe('collectDiagnosticsEntries', () => {
     const entries = await collectDiagnosticsEntries([join(home, 'logs')]);
     expect(entries.map((entry) => entry.name)).toEqual([
       'logs/desktop-launch-stable.json',
-      'logs/kimi-code-desktop.log',
-      'logs/kimi-code-desktop.log.1',
-      'logs/kimi-code.log',
-      'logs/kimi-code.log.2',
+      'logs/duck-code-desktop.log',
+      'logs/duck-code-desktop.log.1',
+      'logs/duck-code.log',
+      'logs/duck-code.log.2',
       'incidents/white-screen.json',
       'crashes/stable/completed/recent.dmp',
     ]);
@@ -114,23 +114,23 @@ describe('collectDiagnosticsEntries', () => {
 
   it('prefixes extra log folders and skips duplicates', async () => {
     const first = await seedHome();
-    const second = await mkdtemp(join(tmpdir(), 'kimi-export-other-'));
-    await put(join(second, 'kimi-code-desktop.log'), 'before re-target\n');
+    const second = await mkdtemp(join(tmpdir(), 'duck-export-other-'));
+    await put(join(second, 'duck-code-desktop.log'), 'before re-target\n');
     const entries = await collectDiagnosticsEntries([join(first, 'logs'), second, join(first, 'logs')]);
-    expect(entries.at(-1)?.name).toBe('extra-1/logs/kimi-code-desktop.log');
-    expect(entries.filter((entry) => entry.name === 'logs/kimi-code-desktop.log')).toHaveLength(1);
+    expect(entries.at(-1)?.name).toBe('extra-1/logs/duck-code-desktop.log');
+    expect(entries.filter((entry) => entry.name === 'logs/duck-code-desktop.log')).toHaveLength(1);
   });
 });
 
 describe('writeDiagnosticsZip', () => {
   it('writes copies of the files plus the snapshot and skips files that vanished', async () => {
     const home = await seedHome();
-    const scratch = await mkdtemp(join(tmpdir(), 'kimi-export-scratch-'));
+    const scratch = await mkdtemp(join(tmpdir(), 'duck-export-scratch-'));
     const target = join(mocks.paths.downloads, 'out.zip');
     const result = await writeDiagnosticsZip(
       target,
       [
-        { source: join(home, 'logs', 'kimi-code-desktop.log'), name: 'logs/kimi-code-desktop.log' },
+        { source: join(home, 'logs', 'duck-code-desktop.log'), name: 'logs/duck-code-desktop.log' },
         { source: join(home, 'logs', 'missing.log'), name: 'logs/missing.log' },
       ],
       { generatedAt: 'now' },
@@ -138,24 +138,24 @@ describe('writeDiagnosticsZip', () => {
     );
     expect(result.files).toBe(1);
     const zip = await readZip(target);
-    expect([...zip.keys()]).toEqual(['logs/kimi-code-desktop.log', 'diagnostics.json']);
-    expect(zip.get('logs/kimi-code-desktop.log')).toBe('desktop current\n');
+    expect([...zip.keys()]).toEqual(['logs/duck-code-desktop.log', 'diagnostics.json']);
+    expect(zip.get('logs/duck-code-desktop.log')).toBe('desktop current\n');
     expect(JSON.parse(zip.get('diagnostics.json') ?? '')).toEqual({ generatedAt: 'now' });
   });
 });
 
 describe('diagnosticsFileName', () => {
   it('stamps the archive with the local time', () => {
-    expect(diagnosticsFileName(new Date(2026, 9, 29, 8, 5, 9))).toBe('kimi-code-diagnostics-20261029-080509.zip');
+    expect(diagnosticsFileName(new Date(2026, 9, 29, 8, 5, 9))).toBe('duck-code-diagnostics-20261029-080509.zip');
   });
 });
 
 it('collects only the selected feedback diagnostic scope and cleans the temporary archive', async () => {
   const home = await seedHome();
-  vi.stubEnv('KIMI_CODE_HOME', home);
+  vi.stubEnv('DUCK_CODE_HOME', home);
   const logs = join(home, 'logs');
-  await symlink(join(logs, 'feedback-upload.log'), join(logs, 'kimi-code.log.3'), 'file');
-  await mkdir(join(logs, 'kimi-code.log.4'));
+  await symlink(join(logs, 'feedback-upload.log'), join(logs, 'duck-code.log.3'), 'file');
+  await mkdir(join(logs, 'duck-code.log.4'));
 
   const archive = await collectFeedbackDiagnosticsArchive();
   expect(await readdir(mocks.paths.temp)).toEqual([]);
@@ -164,17 +164,17 @@ it('collects only the selected feedback diagnostic scope and cleans the temporar
   const zip = await readZip(path);
 
   expect([...zip.keys()]).toEqual([
-    'logs/kimi-code-desktop.log', 'logs/kimi-code-desktop.log.1', 'logs/kimi-code.log', 'logs/kimi-code.log.2', 'diagnostics.json',
+    'logs/duck-code-desktop.log', 'logs/duck-code-desktop.log.1', 'logs/duck-code.log', 'logs/duck-code.log.2', 'diagnostics.json',
   ]);
   expect(JSON.parse(zip.get('diagnostics.json') ?? '')).toMatchObject({ version: '1.2.3', platform: process.platform });
 });
 
 it('omits logs when the feedback log directory is a symbolic link', async () => {
-  const home = await mkdtemp(join(tmpdir(), 'kimi-export-home-'));
+  const home = await mkdtemp(join(tmpdir(), 'duck-export-home-'));
   const source = join(home, 'sample-logs');
-  await put(join(source, 'kimi-code.log'), 'local sample');
+  await put(join(source, 'duck-code.log'), 'local sample');
   await symlink(source, join(home, 'logs'), 'junction');
-  vi.stubEnv('KIMI_CODE_HOME', home);
+  vi.stubEnv('DUCK_CODE_HOME', home);
 
   const archive = await collectFeedbackDiagnosticsArchive();
   const path = join(mocks.paths.downloads, archive.fileName);
@@ -185,27 +185,27 @@ it('omits logs when the feedback log directory is a symbolic link', async () => 
 describe('exportDiagnostics', () => {
   it('writes the archive to Downloads, cleans up its scratch copies and offers to reveal it', async () => {
     const home = await seedHome();
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('DUCK_CODE_HOME', home);
     mocks.showMessageBox.mockResolvedValueOnce({ response: 0, checkboxChecked: false });
 
-    await exportDiagnostics('zh');
+    await exportDiagnostics('en');
 
     const [archive] = await readdir(mocks.paths.downloads);
-    expect(archive).toMatch(/^kimi-code-diagnostics-\d{8}-\d{6}\.zip$/);
+    expect(archive).toMatch(/^duck-code-diagnostics-\d{8}-\d{6}\.zip$/);
     const zip = await readZip(join(mocks.paths.downloads, archive!));
-    expect(zip.get('logs/kimi-code.log')).toBe('core current\n');
+    expect(zip.get('logs/duck-code.log')).toBe('core current\n');
     expect(zip.get('crashes/stable/completed/recent.dmp')).toBe('MDMP recent');
     expect(JSON.parse(zip.get('diagnostics.json') ?? '')).toEqual({ generatedAt: 'now', page: { appChildren: 0 } });
     expect(await readdir(mocks.paths.temp)).toEqual([]);
     const options = mocks.showMessageBox.mock.calls[0]?.[0] as { message: string; detail: string };
-    expect(options.message).toBe('诊断信息已导出');
+    expect(options.message).toBe('Diagnostics exported');
     expect(options.detail).toContain(archive);
     expect(mocks.showItemInFolder).toHaveBeenCalledWith(join(mocks.paths.downloads, archive!));
   });
 
   it('points at the logs folder when the archive cannot be written', async () => {
     const home = await seedHome();
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('DUCK_CODE_HOME', home);
     mocks.paths.downloads = join(home, 'no', 'such', 'folder');
     mocks.showMessageBox.mockResolvedValueOnce({ response: 0, checkboxChecked: false });
 
@@ -220,20 +220,20 @@ describe('exportDiagnostics', () => {
 
   it('lists every diagnostic folder in the failure dialog once there is more than one', async () => {
     const home = await seedHome();
-    const startupLogs = await mkdtemp(join(tmpdir(), 'kimi-export-startup-'));
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    const startupLogs = await mkdtemp(join(tmpdir(), 'duck-export-startup-'));
+    vi.stubEnv('DUCK_CODE_HOME', home);
     addDiagnosticRoot(startupLogs);
     mocks.paths.downloads = join(home, 'missing');
 
-    await exportDiagnostics('zh');
+    await exportDiagnostics('en');
 
     const options = mocks.showMessageBox.mock.calls[0]?.[0] as { detail: string };
-    expect(options.detail).toContain(`也可以直接把下面这些文件夹压缩后发给我们：\n${join(home, 'logs')}\n${startupLogs}`);
+    expect(options.detail).toContain(`You can also compress these folders and send them to us:\n${join(home, 'logs')}\n${startupLogs}`);
   });
 
   it('attaches the result dialog to the main window so the main process keeps running', async () => {
     const home = await seedHome();
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('DUCK_CODE_HOME', home);
     const win = { isDestroyed: () => false };
     mocks.mainWindow = win;
     try {
@@ -247,7 +247,7 @@ describe('exportDiagnostics', () => {
 
   it('ignores a second request while an export is running', async () => {
     const home = await seedHome();
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('DUCK_CODE_HOME', home);
     await Promise.all([exportDiagnostics('en'), exportDiagnostics('en')]);
     expect(mocks.collectDiagnosticsSnapshot).toHaveBeenCalledOnce();
     expect(await readdir(mocks.paths.downloads)).toHaveLength(1);
@@ -256,8 +256,8 @@ describe('exportDiagnostics', () => {
 
 describe('openLogsFolder', () => {
   it('creates and opens the fixed logs folder', async () => {
-    const home = await mkdtemp(join(tmpdir(), 'kimi-export-empty-'));
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    const home = await mkdtemp(join(tmpdir(), 'duck-export-empty-'));
+    vi.stubEnv('DUCK_CODE_HOME', home);
     await openLogsFolder();
     expect(mocks.openPath).toHaveBeenCalledWith(join(home, 'logs'));
     expect(await readdir(home)).toEqual(['logs']);

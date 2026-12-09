@@ -3,16 +3,16 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  applyManagedKimiCodeConfig,
+  applyManagedDuckCodeConfig,
   BUSINESS_MEMBERSHIP_REVOKED_MESSAGE,
   BUSINESS_WORKSPACE_DISABLED_ERROR_CODE,
   BUSINESS_WORKSPACE_DISABLED_MESSAGE,
   BusinessMembershipRevokedError,
   isBusinessMembershipRevokedCode,
-  KIMI_CODE_PROVIDER_NAME,
+  DUCK_CODE_PROVIDER_NAME,
   KimiOAuthToolkit,
   OAuthWorkspaceSwitchError,
-  resolveKimiCodeOAuthKey,
+  resolveDuckCodeOAuthKey,
   resolveKimiTokenStorageName,
   type ManagedKimiConfigShape,
   type TokenInfo,
@@ -52,9 +52,9 @@ function token(accessToken: string): TokenInfo {
 }
 
 const TEST_IDENTITY = {
-  productName: 'kimi-code-cli',
+  productName: 'duck-code-cli',
   version: '0.0.0-test',
-  platform: 'kimi_code_cli',
+  platform: 'duck_code_cli',
 } as const;
 
 afterEach(() => {
@@ -87,37 +87,37 @@ describe('resolveKimiTokenStorageName', () => {
   it('maps config oauth keys to the file storage token name', () => {
     expect(
       resolveKimiTokenStorageName({
-        providerName: KIMI_CODE_PROVIDER_NAME,
-        oauthKey: 'oauth/kimi-code',
+        providerName: DUCK_CODE_PROVIDER_NAME,
+        oauthKey: 'oauth/duck-code',
       }),
-    ).toBe('kimi-code');
-    expect(resolveKimiTokenStorageName({ oauthKey: 'kimi-code' })).toBe('kimi-code');
+    ).toBe('duck-code');
+    expect(resolveKimiTokenStorageName({ oauthKey: 'duck-code' })).toBe('duck-code');
     expect(
-      resolveKimiTokenStorageName({ oauthKey: 'oauth/kimi-code-env-0123456789abcdef' }),
-    ).toBe('kimi-code-env-0123456789abcdef');
+      resolveKimiTokenStorageName({ oauthKey: 'oauth/duck-code-env-0123456789abcdef' }),
+    ).toBe('duck-code-env-0123456789abcdef');
   });
 
   it('accepts non-managed providers with a valid key and rejects unsafe token keys', () => {
     expect(
       resolveKimiTokenStorageName({
         providerName: 'custom',
-        oauthKey: 'oauth/kimi-code',
+        oauthKey: 'oauth/duck-code',
       }),
-    ).toBe('kimi-code');
+    ).toBe('duck-code');
     expect(
       resolveKimiTokenStorageName({
-        providerName: 'kimi-code-anthropic',
-        oauthKey: 'oauth/kimi-code',
+        providerName: 'duck-code-anthropic',
+        oauthKey: 'oauth/duck-code',
       }),
-    ).toBe('kimi-code');
-    expect(() => resolveKimiTokenStorageName({ oauthKey: '../kimi-code' })).toThrow(/Invalid/);
+    ).toBe('duck-code');
+    expect(() => resolveKimiTokenStorageName({ oauthKey: '../duck-code' })).toThrow(/Invalid/);
   });
 });
 
 describe('KimiOAuthToolkit', () => {
   it('can be constructed without host identity', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('access-1'));
+    storage.tokens.set('duck-code', token('access-1'));
     const toolkit = new KimiOAuthToolkit({
       homeDir: join('/tmp', 'kimi-oauth-toolkit-test'),
       storage,
@@ -129,7 +129,7 @@ describe('KimiOAuthToolkit', () => {
 
   it('reports status and exposes a bearer token provider', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('access-1'));
+    storage.tokens.set('duck-code', token('access-1'));
     const toolkit = new KimiOAuthToolkit({
       homeDir: join('/tmp', 'kimi-oauth-toolkit-test'),
       identity: TEST_IDENTITY,
@@ -138,14 +138,14 @@ describe('KimiOAuthToolkit', () => {
     });
 
     await expect(toolkit.status()).resolves.toEqual({
-      providers: [{ providerName: KIMI_CODE_PROVIDER_NAME, hasToken: true }],
+      providers: [{ providerName: DUCK_CODE_PROVIDER_NAME, hasToken: true }],
     });
     await expect(toolkit.tokenProvider().getAccessToken()).resolves.toBe('access-1');
   });
 
   it('resolves bearer token providers using the configured oauth key', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('custom-kimi-code', token('custom-access'));
+    storage.tokens.set('custom-duck-code', token('custom-access'));
     const toolkit = new KimiOAuthToolkit({
       homeDir: join('/tmp', 'kimi-oauth-toolkit-test'),
       identity: TEST_IDENTITY,
@@ -155,7 +155,7 @@ describe('KimiOAuthToolkit', () => {
 
     await expect(
       toolkit
-        .tokenProvider(KIMI_CODE_PROVIDER_NAME, { key: 'oauth/custom-kimi-code' })
+        .tokenProvider(DUCK_CODE_PROVIDER_NAME, { key: 'oauth/custom-duck-code' })
         .getAccessToken(),
     ).resolves.toBe('custom-access');
   });
@@ -163,7 +163,7 @@ describe('KimiOAuthToolkit', () => {
   it('refreshes configured bearer token refs against their OAuth host', async () => {
     const storage = new MemoryTokenStorage();
     const oauthHost = 'https://auth.dev.example.test';
-    const oauthKey = resolveKimiCodeOAuthKey({
+    const oauthKey = resolveDuckCodeOAuthKey({
       oauthHost,
       baseUrl: 'https://api.dev.example.test/coding/v1',
     });
@@ -193,7 +193,7 @@ describe('KimiOAuthToolkit', () => {
       storage,
       now: () => 1_000,
       flowConfig: {
-        name: 'kimi-code',
+        name: 'duck-code',
         oauthHost: 'https://auth.kimi.com',
         clientId: 'test-client-id',
       },
@@ -201,14 +201,14 @@ describe('KimiOAuthToolkit', () => {
 
     await expect(
       toolkit
-        .tokenProvider(KIMI_CODE_PROVIDER_NAME, { key: oauthKey, oauthHost })
+        .tokenProvider(DUCK_CODE_PROVIDER_NAME, { key: oauthKey, oauthHost })
         .getAccessToken(),
     ).resolves.toBe('rotated-dev-access');
   });
 
   it('does not reuse a cached OAuth manager across different hosts for the same token key', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('custom-kimi-code', {
+    storage.tokens.set('custom-duck-code', {
       ...token('expired-custom-access'),
       expiresAt: 100,
     });
@@ -233,7 +233,7 @@ describe('KimiOAuthToolkit', () => {
       storage,
       now: () => 1_000,
       flowConfig: {
-        name: 'kimi-code',
+        name: 'duck-code',
         oauthHost: 'https://auth.kimi.com',
         clientId: 'test-client-id',
       },
@@ -241,16 +241,16 @@ describe('KimiOAuthToolkit', () => {
 
     await expect(
       toolkit
-        .tokenProvider(KIMI_CODE_PROVIDER_NAME, {
-          key: 'oauth/custom-kimi-code',
+        .tokenProvider(DUCK_CODE_PROVIDER_NAME, {
+          key: 'oauth/custom-duck-code',
           oauthHost: 'https://auth.one.test/',
         })
         .getAccessToken({ force: true }),
     ).resolves.toBe('rotated-1');
     await expect(
       toolkit
-        .tokenProvider(KIMI_CODE_PROVIDER_NAME, {
-          key: 'oauth/custom-kimi-code',
+        .tokenProvider(DUCK_CODE_PROVIDER_NAME, {
+          key: 'oauth/custom-duck-code',
           oauthHost: 'https://auth.two.test',
         })
         .getAccessToken({ force: true }),
@@ -264,7 +264,7 @@ describe('KimiOAuthToolkit', () => {
 
   it('returns the cached access token without refreshing it', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', {
+    storage.tokens.set('duck-code', {
       ...token('cached-access'),
       expiresAt: 1,
     });
@@ -280,7 +280,7 @@ describe('KimiOAuthToolkit', () => {
 
   it('resolves cached access tokens using the configured oauth key', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('custom-kimi-code', token('custom-cached-access'));
+    storage.tokens.set('custom-duck-code', token('custom-cached-access'));
     const toolkit = new KimiOAuthToolkit({
       homeDir: join('/tmp', 'kimi-oauth-toolkit-test'),
       identity: TEST_IDENTITY,
@@ -289,7 +289,7 @@ describe('KimiOAuthToolkit', () => {
     });
 
     await expect(
-      toolkit.getCachedAccessToken(KIMI_CODE_PROVIDER_NAME, { key: 'oauth/custom-kimi-code' }),
+      toolkit.getCachedAccessToken(DUCK_CODE_PROVIDER_NAME, { key: 'oauth/custom-duck-code' }),
     ).resolves.toBe('custom-cached-access');
   });
 
@@ -325,24 +325,24 @@ describe('KimiOAuthToolkit', () => {
         read: () => config,
         write,
         apply: (target, input) => {
-          target.providers[KIMI_CODE_PROVIDER_NAME] = {
+          target.providers[DUCK_CODE_PROVIDER_NAME] = {
             type: 'kimi',
             apiKey: '',
           };
           return {
-            defaultModel: `kimi-code/${input.models[0]?.id ?? 'unknown'}`,
+            defaultModel: `duck-code/${input.models[0]?.id ?? 'unknown'}`,
             defaultThinking: true,
           };
         },
       },
     });
 
-    storage.tokens.set('kimi-code', token('access-1'));
+    storage.tokens.set('duck-code', token('access-1'));
     await expect(toolkit.login(undefined, { onTokenGranted })).resolves.toMatchObject({
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       ok: true,
       provision: {
-        defaultModel: 'kimi-code/kimi-for-coding',
+        defaultModel: 'duck-code/kimi-for-coding',
       },
     });
     expect(write).toHaveBeenCalledWith(config);
@@ -357,7 +357,7 @@ describe('KimiOAuthToolkit', () => {
       const onDeviceCode = vi.fn();
       const config = { providers: {} };
       const oauthHost = 'https://auth.test';
-      const oauthKey = resolveKimiCodeOAuthKey({ oauthHost });
+      const oauthKey = resolveDuckCodeOAuthKey({ oauthHost });
       storage.tokens.set(resolveKimiTokenStorageName({ oauthKey }), token('stale-access'));
       const fetchMock = vi
         .fn()
@@ -396,7 +396,7 @@ describe('KimiOAuthToolkit', () => {
         now: () => 100,
         fetchImpl,
         flowConfig: {
-          name: 'kimi-code',
+          name: 'duck-code',
           oauthHost,
           clientId: 'test-client-id',
         },
@@ -404,12 +404,12 @@ describe('KimiOAuthToolkit', () => {
           read: () => config,
           write,
           apply: (target, input) => {
-            target.providers[KIMI_CODE_PROVIDER_NAME] = {
+            target.providers[DUCK_CODE_PROVIDER_NAME] = {
               type: 'kimi',
               apiKey: '',
             };
             return {
-              defaultModel: `kimi-code/${input.models[0]?.id ?? 'unknown'}`,
+              defaultModel: `duck-code/${input.models[0]?.id ?? 'unknown'}`,
               defaultThinking: true,
             };
           },
@@ -417,10 +417,10 @@ describe('KimiOAuthToolkit', () => {
       });
 
       await expect(toolkit.login(undefined, { onDeviceCode })).resolves.toMatchObject({
-        providerName: KIMI_CODE_PROVIDER_NAME,
+        providerName: DUCK_CODE_PROVIDER_NAME,
         ok: true,
         provision: {
-          defaultModel: 'kimi-code/kimi-for-coding',
+          defaultModel: 'duck-code/kimi-for-coding',
         },
       });
       expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -440,11 +440,11 @@ describe('KimiOAuthToolkit', () => {
 
   it('uses a scoped credential slot for non-default OAuth login environments', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('prod-access'));
+    storage.tokens.set('duck-code', token('prod-access'));
     const config: ManagedKimiConfigShape = { providers: {} };
     const devBaseUrl = 'https://api.dev.example.test/coding/v1';
     const devOauthHost = 'https://auth.dev.example.test';
-    const devOauthKey = resolveKimiCodeOAuthKey({
+    const devOauthKey = resolveDuckCodeOAuthKey({
       oauthHost: devOauthHost,
       baseUrl: devBaseUrl,
     });
@@ -488,25 +488,25 @@ describe('KimiOAuthToolkit', () => {
       now: () => 100,
       fetchImpl: fetchMock as unknown as typeof fetch,
       flowConfig: {
-        name: 'kimi-code',
+        name: 'duck-code',
         oauthHost: devOauthHost,
         clientId: 'test-client-id',
       },
       configAdapter: {
         read: () => config,
         write,
-        apply: applyManagedKimiCodeConfig,
+        apply: applyManagedDuckCodeConfig,
       },
     });
 
     await expect(toolkit.login(undefined, { baseUrl: devBaseUrl })).resolves.toMatchObject({
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       ok: true,
     });
     expect(oauthFetch).toHaveBeenCalledTimes(2);
-    expect(storage.tokens.get('kimi-code')?.accessToken).toBe('prod-access');
+    expect(storage.tokens.get('duck-code')?.accessToken).toBe('prod-access');
     expect(storage.tokens.get(devStorageName)?.accessToken).toBe('dev-access');
-    expect(config.providers[KIMI_CODE_PROVIDER_NAME]?.oauth).toEqual({
+    expect(config.providers[DUCK_CODE_PROVIDER_NAME]?.oauth).toEqual({
       storage: 'file',
       key: devOauthKey,
       oauthHost: devOauthHost,
@@ -519,7 +519,7 @@ describe('KimiOAuthToolkit', () => {
   it('starts a new device flow when the stored refresh token is invalid', async () => {
     const storage = new MemoryTokenStorage();
     const oauthHost = 'https://auth.test';
-    const oauthKey = resolveKimiCodeOAuthKey({ oauthHost });
+    const oauthKey = resolveDuckCodeOAuthKey({ oauthHost });
     const storageName = resolveKimiTokenStorageName({ oauthKey });
     storage.tokens.set(storageName, {
       ...token('stale-access'),
@@ -570,14 +570,14 @@ describe('KimiOAuthToolkit', () => {
       storage,
       now: () => 100,
       flowConfig: {
-        name: 'kimi-code',
+        name: 'duck-code',
         oauthHost,
         clientId: 'test-client-id',
       },
     });
 
     await expect(toolkit.login(undefined, { onDeviceCode })).resolves.toMatchObject({
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       ok: true,
     });
     expect(onDeviceCode).toHaveBeenCalledTimes(1);
@@ -586,7 +586,7 @@ describe('KimiOAuthToolkit', () => {
 
   it('propagates the managed quota response', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('access-1'));
+    storage.tokens.set('duck-code', token('access-1'));
     const fetchImpl = vi.fn(async (_input: unknown, _init?: RequestInit) =>
       new Response(
         JSON.stringify({
@@ -638,7 +638,7 @@ describe('KimiOAuthToolkit', () => {
 
   it('returns null extraUsage when the payload has no boosterWallet', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('access-1'));
+    storage.tokens.set('duck-code', token('access-1'));
     const fetchImpl = vi.fn(async (_input: unknown, _init?: RequestInit) =>
       new Response(
         JSON.stringify({
@@ -671,7 +671,7 @@ describe('KimiOAuthToolkit', () => {
 
   it('propagates the managed profile response', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('access-1'));
+    storage.tokens.set('duck-code', token('access-1'));
     const fetchImpl = vi.fn(async (_input: unknown, _init?: RequestInit) =>
       new Response(
         JSON.stringify({
@@ -716,7 +716,7 @@ describe('KimiOAuthToolkit', () => {
 
   it('normalizes managed profile fetch errors into the error result', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('access-1'));
+    storage.tokens.set('duck-code', token('access-1'));
     const fetchImpl = vi.fn(
       async () => new Response('', { status: 401 }),
     ) as unknown as typeof fetch;
@@ -737,8 +737,8 @@ describe('KimiOAuthToolkit', () => {
 
   it('removes managed config on logout when an adapter supports cleanup', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('access-1'));
-    const config = { providers: { [KIMI_CODE_PROVIDER_NAME]: { type: 'kimi' } } };
+    storage.tokens.set('duck-code', token('access-1'));
+    const config = { providers: { [DUCK_CODE_PROVIDER_NAME]: { type: 'kimi' } } };
     const write = vi.fn();
     const remove = vi.fn();
     const toolkit = new KimiOAuthToolkit({
@@ -749,23 +749,23 @@ describe('KimiOAuthToolkit', () => {
       configAdapter: {
         read: () => config,
         write,
-        apply: () => ({ defaultModel: 'kimi-code/kimi-for-coding', defaultThinking: true }),
+        apply: () => ({ defaultModel: 'duck-code/kimi-for-coding', defaultThinking: true }),
         remove,
       },
     });
 
     await expect(toolkit.logout()).resolves.toMatchObject({
-      providerName: KIMI_CODE_PROVIDER_NAME,
+      providerName: DUCK_CODE_PROVIDER_NAME,
       ok: true,
     });
     expect(remove).toHaveBeenCalledWith(config);
     expect(write).toHaveBeenCalledWith(config);
-    await expect(storage.load('kimi-code')).resolves.toBeUndefined();
+    await expect(storage.load('duck-code')).resolves.toBeUndefined();
   });
 
   it('skips force refresh and goes straight to device login when /models returns 401 REASON_BUSINESS_MEMBER_REMOVED', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('removed-access'));
+    storage.tokens.set('duck-code', token('removed-access'));
     const tokenCalls: string[] = [];
     const fetchImpl = vi.fn(
       async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
@@ -789,7 +789,7 @@ describe('KimiOAuthToolkit', () => {
             access_token: 'device-fresh-access',
             refresh_token: 'device-fresh-refresh',
             expires_in: 3600,
-            scope: 'kimi-code',
+            scope: 'duck-code',
             token_type: 'Bearer',
           }),
           { status: 200, headers: { 'content-type': 'application/json' } },
@@ -831,7 +831,7 @@ describe('KimiOAuthToolkit', () => {
       configAdapter: {
         read: () => config,
         write: () => {},
-        apply: () => ({ defaultModel: 'kimi-code/kimi-for-coding', defaultThinking: true }),
+        apply: () => ({ defaultModel: 'duck-code/kimi-for-coding', defaultThinking: true }),
       },
     });
 
@@ -841,7 +841,7 @@ describe('KimiOAuthToolkit', () => {
 
   it('serializes logout behind an in-flight switchWorkspace so config and credentials end cleared', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('initial-access'));
+    storage.tokens.set('duck-code', token('initial-access'));
 
     let resolveSwitchFetch!: (response: Response) => void;
     const fetchImpl = vi.fn(
@@ -910,11 +910,11 @@ describe('KimiOAuthToolkit', () => {
         read: () => config,
         write: () => {},
         apply: (target) => {
-          target.providers[KIMI_CODE_PROVIDER_NAME] = { type: 'kimi', apiKey: '' };
-          return { defaultModel: 'kimi-code/kimi-for-coding', defaultThinking: true };
+          target.providers[DUCK_CODE_PROVIDER_NAME] = { type: 'kimi', apiKey: '' };
+          return { defaultModel: 'duck-code/kimi-for-coding', defaultThinking: true };
         },
         remove: (target) => {
-          delete target.providers[KIMI_CODE_PROVIDER_NAME];
+          delete target.providers[DUCK_CODE_PROVIDER_NAME];
         },
       },
     });
@@ -930,7 +930,7 @@ describe('KimiOAuthToolkit', () => {
           access_token: 'switched-access',
           refresh_token: 'switched-refresh',
           expires_in: 3600,
-          scope: 'kimi-code',
+          scope: 'duck-code',
           token_type: 'Bearer',
         }),
         { status: 200, headers: { 'content-type': 'application/json' } },
@@ -940,13 +940,13 @@ describe('KimiOAuthToolkit', () => {
     await pendingSwitch;
     await pendingLogout;
 
-    await expect(storage.load('kimi-code')).resolves.toBeUndefined();
-    expect(config.providers[KIMI_CODE_PROVIDER_NAME]).toBeUndefined();
+    await expect(storage.load('duck-code')).resolves.toBeUndefined();
+    expect(config.providers[DUCK_CODE_PROVIDER_NAME]).toBeUndefined();
   });
 
   it('skips overwriting provisioned config when another process rotates the token before /models finishes', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('initial-access'));
+    storage.tokens.set('duck-code', token('initial-access'));
 
     let resolveModelsFetch!: (response: Response) => void;
     const fetchImpl = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
@@ -957,7 +957,7 @@ describe('KimiOAuthToolkit', () => {
             access_token: 'workspace-a-access',
             refresh_token: 'workspace-a-refresh',
             expires_in: 3600,
-            scope: 'kimi-code',
+            scope: 'duck-code',
             token_type: 'Bearer',
           }),
           { status: 200, headers: { 'content-type': 'application/json' } },
@@ -984,8 +984,8 @@ describe('KimiOAuthToolkit', () => {
         read: () => config,
         write,
         apply: (target) => {
-          target.providers[KIMI_CODE_PROVIDER_NAME] = { type: 'kimi', apiKey: '' };
-          return { defaultModel: 'kimi-code/workspace-a-only', defaultThinking: true };
+          target.providers[DUCK_CODE_PROVIDER_NAME] = { type: 'kimi', apiKey: '' };
+          return { defaultModel: 'duck-code/workspace-a-only', defaultThinking: true };
         },
       },
     });
@@ -993,7 +993,7 @@ describe('KimiOAuthToolkit', () => {
     const pendingSwitch = toolkit.switchWorkspace({ kind: 'business', businessId: 'biz-a' });
     await vi.waitFor(() => expect(resolveModelsFetch).toBeTypeOf('function'));
 
-    storage.tokens.set('kimi-code', token('workspace-b-access'));
+    storage.tokens.set('duck-code', token('workspace-b-access'));
     resolveModelsFetch(
       new Response(
         JSON.stringify({
@@ -1011,7 +1011,7 @@ describe('KimiOAuthToolkit', () => {
     const storage = new MemoryTokenStorage();
     const customOauthHost = 'https://auth.custom.example.test';
     const customBaseUrl = 'https://api.custom.example.test/coding/v1';
-    const customKey = resolveKimiCodeOAuthKey({
+    const customKey = resolveDuckCodeOAuthKey({
       oauthHost: customOauthHost,
       baseUrl: customBaseUrl,
     });
@@ -1105,7 +1105,7 @@ describe('KimiOAuthToolkit', () => {
 
   it('reclassifies 400 invalid_grant as target-scoped revocation when GET /workspaces omits the target business', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('business-a-access'));
+    storage.tokens.set('duck-code', token('business-a-access'));
     const fetchImpl = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
       const url = fetchInputUrl(input);
       if (url.endsWith('/api/oauth/token')) {
@@ -1156,7 +1156,7 @@ describe('KimiOAuthToolkit', () => {
     expect(switchErr.committed).toBe(false);
     expect(switchErr.message).toBe(BUSINESS_MEMBERSHIP_REVOKED_MESSAGE);
     expect(switchErr.cause).toBeInstanceOf(OAuthWorkspaceSwitchError);
-    expect((await storage.load('kimi-code'))?.accessToken).toBe('business-a-access');
+    expect((await storage.load('duck-code'))?.accessToken).toBe('business-a-access');
   });
 
   it.each<{ readonly label: string; readonly target: WorkspaceTarget }>([
@@ -1166,7 +1166,7 @@ describe('KimiOAuthToolkit', () => {
     'reclassifies 400 invalid_grant as BusinessMembershipRevokedError when GET /workspaces returns 401 REASON_BUSINESS_MEMBER_REMOVED ($label)',
     async ({ target }) => {
       const storage = new MemoryTokenStorage();
-      storage.tokens.set('kimi-code', token('business-a-access'));
+      storage.tokens.set('duck-code', token('business-a-access'));
       const fetchImpl = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
         const url = fetchInputUrl(input);
         if (url.endsWith('/api/oauth/token')) {
@@ -1210,13 +1210,13 @@ describe('KimiOAuthToolkit', () => {
       const revokedErr = caught as BusinessMembershipRevokedError;
       expect(revokedErr.reasonCode).toBe('REASON_BUSINESS_MEMBER_REMOVED');
       expect(revokedErr.message).toBe(BUSINESS_MEMBERSHIP_REVOKED_MESSAGE);
-      expect((await storage.load('kimi-code'))?.accessToken).toBe('business-a-access');
+      expect((await storage.load('duck-code'))?.accessToken).toBe('business-a-access');
     },
   );
 
   it('reclassifies 400 invalid_grant as business_workspace_disabled when GET /workspaces marks target STATUS_DISABLED', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('business-a-access'));
+    storage.tokens.set('duck-code', token('business-a-access'));
     const fetchImpl = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
       const url = fetchInputUrl(input);
       if (url.endsWith('/api/oauth/token')) {
@@ -1273,12 +1273,12 @@ describe('KimiOAuthToolkit', () => {
     expect(switchErr.committed).toBe(false);
     expect(switchErr.revokedScope).toBeUndefined();
     expect(isBusinessMembershipRevokedCode(switchErr.oauthError)).toBe(false);
-    expect((await storage.load('kimi-code'))?.accessToken).toBe('business-a-access');
+    expect((await storage.load('duck-code'))?.accessToken).toBe('business-a-access');
   });
 
   it('rethrows original invalid_grant error when GET /workspaces still shows the target business as STATUS_ACTIVE', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('business-a-access'));
+    storage.tokens.set('duck-code', token('business-a-access'));
     const fetchImpl = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
       const url = fetchInputUrl(input);
       if (url.endsWith('/api/oauth/token')) {
@@ -1338,7 +1338,7 @@ describe('KimiOAuthToolkit', () => {
 
   it('rethrows original invalid_grant error when switching to Personal fails and GET /workspaces succeeds', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('business-a-access'));
+    storage.tokens.set('duck-code', token('business-a-access'));
     const fetchImpl = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
       const url = fetchInputUrl(input);
       if (url.endsWith('/api/oauth/token')) {
@@ -1412,7 +1412,7 @@ describe('KimiOAuthToolkit', () => {
     'rethrows original invalid_grant error when GET /workspaces fails with $label',
     async ({ failWorkspaces }) => {
       const storage = new MemoryTokenStorage();
-      storage.tokens.set('kimi-code', token('business-a-access'));
+      storage.tokens.set('duck-code', token('business-a-access'));
       const fetchImpl = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
         const url = fetchInputUrl(input);
         if (url.endsWith('/api/oauth/token')) {
@@ -1459,7 +1459,7 @@ describe('KimiOAuthToolkit', () => {
       ...token('expired-business-a-access'),
       expiresAt: 50,
     };
-    storage.tokens.set('kimi-code', expiredToken);
+    storage.tokens.set('duck-code', expiredToken);
     const saveSpy = vi.spyOn(storage, 'save');
     const grantTypes: string[] = [];
     const workspaceAuthHeaders: string[] = [];
@@ -1521,15 +1521,15 @@ describe('KimiOAuthToolkit', () => {
     expect(grantTypes).toEqual(['urn:kimi:params:oauth:grant-type:workspace_switch']);
     expect(workspaceAuthHeaders).toEqual(['Bearer expired-business-a-access']);
     expect(saveSpy).not.toHaveBeenCalled();
-    await expect(storage.load('kimi-code')).resolves.toEqual(expiredToken);
+    await expect(storage.load('duck-code')).resolves.toEqual(expiredToken);
     await expect(toolkit.status()).resolves.toEqual({
-      providers: [{ providerName: KIMI_CODE_PROVIDER_NAME, hasToken: true }],
+      providers: [{ providerName: DUCK_CODE_PROVIDER_NAME, hasToken: true }],
     });
   });
 
   it('rethrows original invalid_grant error when GET /workspaces returns an empty 200 workspaces list', async () => {
     const storage = new MemoryTokenStorage();
-    storage.tokens.set('kimi-code', token('business-a-access'));
+    storage.tokens.set('duck-code', token('business-a-access'));
     const fetchImpl = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
       const url = fetchInputUrl(input);
       if (url.endsWith('/api/oauth/token')) {
@@ -1579,7 +1579,7 @@ describe('KimiOAuthToolkit', () => {
     'reclassifies 400 invalid_grant as BusinessMembershipRevokedError when GET /workspaces returns 401 REASON_BUSINESS_MEMBER_DISABLED ($label)',
     async ({ target }) => {
       const storage = new MemoryTokenStorage();
-      storage.tokens.set('kimi-code', token('business-a-access'));
+      storage.tokens.set('duck-code', token('business-a-access'));
       const fetchImpl = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
         const url = fetchInputUrl(input);
         if (url.endsWith('/api/oauth/token')) {
@@ -1623,7 +1623,7 @@ describe('KimiOAuthToolkit', () => {
       const revokedErr = caught as BusinessMembershipRevokedError;
       expect(revokedErr.reasonCode).toBe('REASON_BUSINESS_MEMBER_DISABLED');
       expect(revokedErr.message).toBe(BUSINESS_MEMBERSHIP_REVOKED_MESSAGE);
-      expect((await storage.load('kimi-code'))?.accessToken).toBe('business-a-access');
+      expect((await storage.load('duck-code'))?.accessToken).toBe('business-a-access');
     },
   );
 });

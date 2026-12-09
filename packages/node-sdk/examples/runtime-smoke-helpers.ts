@@ -1,15 +1,15 @@
-import type { KimiHostIdentity } from '@moonshot-ai/kimi-code-oauth';
-import { type KimiHarness, type Session, type Event } from '@moonshot-ai/kimi-code-sdk';
+import type { KimiHostIdentity } from '@moonshot-ai/duck-code-oauth';
+import { type KimiHarness, type Session, type Event } from '@moonshot-ai/duck-code-sdk';
 
 export function smokeIdentityFromEnv(): KimiHostIdentity {
-  const version = process.env['KIMI_CODE_SMOKE_VERSION'];
+  const version = process.env['DUCK_CODE_SMOKE_VERSION'];
   if (version === undefined || version.trim().length === 0) {
-    throw new Error('KIMI_CODE_SMOKE_VERSION is required for Kimi SDK smoke examples.');
+    throw new Error('DUCK_CODE_SMOKE_VERSION is required for Kimi SDK smoke examples.');
   }
   return {
-    productName: 'kimi-code-cli',
+    productName: 'duck-code-cli',
     version,
-    platform: 'kimi_code_cli',
+    platform: 'duck_code_cli',
   };
 }
 

@@ -50,7 +50,7 @@ describe('public-bind gate', () => {
   });
 
   it('boots 0.0.0.0 token-only and logs the token-only warning', async () => {
-    vi.stubEnv('KIMI_CODE_PASSWORD', undefined);
+    vi.stubEnv('DUCK_CODE_PASSWORD', undefined);
     const home = await tmpHome();
     const { logger, lines } = capturingLogger();
     const server = await startServer({
@@ -74,7 +74,7 @@ describe('public-bind gate', () => {
 
 describe('real password path (verifyPassword)', () => {
   async function bootPublic(): Promise<RunningServer> {
-    vi.stubEnv('KIMI_CODE_PASSWORD', 'test-pw');
+    vi.stubEnv('DUCK_CODE_PASSWORD', 'test-pw');
     const home = await tmpHome();
     const server = await startServer({
       hostIdentity: TEST_HOST_IDENTITY,

@@ -104,7 +104,7 @@ describe('decideComposerSubmit — plain submit', () => {
     }));
     expect(plan).toMatchObject({
       kind: 'submit',
-      text: '> [截图.png](kimi-code-composer://attachments/m1)\n\n/plan',
+      text: '> [截图.png](duck-code-composer://attachments/m1)\n\n/plan',
       attachments: [IMG_ATT],
       restoreText: text,
       historyText: '截图.png\n/plan',
@@ -258,7 +258,7 @@ describe('decideComposerSubmit — single skill pill auto-activation', () => {
   });
 
   it('an explicit known command wins over the pill', () => {
-    const text = '/compact [deploy](kimi-code://skill/deploy)';
+    const text = '/compact [deploy](duck-code://skill/deploy)';
     const plan = decideComposerSubmit(activation({ text, rewritten: text }));
     expect(plan).toMatchObject({ kind: 'builtin-command', cmd: text });
   });
@@ -268,8 +268,8 @@ describe('decideComposerSubmit — multi skill pill bundled activation', () => {
   const REVIEW = { name: 'review', description: 'Review it' };
   const activation = (partial: Partial<SubmitDecisionInput> = {}) =>
     input({
-      text: 'check this [deploy](kimi-code://skill/deploy) then [review](kimi-code://skill/review)',
-      rewritten: 'check this [deploy](kimi-code://skill/deploy) then [review](kimi-code://skill/review)',
+      text: 'check this [deploy](duck-code://skill/deploy) then [review](duck-code://skill/review)',
+      rewritten: 'check this [deploy](duck-code://skill/deploy) then [review](duck-code://skill/review)',
       skillMentions: [{ name: 'deploy' }, { name: 'review' }],
       skills: [DEPLOY, REVIEW],
       ...partial,
@@ -279,15 +279,15 @@ describe('decideComposerSubmit — multi skill pill bundled activation', () => {
     const plan = decideComposerSubmit(activation());
     expect(plan).toEqual({
       kind: 'multi-skill-activation',
-      text: 'check this [deploy](kimi-code://skill/deploy) then [review](kimi-code://skill/review)',
+      text: 'check this [deploy](duck-code://skill/deploy) then [review](duck-code://skill/review)',
       skills: [{ name: 'deploy' }, { name: 'review' }],
       restoreText:
-        'check this [deploy](kimi-code://skill/deploy) then [review](kimi-code://skill/review)',
+        'check this [deploy](duck-code://skill/deploy) then [review](duck-code://skill/review)',
       editText:
-        'check this [deploy](kimi-code://skill/deploy) then [review](kimi-code://skill/review)',
+        'check this [deploy](duck-code://skill/deploy) then [review](duck-code://skill/review)',
       attachments: [],
       historyText:
-        'check this [deploy](kimi-code://skill/deploy) then [review](kimi-code://skill/review)',
+        'check this [deploy](duck-code://skill/deploy) then [review](duck-code://skill/review)',
     });
   });
 
@@ -347,8 +347,8 @@ describe('decideComposerSubmit — multi skill pill bundled activation', () => {
   it('carries the attachments (the send gate applies)', () => {
     const plan = decideComposerSubmit(
       activation({
-        text: 'x [a.pdf](kimi-code-attachment://abc12345)',
-        rewritten: 'x [a.pdf](kimi-code-attachment://1)',
+        text: 'x [a.pdf](duck-code-attachment://abc12345)',
+        rewritten: 'x [a.pdf](duck-code-attachment://1)',
         assembly: { promptAttachments: [FILE_ATT], fileAttIds: ['abc12345'], mediaAttIds: [] },
       }),
     );
@@ -384,13 +384,13 @@ describe('decideComposerSubmit — multi skill pill bundled activation', () => {
   });
 
   it('an explicit known command wins over the pills', () => {
-    const text = '/compact [deploy](kimi-code://skill/deploy) [review](kimi-code://skill/review)';
+    const text = '/compact [deploy](duck-code://skill/deploy) [review](duck-code://skill/review)';
     const plan = decideComposerSubmit(activation({ text, rewritten: text }));
     expect(plan).toMatchObject({ kind: 'builtin-command', cmd: text });
   });
 
   it('an explicit UNRESOLVED `/skill:<name>` token owns the message (bundled activation must not hijack it)', () => {
-    const text = '/skill:missing [deploy](kimi-code://skill/deploy) [review](kimi-code://skill/review)';
+    const text = '/skill:missing [deploy](duck-code://skill/deploy) [review](duck-code://skill/review)';
     const plan = decideComposerSubmit(activation({ text, rewritten: text }));
     expect(plan).toMatchObject({ kind: 'unresolved-skill-command', cmd: text });
   });
@@ -456,7 +456,7 @@ describe('decideComposerSubmit — slash commands', () => {
     const text = `/btw ${quoteLink('引用')}`;
     const plan = decideComposerSubmit(input({ text, rewritten: text }));
     expect(plan).toMatchObject({ kind: 'prompt-command', cmd: '/btw > 引用' });
-    expect((plan as { cmd?: string }).cmd).not.toContain('kimi-code-composer://');
+    expect((plan as { cmd?: string }).cmd).not.toContain('duck-code-composer://');
     expect((plan as { historyText?: string }).historyText).toBe(text);
     expect((plan as { restoreText?: string }).restoreText).toBe(text);
     const multi = decideComposerSubmit(
@@ -471,7 +471,7 @@ describe('decideComposerSubmit — slash commands', () => {
     expect(plan).toMatchObject({ kind: 'prompt-command', cmd: `/swarm 看 ${fileLink('1')} 和\n\n> 引用` });
     const editText = (plan as { editText?: string }).editText!;
     expect(editText).toBe(`看 ${fileLink('1')} 和 ${quoteLink('引用')}`);
-    expect(editText).toContain('kimi-code-composer://quote/');
+    expect(editText).toContain('duck-code-composer://quote/');
     expect(editText).not.toContain('abc12345');
   });
 
@@ -479,9 +479,9 @@ describe('decideComposerSubmit — slash commands', () => {
     const draft = quoteLink('引用');
     const plan = decideComposerSubmit(input({ text: draft, rewritten: draft }));
     expect(plan).toMatchObject({ kind: 'submit', text: '> 引用', restoreText: draft });
-    expect((plan as { text?: string }).text).not.toContain('kimi-code-composer://');
-    expect((plan as { historyText?: string }).historyText).toContain('kimi-code-composer://quote/');
-    expect((plan as { restoreText?: string }).restoreText).toContain('kimi-code-composer://quote/');
+    expect((plan as { text?: string }).text).not.toContain('duck-code-composer://');
+    expect((plan as { historyText?: string }).historyText).toContain('duck-code-composer://quote/');
+    expect((plan as { restoreText?: string }).restoreText).toContain('duck-code-composer://quote/');
     const withComment = decideComposerSubmit(
       input({ text: `${quoteLink('引用')} 评论`, rewritten: `${quoteLink('引用')} 评论` }),
     );
@@ -503,7 +503,7 @@ describe('decideComposerSubmit — slash commands', () => {
     const editText = (plan as { editText?: string }).editText!;
     expect(editText).toBe(rewritten);
     expect(editText).toContain(`${ATTACHMENT_LINK_BASE}1`);
-    expect(editText).toContain('kimi-code-composer://quote/');
+    expect(editText).toContain('duck-code-composer://quote/');
     expect(editText).not.toContain('abc12345');
   });
 

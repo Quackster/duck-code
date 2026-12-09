@@ -4,14 +4,14 @@ import { join } from 'node:path';
 
 import { z } from 'zod';
 
-import { DEFAULT_KIMI_CODE_OAUTH_HOST } from './constants';
-import { DEFAULT_KIMI_CODE_BASE_URL } from './managed-usage';
+import { DEFAULT_DUCK_CODE_OAUTH_HOST } from './constants';
+import { DEFAULT_DUCK_CODE_BASE_URL } from './managed-usage';
 import {
-  kimiCodeEnvBaseUrl,
-  kimiCodeEnvOAuthHost,
-  KIMI_CODE_OAUTH_KEY,
-  resolveKimiCodeOAuthRef,
-} from './managed-kimi-code';
+  duckCodeEnvBaseUrl,
+  duckCodeEnvOAuthHost,
+  DUCK_CODE_OAUTH_KEY,
+  resolveDuckCodeOAuthRef,
+} from './managed-duck-code';
 
 export type KimiRegion = 'mainland-cn' | 'global';
 
@@ -28,9 +28,9 @@ export interface KimiRegionProfile {
 
 export const KIMI_REGION_PROFILES: Record<KimiRegion, KimiRegionProfile> = {
   'mainland-cn': {
-    oauthHost: DEFAULT_KIMI_CODE_OAUTH_HOST,
-    baseUrl: DEFAULT_KIMI_CODE_BASE_URL,
-    cdnBase: 'https://code.kimi.com/kimi-code',
+    oauthHost: DEFAULT_DUCK_CODE_OAUTH_HOST,
+    baseUrl: DEFAULT_DUCK_CODE_BASE_URL,
+    cdnBase: 'https://code.kimi.com/duck-code',
     siteBase: 'https://www.kimi.com',
     telemetryEndpoint: 'https://telemetry-logs.kimi.com/v1/event',
     relayOrigin: 'https://code-rc.kimi.com',
@@ -38,7 +38,7 @@ export const KIMI_REGION_PROFILES: Record<KimiRegion, KimiRegionProfile> = {
   global: {
     oauthHost: 'https://auth.kimi.ai',
     baseUrl: 'https://api.kimi.ai/coding/v1',
-    cdnBase: 'https://code.kimi.ai/kimi-code',
+    cdnBase: 'https://code.kimi.ai/duck-code',
     siteBase: 'https://www.kimi.ai',
     telemetryEndpoint: 'https://telemetry-logs.kimi.ai/v1/event',
     relayOrigin: 'https://code-rc.kimi.ai',
@@ -57,7 +57,7 @@ export function kimiRegionLoginHosts(
   region: KimiRegion,
   env: NodeJS.ProcessEnv = process.env,
 ): { readonly oauthHost: string; readonly baseUrl: string } | undefined {
-  if (kimiCodeEnvOAuthHost(env) !== undefined || kimiCodeEnvBaseUrl(env) !== undefined) {
+  if (duckCodeEnvOAuthHost(env) !== undefined || duckCodeEnvBaseUrl(env) !== undefined) {
     return undefined;
   }
   const profile = kimiRegionProfile(region);
@@ -98,9 +98,9 @@ export function readKimiRegionMarker(homeDir: string): KimiRegion | undefined {
 }
 
 function defaultHomeDir(env: NodeJS.ProcessEnv): string {
-  const override = env['KIMI_CODE_HOME'];
+  const override = env['DUCK_CODE_HOME'];
   if (override !== undefined && override.length > 0) return override;
-  return join(homedir(), '.kimi-code');
+  return join(homedir(), '.duck-code');
 }
 
 export type KimiRegionSource =
@@ -127,7 +127,7 @@ export function resolveKimiRegionFromParts(
   parts: ResolveKimiRegionParts,
 ): KimiRegionResolution {
   const env = parts.env ?? process.env;
-  const envHost = env['KIMI_CODE_OAUTH_HOST'] ?? env['KIMI_OAUTH_HOST'];
+  const envHost = env['DUCK_CODE_OAUTH_HOST'] ?? env['KIMI_OAUTH_HOST'];
   if (envHost !== undefined && envHost.length > 0) {
     return { region: regionForOAuthHost(envHost) ?? 'mainland-cn', source: 'env' };
   }
@@ -136,7 +136,7 @@ export function resolveKimiRegionFromParts(
     const configuredRegion = regionForOAuthHost(configured);
     if (configuredRegion !== undefined) return { region: configuredRegion, source: 'login' };
   }
-  if (parts.configuredOAuthKey === KIMI_CODE_OAUTH_KEY) {
+  if (parts.configuredOAuthKey === DUCK_CODE_OAUTH_KEY) {
     return { region: 'mainland-cn', source: 'login' };
   }
   if (parts.marker !== undefined) return { region: parts.marker, source: 'marker' };
@@ -177,9 +177,9 @@ export function resolveKimiRemoteControlAuth(
   const configuredKey = options.configuredOAuthKey;
   const customSlot =
     configuredKey !== undefined &&
-    configuredKey !== KIMI_CODE_OAUTH_KEY &&
+    configuredKey !== DUCK_CODE_OAUTH_KEY &&
     configuredKey !==
-      resolveKimiCodeOAuthRef({
+      resolveDuckCodeOAuthRef({
         oauthHost: KIMI_REGION_PROFILES.global.oauthHost,
         baseUrl: KIMI_REGION_PROFILES.global.baseUrl,
       }).key;
@@ -190,7 +190,7 @@ export function resolveKimiRemoteControlAuth(
     region,
     oauthKey:
       configuredKey ??
-      resolveKimiCodeOAuthRef({
+      resolveDuckCodeOAuthRef({
         oauthHost: profile.oauthHost,
         baseUrl: profile.baseUrl,
       }).key,

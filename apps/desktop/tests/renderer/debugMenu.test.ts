@@ -42,9 +42,9 @@ describe('DebugMenu capsule with PR preview and custom backend environment', () 
     let runtimeState = {
       available: true,
       enabled: true,
-      overrides: { KIMI_CODE_HOME: '~/.kimi-code-test', KIMI_CODE_BASE_URL: 'https://api.example.com/coding/v1' },
+      overrides: { DUCK_CODE_HOME: '~/.duck-code-test', DUCK_CODE_BASE_URL: 'https://api.example.com/coding/v1' },
       appliedEnabled: true,
-      appliedOverrides: { KIMI_CODE_HOME: '/Users/dev/.kimi-code-test', KIMI_CODE_BASE_URL: 'https://api.example.com/coding/v1' },
+      appliedOverrides: { DUCK_CODE_HOME: '/Users/dev/.duck-code-test', DUCK_CODE_BASE_URL: 'https://api.example.com/coding/v1' },
     };
     const saveRuntimeEnvironment = vi.fn(async ({ enabled, rawJson }: { enabled: boolean; rawJson: string }) => {
       const overrides = rawJson.trim() === '' ? {} : JSON.parse(rawJson);
@@ -96,7 +96,7 @@ describe('DebugMenu capsule with PR preview and custom backend environment', () 
     host = document.createElement('div');
     document.body.append(host);
     app = createApp({ render: () => h(DebugMenu) });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.provide(IconResolverKey, (name: string) =>
       defineComponent({ name: `StubIcon_${name}`, render: () => h('span', { 'data-icon': name }) }),
     );
@@ -106,7 +106,7 @@ describe('DebugMenu capsule with PR preview and custom backend environment', () 
     expect(host.querySelector('.dbg')?.classList.contains('dbg--pr')).toBe(true);
     expect(host.querySelector('.dbg')?.classList.contains('dbg--test')).toBe(true);
     const pill = host.querySelector<HTMLButtonElement>('.dbg-pill');
-    expect(pill?.textContent).toContain('PR #5970 · 测试环境');
+    expect(pill?.textContent).toContain('PR #5970 · Test Env');
     expect(pill?.querySelector('.dbg-pill-pr-prefix')?.textContent).toBe('PR ');
 
     pill!.click();
@@ -114,58 +114,58 @@ describe('DebugMenu capsule with PR preview and custom backend environment', () 
 
     const radioItems = Array.from(document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]'));
     expect(radioItems.map((el) => el.textContent?.trim() ?? '')).toEqual([
-      '正式环境',
-      expect.stringContaining('测试环境'),
+      'Production',
+      expect.stringContaining('Test Env'),
     ]);
     expect(radioItems[1]?.getAttribute('aria-checked')).toBe('true');
     expect(radioItems[1]?.textContent).toContain('api.example.com/coding/v1');
 
     const menuItems = Array.from(document.body.querySelectorAll<HTMLElement>('[role="menuitem"]'));
     expect(menuItems.map((el) => el.textContent?.trim() ?? '')).toEqual([
-      'PR 预览',
-      '退出预览',
-      '从正式版导入界面设置…',
+      'PR Preview',
+      'Exit Preview',
+      'Import UI Settings from Stable…',
     ]);
 
-    document.body.querySelector<HTMLButtonElement>('[aria-label="配置测试环境"]')!.click();
+    document.body.querySelector<HTMLButtonElement>('[aria-label="Configure Test Environment"]')!.click();
     await flushPromises();
 
-    expect(document.body.querySelector('.re-head')?.textContent).toContain('生效中');
+    expect(document.body.querySelector('.re-head')?.textContent).toContain('Active');
     const textarea = document.body.querySelector<HTMLTextAreaElement>('textarea');
     expect(textarea?.disabled).toBe(false);
-    expect(textarea?.value).toContain('"KIMI_CODE_HOME": "~/.kimi-code-test"');
+    expect(textarea?.value).toContain('"DUCK_CODE_HOME": "~/.duck-code-test"');
 
     Array.from(document.body.querySelectorAll<HTMLButtonElement>('.re-foot button'))
-      .find((btn) => btn.textContent?.trim() === '切回正式环境')!
+      .find((btn) => btn.textContent?.trim() === 'Switch to Production')!
       .click();
     await flushPromises();
     expect(saveRuntimeEnvironment).toHaveBeenCalledWith({
       enabled: false,
-      rawJson: expect.stringContaining('"KIMI_CODE_HOME": "~/.kimi-code-test"'),
+      rawJson: expect.stringContaining('"DUCK_CODE_HOME": "~/.duck-code-test"'),
     });
     expect(host.querySelector('.dbg')?.classList.contains('dbg--test')).toBe(false);
 
     pill!.click();
     await flushPromises();
     Array.from(document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]'))
-      .find((el) => el.textContent?.includes('测试环境'))!
+      .find((el) => el.textContent?.includes('Test Env'))!
       .click();
     await flushPromises();
     expect(saveRuntimeEnvironment).toHaveBeenLastCalledWith({
       enabled: true,
-      rawJson: expect.stringContaining('"KIMI_CODE_HOME": "~/.kimi-code-test"'),
+      rawJson: expect.stringContaining('"DUCK_CODE_HOME": "~/.duck-code-test"'),
     });
     expect(host.querySelector('.dbg')?.classList.contains('dbg--test')).toBe(true);
 
     pill!.click();
     await flushPromises();
     Array.from(document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]'))
-      .find((el) => el.textContent?.trim() === '正式环境')!
+      .find((el) => el.textContent?.trim() === 'Production')!
       .click();
     await flushPromises();
     expect(saveRuntimeEnvironment).toHaveBeenLastCalledWith({
       enabled: false,
-      rawJson: expect.stringContaining('"KIMI_CODE_HOME": "~/.kimi-code-test"'),
+      rawJson: expect.stringContaining('"DUCK_CODE_HOME": "~/.duck-code-test"'),
     });
   });
 
@@ -210,7 +210,7 @@ describe('DebugMenu capsule with PR preview and custom backend environment', () 
     host = document.createElement('div');
     document.body.append(host);
     app = createApp({ render: () => h(DebugMenu) });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.provide(IconResolverKey, (name: string) =>
       defineComponent({ name: `StubIcon_${name}`, render: () => h('span', { 'data-icon': name }) }),
     );
@@ -222,28 +222,28 @@ describe('DebugMenu capsule with PR preview and custom backend environment', () 
     await flushPromises();
 
     Array.from(document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]'))
-      .find((el) => el.textContent?.includes('测试环境'))!
+      .find((el) => el.textContent?.includes('Test Env'))!
       .click();
     await flushPromises();
 
-    expect(document.body.querySelector('.re-head')?.textContent).not.toContain('生效中');
+    expect(document.body.querySelector('.re-head')?.textContent).not.toContain('Active');
     const textarea = document.body.querySelector<HTMLTextAreaElement>('textarea')!;
     expect(textarea.disabled).toBe(false);
     expect(textarea.value).toBe('');
 
-    textarea.value = JSON.stringify({ KIMI_CODE_BASE_URL: 'https://api.example.com/coding/v1' });
+    textarea.value = JSON.stringify({ DUCK_CODE_BASE_URL: 'https://api.example.com/coding/v1' });
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
     await flushPromises();
 
     const submitBtn = Array.from(document.body.querySelectorAll<HTMLButtonElement>('.ui-dialog__foot button'))
-      .find((btn) => btn.textContent?.trim() === '启用并重启')!;
+      .find((btn) => btn.textContent?.trim() === 'Enable & Restart')!;
     expect(submitBtn.disabled).toBe(false);
 
     submitBtn.click();
     await flushPromises();
     expect(saveRuntimeEnvironment).toHaveBeenCalledWith({
       enabled: true,
-      rawJson: expect.stringContaining('"KIMI_CODE_BASE_URL":"https://api.example.com/coding/v1"'),
+      rawJson: expect.stringContaining('"DUCK_CODE_BASE_URL":"https://api.example.com/coding/v1"'),
     });
   });
 
@@ -294,7 +294,7 @@ describe('DebugMenu capsule with PR preview and custom backend environment', () 
           });
       },
     });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.provide(IconResolverKey, (name: string) =>
       defineComponent({ name: `StubIcon_${name}`, render: () => h('span', { 'data-icon': name }) }),
     );

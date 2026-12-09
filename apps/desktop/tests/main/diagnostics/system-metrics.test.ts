@@ -57,9 +57,9 @@ function processEntry(pid: number, ppid: number, rssKb: number, binary: string) 
 
 const processTree = [
   processEntry(1, 0, 10, 'launchd'),
-  processEntry(MAIN_PID, 1, 400_000, 'Kimi Code'),
-  processEntry(MAIN_PID + 1, MAIN_PID, 300_000, 'Kimi Code Helper'),
-  processEntry(MAIN_PID + 2, MAIN_PID, 50_000, 'Kimi Code Helper'),
+  processEntry(MAIN_PID, 1, 400_000, 'Duck Code'),
+  processEntry(MAIN_PID + 1, MAIN_PID, 300_000, 'Duck Code Helper'),
+  processEntry(MAIN_PID + 2, MAIN_PID, 50_000, 'Duck Code Helper'),
   processEntry(MAIN_PID + 3, MAIN_PID + 2, 20_000, 'node'),
   processEntry(MAIN_PID + 4, MAIN_PID, 1_000, 'npm'),
   processEntry(MAIN_PID + 5, MAIN_PID + 4, 80_000, 'node'),

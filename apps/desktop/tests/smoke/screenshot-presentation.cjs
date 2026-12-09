@@ -49,7 +49,7 @@ void app.whenReady().then(async () => {
     for (let cycle = 0; cycle < 3; cycle++) {
       const ready = new Promise((resolve) => ipcMain.once('kimi:shot-ready', resolve));
       win.webContents.send('kimi:shot-set-context', {
-        captureId: String(cycle), displayId: '1', locale: cycle === 2 ? 'zh' : 'en', pointer: { x: 300, y: cycle === 1 ? 50 : 200 },
+        captureId: String(cycle), displayId: '1', locale: cycle === 2 ? 'en' : 'en', pointer: { x: 300, y: cycle === 1 ? 50 : 200 },
         windows: [{ id: 'window', x: 80, y: cycle === 1 ? 20 : 80, width: 480, height: cycle === 1 ? 80 : 200 }],
         frameUrl: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><path fill="#45a986" d="M0 0h640v400H0z"/></svg>'),
         sourceSize: { width: 640, height: 400 }, displaySize: { width: 640, height: 400 },

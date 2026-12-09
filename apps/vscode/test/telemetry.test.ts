@@ -33,7 +33,7 @@ const host = vi.hoisted(() => {
         telemetry: host.state.configTelemetry,
         defaultModel: host.state.configModel,
         providers: {
-          "managed:kimi-code": { oauth: { key: "oauth/kimi-code-global", oauthHost: "https://auth.kimi.ai" } },
+          "managed:duck-code": { oauth: { key: "oauth/duck-code-global", oauthHost: "https://auth.kimi.ai" } },
         },
       },
     })),
@@ -65,9 +65,9 @@ vi.mock("@moonshot-ai/kimi-telemetry", () => ({
   installCrashHandlers: host.installCrashHandlers,
 }));
 
-vi.mock("@moonshot-ai/kimi-code-oauth", () => ({
+vi.mock("@moonshot-ai/duck-code-oauth", () => ({
   createKimiDeviceId: host.createKimiDeviceId,
-  KIMI_CODE_PROVIDER_NAME: "managed:kimi-code",
+  DUCK_CODE_PROVIDER_NAME: "managed:duck-code",
   KIMI_REGION_PROFILES: {
     "mainland-cn": { telemetryEndpoint: "https://telemetry-logs.example.com/v1/event" },
     global: { telemetryEndpoint: "https://telemetry-logs.example.net/v1/event" },
@@ -75,7 +75,7 @@ vi.mock("@moonshot-ai/kimi-code-oauth", () => ({
   createKimiRegionResolver: host.createKimiRegionResolver,
 }));
 
-vi.mock("@moonshot-ai/kimi-code-sdk", () => ({
+vi.mock("@moonshot-ai/duck-code-sdk", () => ({
   KimiAuthFacade: class {
     getCachedAccessToken = host.getCachedAccessToken;
   },
@@ -122,7 +122,7 @@ describe("extension telemetry composition root", () => {
       deviceId: "device-1",
       enabled: true,
       initiallyEnabled: true,
-      appName: "kimi-code-vscode",
+      appName: "duck-code-vscode",
       version: "1.2.3",
       uiMode: "vscode",
       model: "kimi-k2",

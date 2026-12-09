@@ -84,65 +84,7 @@ interface MenuStrings {
   openLogsFolder: string;
 }
 
-const MENU_STRINGS: Record<TrayLocale, MenuStrings> = {
-  zh: {
-    window: '窗口',
-    closeWindow: '关闭窗口',
-    closeTab: '关闭标签页',
-    file: '文件',
-    edit: '编辑',
-    undo: '撤销',
-    redo: '重做',
-    cut: '剪切',
-    copy: '拷贝',
-    paste: '粘贴',
-    pasteAndMatchStyle: '粘贴并匹配样式',
-    delete: '删除',
-    selectAll: '全选',
-    substitutions: '替换',
-    speech: '语音',
-    view: '视图',
-    newChat: '新建会话',
-
-    newBrowserTab: '新建网页标签页',
-    browserAddress: '转到地址栏',
-    reloadPage: '刷新',
-    forceReload: '强制刷新',
-    toggleDevTools: '开发者工具',
-    resetZoom: '实际大小',
-    zoomIn: '放大',
-    zoomOut: '缩小',
-    togglefullscreen: '切换全屏',
-    openFolder: '打开文件夹…',
-    toggleTerminal: '切换终端',
-    newTerminalTab: '新建终端',
-    aboutApp: '关于 Kimi Code',
-    services: '服务',
-    hideApp: '隐藏 Kimi Code',
-    hideOthers: '隐藏其他',
-    showAll: '全部显示',
-    quitApp: '退出 Kimi Code',
-    settings: '设置…',
-    checkForUpdates: '检查更新…',
-    retryConnection: '重试连接',
-    updateCheckTitle: '检查更新',
-    updateLatest: '当前已是最新版本。',
-    updateUnsupported: '开发版本不支持检查更新。',
-    updateFailed: '检查更新失败:{message}',
-    updateCheckTimedOut: '检查更新超时,请检查网络后重试。',
-    ok: '好',
-    help: '帮助',
-    documentation: '使用文档',
-    feedback: '反馈',
-    console: '控制台',
-    performanceTrace: '性能录制',
-    stopPerformanceTrace: '停止性能录制',
-    traceFailed: '性能录制失败:{message}',
-    traceKeptAt: '录制文件已保留在 {path}',
-    exportDiagnostics: '导出诊断信息…',
-    openLogsFolder: '打开日志文件夹',
-  },
-  en: {
+const MENU_STRINGS: MenuStrings = {
     window: 'Window',
     closeWindow: 'Close Window',
     closeTab: 'Close Tab',
@@ -173,12 +115,12 @@ const MENU_STRINGS: Record<TrayLocale, MenuStrings> = {
     openFolder: 'Open Folder…',
     toggleTerminal: 'Toggle Terminal',
     newTerminalTab: 'New Terminal Tab',
-    aboutApp: 'About Kimi Code',
+    aboutApp: 'About Duck Code',
     services: 'Services',
-    hideApp: 'Hide Kimi Code',
+    hideApp: 'Hide Duck Code',
     hideOthers: 'Hide Others',
     showAll: 'Show All',
-    quitApp: 'Quit Kimi Code',
+    quitApp: 'Quit Duck Code',
     settings: 'Settings…',
     checkForUpdates: 'Check for Updates…',
     retryConnection: 'Retry Connection',
@@ -198,30 +140,20 @@ const MENU_STRINGS: Record<TrayLocale, MenuStrings> = {
     traceKeptAt: 'Trace file kept at {path}',
     exportDiagnostics: 'Export Diagnostics…',
     openLogsFolder: 'Open Logs Folder',
-  },
 };
 
 function helpLinks(): { docs: string; console: string } {
   const { siteBase } = serverRegionProfile();
   return {
     docs: `${siteBase}/code/docs/`,
-    console: `${siteBase}/code/console?from=kimi_code_desktop`,
+    console: `${siteBase}/code/console?from=duck_code_desktop`,
   };
 }
 
 const HELP_MENU_REGION_BUDGET_MS = 2_000;
 
-let menuLocale: TrayLocale | null = null;
-
 function effectiveMenuLocale(): TrayLocale {
-  if (menuLocale !== null) {
-    return menuLocale;
-  }
-  try {
-    return app.getLocale().toLowerCase().startsWith('zh') ? 'zh' : 'en';
-  } catch {
-    return 'en';
-  }
+  return 'en';
 }
 
 const MENU_SHORTCUT_DEFAULTS: Record<string, string | null> = {
@@ -311,7 +243,7 @@ export function bindingToAccelerator(binding: string | null): string | undefined
 
 async function runMenuUpdateCheck(): Promise<void> {
   trackDesktopEvent('menu_action', { action: 'check-for-updates' });
-  const strings = MENU_STRINGS[effectiveMenuLocale()];
+  const strings = MENU_STRINGS;
   showMainWindow();
   const result = await requestUpdateCheck();
   const win = getMainWindow();
@@ -342,7 +274,7 @@ async function runTraceToggle(): Promise<void> {
   if (result.status !== 'error') {
     return;
   }
-  const strings = MENU_STRINGS[effectiveMenuLocale()];
+  const strings = MENU_STRINGS;
   showMainWindow();
   const win = getMainWindow();
   const message = strings.traceFailed.replace('{message}', result.message);
@@ -368,9 +300,9 @@ export function menuTemplate(
   suspension: MenuSuspension = false,
   tracing = false,
 ): MenuItemConstructorOptions[] {
-  const strings = MENU_STRINGS[locale];
+  const strings = MENU_STRINGS;
   const appMenu: MenuItemConstructorOptions = {
-    label: 'Kimi Code',
+    label: 'Duck Code',
     submenu: [
       ...(isMac
         ? [
@@ -721,7 +653,7 @@ export function windowsMenuTemplate(
     while (result.at(-1)?.type === 'separator') result.pop();
     return result;
   };
-  const strings = MENU_STRINGS[locale];
+  const strings = MENU_STRINGS;
   const viewItems = ((view.submenu ?? []) as MenuItemConstructorOptions[]).filter(
     (item) => isDev || (item.role !== 'forceReload' && item.id !== 'toggle-dev-tools'),
   );
@@ -878,10 +810,6 @@ export function buildMenu(): void {
 
 onTerminalMenuFocus(() => buildMenu());
 
-export function setMenuLocale(locale: TrayLocale): void {
-  if (locale === menuLocale) {
-    return;
-  }
-  menuLocale = locale;
+export function setMenuLocale(_locale: TrayLocale): void {
   buildMenu();
 }

@@ -1676,7 +1676,7 @@ describe('WorkspaceFsService.suggest', () => {
       const fetchMock = vi.fn().mockResolvedValue(archiveResponse(archive));
       vi.stubGlobal('fetch', fetchMock);
 
-      const remoteBin = '/home/target/.kimi-code/bin/fd';
+      const remoteBin = '/home/target/.duck-code/bin/fd';
       let installed = false;
       let fdSearches = 0;
       const writeBytes = vi.fn(async (_path: string, _data: Uint8Array) => {});
@@ -1723,7 +1723,7 @@ describe('WorkspaceFsService.suggest', () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(fetchMock).toHaveBeenCalledWith(
         expect.stringMatching(
-          /^https:\/\/code\.kimi\.(?:com|ai)\/kimi-code\/fd\/fd-v10\.4\.2-aarch64-unknown-linux-ohos\.tar\.gz$/,
+          /^https:\/\/code\.kimi\.(?:com|ai)\/duck-code\/fd\/fd-v10\.4\.2-aarch64-unknown-linux-ohos\.tar\.gz$/,
         ),
         expect.objectContaining({ signal: expect.any(AbortSignal) }),
       );
@@ -1739,7 +1739,7 @@ describe('WorkspaceFsService.suggest', () => {
     const installedFd = join(shareDir, 'bin', 'fd');
     const savedPlatform = process.platform;
     const savedArch = process.arch;
-    vi.stubEnv('KIMI_CODE_HOME', shareDir);
+    vi.stubEnv('DUCK_CODE_HOME', shareDir);
     Object.defineProperty(process, 'platform', { value: 'openharmony' });
     Object.defineProperty(process, 'arch', { value: 'arm64' });
     try {
@@ -1820,7 +1820,7 @@ describe('WorkspaceFsService.suggest', () => {
       });
       vi.stubGlobal('fetch', fetchMock);
 
-      const remoteBin = '/home/target/.kimi-code/bin/fd';
+      const remoteBin = '/home/target/.duck-code/bin/fd';
       let installed = false;
       let chmodCalls = 0;
       let versionProbes = 0;
@@ -1943,7 +1943,7 @@ describe('WorkspaceFsService.suggest', () => {
       });
       vi.stubGlobal('fetch', fetchMock);
 
-      const remoteBin = '/home/target/.kimi-code/bin/fd';
+      const remoteBin = '/home/target/.duck-code/bin/fd';
       let installed = false;
       const runner = fakeRunner((args) => {
         if (args[0] === 'chmod' || args[0] === '/system/bin/chmod') return { stdout: '', exitCode: 0 };

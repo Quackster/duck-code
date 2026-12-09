@@ -14,11 +14,13 @@ const preview = process.env.KIMI_DESKTOP_PREVIEW === 'true';
 if (canary && preview) throw new Error('Canary and Preview builds are mutually exclusive');
 const iconChannel = preview ? 'preview' : canary ? 'canary' : null;
 
+const updateBaseUrl = process.env.DUCK_CODE_DESKTOP_UPDATE_URL ?? 'https://code.kimi.com/duck-code/desktop/';
+
 const artifactName = preview
-  ? 'KimiCodePreview-${version}-${os}-${arch}.${ext}'
+  ? 'DuckCodePreview-${version}-${os}-${arch}.${ext}'
   : canary
-  ? 'KimiCodeCanary-${version}-${os}-${arch}.${ext}'
-  : 'KimiCode-${version}-${os}-${arch}.${ext}';
+  ? 'DuckCodeCanary-${version}-${os}-${arch}.${ext}'
+  : 'DuckCode-${version}-${os}-${arch}.${ext}';
 
 async function embedTahoeIconCatalog(context) {
   if (context.electronPlatformName !== 'darwin') return;
@@ -60,7 +62,7 @@ async function embedTahoeIconCatalog(context) {
 function patchCanaryUpdateConfig(context) {
   if (!canary) return;
   Object.defineProperty(context.packager.appInfo, 'updaterCacheDirName', {
-    value: 'kimi-code-canary-updater', configurable: true,
+    value: 'duck-code-canary-updater', configurable: true,
   });
   const appDir = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`);
   const yml = context.electronPlatformName === 'darwin'
@@ -69,22 +71,22 @@ function patchCanaryUpdateConfig(context) {
   const src = fs.readFileSync(yml, 'utf8');
   const lineRe = /^updaterCacheDirName: .+$/m;
   const next = lineRe.test(src)
-    ? src.replace(lineRe, 'updaterCacheDirName: kimi-code-canary-updater')
-    : `${src}updaterCacheDirName: kimi-code-canary-updater\n`;
+    ? src.replace(lineRe, 'updaterCacheDirName: duck-code-canary-updater')
+    : `${src}updaterCacheDirName: duck-code-canary-updater\n`;
   fs.writeFileSync(yml, next);
-  console.log('[afterPack] canary updaterCacheDirName=kimi-code-canary-updater written into app-update.yml');
+  console.log('[afterPack] canary updaterCacheDirName=duck-code-canary-updater written into app-update.yml');
 }
 
-const LINUX_METAINFO_TEMPLATE = 'com.kimi.code.desktop.metainfo.xml';
-const LINUX_METAINFO_NAME = canary ? 'com.kimi.code.desktop.canary.metainfo.xml' : LINUX_METAINFO_TEMPLATE;
+const LINUX_METAINFO_TEMPLATE = 'com.duck.code.desktop.metainfo.xml';
+const LINUX_METAINFO_NAME = canary ? 'com.duck.code.desktop.canary.metainfo.xml' : LINUX_METAINFO_TEMPLATE;
 
 function injectLinuxMetainfo(context) {
   if (context.electronPlatformName !== 'linux') return;
   const template = fs.readFileSync(path.join(__dirname, 'build', 'linux', LINUX_METAINFO_TEMPLATE), 'utf8');
   const xml = (canary
-    ? template.replaceAll('com.kimi.code.desktop', 'com.kimi.code.desktop.canary')
-      .replaceAll('Kimi Code', 'Kimi Code Canary')
-      .replaceAll('kimi-code', 'kimi-code-canary')
+    ? template.replaceAll('com.duck.code.desktop', 'com.duck.code.desktop.canary')
+      .replaceAll('Duck Code', 'Duck Code Canary')
+      .replaceAll('duck-code', 'duck-code-canary')
     : template)
     .replaceAll('@APP_VERSION@', context.packager.appInfo.version)
     .replaceAll('@RELEASE_DATE@', new Date().toISOString().slice(0, 10));
@@ -97,8 +99,8 @@ function injectLinuxMetainfo(context) {
 }
 
 module.exports = {
-  appId: preview ? 'com.kimi.code.desktop.preview' : canary ? 'com.kimi.code.desktop.canary' : 'com.kimi.code.desktop',
-  productName: preview ? 'Kimi Code Preview' : canary ? 'Kimi Code Canary' : 'Kimi Code',
+  appId: preview ? 'com.duck.code.desktop.preview' : canary ? 'com.duck.code.desktop.canary' : 'com.duck.code.desktop',
+  productName: preview ? 'Duck Code Preview' : canary ? 'Duck Code Canary' : 'Duck Code',
   copyright: 'Copyright © Moonshot AI',
 
   afterPack: async (context) => {
@@ -110,8 +112,8 @@ module.exports = {
   protocols: preview
     ? []
     : canary
-      ? [{ name: 'Kimi Code Canary', role: 'Viewer', schemes: ['kimi-code-canary'] }]
-      : [{ name: 'Kimi Code', role: 'Viewer', schemes: ['kimi-code'] }],
+      ? [{ name: 'Duck Code Canary', role: 'Viewer', schemes: ['duck-code-canary'] }]
+      : [{ name: 'Duck Code', role: 'Viewer', schemes: ['duck-code'] }],
 
   directories: {
     output: 'dist-app',
@@ -134,7 +136,7 @@ module.exports = {
     : [
         {
           provider: 'generic',
-          url: 'https://code.kimi.com/kimi-code/desktop/',
+          url: updateBaseUrl,
           channel: canary ? 'canary' : 'latest',
         },
       ],
@@ -144,7 +146,6 @@ module.exports = {
     { from: path.resolve(path.dirname(require.resolve('fabric')), '../LICENSE'), to: 'third-party-notices/fabric-LICENSE.txt' },
     { from: 'native/screenshot-window-list/dist', to: 'screenshot-window-list', filter: ['screenshot-window-list', '*.exe', '*.node'] },
     { from: 'native/clamshell-tool/dist', to: 'clamshell-tool', filter: ['clamshell-tool'] },
-    { from: 'build/lproj/', to: '.' },
     { from: 'build/', to: 'build/', filter: ['tray*'] },
   ],
 
@@ -169,19 +170,19 @@ module.exports = {
     notarize,
     extendInfo: {
       NSDesktopFolderUsageDescription:
-        'Kimi Code only accesses files in your Desktop folder when you open a project located there.',
+        'Duck Code only accesses files in your Desktop folder when you open a project located there.',
       NSDocumentsFolderUsageDescription:
-        'Kimi Code only accesses files in your Documents folder when you open a project located there.',
+        'Duck Code only accesses files in your Documents folder when you open a project located there.',
       NSDownloadsFolderUsageDescription:
-        'Kimi Code only accesses files in your Downloads folder when you open a project located there.',
+        'Duck Code only accesses files in your Downloads folder when you open a project located there.',
       NSCameraUsageDescription:
-        'Kimi Code only accesses your camera when you allow a website in the built-in browser to use it.',
+        'Duck Code only accesses your camera when you allow a website in the built-in browser to use it.',
       NSMicrophoneUsageDescription:
-        'Kimi Code only accesses your microphone when you allow a website in the built-in browser to use it.',
+        'Duck Code only accesses your microphone when you allow a website in the built-in browser to use it.',
       NSLocationUsageDescription:
-        'Kimi Code only accesses your location when you allow a website in the built-in browser to use it.',
+        'Duck Code only accesses your location when you allow a website in the built-in browser to use it.',
       NSLocalNetworkUsageDescription:
-        'Kimi Code only accesses your local network when agents use Bash or the terminal to connect to devices such as a NAS, server, or development board, or when the built-in browser opens webpages on your local network.',
+        'Duck Code only accesses your local network when agents use Bash or the terminal to connect to devices such as a NAS, server, or development board, or when the built-in browser opens webpages on your local network.',
     },
   },
 
@@ -212,7 +213,7 @@ module.exports = {
     allowToChangeInstallationDirectory: true,
   },
 
-  extraMetadata: { desktopName: canary ? 'kimi-code-canary.desktop' : 'kimi-code.desktop' },
+  extraMetadata: { desktopName: canary ? 'duck-code-canary.desktop' : 'duck-code.desktop' },
 
   linux: {
     syncDesktopName: true,
@@ -220,20 +221,20 @@ module.exports = {
     target: ['AppImage', 'deb', 'rpm'],
     artifactName,
     maintainer: 'Moonshot AI',
-    executableName: canary ? 'kimi-code-canary' : 'kimi-code',
+    executableName: canary ? 'duck-code-canary' : 'duck-code',
     ...(canary ? { icon: 'build/icon-canary.png' } : {}),
-    description: 'Kimi Code Desktop - Everything you love about Kimi Code, now on desktop',
+    description: 'Duck Code Desktop - Everything you love about Duck Code, now on desktop',
   },
 
   deb: {
-    ...(canary ? { packageName: 'kimi-code-canary' } : {}),
+    ...(canary ? { packageName: 'duck-code-canary' } : {}),
     fpm: [
       `${path.join(__dirname, 'dist-app', 'linux-metainfo', LINUX_METAINFO_NAME)}=/usr/share/metainfo/${LINUX_METAINFO_NAME}`,
     ],
   },
 
   rpm: {
-    ...(canary ? { packageName: 'kimi-code-canary' } : {}),
+    ...(canary ? { packageName: 'duck-code-canary' } : {}),
     fpm: [
       `${path.join(__dirname, 'dist-app', 'linux-metainfo', LINUX_METAINFO_NAME)}=/usr/share/metainfo/${LINUX_METAINFO_NAME}`,
     ],

@@ -502,9 +502,9 @@ describe('WorktreeService', () => {
       expect(existsSync(join(created.worktree.path, 'new.txt'))).toBe(false);
     });
 
-    it('does not execute .kimi-code/worktree-setup.sh while still copying .worktreeinclude files', async () => {
+    it('does not execute .duck-code/worktree-setup.sh while still copying .worktreeinclude files', async () => {
       commitFile(repo, '.gitignore', '.env\n');
-      commitFile(repo, '.kimi-code/worktree-setup.sh', 'touch ran-committed\n');
+      commitFile(repo, '.duck-code/worktree-setup.sh', 'touch ran-committed\n');
       writeFileSync(join(repo, '.worktreeinclude'), '.env\n');
       writeFileSync(join(repo, '.env'), 'SECRET=1\n');
 
@@ -514,7 +514,7 @@ describe('WorktreeService', () => {
       expect(existsSync(join(fromCommitted.worktree.path, 'ran-committed'))).toBe(false);
 
       const beforeScript = git(repo, 'rev-parse', 'HEAD~1');
-      writeFileSync(join(repo, '.kimi-code', 'worktree-setup.sh'), 'touch ran-uncommitted\n');
+      writeFileSync(join(repo, '.duck-code', 'worktree-setup.sh'), 'touch ran-uncommitted\n');
       const fromUncommitted = await create({ name: 'ignores-uncommitted-script', base: beforeScript });
       expect(fromUncommitted.copiedFiles).toEqual(['.env']);
       expect(readFileSync(join(fromUncommitted.worktree.path, '.env'), 'utf8')).toBe('SECRET=1\n');
@@ -770,7 +770,7 @@ describe('WorktreeService', () => {
   });
 
   describe('list', () => {
-    it('lists managed Kimi worktrees before external linked worktrees, sorted by name, and marks missing ones', async () => {
+    it('lists managed Duck Code worktrees before external linked worktrees, sorted by name, and marks missing ones', async () => {
       const beta = await create({ name: 'beta' });
       const alpha = await create({ name: 'alpha', branch: 'alpha-branch' });
       const external = join(root, 'aaa-user-worktree');
@@ -893,7 +893,7 @@ describe('WorktreeService', () => {
       });
     });
 
-    it('recognizes Kimi worktrees and user-made linked worktrees', async () => {
+    it('recognizes Duck Code worktrees and user-made linked worktrees', async () => {
       commitFile(repo, 'packages/foo/index.ts', 'export {};\n');
       const created = await create({ name: 'resolved' });
       const userWorktree = join(root, 'user-worktree');
@@ -964,7 +964,7 @@ describe('WorktreeService', () => {
       });
     });
 
-    it('omits worktree metadata outside Kimi worktrees', async () => {
+    it('omits worktree metadata outside Duck Code worktrees', async () => {
       const plain = join(root, 'plain');
       mkdirSync(plain);
 
@@ -1549,7 +1549,7 @@ describe('WorktreeService', () => {
             pid: reused.pid,
             hostname: hostname(),
             startedAt: Date.now() - 60_000,
-            liveness: 'kimi-code-live-0-00000000000000000000000000000000',
+            liveness: 'duck-code-live-0-00000000000000000000000000000000',
           }),
         );
 

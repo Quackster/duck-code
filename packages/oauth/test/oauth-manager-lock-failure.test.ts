@@ -35,12 +35,12 @@ class InMemoryStorage implements TokenStorage {
   }
 
   async list(): Promise<string[]> {
-    return this.token === undefined ? [] : ['kimi-code'];
+    return this.token === undefined ? [] : ['duck-code'];
   }
 }
 
 const config: OAuthFlowConfig = {
-  name: 'kimi-code',
+  name: 'duck-code',
   oauthHost: 'https://unused.test',
   clientId: 'test-client-id',
 };

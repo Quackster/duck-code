@@ -10,7 +10,7 @@ export interface AcpModelEntry {
   readonly supportEfforts?: readonly string[];
 }
 
-const TOGGLEABLE_THINKING_MODELS = new Set(['kimi-for-coding', 'kimi-code']);
+const TOGGLEABLE_THINKING_MODELS = new Set(['kimi-for-coding', 'duck-code']);
 
 export function deriveThinkingSupported(item: ModelCatalogItem): boolean {
   const capabilities = item.capabilities ?? [];

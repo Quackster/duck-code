@@ -75,7 +75,7 @@ describe('WorkspaceHoverCard', () => {
     document.body.append(host);
     const emitted = vi.fn();
     app = createApp({ render: () => h(WorkspaceHoverCard, { workspace, canOpen: true, onOpenDirectory: emitted }) });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     await nextTick();
 

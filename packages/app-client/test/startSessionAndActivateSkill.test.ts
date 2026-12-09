@@ -257,7 +257,7 @@ describe('startSessionAndActivateSkill', () => {
     resetStores();
     setKimiClientDeps({ t: (key) => key });
     modelsStore().setModels([
-      { id: 'kimi-k3', provider: 'managed:kimi-code', model: 'kimi-k3', maxContextSize: 0 },
+      { id: 'kimi-k3', provider: 'managed:duck-code', model: 'kimi-k3', maxContextSize: 0 },
     ]);
     modelsStore().setDraftModel(null);
     modelsStore().setDefaultModel(null);
@@ -583,7 +583,7 @@ describe('startSessionAndActivateSkill', () => {
     expect(result.promptRejected).toBe(false);
     expect(api.submitPrompt).toHaveBeenCalledWith('session-1', expect.objectContaining({
       content: [{ type: 'text', text: 'Inspect image' }, { type: 'image', source: { kind: 'file', fileId: 'image-file' }, name: 'shot.png' }],
-      metadata: expect.objectContaining({ kimi_code_composer: snapshot }),
+      metadata: expect.objectContaining({ duck_code_composer: snapshot }),
     }));
   });
 

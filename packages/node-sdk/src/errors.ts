@@ -389,10 +389,10 @@ export const KIMI_ERROR_INFO = {
     action: 'Check disk space and permissions on the session directory.',
   },
   'wire.version_too_low': {
-    title: 'Kimi Code upgrade required',
+    title: 'Duck Code upgrade required',
     retryable: false,
     public: true,
-    action: 'Upgrade Kimi Code to the latest version to read this session.',
+    action: 'Upgrade Duck Code to the latest version to read this session.',
   },
   'compaction.failed': {
     title: 'Compaction failed',
@@ -454,7 +454,7 @@ export const KIMI_ERROR_INFO = {
     title: 'Plugin state failed to load',
     retryable: true,
     public: true,
-    action: 'Fix the installed.json file under $KIMI_CODE_HOME/plugins/ and run /plugins reload.',
+    action: 'Fix the installed.json file under $DUCK_CODE_HOME/plugins/ and run /plugins reload.',
   },
   'plugin.catalog_changed': {
     title: 'Plugin marketplace entry changed',
@@ -547,7 +547,7 @@ export const KIMI_ERROR_INFO = {
     title: 'Worktree not found',
     retryable: false,
     public: true,
-    action: 'List the Kimi worktrees of this repository and check the path.',
+    action: 'List the Duck Code worktrees of this repository and check the path.',
   },
   'worktree.has_uncommitted': {
     title: 'Worktree has uncommitted changes',
@@ -565,7 +565,7 @@ export const KIMI_ERROR_INFO = {
     title: 'Worktree is open in another session',
     retryable: false,
     public: true,
-    action: 'Close the other Kimi Code sessions working in this worktree, then try again.',
+    action: 'Close the other Duck Code sessions working in this worktree, then try again.',
   },
 
   not_implemented: {

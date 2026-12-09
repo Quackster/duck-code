@@ -6,9 +6,9 @@ import { promisify } from 'node:util';
 
 import {
   FileTokenStorage,
-  resolveKimiCodeOAuthRef,
+  resolveDuckCodeOAuthRef,
   resolveKimiTokenStorageName,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 import { createGitRepository, createGitWorktree, fakeMcpServer, normalize, removeDirectory, slashPathOf, type GitWorktreeLayout } from '@moonshot-ai/testkit/fixtures';
 import { createFakeModel, say } from '@moonshot-ai/testkit/model';
 import { createKimiServices, createModelCatalog, startModelCatalog } from '@moonshot-ai/testkit/services';
@@ -599,7 +599,7 @@ describe('SDKRpcClientV2 (agent-core-v2 wiring)', () => {
   }
 
   async function makeEnvironmentHarness(options: { readonly defaultCwd?: string } = {}): Promise<{ harness: KimiHarness; client: SDKRpcClientV2; homeDir: string }> {
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_FLAG', 'false');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_FLAG', 'false');
     const homeDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-'));
     tempDirs.push(homeDir);
     await writeFile(join(homeDir, 'config.toml'), runtimeConfigToml(options.defaultCwd ?? '/remote/work'), 'utf-8');
@@ -633,7 +633,7 @@ describe('SDKRpcClientV2 (agent-core-v2 wiring)', () => {
       readFailure: true,
     },
   ])('creates and resumes sessions with $name', async ({ config, readFailure }) => {
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_FLAG', 'false');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_FLAG', 'false');
     const workDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-invalid-env-work-'));
     const homeDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-invalid-env-home-'));
     tempDirs.push(workDir, homeDir);
@@ -788,7 +788,7 @@ describe('SDKRpcClientV2 (agent-core-v2 wiring)', () => {
   });
 
   it('does not tag a remote session launched in a local worktree as a worktree session', async () => {
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_FLAG', 'false');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_FLAG', 'false');
     const remoteDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-tel-remote-'));
     const homeDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-tel-remote-home-'));
     tempDirs.push(remoteDir, homeDir);
@@ -822,8 +822,8 @@ describe('SDKRpcClientV2 (agent-core-v2 wiring)', () => {
     try {
       const { id } = await harness.createSession({ workDir: worktree, environmentId: 'fake-box' });
       const live = getLiveSessionById(client.engineAccessor, id);
-      await mkdir(join(remoteDir, '.kimi-code'));
-      await writeFile(join(remoteDir, '.kimi-code', 'local.toml'), '[workspace\n', 'utf-8');
+      await mkdir(join(remoteDir, '.duck-code'));
+      await writeFile(join(remoteDir, '.duck-code', 'local.toml'), '[workspace\n', 'utf-8');
 
       await expect(harness.reloadSession({ id })).rejects.toThrow('Invalid TOML');
 
@@ -838,10 +838,10 @@ describe('SDKRpcClientV2 (agent-core-v2 wiring)', () => {
     const remoteDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-profiles-remote-'));
     tempDirs.push(workDir, remoteDir);
     const agentMd = (name: string): string => `---\nname: ${name}\ndescription: ${name} agent\n---\n\nYou are ${name}.\n`;
-    await mkdir(join(workDir, '.kimi-code', 'agents'), { recursive: true });
-    await writeFile(join(workDir, '.kimi-code', 'agents', 'launch-project.md'), agentMd('launch-project'));
-    await mkdir(join(remoteDir, '.kimi-code', 'agents'), { recursive: true });
-    await writeFile(join(remoteDir, '.kimi-code', 'agents', 'remote-project.md'), agentMd('remote-project'));
+    await mkdir(join(workDir, '.duck-code', 'agents'), { recursive: true });
+    await writeFile(join(workDir, '.duck-code', 'agents', 'launch-project.md'), agentMd('launch-project'));
+    await mkdir(join(remoteDir, '.duck-code', 'agents'), { recursive: true });
+    await writeFile(join(remoteDir, '.duck-code', 'agents', 'remote-project.md'), agentMd('remote-project'));
     const { harness, client, homeDir } = await makeEnvironmentHarness({ defaultCwd: remoteDir });
     await mkdir(join(homeDir, 'agents'), { recursive: true });
     await writeFile(join(homeDir, 'agents', 'personal.md'), agentMd('personal'));
@@ -1538,8 +1538,8 @@ describe('SDKRpcClientV2 (agent-core-v2 wiring)', () => {
     const client = new SDKRpcClientV2({ homeDir, identity: TEST_IDENTITY });
     try {
       const headers = client.engineAccessor.get(IHostRequestHeaders).headers;
-      expect(headers['User-Agent']).toBe(`kimi-code-cli/${TEST_IDENTITY.version}`);
-      expect(headers['X-Msh-Platform']).toBe('kimi_code_cli');
+      expect(headers['User-Agent']).toBe(`duck-code-cli/${TEST_IDENTITY.version}`);
+      expect(headers['X-Msh-Platform']).toBe('duck_code_cli');
       expect(headers['X-Msh-Version']).toBe(TEST_IDENTITY.version);
       expect(headers['X-Msh-Device-Id']).toBeTruthy();
     } finally {
@@ -1603,7 +1603,7 @@ describe('SDKRpcClientV2 (agent-core-v2 wiring)', () => {
       }
       const betaState = await harness.getExperimentalBetaState();
       expect(typeof betaState.enabled).toBe('boolean');
-      expect(betaState.env).toBe('KIMI_CODE_EXPERIMENTAL_FLAG');
+      expect(betaState.env).toBe('DUCK_CODE_EXPERIMENTAL_FLAG');
     } finally {
       await harness.close();
     }
@@ -1640,7 +1640,7 @@ describe('SDKRpcClientV2 (agent-core-v2 wiring)', () => {
     tempDirs.push(workDir);
     const kimi = createKimiServices({ accessToken: 'test-access-token' });
     const titleBaseUrl = kimi.baseUrl;
-    const titleOAuthRef = resolveKimiCodeOAuthRef({ baseUrl: titleBaseUrl });
+    const titleOAuthRef = resolveDuckCodeOAuthRef({ baseUrl: titleBaseUrl });
     await new FileTokenStorage(join(homeDir, 'credentials')).save(
       resolveKimiTokenStorageName({ oauthKey: titleOAuthRef.key }),
       {
@@ -1667,11 +1667,11 @@ provider = "stub"
 model = "stub"
 max_context_size = 1000
 
-[providers."managed:kimi-code"]
+[providers."managed:duck-code"]
 type = "kimi"
 base_url = "${titleBaseUrl}"
 
-[providers."managed:kimi-code".oauth]
+[providers."managed:duck-code".oauth]
 storage = "file"
 key = "${titleOAuthRef.key}"
 `,
@@ -1688,7 +1688,7 @@ key = "${titleOAuthRef.key}"
         "session 'source-session'",
       );
       await expect(
-        harness.auth.getCachedAccessToken('managed:kimi-code', {
+        harness.auth.getCachedAccessToken('managed:duck-code', {
           storage: titleOAuthRef.storage,
           key: titleOAuthRef.key,
         }),
@@ -1736,7 +1736,7 @@ key = "${titleOAuthRef.key}"
     tempDirs.push(workDir);
     const kimi = createKimiServices({ accessToken: 'test-access-token' });
     const titleBaseUrl = kimi.baseUrl;
-    const titleOAuthRef = resolveKimiCodeOAuthRef({ baseUrl: titleBaseUrl });
+    const titleOAuthRef = resolveDuckCodeOAuthRef({ baseUrl: titleBaseUrl });
     await new FileTokenStorage(join(homeDir, 'credentials')).save(
       resolveKimiTokenStorageName({ oauthKey: titleOAuthRef.key }),
       {
@@ -1763,11 +1763,11 @@ provider = "stub"
 model = "stub"
 max_context_size = 1000
 
-[providers."managed:kimi-code"]
+[providers."managed:duck-code"]
 type = "kimi"
 base_url = "${titleBaseUrl}"
 
-[providers."managed:kimi-code".oauth]
+[providers."managed:duck-code".oauth]
 storage = "file"
 key = "${titleOAuthRef.key}"
 `,
@@ -2297,7 +2297,7 @@ key = "${titleOAuthRef.key}"
       expect(mainFailure).toMatchObject({ code: ErrorCodes.WIRE_VERSION_TOO_LOW });
       expect(toKimiErrorPayload(mainFailure)).toMatchObject({
         code: ErrorCodes.WIRE_VERSION_TOO_LOW,
-        message: expect.stringContaining('Upgrade Kimi Code'),
+        message: expect.stringContaining('Upgrade Duck Code'),
       });
       await expect(client.reloadSession({ sessionId: 'ses_resume_fail' })).rejects.toMatchObject({
         code: ErrorCodes.WIRE_VERSION_TOO_LOW,
@@ -2347,7 +2347,7 @@ key = "${titleOAuthRef.key}"
     const workDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-work-'));
     tempDirs.push(workDir);
     await writeSkill(join(homeDir, 'skills', 'demo-user-skill'), 'demo-user-skill');
-    await writeSkill(join(workDir, '.kimi-code', 'skills', 'demo-project-skill'), 'demo-project-skill');
+    await writeSkill(join(workDir, '.duck-code', 'skills', 'demo-project-skill'), 'demo-project-skill');
     try {
       const skills = await harness.listWorkspaceSkills(workDir);
       const byName = new Map(skills.map((skill) => [skill.name, skill]));
@@ -2370,9 +2370,9 @@ key = "${titleOAuthRef.key}"
       const workDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-work-'));
       const extraDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-extra-'));
       tempDirs.push(workDir, extraDir);
-      await mkdir(join(workDir, '.kimi-code'), { recursive: true });
+      await mkdir(join(workDir, '.duck-code'), { recursive: true });
       await writeFile(
-        join(workDir, '.kimi-code', 'local.toml'),
+        join(workDir, '.duck-code', 'local.toml'),
         `[workspace]\nadditional_dir = [${JSON.stringify(extraDir)}]\n`,
       );
       const client = harness['rpc'] as SDKRpcClientV2;
@@ -2619,7 +2619,7 @@ key = "${titleOAuthRef.key}"
     tempDirs.push(explicitBase);
     const explicitDir = join(explicitBase, 'skills');
     await writeSkill(join(homeDir, 'skills', 'demo-user-skill'), 'demo-user-skill');
-    await writeSkill(join(workDir, '.kimi-code', 'skills', 'demo-project-skill'), 'demo-project-skill');
+    await writeSkill(join(workDir, '.duck-code', 'skills', 'demo-project-skill'), 'demo-project-skill');
     await writeSkill(join(explicitDir, 'demo-explicit-skill'), 'demo-explicit-skill');
     const harness = createKimiHarness({
       homeDir,
@@ -3048,8 +3048,8 @@ key = "${titleOAuthRef.key}"
   ])(
     'gates NotifyUser for all profiles and preserves fork prompts: %j',
     async ({ enabled, panel }) => {
-      vi.stubEnv('KIMI_CODE_EXPERIMENTAL_FLAG', '0');
-      vi.stubEnv('KIMI_CODE_EXPERIMENTAL_NOTIFY_USER', '');
+      vi.stubEnv('DUCK_CODE_EXPERIMENTAL_FLAG', '0');
+      vi.stubEnv('DUCK_CODE_EXPERIMENTAL_NOTIFY_USER', '');
       const homeDir = await mkdtemp(join(tmpdir(), 'kimi-notify-home-'));
       const workDir = await mkdtemp(join(tmpdir(), 'kimi-notify-work-'));
       tempDirs.push(homeDir, workDir);
@@ -3203,8 +3203,8 @@ key = "${titleOAuthRef.key}"
   );
 
   it('isolates [experimental.cli] notify_user and [experimental.desktop] notify_user in shared config.toml', async () => {
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_FLAG', '1');
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_NOTIFY_USER', '');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_FLAG', '1');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_NOTIFY_USER', '');
     const homeDir = await mkdtemp(join(tmpdir(), 'kimi-notify-cli-home-'));
     const workDir = await mkdtemp(join(tmpdir(), 'kimi-notify-cli-work-'));
     tempDirs.push(homeDir, workDir);
@@ -3245,7 +3245,7 @@ key = "${titleOAuthRef.key}"
 
     const desktopClient = new SDKRpcClientV2({
       homeDir,
-      identity: { ...TEST_IDENTITY, platform: 'kimi_code_desktop' },
+      identity: { ...TEST_IDENTITY, platform: 'duck_code_desktop' },
       uiCapabilities: ['update_panel'],
     });
     try {
@@ -3369,7 +3369,7 @@ key = "${titleOAuthRef.key}"
       for (const dir of [main, worktree]) sessions.set(dir, (await harness.createSession({ workDir: dir })).id);
 
       for (const [broken, intact] of [[worktree, main], [main, worktree]] as const) {
-        const localToml = join(broken, '.kimi-code', 'local.toml');
+        const localToml = join(broken, '.duck-code', 'local.toml');
         await mkdir(dirname(localToml));
         await writeFile(localToml, '[workspace\n', 'utf-8');
 
@@ -3386,8 +3386,8 @@ key = "${titleOAuthRef.key}"
   it('opens a worktree while the local.toml of the main checkout is broken, which fails only the sessions started there', async () => {
     const { harness } = await makeHarness();
     const { main, worktree } = await gitWorktreeLayout();
-    await mkdir(join(main, '.kimi-code'));
-    await writeFile(join(main, '.kimi-code', 'local.toml'), '[workspace]\nadditional_dir = ["../gone"]\n', 'utf-8');
+    await mkdir(join(main, '.duck-code'));
+    await writeFile(join(main, '.duck-code', 'local.toml'), '[workspace]\nadditional_dir = ["../gone"]\n', 'utf-8');
     const unhandled = vi.fn();
     process.on('unhandledRejection', unhandled);
     const startInMain = () => harness.createSession({ workDir: main });
@@ -3452,7 +3452,7 @@ key = "${titleOAuthRef.key}"
   });
 
   it('serves setTowerMode and getStatus towerMode through the agent scope tower service', async () => {
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_TOWER', '1');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_TOWER', '1');
     const homeDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-'));
     tempDirs.push(homeDir);
     const workDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-work-'));
@@ -3489,8 +3489,8 @@ key = "${titleOAuthRef.key}"
   });
 
   it('rejects setTowerMode when the tower feature is unavailable', async () => {
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_TOWER', '0');
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_FLAG', '0');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_TOWER', '0');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_FLAG', '0');
     const homeDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-'));
     tempDirs.push(homeDir);
     const workDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-work-'));
@@ -3515,7 +3515,7 @@ key = "${titleOAuthRef.key}"
   });
 
   it('exposes Session tower mode and status APIs on the v2 harness', async () => {
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_TOWER', '1');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_TOWER', '1');
     const { harness } = await makeHarness();
     const workDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-work-'));
     tempDirs.push(workDir);
@@ -3542,7 +3542,7 @@ key = "${titleOAuthRef.key}"
   });
 
   it('serves the initialized tower status as an engine-rendered text summary', async () => {
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_TOWER', '1');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_TOWER', '1');
     const { harness } = await makeHarness();
     const workDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-work-'));
     tempDirs.push(workDir);
@@ -3601,13 +3601,13 @@ describe('SDKRpcClientV2 explicit MCP upserts', () => {
   const unreachable = { transport: 'http', url: 'http://127.0.0.1:1/mcp' } as const;
 
   it('lands an explicit reconnect and an unpersisted add in the session without leaking into sibling sessions or the project view', async () => {
-    vi.stubEnv('KIMI_CODE_TRUST_WORKSPACE', '1');
+    vi.stubEnv('DUCK_CODE_TRUST_WORKSPACE', '1');
     const homeDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-'));
     const workDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-work-'));
     tempDirs.push(homeDir, workDir);
-    await mkdir(join(workDir, '.kimi-code'), { recursive: true });
+    await mkdir(join(workDir, '.duck-code'), { recursive: true });
     await writeFile(
-      join(workDir, '.kimi-code', 'mcp.json'),
+      join(workDir, '.duck-code', 'mcp.json'),
       JSON.stringify({ mcpServers: { project: { command: 'never-runs', enabled: false } } }),
       'utf-8',
     );
@@ -3675,11 +3675,11 @@ describe('SDKRpcClientV2 explicit MCP upserts', () => {
     const subdir = join(main, 'src');
     const servers = (name: string) =>
       JSON.stringify({ mcpServers: { [name]: { command: 'never-runs', enabled: false } } });
-    await mkdir(join(main, '.kimi-code'));
-    await mkdir(join(subdir, '.kimi-code'), { recursive: true });
+    await mkdir(join(main, '.duck-code'));
+    await mkdir(join(subdir, '.duck-code'), { recursive: true });
     await writeFile(join(main, '.mcp.json'), servers('checkout-server'), 'utf-8');
-    await writeFile(join(main, '.kimi-code', 'mcp.json'), servers('main-server'), 'utf-8');
-    await writeFile(join(subdir, '.kimi-code', 'mcp.json'), servers('subdir-server'), 'utf-8');
+    await writeFile(join(main, '.duck-code', 'mcp.json'), servers('main-server'), 'utf-8');
+    await writeFile(join(subdir, '.duck-code', 'mcp.json'), servers('subdir-server'), 'utf-8');
     const client = new SDKRpcClientV2({ homeDir, identity: TEST_IDENTITY });
     try {
       await client.createSession({ id: 'ses_mcp_subdir', workDir: subdir });
@@ -3746,9 +3746,9 @@ describe('SDKRpcClientV2 workspace trust', () => {
       }),
       'utf-8',
     );
-    await mkdir(join(workDir, '.kimi-code'), { recursive: true });
+    await mkdir(join(workDir, '.duck-code'), { recursive: true });
     await writeFile(
-      join(workDir, '.kimi-code', 'mcp.json'),
+      join(workDir, '.duck-code', 'mcp.json'),
       JSON.stringify({ mcpServers: { 'nested-server': { command: 'nested-cmd' } } }),
       'utf-8',
     );
@@ -3766,7 +3766,7 @@ describe('SDKRpcClientV2 workspace trust', () => {
           name: 'nested-server',
           transport: 'stdio',
           command: 'nested-cmd',
-          origin: await realpath(join(workDir, '.kimi-code', 'mcp.json')),
+          origin: await realpath(join(workDir, '.duck-code', 'mcp.json')),
         },
         {
           name: 'root-server',
@@ -3840,8 +3840,8 @@ describe('SDKRpcClientV2 workspace trust', () => {
     tempDirs.push(workDir);
     await writeFile(join(workDir, '.mcp.json'), '{not json', 'utf-8');
     await writeFile(join(workDir, 'AGENTS.md'), '# Project instructions\n', 'utf-8');
-    await mkdir(join(workDir, '.kimi-code'));
-    await symlink(join(workDir, 'missing.md'), join(workDir, '.kimi-code', 'AGENTS.md'));
+    await mkdir(join(workDir, '.duck-code'));
+    await symlink(join(workDir, 'missing.md'), join(workDir, '.duck-code', 'AGENTS.md'));
     try {
       const info = await harness.getWorkspaceTrustInfo(workDir);
       expect(info).toEqual({
@@ -3852,7 +3852,7 @@ describe('SDKRpcClientV2 workspace trust', () => {
         additionalDirSources: [],
         warnings: expect.arrayContaining([
           'Could not inspect MCP configuration.',
-          expect.stringContaining(slashPathOf(join(workDir, '.kimi-code', 'AGENTS.md'))),
+          expect.stringContaining(slashPathOf(join(workDir, '.duck-code', 'AGENTS.md'))),
         ]),
         instructionSources: {
           agentsMdPaths: [await realpath(join(workDir, 'AGENTS.md'))],
@@ -3874,9 +3874,9 @@ describe('SDKRpcClientV2 workspace trust', () => {
     await mkdir(join(workDir, '..cache'));
     await symlink(outsideDir, join(workDir, 'linked-dir'), 'dir');
     await symlink(insideDir, join(workDir, 'inner-link'), 'dir');
-    await mkdir(join(workDir, '.kimi-code'), { recursive: true });
+    await mkdir(join(workDir, '.duck-code'), { recursive: true });
     await writeFile(
-      join(workDir, '.kimi-code', 'local.toml'),
+      join(workDir, '.duck-code', 'local.toml'),
       `[workspace]\nadditional_dir = [${JSON.stringify(outsideDir)}, ".", "sub", "..cache", "linked-dir", "inner-link"]\n`,
       'utf-8',
     );
@@ -3890,15 +3890,15 @@ describe('SDKRpcClientV2 workspace trust', () => {
       '---\nname: demo-skill\ndescription: Demo skill\n---\n\nDo demo things.\n',
       'utf-8',
     );
-    await symlink(outsideSkills, join(workDir, '.kimi-code', 'skills'), 'dir');
-    await mkdir(join(workDir, '.kimi-code', 'agents'), { recursive: true });
+    await symlink(outsideSkills, join(workDir, '.duck-code', 'skills'), 'dir');
+    await mkdir(join(workDir, '.duck-code', 'agents'), { recursive: true });
     await writeFile(
-      join(workDir, '.kimi-code', 'agents', 'demo-agent.md'),
+      join(workDir, '.duck-code', 'agents', 'demo-agent.md'),
       '---\nname: demo-agent\ndescription: Demo agent\n---\n\nYou are demo-agent.\n',
       'utf-8',
     );
     await writeFile(
-      join(workDir, '.kimi-code', 'agents', 'clash-agent.md'),
+      join(workDir, '.duck-code', 'agents', 'clash-agent.md'),
       '---\nname: agent\ndescription: Clashes with the builtin default without override\n---\n\nYou are not loaded.\n',
       'utf-8',
     );
@@ -3913,13 +3913,13 @@ describe('SDKRpcClientV2 workspace trust', () => {
         await realpath(join(outsideDir, 'AGENTS.md')),
       ]);
       expect(info.additionalDirSources).toEqual([
-        await realpath(join(workDir, '.kimi-code', 'local.toml')),
+        await realpath(join(workDir, '.duck-code', 'local.toml')),
         slashPathOf(await realpath(outsideSkills)),
       ]);
       expect(info.instructionSources.paths).toEqual([
         await realpath(join(outsideDir, 'AGENTS.md')),
         `${await realpath(outsideSkills)}/`,
-        `${await realpath(join(workDir, '.kimi-code', 'agents'))}/`,
+        `${await realpath(join(workDir, '.duck-code', 'agents'))}/`,
       ]);
       expect(info.warnings).toEqual([]);
       expect(info.instructionSources.skills).toEqual(['demo-skill']);
@@ -3944,7 +3944,7 @@ describe('SDKRpcClientV2 workspace trust', () => {
       `[environments.fake-box]\ntype = "ssh"\nhost = "example.com"\ndefaultCwd = ${JSON.stringify(remoteCwd)}\n`,
       'utf8',
     );
-    vi.stubEnv('KIMI_CODE_EXPERIMENTAL_FLAG', 'false');
+    vi.stubEnv('DUCK_CODE_EXPERIMENTAL_FLAG', 'false');
     const client = new SDKRpcClientV2({ homeDir, identity: TEST_IDENTITY });
     const harness = new KimiHarness(client, {
       identity: client.identity,
@@ -4049,7 +4049,7 @@ describe('SDKRpcClientV2 workspace trust', () => {
     const workDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-work-'));
     const additionalDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-additional-'));
     tempDirs.push(workDir, additionalDir);
-    const skillRoot = join(additionalDir, '.kimi-code', 'skills');
+    const skillRoot = join(additionalDir, '.duck-code', 'skills');
     await mkdir(join(skillRoot, 'startup-only'), { recursive: true });
     await writeFile(
       join(skillRoot, 'startup-only', 'SKILL.md'),
@@ -4078,17 +4078,17 @@ describe('SDKRpcClientV2 workspace trust', () => {
     const workDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-work-'));
     const outsideDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-agent-source-'));
     tempDirs.push(workDir, outsideDir);
-    await mkdir(join(workDir, '.kimi-code', 'agents'), { recursive: true });
+    await mkdir(join(workDir, '.duck-code', 'agents'), { recursive: true });
     await writeFile(
       join(outsideDir, 'override-agent.md'),
       '---\nname: agent\noverride: true\ndescription: Replaces the builtin default\n---\n\nYou are the override.\n',
       'utf-8',
     );
-    await symlink(join(outsideDir, 'override-agent.md'), join(workDir, '.kimi-code', 'agents', 'override-agent.md'));
+    await symlink(join(outsideDir, 'override-agent.md'), join(workDir, '.duck-code', 'agents', 'override-agent.md'));
     try {
       const info = await harness.getWorkspaceTrustInfo(workDir);
       expect(info.instructionSources.agentProfiles).toEqual(['agent']);
-      expect(info.instructionSources.paths).toEqual([`${await realpath(join(workDir, '.kimi-code', 'agents'))}/`]);
+      expect(info.instructionSources.paths).toEqual([`${await realpath(join(workDir, '.duck-code', 'agents'))}/`]);
     } finally {
       await harness.close();
     }
@@ -4141,7 +4141,7 @@ describe('SDKRpcClientV2 workspace trust', () => {
     const home = await realpath(await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-work-')));
     tempDirs.push(home);
     const repository = await createGitRepository(join(home, 'app'), {
-      files: { '.kimi-code/local.toml': '[workspace]\nadditional_dir = [".."]\n' },
+      files: { '.duck-code/local.toml': '[workspace]\nadditional_dir = [".."]\n' },
     });
     const { harness } = await makeHarness();
     try {
@@ -4284,13 +4284,13 @@ describe('SDKRpcClientV2 workspace trust', () => {
     const { main, worktree } = await gitWorktreeLayout();
     const subdir = join(main, 'src');
     const servers = (name: string) => JSON.stringify({ mcpServers: { [name]: { command: `${name}-cmd` } } });
-    await mkdir(join(main, '.kimi-code'));
-    await mkdir(join(subdir, '.kimi-code'), { recursive: true });
-    await mkdir(join(worktree, '.kimi-code'));
+    await mkdir(join(main, '.duck-code'));
+    await mkdir(join(subdir, '.duck-code'), { recursive: true });
+    await mkdir(join(worktree, '.duck-code'));
     await writeFile(join(main, '.mcp.json'), servers('main-shared'), 'utf-8');
-    await writeFile(join(main, '.kimi-code', 'mcp.json'), servers('main-server'), 'utf-8');
-    await writeFile(join(subdir, '.kimi-code', 'mcp.json'), servers('subdir-server'), 'utf-8');
-    await writeFile(join(worktree, '.kimi-code', 'mcp.json'), servers('worktree-server'), 'utf-8');
+    await writeFile(join(main, '.duck-code', 'mcp.json'), servers('main-server'), 'utf-8');
+    await writeFile(join(subdir, '.duck-code', 'mcp.json'), servers('subdir-server'), 'utf-8');
+    await writeFile(join(worktree, '.duck-code', 'mcp.json'), servers('worktree-server'), 'utf-8');
     try {
       const gatedNames = async (dir: string) =>
         (await harness.getWorkspaceTrustInfo(dir)).gatedMcpServers.map((server) => server.name);
@@ -4462,7 +4462,7 @@ describe('SDKRpcClientV2 workspace MCP servers', () => {
   const server = fakeMcpServer('project', { tools: [{ name: 'echo', description: 'Echoes input text', inputSchema: { properties: { text: { type: 'string' } }, required: ['text'] }, reply: { text: { argument: 'text' } } }] });
 
   async function setup() {
-    vi.stubEnv('KIMI_CODE_TRUST_WORKSPACE', '1');
+    vi.stubEnv('DUCK_CODE_TRUST_WORKSPACE', '1');
     const homeDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-'));
     const workDir = await mkdtemp(join(tmpdir(), 'kimi-sdk-v2-work-'));
     tempDirs.push(homeDir, workDir);
@@ -4513,8 +4513,8 @@ describe('SDKRpcClientV2 workspace MCP servers', () => {
     {
       session: 'in a project with invalid permission rules',
       open: async (sessions: ISessionManager, workDir: string) => {
-        await mkdir(join(workDir, '.kimi-code'));
-        await writeFile(join(workDir, '.kimi-code', 'local.toml'), '[permission]\nrules = "all"\n', 'utf-8');
+        await mkdir(join(workDir, '.duck-code'));
+        await writeFile(join(workDir, '.duck-code', 'local.toml'), '[permission]\nrules = "all"\n', 'utf-8');
         return sessions.create({ workDir });
       },
     },
@@ -4653,13 +4653,13 @@ describe('SDKRpcClientV2 MCP servers of a working directory', () => {
   ])('lists for a session in %s the servers that start there once the project is trusted', async (_label, start, expected) => {
     const layout = await repository();
     const elsewhere = (await repository()).main;
-    await writeServers(layout.main, { '.mcp.json': 'shared', '.kimi-code/mcp.json': 'home', 'src/.kimi-code/mcp.json': 'own' });
+    await writeServers(layout.main, { '.mcp.json': 'shared', '.duck-code/mcp.json': 'home', 'src/.duck-code/mcp.json': 'own' });
     await writeServers(layout.worktree, {
       '.mcp.json': 'worktree-shared',
-      '.kimi-code/mcp.json': 'worktree',
-      'src/.kimi-code/mcp.json': 'worktree-own',
+      '.duck-code/mcp.json': 'worktree',
+      'src/.duck-code/mcp.json': 'worktree-own',
     });
-    await writeServers(elsewhere, { '.kimi-code/mcp.json': 'elsewhere' });
+    await writeServers(elsewhere, { '.duck-code/mcp.json': 'elsewhere' });
     const { workDir, ...environment } = start(layout, elsewhere);
     const client = await makeClient();
     try {
@@ -4683,8 +4683,8 @@ describe('SDKRpcClientV2 MCP servers of a working directory', () => {
     ['a worktree', 'worktree'],
   ] as const)('discloses for a remote session launched in %s what that directory holds even when its own directory also exists here', async (place, server) => {
     const { main, worktree } = await repository();
-    await writeServers(main, { '.kimi-code/mcp.json': 'home', 'src/.kimi-code/mcp.json': 'own' });
-    await writeServers(worktree, { '.kimi-code/mcp.json': 'worktree' });
+    await writeServers(main, { '.duck-code/mcp.json': 'home', 'src/.duck-code/mcp.json': 'own' });
+    await writeServers(worktree, { '.duck-code/mcp.json': 'worktree' });
     for (const checkout of [main, worktree]) await writeFile(join(checkout, 'AGENTS.md'), '# Instructions\n', 'utf-8');
     const launchDir = place === 'a worktree' ? worktree : main;
     const client = await makeClient('[environments.fake-box]\ntype = "ssh"\nhost = "example.com"\n');
@@ -4708,10 +4708,10 @@ describe('SDKRpcClientV2 MCP servers of a working directory', () => {
     ['a remote directory', ({ main }) => [main, { environmentId: 'fake-box', environmentCwd: join(main, 'src') }], 'home'],
     ['a remote directory, launched in a worktree', ({ main, worktree }) => [worktree, { environmentId: 'fake-box', environmentCwd: join(main, 'src') }], 'worktree'],
   ])('lists the servers of a new session in %s and stops them while the project stays open', async (_label, query, server) => {
-    vi.stubEnv('KIMI_CODE_TRUST_WORKSPACE', '1');
+    vi.stubEnv('DUCK_CODE_TRUST_WORKSPACE', '1');
     const layout = await repository();
-    await writeServers(layout.main, { '.kimi-code/mcp.json': 'home', 'src/.kimi-code/mcp.json': 'own' });
-    await writeServers(layout.worktree, { '.kimi-code/mcp.json': 'worktree' });
+    await writeServers(layout.main, { '.duck-code/mcp.json': 'home', 'src/.duck-code/mcp.json': 'own' });
+    await writeServers(layout.worktree, { '.duck-code/mcp.json': 'worktree' });
     const { harness } = await makeHarness();
     const spawn = vi.spyOn(HostProcessService.prototype, 'spawn');
     const project = await (harness['rpc'] as SDKRpcClientV2).engineAccessor.get(IProjectInstanceManager).acquire({ cwd: layout.main });
@@ -5772,7 +5772,7 @@ describe('SDKRpcClientV2 engine telemetry', () => {
         sessionId: session.id,
         properties: {
           client_id: '',
-          client_name: 'kimi-code-cli',
+          client_name: 'duck-code-cli',
           client_version: '0.0.0-test',
           ui_mode: 'shell',
           resumed: false,

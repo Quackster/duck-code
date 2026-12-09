@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, readFile, rm, stat, symlink, writeFile } from "node:fs/
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Event, Session } from "@moonshot-ai/kimi-code-sdk";
+import type { Event, Session } from "@moonshot-ai/duck-code-sdk";
 import type * as vscode from "vscode";
 import { Methods } from "../shared/bridge";
 import { BridgeHandler } from "../src/bridge-handler";
@@ -125,12 +125,12 @@ vi.mock("vscode", () => ({
   },
 }));
 
-vi.mock("@moonshot-ai/kimi-code-sdk", async (importOriginal) => {
-  const original = await importOriginal<typeof import("@moonshot-ai/kimi-code-sdk")>();
+vi.mock("@moonshot-ai/duck-code-sdk", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@moonshot-ai/duck-code-sdk")>();
   return {
     ...original,
     createKimiHarness: () => ({
-      homeDir: "/tmp/kimi-code-test-home",
+      homeDir: "/tmp/duck-code-test-home",
       close: vi.fn(),
     }),
   };

@@ -2,11 +2,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { createKimiHarness, type KimiHarness } from '@moonshot-ai/kimi-code-sdk';
+import { createKimiHarness, type KimiHarness } from '@moonshot-ai/duck-code-sdk';
 
 import { smokeIdentityFromEnv, runPromptToEnd } from './runtime-smoke-helpers';
 
-const MANAGED_KIMI_CODE_PROVIDER = 'managed:kimi-code';
+const MANAGED_DUCK_CODE_PROVIDER = 'managed:duck-code';
 
 async function main(): Promise<void> {
   const explicitHomeDir = process.env['KIMI_SDK_AUTH_SMOKE_HOME'];
@@ -24,14 +24,14 @@ async function main(): Promise<void> {
 
   try {
     if (forceLogin) {
-      await harness.auth.logout(MANAGED_KIMI_CODE_PROVIDER);
+      await harness.auth.logout(MANAGED_DUCK_CODE_PROVIDER);
       process.stdout.write('cleared existing smoke token\n');
     }
 
     const login = await harness.auth.login(undefined, { onDeviceCode: printDeviceCode });
     const config = await harness.getConfig({ reload: true });
-    const status = await harness.auth.status(MANAGED_KIMI_CODE_PROVIDER);
-    const usage = await harness.auth.getManagedUsage(MANAGED_KIMI_CODE_PROVIDER);
+    const status = await harness.auth.status(MANAGED_DUCK_CODE_PROVIDER);
+    const usage = await harness.auth.getManagedUsage(MANAGED_DUCK_CODE_PROVIDER);
 
     if (login.defaultModel === undefined || config.defaultModel === undefined) {
       throw new Error('login did not provision a default model');
@@ -39,7 +39,7 @@ async function main(): Promise<void> {
     if (status.providers[0]?.hasToken !== true) {
       throw new Error('status did not report a stored token after login');
     }
-    if (config.providers[MANAGED_KIMI_CODE_PROVIDER]?.oauth?.key !== 'oauth/kimi-code') {
+    if (config.providers[MANAGED_DUCK_CODE_PROVIDER]?.oauth?.key !== 'oauth/duck-code') {
       throw new Error('managed provider oauth config was not written');
     }
 
@@ -59,7 +59,7 @@ async function main(): Promise<void> {
     process.stdout.write(`auth smoke passed: ${session.id}\n`);
   } finally {
     if (!keepToken) {
-      await harness.auth.logout(MANAGED_KIMI_CODE_PROVIDER).catch(() => {});
+      await harness.auth.logout(MANAGED_DUCK_CODE_PROVIDER).catch(() => {});
     }
     await harness.close();
     if (explicitHomeDir === undefined && !keepToken) {

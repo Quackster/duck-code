@@ -51,7 +51,7 @@ describe('server-v2 /api/v1 fs routes', () => {
 
   beforeAll(async () => {
     home = await mkdtemp(join(tmpdir(), 'kimi-server-v2-fs-home-'));
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('DUCK_CODE_HOME', home);
     server = await startServer({
       hostIdentity: TEST_HOST_IDENTITY,
       host: '127.0.0.1',
@@ -64,7 +64,7 @@ describe('server-v2 /api/v1 fs routes', () => {
   });
 
   beforeEach(async () => {
-    vi.stubEnv('KIMI_CODE_HOME', home);
+    vi.stubEnv('DUCK_CODE_HOME', home);
     work = await mkdtemp(join(tmpdir(), 'kimi-server-v2-fs-work-'));
   });
 
@@ -91,8 +91,8 @@ describe('server-v2 /api/v1 fs routes', () => {
   }
 
   function hasFd(): boolean {
-    const override = process.env['KIMI_CODE_HOME'];
-    const shareHome = override !== undefined && override !== '' ? override : join(homedir(), '.kimi-code');
+    const override = process.env['DUCK_CODE_HOME'];
+    const shareHome = override !== undefined && override !== '' ? override : join(homedir(), '.duck-code');
     const cached = join(shareHome, 'bin', process.platform === 'win32' ? 'fd.exe' : 'fd');
     const selected = ['fd', 'fdfind', cached].find(
       (binary) => spawnSync(binary, ['--version'], { stdio: 'ignore' }).status === 0,
@@ -887,9 +887,9 @@ describe('server-v2 /api/v1 fs routes', () => {
       await createGitRepository(other, { files });
       await mkdir(shared, { recursive: true });
       for (const [root, pattern] of [[main, 'Bash(main)'], [worktree, 'Bash(worktree)'], [other, 'Bash(other)']] as const) {
-        await mkdir(join(root, '.kimi-code'), { recursive: true });
+        await mkdir(join(root, '.duck-code'), { recursive: true });
         await writeFile(
-          join(root, '.kimi-code', 'local.toml'),
+          join(root, '.duck-code', 'local.toml'),
           `[permission]\nrules = [{ decision = "deny", pattern = "${pattern}" }]\n`,
         );
       }
@@ -921,8 +921,8 @@ describe('server-v2 /api/v1 fs routes', () => {
 
       await sharedRules.appendRules([{ decision: 'allow', scope: 'project', pattern: 'Read' }]);
       expect(sharedRules.rules.map((rule) => rule.pattern)).toEqual(['Bash(other)', 'Read']);
-      expect(await readFile(join(other, '.kimi-code', 'local.toml'), 'utf8')).toContain('Read');
-      expect(await readFile(join(main, '.kimi-code', 'local.toml'), 'utf8')).not.toContain('Read');
+      expect(await readFile(join(other, '.duck-code', 'local.toml'), 'utf8')).toContain('Read');
+      expect(await readFile(join(main, '.duck-code', 'local.toml'), 'utf8')).not.toContain('Read');
 
       const worktreeProject = await post<{ id: string }>('/workspaces', { root: worktree });
       expect((await post(`/workspaces/${worktreeProject.data.id}/trust`, {})).code).toBe(0);
@@ -1650,9 +1650,9 @@ describe('server-v2 /api/v1 fs routes', () => {
   }
 
   it('workspace fs routes serve a path ref without registering a project or opening a project instance', async () => {
-    await mkdir(join(work!, '.kimi-code'), { recursive: true });
+    await mkdir(join(work!, '.duck-code'), { recursive: true });
     await writeFile(
-      join(work!, '.kimi-code', 'mcp.json'),
+      join(work!, '.duck-code', 'mcp.json'),
       JSON.stringify({ mcpServers: { local: { command: 'node', args: ['-e', ''] } } }),
     );
     await writeFile(join(work!, 'lambda.ts'), '');

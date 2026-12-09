@@ -46,11 +46,11 @@ jobs:
       - name: Build without a previously staged shell
         run: |
           if (Test-Path -LiteralPath 'apps/desktop/resources-stage/windows-bash') { throw 'Expected a clean Desktop build' }
-          pnpm --filter kimi-code-app run build
+          pnpm --filter duck-code-app run build
       - name: Verify the runtime produced by the build
         run: node apps/desktop/scripts/prepare-windows-bash.mjs --verify apps/desktop/resources-stage/windows-bash
       - name: Check Windows Bash packaging, source archives and concurrent mounts
-        run: pnpm --filter kimi-code-app exec vitest run tests/main/release/windows-bash-prepare.test.ts tests/main/server/windows-bash-runtime.test.ts
+        run: pnpm --filter duck-code-app exec vitest run tests/main/release/windows-bash-prepare.test.ts tests/main/server/windows-bash-runtime.test.ts
       - name: Reject a runtime missing awk
         run: |
           $broken = Join-Path $env:RUNNER_TEMP 'incomplete Bash runtime'

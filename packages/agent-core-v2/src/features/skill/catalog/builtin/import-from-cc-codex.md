@@ -1,20 +1,20 @@
 ---
 name: import-from-cc-codex
-description: Import Claude Code and Codex instructions, skills, and MCP settings into Kimi Code.
+description: Import Claude Code and Codex instructions, skills, and MCP settings into Duck Code.
 disable-model-invocation: true
 ---
 
 # Import from Claude Code and Codex
 
 The user invoked `/import-from-cc-codex` (or `/skill:import-from-cc-codex`).
-Help them migrate selected local Claude Code and Codex assets into Kimi Code.
+Help them migrate selected local Claude Code and Codex assets into Duck Code.
 This skill is intentionally conservative: it imports only instructions, skills,
 and MCP server declarations, with a user preview before any write.
 
 ## Non-negotiable rules
 
 - Do **not** migrate `.agents` content (`~/.agents/**`, `<project>/.agents/**`).
-  Kimi Code already reads `~/.agents/skills`, `~/.agents/AGENTS.md`, and
+  Duck Code already reads `~/.agents/skills`, `~/.agents/AGENTS.md`, and
   `<project root>/.agents/skills`; Codex now stores its own skills and plugins
   there too.
 - Do **not** migrate Claude custom commands (`.claude/commands/**`), custom
@@ -26,17 +26,17 @@ and MCP server declarations, with a user preview before any write.
 - Do **not** run or install anything from the source directories.
 - Do **not** write anything until the user has chosen what to migrate, reviewed
   the final preview, and explicitly confirmed applying it.
-- Only write under Kimi Code targets:
-  - User-global: `$KIMI_CODE_HOME` if set, otherwise `~/.kimi-code`.
-  - Project instructions: `<dir>/.kimi-code/AGENTS.md`, where `<dir>` is the
+- Only write under Duck Code targets:
+  - User-global: `$DUCK_CODE_HOME` if set, otherwise `~/.duck-code`.
+  - Project instructions: `<dir>/.duck-code/AGENTS.md`, where `<dir>` is the
     project root or one of the directories between the project root and the
     current working directory. The project root is the nearest parent
     directory containing `.git`; if no `.git` exists, use the current working
     directory.
-  - Project skills: `<project root>/.kimi-code/skills/`.
-  - Project-local MCP: `<project root>/.kimi-code/mcp.json`, because Kimi
+  - Project skills: `<project root>/.duck-code/skills/`.
+  - Project-local MCP: `<project root>/.duck-code/mcp.json`, because Kimi
     reads the Kimi-specific MCP file at the project root, not
-    `.kimi-code/mcp.json` files in its subdirectories.
+    `.duck-code/mcp.json` files in its subdirectories.
 - Preserve existing Kimi files. Never overwrite existing skills or replace an
   existing AGENTS.md / mcp.json wholesale.
 
@@ -50,7 +50,7 @@ Resolve paths explicitly; `~` is the real OS home.
   `~/.claude.json`.
 - Codex home: `$CODEX_HOME` if set, otherwise `~/.codex`. Call it
   `<codex home>` below.
-- Kimi home: `$KIMI_CODE_HOME` if set, otherwise `~/.kimi-code`.
+- Duck Code home: `$DUCK_CODE_HOME` if set, otherwise `~/.duck-code`.
 
 Check the environment variables with Bash before scanning; do not assume the
 defaults.
@@ -142,14 +142,14 @@ source and target paths.
 
 Map user-level instruction sources to:
 
-- `$KIMI_CODE_HOME/AGENTS.md`, or `~/.kimi-code/AGENTS.md` if the env var is not
+- `$DUCK_CODE_HOME/AGENTS.md`, or `~/.duck-code/AGENTS.md` if the env var is not
   set.
 
 Map project-level instruction sources found in `<dir>` to:
 
-- `<dir>/.kimi-code/AGENTS.md`
+- `<dir>/.duck-code/AGENTS.md`
 
-Kimi reads `.kimi-code/AGENTS.md` at each level from the project root to the
+Kimi reads `.duck-code/AGENTS.md` at each level from the project root to the
 current working directory, so the imported file keeps the directory scope it
 had in Claude Code or Codex.
 
@@ -183,8 +183,8 @@ never follow a path outside those boundaries.
 Resolve relative imports from the file containing the import, including
 `@AGENTS.md` and `@./AGENTS.md`.
 
-Warn when a `CLAUDE.local.md` is imported: `.kimi-code/AGENTS.md` is not
-private by convention, so the user may want to gitignore `.kimi-code/`.
+Warn when a `CLAUDE.local.md` is imported: `.duck-code/AGENTS.md` is not
+private by convention, so the user may want to gitignore `.duck-code/`.
 
 Append imported instruction content as marked blocks. Do not duplicate a block
 that already exists in the target file.
@@ -208,12 +208,12 @@ and cannot be read as UTF-8 text, stop before writing and report the blocker.
 
 Map user-level skill sources to:
 
-- `$KIMI_CODE_HOME/skills/`, or `~/.kimi-code/skills/` if the env var is not set.
+- `$DUCK_CODE_HOME/skills/`, or `~/.duck-code/skills/` if the env var is not set.
 
 Map project-level skill sources (from any `<dir>/.claude/skills/` or
 `<dir>/.codex/skills/`) to:
 
-- `<project root>/.kimi-code/skills/`
+- `<project root>/.duck-code/skills/`
 
 Both Claude Code and Codex load only directory bundles: `<skill-name>/SKILL.md`
 (the directory may be a symlink). A loose `<name>.md` file under a skills
@@ -353,7 +353,7 @@ Claude Code MCP (user file `.claude.json`):
   lists one of its servers under `disabledMcpjsonServers`: Claude rejected
   that server, while Kimi will start every `.mcp.json` server. Suggest a
   complete server entry with `"enabled": false` in
-  `<project root>/.kimi-code/mcp.json`; an entry containing only `enabled`
+  `<project root>/.duck-code/mcp.json`; an entry containing only `enabled`
   is invalid.
 
 Codex MCP (`config.toml`):
@@ -392,14 +392,14 @@ Codex MCP (`config.toml`):
 
 For each MCP candidate, choose the target scope in the preview:
 
-- User-level source -> user-global MCP target (`$KIMI_CODE_HOME/mcp.json` or
-  `~/.kimi-code/mcp.json`).
+- User-level source -> user-global MCP target (`$DUCK_CODE_HOME/mcp.json` or
+  `~/.duck-code/mcp.json`).
 - Project-level source (Claude local scope, `<dir>/.codex/config.toml`) ->
-  project-local Kimi MCP target (`<project root>/.kimi-code/mcp.json`). If
+  project-local Kimi MCP target (`<project root>/.duck-code/mcp.json`). If
   `<cwd>` is not the project root, say in the preview that Kimi loads it for
   sessions anywhere in this git checkout, while a project opened directly at
   `<cwd>` (for example one created for this folder in the desktop app) reads
-  `<cwd>/.kimi-code/mcp.json` instead.
+  `<cwd>/.duck-code/mcp.json` instead.
 
 Warn that stdio MCP entries spawn commands at session start, and the user should
 only import MCP servers they trust. Warn if an MCP entry contains apparent
@@ -459,7 +459,7 @@ broader scope:
   non-empty `~/.agents/AGENTS.md` or `~/.agents/agents.md`.
 - Project instructions: those global files, plus each directory from the
   project root to the target's owning directory. At each level Kimi reads
-  `.kimi-code/AGENTS.md` and the first readable, non-empty `AGENTS.md` or
+  `.duck-code/AGENTS.md` and the first readable, non-empty `AGENTS.md` or
   `agents.md`.
 
 Compare trimmed, expanded block bodies with retained instruction content or
@@ -477,7 +477,7 @@ removed block with the path of the retained copy.
 
 Report exactly what changed, what was skipped and why, and the duplication
 check results. Tell the user to start a new session (for example `/new`) or
-restart Kimi Code for newly imported skills and instructions to be picked up;
+restart Duck Code for newly imported skills and instructions to be picked up;
 MCP import remains pending the manual `/mcp-config` follow-up.
 
 ## Output style

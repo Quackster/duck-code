@@ -9,7 +9,7 @@
 - The right sidebar is now tabbed; terminal and panel toggles stay pinned right.
 - Default thinking is now a level picker, and new sessions follow it.
 - Undo-and-edit can now go back to any earlier user message.
-- Upgraded the built-in Kimi Code to 0.39.0, fixing archive and interrupted-resume crashes.
+- Upgraded the built-in Duck Code to 0.39.0, fixing archive and interrupted-resume crashes.
 
 ### Bug Fixes
 

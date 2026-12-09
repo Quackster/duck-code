@@ -86,8 +86,8 @@ describe('trackDesktopEvent', () => {
 describe('runtime locale', () => {
   it('stores the pushed locale, defaulting to undefined', () => {
     expect(getRuntimeLocale()).toBeUndefined();
-    setRuntimeLocale('zh');
-    expect(getRuntimeLocale()).toBe('zh');
+    setRuntimeLocale('en');
+    expect(getRuntimeLocale()).toBe('en');
     setRuntimeLocale(undefined);
     expect(getRuntimeLocale()).toBeUndefined();
   });

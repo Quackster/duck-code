@@ -462,9 +462,9 @@ describe('server-v2 /api/v1/workspaces', () => {
     const root = home as string;
     const extra = join(root, 'toml-extra');
     await mkdir(extra, { recursive: true });
-    await mkdir(join(root, '.kimi-code'), { recursive: true });
+    await mkdir(join(root, '.duck-code'), { recursive: true });
     await writeFile(
-      join(root, '.kimi-code', 'local.toml'),
+      join(root, '.duck-code', 'local.toml'),
       `[workspace]\nadditional_dir = ["${extra}"]\n`,
       'utf8',
     );
@@ -473,7 +473,7 @@ describe('server-v2 /api/v1/workspaces', () => {
     expect(created.body.code).toBe(0);
     expect(created.body.data.additional_dirs).toEqual([]);
     expect(created.body.data.kind).toBe('managed');
-    const text = await readFile(join(root, '.kimi-code', 'local.toml'), 'utf8');
+    const text = await readFile(join(root, '.duck-code', 'local.toml'), 'utf8');
     expect(text).toContain('toml-extra');
   });
 
@@ -481,9 +481,9 @@ describe('server-v2 /api/v1/workspaces', () => {
     const root = home as string;
     const extra = join(root, 'toml-import');
     await mkdir(extra, { recursive: true });
-    await mkdir(join(root, '.kimi-code'), { recursive: true });
+    await mkdir(join(root, '.duck-code'), { recursive: true });
     await writeFile(
-      join(root, '.kimi-code', 'local.toml'),
+      join(root, '.duck-code', 'local.toml'),
       `[workspace]\nadditional_dir = [${JSON.stringify(extra)}]\n`,
       'utf8',
     );
@@ -496,7 +496,7 @@ describe('server-v2 /api/v1/workspaces', () => {
 
     const created = await postJson<WorkspaceWire>('/api/v1/workspaces', { root });
     expect(created.body.data.additional_dirs).toEqual([]);
-    const text = await readFile(join(root, '.kimi-code', 'local.toml'), 'utf8');
+    const text = await readFile(join(root, '.duck-code', 'local.toml'), 'utf8');
     expect(text).toContain('toml-import');
 
     const missing = await getJson<{ additional_dirs: string[] }>(
@@ -626,9 +626,9 @@ describe('server-v2 /api/v1/workspaces', () => {
   it('reloads project config when trust initialization recovers to an existing marker', async () => {
     const root = await mkdtemp(join(tmpdir(), 'kimi-server-v2-workspaces-trust-recovery-'));
     try {
-      await mkdir(join(root, '.kimi-code'), { recursive: true });
+      await mkdir(join(root, '.duck-code'), { recursive: true });
       await writeFile(
-        join(root, '.kimi-code', 'mcp.json'),
+        join(root, '.duck-code', 'mcp.json'),
         JSON.stringify({ mcpServers: { projectOnly: { command: 'project-only' } } }),
         'utf8',
       );
@@ -679,12 +679,12 @@ describe('server-v2 /api/v1/workspaces', () => {
   });
 
   it('reloads project config after a failed initial read under the environment override', async () => {
-    vi.stubEnv('KIMI_CODE_TRUST_WORKSPACE', '1');
+    vi.stubEnv('DUCK_CODE_TRUST_WORKSPACE', '1');
     const root = await mkdtemp(join(tmpdir(), 'kimi-server-v2-workspaces-trust-env-recovery-'));
     try {
-      await mkdir(join(root, '.kimi-code'), { recursive: true });
+      await mkdir(join(root, '.duck-code'), { recursive: true });
       await writeFile(
-        join(root, '.kimi-code', 'mcp.json'),
+        join(root, '.duck-code', 'mcp.json'),
         JSON.stringify({ mcpServers: { projectOnly: { command: 'project-only' } } }),
         'utf8',
       );
@@ -758,8 +758,8 @@ describe('server-v2 /api/v1/workspaces', () => {
     }
   });
 
-  it('reports the effective trust state after untrust while KIMI_CODE_TRUST_WORKSPACE is set', async () => {
-    vi.stubEnv('KIMI_CODE_TRUST_WORKSPACE', '1');
+  it('reports the effective trust state after untrust while DUCK_CODE_TRUST_WORKSPACE is set', async () => {
+    vi.stubEnv('DUCK_CODE_TRUST_WORKSPACE', '1');
     const root = await mkdtemp(join(tmpdir(), 'kimi-server-v2-workspaces-trust-env-'));
     try {
       const created = await postJson<WorkspaceWire>('/api/v1/workspaces', { root });
@@ -925,9 +925,9 @@ describe('server-v2 /api/v1/workspaces', () => {
     }
 
     async function directoryWith(server: string, dir: string): Promise<string> {
-      await mkdir(join(dir, '.kimi-code'), { recursive: true });
+      await mkdir(join(dir, '.duck-code'), { recursive: true });
       await writeFile(
-        join(dir, '.kimi-code', 'mcp.json'),
+        join(dir, '.duck-code', 'mcp.json'),
         JSON.stringify({ mcpServers: { [server]: { command: 'never-runs', enabled: false } } }),
       );
       return dir;
@@ -985,7 +985,7 @@ describe('server-v2 /api/v1/workspaces', () => {
     });
 
     it('follows a new primary directory and leaves the worktree of a pinned session alone', async () => {
-      vi.stubEnv('KIMI_CODE_TRUST_WORKSPACE', '1');
+      vi.stubEnv('DUCK_CODE_TRUST_WORKSPACE', '1');
       const { lab, root, worktree } = await repositoryWithServers();
       const next = await directoryWith('moved', join(lab, 'next'));
       const id = (await postJson<WorkspaceWire>('/api/v1/workspaces', { root, additional_dirs: [next] })).body.data.id;

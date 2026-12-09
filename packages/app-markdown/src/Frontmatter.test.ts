@@ -11,9 +11,9 @@ async function render(source: string, locale = 'en'): Promise<string> {
 }
 
 describe('Frontmatter', () => {
-  it('renders a localized definition list with array badges', async () => {
-    const html = await render('created: 2026-09-09\ntags: [kimi-code, browser]', 'zh');
-    expect(html).toContain('aria-label="元数据"');
+  it('renders a definition list with array badges', async () => {
+    const html = await render('created: 2026-09-09\ntags: [duck-code, browser]');
+    expect(html).toContain('aria-label="Metadata"');
     expect(html).toMatch(/<dt[^>]*>created<\/dt>/);
     expect(html).toContain('2026-09-09');
     expect(html.match(/ui-badge--soft/g)).toHaveLength(2);

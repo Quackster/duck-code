@@ -13,6 +13,6 @@ export function clockFileOf(home: TestHome): string {
 
 export function productEnv(home: TestHome, account: KimiAccount | undefined, set: Readonly<Record<string, string | undefined>> = {}): Record<string, string> {
   const clock = clockFileOf(home);
-  const services = account === undefined ? {} : { KIMI_CODE_BASE_URL: account.baseUrl, KIMI_CODE_OAUTH_HOST: account.oauthHost };
-  return kimiCliEnv(home, { ...USER_DEFAULTS, ...(existsSync(clock) ? { KIMI_CODE_CLOCK_FILE: clock } : {}), ...services, ...set });
+  const services = account === undefined ? {} : { DUCK_CODE_BASE_URL: account.baseUrl, DUCK_CODE_OAUTH_HOST: account.oauthHost };
+  return kimiCliEnv(home, { ...USER_DEFAULTS, ...(existsSync(clock) ? { DUCK_CODE_CLOCK_FILE: clock } : {}), ...services, ...set });
 }

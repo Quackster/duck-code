@@ -64,7 +64,7 @@ describe('installed VSIX Extension Host smoke', () => {
 
     const options = vscodeTest.runTests.mock.calls[0]?.[0];
     const env = options.extensionTestsEnv;
-    expect(env.KIMI_CODE_HOME).not.toBe(env.KIMI_VSCODE_SMOKE_OS_HOME);
+    expect(env.DUCK_CODE_HOME).not.toBe(env.KIMI_VSCODE_SMOKE_OS_HOME);
     expect(env.KIMI_VSCODE_SMOKE_OS_HOME).toContain('os-home');
   });
 
@@ -90,7 +90,7 @@ async function makeFixture(): Promise<{ vsixPath: string; cachePath: string }> {
   const root = await mkdtemp(join(tmpdir(), 'kimi-extension-host-smoke-'));
   tempDirs.push(root);
   const cachePath = join(root, 'cache');
-  const vsixPath = join(root, 'kimi-code-test.vsix');
+  const vsixPath = join(root, 'duck-code-test.vsix');
   await mkdir(cachePath, { recursive: true });
   await writeFile(vsixPath, 'fixture', 'utf8');
   return { vsixPath, cachePath };

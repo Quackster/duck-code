@@ -30,17 +30,15 @@ describe('toolLabel', () => {
   });
 
   it.each([
-    ['CronCreate', undefined, 'Schedule Job', '创建定时任务'],
-    ['CronCreate', '{"recurring":false}', 'Schedule One-Shot Job', '创建单次定时任务'],
-    ['CronList', undefined, 'Cron Jobs', '定时任务列表'],
-    ['CronDelete', undefined, 'Delete Cron Job', '删除定时任务'],
-  ])('renders %s in en and zh', (name, arg, en, zh) => {
+    ['CronCreate', undefined, 'Schedule Job'],
+    ['CronCreate', '{"recurring":false}', 'Schedule One-Shot Job'],
+    ['CronList', undefined, 'Cron Jobs'],
+    ['CronDelete', undefined, 'Delete Cron Job'],
+  ])('renders %s', (name, arg, en) => {
     const i18n = createKimiI18n({ locale: 'en' });
     const translate: Translator = (key, params) =>
       params === undefined ? i18n.global.t(key) : i18n.global.t(key, params);
     expect(toolLabel(translate, name, arg)).toBe(en);
-    i18n.global.locale.value = 'zh';
-    expect(toolLabel(translate, name, arg)).toBe(zh);
   });
 
   it('keeps unknown tool names as-is', () => {
@@ -50,35 +48,34 @@ describe('toolLabel', () => {
 
 describe('toolLabel computer use tools', () => {
   const PREFIXES = ['kimi-cu', 'plugin-kimi-cu_mac', 'plugin-kimi-cu-win_win'];
-  const locale = (name: 'en' | 'zh'): Translator => {
+  const locale = (name: 'en'): Translator => {
     const i18n = createKimiI18n({ locale: name });
     return (key, params) => (params === undefined ? i18n.global.t(key) : i18n.global.t(key, params));
   };
 
   it.each([
-    ['get_app_state', '{"mode":"image"}', 'Screenshot app', '截取应用画面'],
-    ['get_app_state', '{"mode":"ax"}', 'Read app UI', '读取应用界面'],
-    ['get_app_state', '{"mode":"full"}', 'Inspect app', '查看应用'],
-    ['get_app_state', '{"app":"Notes"}', 'Inspect app', '查看应用'],
-    ['get_app_state', undefined, 'Inspect app', '查看应用'],
-    ['click', undefined, 'Click', '点击'],
-    ['press_key', undefined, 'Press key', '按键'],
-    ['type_text', undefined, 'Type text', '输入文本'],
-    ['list_apps', undefined, 'List apps', '列出应用'],
-    ['set_value', undefined, 'Set value', '设置值'],
-    ['scroll', undefined, 'Scroll', '滚动'],
-    ['perform_secondary_action', undefined, 'Element action', '元素操作'],
-    ['drag', undefined, 'Drag', '拖动'],
-    ['select_text', undefined, 'Select text', '选择文本'],
-    ['paste', undefined, 'Paste', '粘贴'],
-    ['drag_paths', undefined, 'Drag paths', '拖动路径'],
-    ['js', undefined, 'Run script', '运行脚本'],
-    ['js_reset', undefined, 'Reset script runtime', '重置脚本环境'],
-    ['js_add_node_module_dir', undefined, 'Add module directory', '添加模块目录'],
-  ])('renders %s (%s) under every prefix in en and zh', (tool, arg, enLabel, zhLabel) => {
+    ['get_app_state', '{"mode":"image"}', 'Screenshot app'],
+    ['get_app_state', '{"mode":"ax"}', 'Read app UI'],
+    ['get_app_state', '{"mode":"full"}', 'Inspect app'],
+    ['get_app_state', '{"app":"Notes"}', 'Inspect app'],
+    ['get_app_state', undefined, 'Inspect app'],
+    ['click', undefined, 'Click'],
+    ['press_key', undefined, 'Press key'],
+    ['type_text', undefined, 'Type text'],
+    ['list_apps', undefined, 'List apps'],
+    ['set_value', undefined, 'Set value'],
+    ['scroll', undefined, 'Scroll'],
+    ['perform_secondary_action', undefined, 'Element action'],
+    ['drag', undefined, 'Drag'],
+    ['select_text', undefined, 'Select text'],
+    ['paste', undefined, 'Paste'],
+    ['drag_paths', undefined, 'Drag paths'],
+    ['js', undefined, 'Run script'],
+    ['js_reset', undefined, 'Reset script runtime'],
+    ['js_add_node_module_dir', undefined, 'Add module directory'],
+  ])('renders %s (%s) under every prefix', (tool, arg, enLabel) => {
     for (const prefix of PREFIXES) {
       expect(toolLabel(locale('en'), `mcp__${prefix}__${tool}`, arg)).toBe(enLabel);
-      expect(toolLabel(locale('zh'), `mcp__${prefix}__${tool}`, arg)).toBe(zhLabel);
     }
   });
 

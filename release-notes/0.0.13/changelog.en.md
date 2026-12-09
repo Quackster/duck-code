@@ -1,6 +1,6 @@
 ### Features
 
-- Desktop now reads shell environment variables like KIMI_CODE_HOME.
+- Desktop now reads shell environment variables like DUCK_CODE_HOME.
 
 ### Polish
 

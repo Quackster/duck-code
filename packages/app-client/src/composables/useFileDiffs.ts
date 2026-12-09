@@ -44,7 +44,7 @@ export function useFileDiffs() {
         truncated: result.truncated,
       };
     } catch (err) {
-      logWarn('[kimi-code] readFileContent failed for', path, err);
+      logWarn('[duck-code] readFileContent failed for', path, err);
       if (
         isDaemonApiError(err) &&
         (err.code === FS_PATH_NOT_FOUND_CODE || err.code === FS_TOO_LARGE_CODE)

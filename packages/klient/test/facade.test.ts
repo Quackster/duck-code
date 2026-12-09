@@ -117,7 +117,7 @@ describe('facade routing', () => {
 
     channel.results.set('oauthService.startLogin', {
       flow_id: 'f1',
-      provider: 'managed:kimi-code',
+      provider: 'managed:duck-code',
       status: 'pending',
       verification_uri: 'https://example.com/device',
       verification_uri_complete: 'https://example.com/device?user_code=ABCD',
@@ -126,11 +126,11 @@ describe('facade routing', () => {
       expires_at: '2026-08-19T15:00:00.000Z',
       interval: 5,
     });
-    await klient.global.auth.startLogin('managed:kimi-code', { region: 'global' });
+    await klient.global.auth.startLogin('managed:duck-code', { region: 'global' });
     expect(channel.calls[0]).toMatchObject({
       service: 'oauthService',
       method: 'startLogin',
-      args: ['managed:kimi-code', { region: 'global' }],
+      args: ['managed:duck-code', { region: 'global' }],
     });
   });
 

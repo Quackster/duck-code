@@ -86,7 +86,7 @@ describe('mention tooltip pointer tracking', () => {
   it('opens same-name skill variants by their own paths and preserves legacy default resolution', () => {
     const skills = [
       { name: 'review-pr', description: 'Primary', path: '/work/code-app/review-pr/SKILL.md' },
-      { name: 'review-pr', description: 'Secondary', path: '/work/kimi-code/review-pr/SKILL.md' },
+      { name: 'review-pr', description: 'Secondary', path: '/work/duck-code/review-pr/SKILL.md' },
     ];
     const opened: string[] = [];
     stop?.();

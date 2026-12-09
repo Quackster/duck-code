@@ -100,8 +100,8 @@ afterEach(() => {
 
 describe('Composer project trust overlay', () => {
   it('covers the card with a centered spinner pill, freezes the toolbar but keeps the editor editable, and recovers when cleared', async () => {
-    const reason = ref<string | undefined>('正在检查信任状态…');
-    const tooltip = ref<string | undefined>('正在确认项目信任状态，完成后即可发送');
+    const reason = ref<string | undefined>('Checking project trust…');
+    const tooltip = ref<string | undefined>('Checking project trust. You can send once it finishes.');
     const submits: unknown[] = [];
     let composer!: InstanceType<typeof Composer>;
     app = createApp({
@@ -112,7 +112,7 @@ describe('Composer project trust overlay', () => {
         onSubmit: (payload: unknown) => submits.push(payload),
       }),
     });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     await nextTick();
 
@@ -120,9 +120,9 @@ describe('Composer project trust overlay', () => {
     const overlay = card.querySelector<HTMLElement>(':scope > .trust-overlay')!;
     expect(overlay).not.toBeNull();
     expect(overlay.getAttribute('role')).toBe('status');
-    expect(overlay.getAttribute('aria-label')).toBe('正在确认项目信任状态，完成后即可发送');
+    expect(overlay.getAttribute('aria-label')).toBe('Checking project trust. You can send once it finishes.');
     expect(overlay.querySelector('.trust-overlay-spinner.ui-spinner')).not.toBeNull();
-    expect(overlay.querySelector('.trust-overlay-text')?.textContent).toBe('正在检查信任状态…');
+    expect(overlay.querySelector('.trust-overlay-text')?.textContent).toBe('Checking project trust…');
     expect(host.querySelector('.toolbar-right .status-note')).toBeNull();
 
     const toolbar = card.querySelector<HTMLElement>('.toolbar')!;
@@ -133,9 +133,9 @@ describe('Composer project trust overlay', () => {
     await nextTick();
     const send = host.querySelector<HTMLButtonElement>('button.send')!;
     expect(send.disabled).toBe(true);
-    expect(send.getAttribute('aria-label')).toBe('发送 ↵');
+    expect(send.getAttribute('aria-label')).toBe('Send ↵');
 
-    const input = host.querySelector('[aria-label="消息输入框"]')!;
+    const input = host.querySelector('[aria-label="Message input"]')!;
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await nextTick();
     expect(submits).toHaveLength(0);

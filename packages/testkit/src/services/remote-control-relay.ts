@@ -10,7 +10,7 @@ import { HoldGate, type HoldHandle } from '#/services/hold';
 import { RequestLog, unusedReplies } from '#/services/request-log';
 import type { ServiceFailure } from '#/services/kimi-services';
 
-const BEARER_PROTOCOL_PREFIX = 'kimi-code.bearer.';
+const BEARER_PROTOCOL_PREFIX = 'duck-code.bearer.';
 const SESSION_COOKIE = 'rc_session';
 const DEVICE_PATH = /\/v1\/remote\/devices\/([^/]+)(\/deactivate)?$/;
 

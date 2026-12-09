@@ -1,6 +1,6 @@
 ---
 name: gen-changesets
-description: Use when generating changesets in the kimi-code repository — deciding whether to write one, which package to list, the bump level, the wording, and the confirmation workflow.
+description: Use when generating changesets in the duck-code repository — deciding whether to write one, which package to list, the bump level, the wording, and the confirmation workflow.
 ---
 
 # Generate Changesets
@@ -11,47 +11,47 @@ Three user-facing products live under `apps/`. Workspace packages under `package
 
 | Product | Package | Path | Ships via |
 |---|---|---|---|
-| CLI | `@moonshot-ai/kimi-code` | `apps/kimi-code` | npm + GitHub Release |
-| Desktop | `kimi-code-app` | `apps/desktop` | GitHub Release + CDN |
-| VS Code extension | `kimi-code` | `apps/vscode` | VS Marketplace + Open VSX |
+| CLI | `@moonshot-ai/duck-code` | `apps/duck-code` | npm + GitHub Release |
+| Desktop | `duck-code-app` | `apps/desktop` | GitHub Release + CDN |
+| VS Code extension | `duck-code` | `apps/vscode` | VS Marketplace + Open VSX |
 
-`kimi web` is not a separate package: it serves the browser UI built from `apps/desktop/src/renderer` and `packages/app-*`, bundled inside `@moonshot-ai/kimi-code`. Web-facing entries therefore go on `@moonshot-ai/kimi-code`.
+`duck web` is not a separate package: it serves the browser UI built from `apps/desktop/src/renderer` and `packages/app-*`, bundled inside `@moonshot-ai/duck-code`. Web-facing entries therefore go on `@moonshot-ai/duck-code`.
 
 Product changesets are user-facing changelog entries (they feed release notes, update dialogs, and marketplace changelogs). Library changesets are technical entries for the library's own changelog.
 
 ## 1. Whether To Write
 
-- **Changed a product's code and users can perceive it** → write for that product (see section 2 for desktop vs. `kimi web`).
+- **Changed a product's code and users can perceive it** → write for that product (see section 2 for desktop vs. `duck web`).
 - **Changed a library's source code** → always write for that library, even for internal refactors; the library's own changelog is the honest record of what changed. Test-only and docs-only changes are exempt. The test infrastructure packages `@moonshot-ai/testkit` (`packages/testkit`), `@moonshot-ai/e2e` (`tests/e2e`) and `@moonshot-ai/scenarios` (`tests/scenarios`) count as test-only, source included: no product or library depends on them at runtime, so their changes need no changeset. **Never write a library changeset for `packages/app-*`** — they are private UI layers bundled into the apps, not published libraries.
 - **Changed public KAP (HTTP API) behavior that external callers can perceive** → write for the owning package (for example `kap-server`); hidden first-party endpoints (`hide: true`) are exempt.
 - **A library change flows into a product and is user-perceivable there** → also write for the product, as a separate file with a user-facing sentence.
-  - Changed `kap-server`'s session-list behavior → a `kap-server` entry; desktop embeds kap-server and users feel the change → a `kimi-code-app` entry too.
+  - Changed `kap-server`'s session-list behavior → a `kap-server` entry; desktop embeds kap-server and users feel the change → a `duck-code-app` entry too.
   - `agent-core-v2` internal refactor (wire / journal / lifecycle plumbing) → an `agent-core-v2` entry only.
-- **Never write changesets for `packages/app-*` or packages ignored in `.changeset/config.json`**, even if an `app-*` package is missing from the `ignore` list. User-perceivable changes in `packages/app-*` are written as `kimi-code-app` product entries by default instead.
+- **Never write changesets for `packages/app-*` or packages ignored in `.changeset/config.json`**, even if an `app-*` package is missing from the `ignore` list. User-perceivable changes in `packages/app-*` are written as `duck-code-app` product entries by default instead.
 - When unsure whether users can perceive a change, ask first.
 
 ## 2. Which Package
 
-- `apps/kimi-code/**` → `@moonshot-ai/kimi-code`
-- `apps/desktop/**` → `kimi-code-app`
-- `apps/vscode/**` → `kimi-code`
-- `packages/app-*` → no package entry; write `kimi-code-app` when user-perceivable (subject to the desktop/web rule below).
+- `apps/duck-code/**` → `@moonshot-ai/duck-code`
+- `apps/desktop/**` → `duck-code-app`
+- `apps/vscode/**` → `duck-code`
+- `packages/app-*` → no package entry; write `duck-code-app` when user-perceivable (subject to the desktop/web rule below).
 - `packages/<lib>/**` (other libraries) → `<lib>`, plus one entry per affected product when the change is user-perceivable there.
 
-### Desktop vs. `kimi web`
+### Desktop vs. `duck web`
 
-Desktop and `kimi web` share `apps/desktop/src/renderer` and `packages/app-*`, **but a desktop change does not automatically get a `kimi web` entry**. Do not mirror desktop entries onto `@moonshot-ai/kimi-code`:
+Desktop and `duck web` share `apps/desktop/src/renderer` and `packages/app-*`, **but a desktop change does not automatically get a `duck web` entry**. Do not mirror desktop entries onto `@moonshot-ai/duck-code`:
 
-- **Desktop-only** (`apps/desktop/src/main/**`, `apps/desktop/src/shared/**`, or `isDesktop` branches such as the updater, tray, native menus, window chrome, and screenshots) → `kimi-code-app` only. These never run in `kimi web`.
-- **Shared UI and session behavior** (`apps/desktop/src/renderer/**`, `packages/app-*`, shared `kap-server` behavior) → `kimi-code-app` only by default, even though `kimi web` ships the same code.
+- **Desktop-only** (`apps/desktop/src/main/**`, `apps/desktop/src/shared/**`, or `isDesktop` branches such as the updater, tray, native menus, window chrome, and screenshots) → `duck-code-app` only. These never run in `duck web`.
+- **Shared UI and session behavior** (`apps/desktop/src/renderer/**`, `packages/app-*`, shared `kap-server` behavior) → `duck-code-app` only by default, even though `duck web` ships the same code.
 
-Add a `@moonshot-ai/kimi-code` entry **only when the change specifically targets `kimi web`**, and name `kimi web` in the sentence:
+Add a `@moonshot-ai/duck-code` entry **only when the change specifically targets `duck web`**, and name `duck web` in the sentence:
 
-- `kimi web` CLI flags, daemon lifecycle, token/host handling, or serving `web-dist`.
+- `duck web` CLI flags, daemon lifecycle, token/host handling, or serving `web-dist`.
 - Browser-only behavior: `!isDesktop` branches, web-only routes, browser APIs, CSP, or insecure/non-loopback browser contexts.
-- If the change fixes both a web-specific path and desktop, write both entries; otherwise write only `@moonshot-ai/kimi-code`.
+- If the change fixes both a web-specific path and desktop, write both entries; otherwise write only `@moonshot-ai/duck-code`.
 
-To judge whether a library change reaches a product, check its consumers (`pnpm why <pkg>`). Common flows: `kap-server` → CLI (`kimi web`) and desktop (embedded server); `agent-core` / `pi-tui` → CLI; `oauth` → all three products. When a flow reaches both desktop and `kimi web`, apply the desktop/web rule above instead of writing both product entries.
+To judge whether a library change reaches a product, check its consumers (`pnpm why <pkg>`). Common flows: `kap-server` → CLI (`duck web`) and desktop (embedded server); `agent-core` / `pi-tui` → CLI; `oauth` → all three products. When a flow reaches both desktop and `duck web`, apply the desktop/web rule above instead of writing both product entries.
 
 One PR may carry several changesets — a library plus affected products, or several products changed at once. Never mix packages ignored in the config with non-ignored packages in one frontmatter.
 

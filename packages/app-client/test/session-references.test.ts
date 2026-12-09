@@ -30,7 +30,7 @@ import { sessionsStore } from '../src/stores/sessions';
 
 const APP_WORKSPACE = 'wd_app_0123456789ab';
 const API_WORKSPACE = 'wd_api_0123456789ab';
-const HOME = '/home/me/.kimi-code';
+const HOME = '/home/me/.duck-code';
 
 function session(id: string, overrides: Partial<AppSession> = {}): AppSession {
   return {
@@ -127,7 +127,7 @@ describe('session mentions lab switch', () => {
         profile: 'desktop' as const,
         enabled: false,
         source: 'default' as const,
-        env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+        env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
       },
       experimentalFeatures: [
         {
@@ -136,7 +136,7 @@ describe('session mentions lab switch', () => {
           description: 'Reference another session with @.',
           stage: 'experimental' as const,
           effectTiming: 'immediate' as const,
-          env: 'KIMI_CODE_EXPERIMENTAL_SESSION_MENTIONS',
+          env: 'DUCK_CODE_EXPERIMENTAL_SESSION_MENTIONS',
           enabled: true,
           active: true,
           source: 'config' as const,
@@ -145,7 +145,7 @@ describe('session mentions lab switch', () => {
       ],
       backend: 'v2' as const,
       webTitle: 'Kimi',
-      homeDir: '/home/me/.kimi-code',
+      homeDir: '/home/me/.duck-code',
     }));
     initClientApi(createFakeKimiWebApi({ listSessions, setConfig, getMeta } as never));
     setKimiClientDeps({ t: (key) => key });
@@ -153,7 +153,7 @@ describe('session mentions lab switch', () => {
       profile: 'desktop',
       enabled: false,
       source: 'default',
-      env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+      env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
     };
     setServerHostProfile('desktop');
     sessionsStore().setSessions([
@@ -178,9 +178,9 @@ describe('session mentions lab switch', () => {
 });
 
 describe('sessionLogPath', () => {
-  it('points at the main agent event log under the Kimi Code home', () => {
-    expect(sessionLogPath('/home/me/.kimi-code/', APP_WORKSPACE, 'session_1')).toBe(logPath(APP_WORKSPACE, 'session_1'));
-    expect(sessionLogPath('C:\\Users\\me\\.kimi-code', APP_WORKSPACE, 'session_1')).toBe(`C:/Users/me/.kimi-code/sessions/${APP_WORKSPACE}/session_1/agents/main/wire.jsonl`);
+  it('points at the main agent event log under the Duck Code home', () => {
+    expect(sessionLogPath('/home/me/.duck-code/', APP_WORKSPACE, 'session_1')).toBe(logPath(APP_WORKSPACE, 'session_1'));
+    expect(sessionLogPath('C:\\Users\\me\\.duck-code', APP_WORKSPACE, 'session_1')).toBe(`C:/Users/me/.duck-code/sessions/${APP_WORKSPACE}/session_1/agents/main/wire.jsonl`);
   });
 });
 
@@ -207,7 +207,7 @@ describe('withSessionReferences', () => {
   });
 
   it('leaves prompts without session mentions untouched', () => {
-    const text = 'see [a.ts](src/a.ts) and [deploy](kimi-code://skill/deploy)';
+    const text = 'see [a.ts](src/a.ts) and [deploy](duck-code://skill/deploy)';
     expect(hasUnresolvedSessionReferences(text)).toBe(false);
     expect(withSessionReferences(text)).toBe(text);
   });
@@ -282,7 +282,7 @@ describe('withSessionReferences', () => {
   });
 
   it('lists sessions referenced with the earlier <workspaceId>/<sessionId> links', () => {
-    const text = 'continue [Old](kimi-code://session/wd_app_0123456789ab/session_1)';
+    const text = 'continue [Old](duck-code://session/wd_app_0123456789ab/session_1)';
     expect(hasUnresolvedSessionReferences(text)).toBe(false);
     expect(withSessionReferences(text)).toContain(`<session id="session_1" title="Old" log="${logPath(APP_WORKSPACE, 'session_1')}" />`);
   });

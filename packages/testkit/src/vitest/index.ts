@@ -149,8 +149,8 @@ export function useKimiServices(options: KimiServicesOptions = {}): () => KimiSe
   let previousBaseUrl: string | undefined;
   beforeAll(async () => {
     services = await startKimiServices(options);
-    previousBaseUrl = process.env['KIMI_CODE_BASE_URL'];
-    process.env['KIMI_CODE_BASE_URL'] = services.baseUrl;
+    previousBaseUrl = process.env['DUCK_CODE_BASE_URL'];
+    process.env['DUCK_CODE_BASE_URL'] = services.baseUrl;
   });
   afterEach(async () => {
     if (services === undefined) return;
@@ -161,8 +161,8 @@ export function useKimiServices(options: KimiServicesOptions = {}): () => KimiSe
     }
   });
   afterAll(async () => {
-    if (previousBaseUrl === undefined) delete process.env['KIMI_CODE_BASE_URL'];
-    else process.env['KIMI_CODE_BASE_URL'] = previousBaseUrl;
+    if (previousBaseUrl === undefined) delete process.env['DUCK_CODE_BASE_URL'];
+    else process.env['DUCK_CODE_BASE_URL'] = previousBaseUrl;
     if (services === undefined) return;
     try {
       services.verify();

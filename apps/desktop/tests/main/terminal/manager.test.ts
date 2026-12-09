@@ -101,8 +101,8 @@ describe('resolveDefaultShell', () => {
 });
 
 describe('defaultShellEnv', () => {
-  it('pins LANG from the locale when nothing locale-ish is set (POSIX)', () => {
-    expect(defaultShellEnv('darwin', 'zh-CN', { HOME: '/u' })['LANG']).toBe('zh_CN.UTF-8');
+  it('pins LANG to en_US.UTF-8 when nothing locale-ish is set (POSIX)', () => {
+    expect(defaultShellEnv('darwin', 'en-US', { HOME: '/u' })['LANG']).toBe('en_US.UTF-8');
     expect(defaultShellEnv('linux', 'en-US', { HOME: '/u' })['LANG']).toBe('en_US.UTF-8');
   });
 
@@ -123,9 +123,9 @@ describe('defaultShellEnv', () => {
   it('keeps the embedded-server region marker out of the shell env', () => {
     const env = defaultShellEnv('darwin', 'en', {
       HOME: '/u',
-      KIMI_CODE_REGION_MARKER: 'off',
+      DUCK_CODE_REGION_MARKER: 'off',
     });
-    expect(env['KIMI_CODE_REGION_MARKER']).toBeUndefined();
+    expect(env['DUCK_CODE_REGION_MARKER']).toBeUndefined();
     expect(env['HOME']).toBe('/u');
   });
 });
@@ -160,18 +160,18 @@ describe('createTerminalManager', () => {
     expect(spawn.options['cwd']).toBe('/work');
     expect(spawn.options['cols']).toBe(500);
     expect(spawn.options['rows']).toBe(10);
-    expect((spawn.options['env'] as Record<string, string>)['LANG']).toBe('zh_CN.UTF-8');
+    expect((spawn.options['env'] as Record<string, string>)['LANG']).toBe('en_US.UTF-8');
   });
 
-  it('reads a function locale lazily at create time', async () => {
+  it('keeps LANG pinned to en_US.UTF-8 when the locale changes', async () => {
     let locale = 'en-US';
     const { deps, spawns } = makeDeps({ locale: () => locale });
     const manager = createTerminalManager(deps);
     await manager.create({});
     expect((spawns[0]!.options['env'] as Record<string, string>)['LANG']).toBe('en_US.UTF-8');
-    locale = 'zh-CN';
+    locale = 'fr-FR';
     await manager.create({});
-    expect((spawns[1]!.options['env'] as Record<string, string>)['LANG']).toBe('zh_CN.UTF-8');
+    expect((spawns[1]!.options['env'] as Record<string, string>)['LANG']).toBe('en_US.UTF-8');
   });
 
   it('falls back to the home dir for a missing/invalid cwd, and defaults dimensions', async () => {

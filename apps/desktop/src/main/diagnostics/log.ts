@@ -16,7 +16,7 @@ const REPEAT_WINDOW_MS = 60_000;
 const RECENT_LINES = 200;
 const MAX_TIMELINE_STEPS = 100;
 
-export const MAIN_LOG_FILE = 'kimi-code-desktop.log';
+export const MAIN_LOG_FILE = 'duck-code-desktop.log';
 export const INCIDENTS_DIR = 'desktop-incidents';
 export const CRASH_DUMPS_DIR = 'desktop-crashes';
 
@@ -50,7 +50,7 @@ export function recentLogLines(): string[] {
 }
 
 function kimiHome(): string {
-  return process.env['KIMI_CODE_HOME'] ?? join(homedir(), '.kimi-code');
+  return process.env['DUCK_CODE_HOME'] ?? join(homedir(), '.duck-code');
 }
 
 export function logsDir(): string {
@@ -305,24 +305,18 @@ export function setUncaughtErrorNotice(notice: UncaughtErrorNotice | null): void
 }
 
 function uncaughtErrorReport(error: unknown): UncaughtErrorReport {
-  const zh = app.getLocale().toLowerCase().startsWith('zh');
-  const title = zh ? '应用发生内部错误' : 'A JavaScript error occurred in the main process';
+  const title = 'A JavaScript error occurred in the main process';
   const shownPath =
     logFilePath !== null && !existsSync(logFilePath) ? `${logFilePath}.1` : logFilePath;
   const logLine =
     shownPath === null
-      ? zh
-        ? '\n\n（日志文件不可用）'
-        : '\n\n(log file unavailable)'
+      ? '\n\n(log file unavailable)'
       : !lastLineWritten
-        ? zh
-          ? '\n\n（日志写入失败，本次错误可能未被记录）'
-          : '\n\n(log write failed; this error may not be recorded)'
-        : zh
-          ? `\n\n日志文件：${shownPath}`
-          : `\n\nLog file: ${shownPath}`;
+        ? '\n\n(log write failed; this error may not be recorded)'
+        : `\n\nLog file: ${shownPath}`;
   return { title, detail: `${formatError(error)}${logLine}` };
 }
+
 
 function surfaceUncaught(error: unknown): void {
   if (uncaughtErrorSurfaced || (mainWindowCreated && uncaughtErrorNotice === null)) return;

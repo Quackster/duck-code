@@ -98,7 +98,7 @@ describe('skill source labels', () => {
     ]);
   });
 
-  it('appends the workspace folder to project labels in zh when disambiguation is needed', async () => {
+  it('appends the workspace folder to project labels when disambiguation is needed', async () => {
     app = createApp({
       render: () => h(SlashMenu, {
         items: [
@@ -110,15 +110,15 @@ describe('skill source labels', () => {
         activeIndex: 0,
       }),
     });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     await nextTick();
 
     expect([...document.querySelectorAll('.slash-dir')].map((element) => element.textContent)).toEqual([
-      '项目 · frontend',
-      '项目 · backend',
-      '全局',
-      '内置',
+      'Project · frontend',
+      'Project · backend',
+      'Global',
+      'Built-in',
     ]);
   });
 
@@ -135,15 +135,15 @@ describe('skill source labels', () => {
         loading: false,
       }),
     });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     await nextTick();
 
     expect([...document.querySelectorAll('.mention-dir')].map((element) => element.textContent)).toEqual([
-      '项目',
-      '全局',
-      '内置',
-      '插件',
+      'Project',
+      'Global',
+      'Built-in',
+      'Plugin',
     ]);
   });
 

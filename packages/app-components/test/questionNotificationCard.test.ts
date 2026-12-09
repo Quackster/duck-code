@@ -41,7 +41,7 @@ const BASH: TaskNotification = {
 let app: App | null = null;
 let host: HTMLDivElement;
 
-function mount(items: TaskNotification[], locale: 'zh' | 'en' = 'zh') {
+function mount(items: TaskNotification[], locale: 'en' = 'en') {
   app = createApp({
     setup: () => () => h(NotificationCard, { items }),
   });
@@ -68,12 +68,12 @@ describe('background question answer receipts', () => {
 
     expect(host.querySelector('.ntn.question .tool-line.open')).not.toBeNull();
     expect(host.querySelector('.ntn-bubble')).toBeNull();
-    expect(host.querySelector('.tl-name')?.textContent).toBe('用户回答收集');
+    expect(host.querySelector('.tl-name')?.textContent).toBe('Collected your answers');
     expect(host.querySelector('.rc-qtext')?.textContent).toBe(QUESTION);
     expect(host.querySelector('.rc-answer')?.textContent).toBe('在当前 worktree 中修复');
     expect(host.querySelector('.qnr-raw')).toBeNull();
-    expect(host.textContent).not.toContain('由后台发送');
-    expect(host.textContent).not.toContain('原始 payload');
+    expect(host.textContent).not.toContain('From background');
+    expect(host.textContent).not.toContain('Raw payload');
 
     (host.querySelector('.tl-head') as HTMLElement).click();
     await nextTick();
@@ -97,7 +97,7 @@ describe('background question answer receipts', () => {
     await nextTick();
 
     const titles = [...host.querySelectorAll('.tl-name')].map(el => el.textContent);
-    expect(titles).toEqual(['后台提问未回答', '后台提问已取消']);
+    expect(titles).toEqual(['Background question unanswered', 'Background question cancelled']);
     expect(host.querySelector('.rc-list')).toBeNull();
     expect(host.querySelectorAll('.ntn-bubble')).toHaveLength(0);
   });
@@ -120,20 +120,20 @@ describe('background question answer receipts', () => {
     expect(host.querySelector('.ntn-bubble')).toBeNull();
     expect(host.querySelector('.ntn .tool-line')).not.toBeNull();
     expect(host.querySelector('[data-icon="terminal"]')).not.toBeNull();
-    expect(host.querySelector('.tl-name')?.textContent).toBe('后台 Bash');
+    expect(host.querySelector('.tl-name')?.textContent).toBe('Background Bash');
     expect(host.querySelector('.tl-dim')?.textContent).toBe(
       'Run gh auth login device flow and wait for browser authorization',
     );
-    expect(host.querySelector('.tl-faint')?.textContent).toBe('已完成');
+    expect(host.querySelector('.tl-faint')?.textContent).toBe('Completed');
     expect(host.querySelector('.tl-chip')?.textContent).toBe('47s');
-    expect(host.querySelector('.ntn-sr-only')?.textContent).toBe('由后台发送（Bash）');
+    expect(host.querySelector('.ntn-sr-only')?.textContent).toBe('From background (Bash)');
     expect(host.textContent).not.toContain('Wall time:');
-    expect(host.textContent).not.toContain('原始 payload');
+    expect(host.textContent).not.toContain('Raw payload');
 
     (host.querySelector('.tl-head') as HTMLElement).click();
     await nextTick();
     expect(host.querySelector('.tool-line')?.classList.contains('open')).toBe(true);
-    expect(host.querySelector('.tp-title')?.textContent).toBe('输出日志');
+    expect(host.querySelector('.tp-title')?.textContent).toBe('Output log');
     expect(host.querySelector('.tp-meta')?.textContent).toBe('bash-wcoonksc/output.log · 787 B');
     expect(host.querySelector('.ntn-dl .msg-time')?.textContent?.trim()).not.toBe('');
   });
@@ -198,7 +198,7 @@ describe('background question answer receipts', () => {
 
     const row = host.querySelector('.ntn.warn');
     expect(row).not.toBeNull();
-    expect(row?.querySelector('.ntn-warn-label')?.textContent).toBe('通知');
+    expect(row?.querySelector('.ntn-warn-label')?.textContent).toBe('Notification');
     expect(row?.querySelector('.ntn-warn-ico [data-icon="alert-triangle"]')).not.toBeNull();
   });
 });

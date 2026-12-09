@@ -1218,7 +1218,7 @@ export class AgentTestContext {
       [
         (reg) => {
           for (const [id, value] of bootstrapSeed({
-            homeDir: '/tmp/kimi-code-agent-app-v2-test',
+            homeDir: '/tmp/duck-code-agent-app-v2-test',
             cwd: this.cwd,
             osHomeDir: TEST_HOME_DIR,
             env: process.env,
@@ -1249,7 +1249,7 @@ export class AgentTestContext {
             ILogOptions,
             {
               level: 'off',
-              globalLogPath: '/tmp/kimi-code-agent-app-v2-test/logs/kimi-code.log',
+              globalLogPath: '/tmp/duck-code-agent-app-v2-test/logs/duck-code.log',
               globalMaxBytes: 6 * 1024 * 1024,
               globalFiles: 1,
               sessionMaxBytes: 5 * 1024 * 1024,

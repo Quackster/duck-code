@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createApp, type App } from 'vue';
 import { createI18n } from 'vue-i18n';
 import ShortcutsPanel from '../../src/renderer/components/settings/ShortcutsPanel.vue';
-import shortcuts from '../../../../packages/app-i18n/src/locales/zh/shortcuts';
+import shortcuts from '../../../../packages/app-i18n/src/locales/en/shortcuts';
 
 vi.mock('../../src/renderer/lib/track', () => ({ track: vi.fn() }));
 
@@ -19,7 +19,7 @@ afterEach(() => {
 function listedActions(): string[] {
   const host = document.body.appendChild(document.createElement('div'));
   app = createApp(ShortcutsPanel);
-  app.use(createI18n({ legacy: false, locale: 'zh', messages: { zh: { shortcuts } } }));
+  app.use(createI18n({ legacy: false, locale: 'en', messages: { en: { shortcuts } } }));
   app.mount(host);
   return [...host.querySelectorAll('.sc-row')].map((row) => row.textContent ?? '');
 }
@@ -33,7 +33,7 @@ it('lists back and forward in the desktop app', () => {
   expect(rows.some((row) => row.includes(shortcuts.actions.navigateForward.label))).toBe(true);
 });
 
-it('leaves back and forward to the browser in kimi web', () => {
+it('leaves back and forward to the browser in duck web', () => {
   const rows = listedActions();
 
   expect(rows.length).toBeGreaterThan(0);

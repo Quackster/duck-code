@@ -1,5 +1,5 @@
 ---
-"@moonshot-ai/kimi-code": patch
+"@moonshot-ai/duck-code": patch
 ---
 
-Fix `kimi -w` leaving a stale git worktree entry behind when creating the worktree fails or is cancelled.
+Fix `duck -w` leaving a stale git worktree entry behind when creating the worktree fails or is cancelled.

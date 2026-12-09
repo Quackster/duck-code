@@ -43,10 +43,10 @@ function wordSet(words: string): ReadonlySet<string> {
 export const NO_ARG_READ_ONLY_COMMANDS = wordSet('pwd whoami alias true false');
 
 export const EXACT_READ_ONLY_INVOCATIONS: readonly (readonly string[])[] = [
-  ['kimi', '-h'],
-  ['kimi', '--help'],
-  ['kimi', '-v'],
-  ['kimi', '--version'],
+  ['duck', '-h'],
+  ['duck', '--help'],
+  ['duck', '-v'],
+  ['duck', '--version'],
   ['node', '-v'],
   ['node', '--version'],
   ['python', '--version'],

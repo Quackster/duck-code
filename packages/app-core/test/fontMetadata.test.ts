@@ -70,8 +70,8 @@ describe('font metadata', () => {
       { id: 1, text: 'Ignored', language: 0x8002 },
     ], ['zh-Hans', 'zh-Hant'])));
     expect(records).toHaveLength(2);
-    expect(fontMetadataText({ names: records }, 'zh-TW', 'name')).toBe('繁體名稱');
-    expect(fontMetadataText({ names: records }, 'zh', 'name')).toBe('简体名称');
+    expect(fontMetadataText({ names: records }, 'zh-Hant', 'name')).toBe('繁體名稱');
+    expect(fontMetadataText({ names: records }, 'zh-Hans', 'name')).toBe('简体名称');
   });
 
   it('returns no invented sample', async () => {

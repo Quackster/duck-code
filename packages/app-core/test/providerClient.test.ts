@@ -205,13 +205,13 @@ describe('DaemonKimiWebApi.updateProvider', () => {
     const fetchMock = vi.fn().mockResolvedValue(envelope({ provider: wireProvider }));
     vi.stubGlobal('fetch', fetchMock);
 
-    await makeApi().updateProvider('managed:kimi-code', {
+    await makeApi().updateProvider('managed:duck-code', {
       type: 'kimi',
       models: [{ model: 'kimi-for-coding', maxContextSize: 262144 }],
     });
 
     const [url] = fetchMock.mock.calls[0] as [string];
-    expect(url).toBe('http://test.local/api/v1/providers/managed%3Akimi-code');
+    expect(url).toBe('http://test.local/api/v1/providers/managed%3Aduck-code');
   });
 
   it('throws DaemonApiError on a 40412 (unknown provider) envelope', async () => {
@@ -246,10 +246,10 @@ describe('DaemonKimiWebApi.deleteProvider', () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
     vi.stubGlobal('fetch', fetchMock);
 
-    await makeApi().deleteProvider('managed:kimi-code');
+    await makeApi().deleteProvider('managed:duck-code');
 
     const [url] = fetchMock.mock.calls[0] as [string];
-    expect(url).toBe('http://test.local/api/v1/providers/managed%3Akimi-code');
+    expect(url).toBe('http://test.local/api/v1/providers/managed%3Aduck-code');
   });
 
   it('throws DaemonApiError on an error envelope (e.g. 40003 managed OAuth)', async () => {
@@ -258,7 +258,7 @@ describe('DaemonKimiWebApi.deleteProvider', () => {
     );
     vi.stubGlobal('fetch', fetchMock);
 
-    await expect(makeApi().deleteProvider('managed:kimi-code')).rejects.toMatchObject({
+    await expect(makeApi().deleteProvider('managed:duck-code')).rejects.toMatchObject({
       code: 40003,
     });
   });

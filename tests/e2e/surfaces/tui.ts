@@ -227,7 +227,7 @@ const WAIT_OUTCOMES: Readonly<Record<string, WaitOutcome>> = { completed: 'finis
 const SCROLLBAR = /[│┃█]$/;
 const TWO_CELL_BMP_CHARACTERS = /[\u1100-\u115f\u2329\u232a\u2e80-\u303e\u3040-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe10-\ufe19\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6]/g;
 const JUMP_TO_BOTTOM = '↓ Jump to bottom';
-const WELCOME = 'Welcome to Kimi Code!';
+const WELCOME = 'Welcome to Duck Code!';
 const MAX_SCROLLED_PAGES = 40;
 const GROUPED_TOOLS: Readonly<Record<GroupedTool, GroupedKind>> = {
   Bash: { title: '$', row: 'Bash', past: 'ran', present: 'running', noun: 'command', distinct: false },
@@ -347,14 +347,14 @@ const PLAN_COMMAND = '/plan';
 const LOGIN_COMMAND = '/login';
 const LOGOUT_COMMAND = '/logout';
 const NO_MODEL = 'not set, run /login or /provider';
-const CODING_PLAN_PLATFORM = 'Kimi Code (kimi.com/code)';
+const CODING_PLAN_PLATFORM = 'Duck Code (kimi.com/code)';
 const LOGOUT_PICKER = 'Select a provider to log out';
-const CODING_PLAN_ACCOUNT = 'Kimi Code';
+const CODING_PLAN_ACCOUNT = 'Duck Code';
 const VERIFICATION_CODE = 'Verification code:';
 const LOGGED_IN = '✓ Logged in.';
 const LOGIN_FAILURES = ['✗ Login failed.', '✗ Login cancelled.'];
 const LOGIN_FAILURE_DETAIL = /^Error: Login (?:failed|cancelled): .+$/;
-const LOGGED_OUT = 'Logged out from Kimi Code.';
+const LOGGED_OUT = 'Logged out from Duck Code.';
 const NOTHING_TO_LOG_OUT = 'Nothing to logout.';
 const ALREADY_LOGGED_IN = 'Already logged in.';
 const PLAN_SET: Readonly<Record<PlanModeState, string>> = { on: 'Plan mode: ON', off: 'Plan mode: OFF' };
@@ -3769,8 +3769,8 @@ export async function startTui({ home, reopen, variant, workspaceTrust, kimiAcco
     LC_TERMINAL: undefined,
     TMUX: undefined,
     TERMUX_VERSION: undefined,
-    KIMI_CODE_TUI_FULL_SCREEN: variant === 'regular' ? '0' : undefined,
-    ...(workspaceTrust === undefined ? {} : { KIMI_CODE_TRUST_WORKSPACE: undefined }),
+    DUCK_CODE_TUI_FULL_SCREEN: variant === 'regular' ? '0' : undefined,
+    ...(workspaceTrust === undefined ? {} : { DUCK_CODE_TRUST_WORKSPACE: undefined }),
   });
   const clipboard = await standInClipboard(home.root);
   if (clipboard !== undefined) Object.assign(env, clipboard.env(env['PATH'] ?? ''));

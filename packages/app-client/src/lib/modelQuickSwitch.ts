@@ -1,4 +1,4 @@
-import { MANAGED_KIMI_CODE_PROVIDER_ID, type AppModel } from '@moonshot-ai/app-core/api';
+import { MANAGED_DUCK_CODE_PROVIDER_ID, type AppModel } from '@moonshot-ai/app-core/api';
 
 export const RECENT_MODELS_MENU_LIMIT = 3;
 export const MOBILE_RECENT_MODELS_MENU_LIMIT = 3;
@@ -27,8 +27,8 @@ export function orderedModelProviders(models: readonly AppModel[]): string[] {
   const seen = new Set<string>();
   for (const model of models) seen.add(model.provider);
   const providers = Array.from(seen);
-  return seen.has(MANAGED_KIMI_CODE_PROVIDER_ID)
-    ? [MANAGED_KIMI_CODE_PROVIDER_ID, ...providers.filter((id) => id !== MANAGED_KIMI_CODE_PROVIDER_ID)]
+  return seen.has(MANAGED_DUCK_CODE_PROVIDER_ID)
+    ? [MANAGED_DUCK_CODE_PROVIDER_ID, ...providers.filter((id) => id !== MANAGED_DUCK_CODE_PROVIDER_ID)]
     : providers;
 }
 

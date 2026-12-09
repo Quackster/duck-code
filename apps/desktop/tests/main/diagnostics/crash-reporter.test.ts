@@ -31,14 +31,14 @@ import { startCrashReporter } from '../../../src/main/diagnostics/crash-reporter
 import { diagnosticRoots } from '../../../src/main/diagnostics/log';
 
 function crashDumpsRoot(): string {
-  return join(process.env['KIMI_CODE_HOME']!, 'logs', 'desktop-crashes');
+  return join(process.env['DUCK_CODE_HOME']!, 'logs', 'desktop-crashes');
 }
 
 beforeEach(async () => {
   vi.clearAllMocks();
   mocks.version = '1.2.0';
   mocks.isPackaged = true;
-  vi.stubEnv('KIMI_CODE_HOME', await mkdtemp(join(tmpdir(), 'kimi-crash-home-')));
+  vi.stubEnv('DUCK_CODE_HOME', await mkdtemp(join(tmpdir(), 'kimi-crash-home-')));
 });
 
 describe('startCrashReporter', () => {
@@ -52,11 +52,11 @@ describe('startCrashReporter', () => {
     expect(mocks.setPath.mock.invocationCallOrder[0]).toBeLessThan(mocks.start.mock.invocationCallOrder[0]!);
   });
 
-  it('keeps the folder it started in among the diagnostic roots after KIMI_CODE_HOME moves', async () => {
-    const startupLogs = join(process.env['KIMI_CODE_HOME']!, 'logs');
+  it('keeps the folder it started in among the diagnostic roots after DUCK_CODE_HOME moves', async () => {
+    const startupLogs = join(process.env['DUCK_CODE_HOME']!, 'logs');
     startCrashReporter();
     const movedHome = await mkdtemp(join(tmpdir(), 'kimi-crash-moved-'));
-    vi.stubEnv('KIMI_CODE_HOME', movedHome);
+    vi.stubEnv('DUCK_CODE_HOME', movedHome);
     expect(diagnosticRoots()).toEqual(expect.arrayContaining([join(movedHome, 'logs'), startupLogs]));
     expect(diagnosticRoots()[0]).toBe(join(movedHome, 'logs'));
   });

@@ -57,7 +57,7 @@ describe('createWebOAuthAutoOpen', () => {
     const { tab } = makeTab();
     const driver = createWebOAuthAutoOpen(() => tab);
     driver.onGesture?.();
-    expect(driver.openUrl('kimi-code://auth/success', 'flow_1')).toBe(false);
+    expect(driver.openUrl('duck-code://auth/success', 'flow_1')).toBe(false);
     expect(driver.openUrl('file:///etc/passwd', 'flow_1')).toBe(false);
     expect(driver.openUrl('javascript:alert(1)', 'flow_1')).toBe(false);
     expect(tab.navigate).not.toHaveBeenCalled();
@@ -168,12 +168,12 @@ describe('createDesktopOAuthAutoOpen', () => {
   it('hands the wrapped DEVICE_URL to the preload bridge', async () => {
     const openExternal = vi.fn(async () => {});
     globalRef.window = { kimiDesktop: { openExternal } };
-    const wrapUrl = vi.fn((url: string) => `${url}&from=kimi_code_desktop`);
+    const wrapUrl = vi.fn((url: string) => `${url}&from=duck_code_desktop`);
     const driver = createDesktopOAuthAutoOpen(wrapUrl);
 
     await expect(driver.openUrl(DEVICE_URL, 'flow_1')).resolves.toBe(true);
     expect(wrapUrl).toHaveBeenCalledWith(DEVICE_URL);
-    expect(openExternal).toHaveBeenCalledWith(`${DEVICE_URL}&from=kimi_code_desktop`);
+    expect(openExternal).toHaveBeenCalledWith(`${DEVICE_URL}&from=duck_code_desktop`);
   });
 
   it('opens the system browser once per flow id', async () => {
@@ -200,7 +200,7 @@ describe('createDesktopOAuthAutoOpen', () => {
     const openExternal = vi.fn(async () => {});
     globalRef.window = { kimiDesktop: { openExternal } };
     const driver = createDesktopOAuthAutoOpen((url) => url);
-    expect(driver.openUrl('kimi-code://auth/success', 'flow_1')).toBe(false);
+    expect(driver.openUrl('duck-code://auth/success', 'flow_1')).toBe(false);
     expect(driver.openUrl('file:///etc/passwd', 'flow_1')).toBe(false);
     expect(openExternal).not.toHaveBeenCalled();
   });

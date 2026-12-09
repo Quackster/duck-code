@@ -1,17 +1,17 @@
 {
-  "name": "@moonshot-ai/kimi-code-product",
+  "name": "@moonshot-ai/duck-code-product",
   "version": "0.1.0",
   "private": true,
-  "description": "Kimi Code product logic shared by clients and hosts.",
+  "description": "Duck Code product logic shared by clients and hosts.",
   "license": "MIT",
   "author": "Moonshot AI",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MoonshotAI/kimi-code.git",
+    "url": "git+https://github.com/Quackster/duck-code.git",
     "directory": "packages/product"
   },
   "bugs": {
-    "url": "https://github.com/MoonshotAI/kimi-code/issues"
+    "url": "https://github.com/Quackster/duck-code/issues"
   },
   "type": "module",
   "imports": {
@@ -47,7 +47,7 @@
   },
   "dependencies": {
     "@moonshot-ai/agent-core-v2": "workspace:^",
-    "@moonshot-ai/kimi-code-oauth": "workspace:^",
+    "@moonshot-ai/duck-code-oauth": "workspace:^",
     "semver": "^7.7.4",
     "zod": "catalog:"
   }

@@ -16,13 +16,13 @@
       "why": "The VitePress build output; it exists only after the docs site is built."
     },
     {
-      "file": "apps/kimi-code/AGENTS.md",
+      "file": "apps/duck-code/AGENTS.md",
       "reference": "apps/desktop/web-dist",
       "why": "The desktop renderer's web build output, ignored by Git."
     },
     {
-      "file": "apps/kimi-code/AGENTS.md",
-      "reference": "apps/kimi-code/web-dist",
+      "file": "apps/duck-code/AGENTS.md",
+      "reference": "apps/duck-code/web-dist",
       "why": "The web bundle copied into the CLI during prebuild, ignored by Git."
     }
   ]

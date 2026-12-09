@@ -15,7 +15,7 @@ afterEach(() => {
 
 const OPTIONS = [
   { value: 'system', label: 'System default', description: 'Like other apps' },
-  { value: 'kimi', label: 'Kimi Code default' },
+  { value: 'kimi', label: 'Duck Code default' },
   { value: 'custom', label: 'Custom' },
 ];
 

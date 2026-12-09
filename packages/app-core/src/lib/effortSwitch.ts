@@ -60,10 +60,7 @@ export function parseEffortSwitchConfig(raw: unknown): EffortSwitchConfig {
 export function resolveEffortDescription(
   config: EffortSwitchConfig | undefined,
   effort: string,
-  locale: 'en' | 'zh',
 ): string | undefined {
   if (config?.descriptions?.enable !== true) return undefined;
-  const description = config.descriptions.items?.[effort];
-  if (description === undefined) return undefined;
-  return (locale === 'zh' ? description.zh : undefined) ?? description.en;
+  return config.descriptions.items?.[effort]?.en;
 }

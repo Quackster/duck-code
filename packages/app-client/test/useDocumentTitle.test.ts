@@ -70,7 +70,7 @@ describe('formatDocumentTitle', () => {
       { id: 'workspace', enabled: false },
     ];
     expect(formatDocumentTitle('', '/home/x/proj', 'Fix login', sessionOnly)).toBe('Fix login');
-    expect(formatDocumentTitle('', '/home/x/proj', '', sessionOnly)).toBe('Kimi Code');
+    expect(formatDocumentTitle('', '/home/x/proj', '', sessionOnly)).toBe('Duck Code');
 
     const workspaceOnly: BrowserTabTitleSegment[] = [
       { id: 'workspace', enabled: true },
@@ -82,12 +82,12 @@ describe('formatDocumentTitle', () => {
       { id: 'workspace', enabled: false },
       { id: 'session', enabled: false },
     ];
-    expect(formatDocumentTitle('', '/home/x/proj', 'Fix login', bothOff)).toBe('Kimi Code');
+    expect(formatDocumentTitle('', '/home/x/proj', 'Fix login', bothOff)).toBe('Duck Code');
   });
 
   it('uses the bare product name when nothing is active', () => {
-    expect(formatDocumentTitle('', null)).toBe('Kimi Code');
-    expect(formatDocumentTitle('', '')).toBe('Kimi Code');
+    expect(formatDocumentTitle('', null)).toBe('Duck Code');
+    expect(formatDocumentTitle('', '')).toBe('Duck Code');
   });
 });
 
@@ -127,7 +127,7 @@ describe('useDocumentTitle', () => {
       { id: 'workspace', enabled: false },
       { id: 'session', enabled: false },
     ];
-    expect(title.value).toBe('Kimi Code');
+    expect(title.value).toBe('Duck Code');
   });
 
   it('lets the --web-title override win over workspace switches', () => {
@@ -141,6 +141,6 @@ describe('useDocumentTitle', () => {
 
   it('starts with the bare product name before any workspace is active', () => {
     const title = useDocumentTitle({ webTitle: ref(''), activeWorkspaceRoot: ref(null) });
-    expect(title.value).toBe('Kimi Code');
+    expect(title.value).toBe('Duck Code');
   });
 });

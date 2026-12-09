@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { KIMI_REGION_PROFILES } from '@moonshot-ai/kimi-code-oauth';
+import { KIMI_REGION_PROFILES } from '@moonshot-ai/duck-code-oauth';
 import { serviceError, startKimiServices, type KimiServices } from '@moonshot-ai/testkit/services';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -219,7 +219,7 @@ describe('server-v2 GET /api/v1/client-configs/{name}', () => {
       port: 0,
       homeDir: home,
       logLevel: 'silent',
-      env: { ...process.env, KIMI_CODE_BASE_URL: cloud.baseUrl },
+      env: { ...process.env, DUCK_CODE_BASE_URL: cloud.baseUrl },
     });
     base = `http://127.0.0.1:${server.port}`;
   }

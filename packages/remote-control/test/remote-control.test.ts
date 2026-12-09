@@ -11,11 +11,11 @@ import { gunzipSync } from 'node:zlib';
 import { currentProcessLiveness } from '@moonshot-ai/agent-core-v2/_base/utils/processLiveness';
 import {
   FileTokenStorage,
-  KIMI_CODE_PROVIDER_NAME,
-  resolveKimiCodeOAuthRef,
+  DUCK_CODE_PROVIDER_NAME,
+  resolveDuckCodeOAuthRef,
   resolveKimiTokenStorageName,
   type TokenInfo,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 import { startHttpProxy } from '@moonshot-ai/testkit/services';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WebSocketServer, type RawData, type WebSocket } from 'ws';
@@ -45,7 +45,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   return { ...fs, unlink: vi.fn(fs.unlink) };
 });
 
-const CLIENT_VERSION = 'kimi-code/test';
+const CLIENT_VERSION = 'duck-code/test';
 const TEST_RECONNECT_DELAY_MS = 1;
 
 const TOKEN: TokenInfo = {
@@ -70,19 +70,19 @@ describe('Remote Control URLs', () => {
       'device/one',
       undefined,
       'https://code-rc.kimi.com',
-      'kimi_code_cli',
+      'duck_code_cli',
     );
     expect(url).toBe(
-      'https://code-rc.kimi.com/devices/device%2Fone/?rc=1&from=kimi_code_cli',
+      'https://code-rc.kimi.com/devices/device%2Fone/?rc=1&from=duck_code_cli',
     );
     expect(url).not.toContain('token');
   });
 
   it('builds an encoded session deep link before the query', () => {
     expect(
-      buildRemoteControlUrl('device-1', 'session/a b', 'https://code-rc.kimi.com', 'kimi_code_cli'),
+      buildRemoteControlUrl('device-1', 'session/a b', 'https://code-rc.kimi.com', 'duck_code_cli'),
     ).toBe(
-      'https://code-rc.kimi.com/devices/device-1/sessions/session%2Fa%20b?rc=1&from=kimi_code_cli',
+      'https://code-rc.kimi.com/devices/device-1/sessions/session%2Fa%20b?rc=1&from=duck_code_cli',
     );
   });
 
@@ -92,15 +92,15 @@ describe('Remote Control URLs', () => {
         'device-1',
         undefined,
         'https://code-rc.kimi.com',
-        'kimi_code_desktop',
+        'duck_code_desktop',
       ),
-    ).toBe('https://code-rc.kimi.com/devices/device-1/?rc=1&from=kimi_code_desktop');
+    ).toBe('https://code-rc.kimi.com/devices/device-1/?rc=1&from=duck_code_desktop');
   });
 
   it('falls back to the default relay origin when the env is unset or blank', () => {
     expect(resolveRemoteControlRelayOrigin({})).toBe('https://code-rc.kimi.com');
     expect(
-      resolveRemoteControlRelayOrigin({ KIMI_CODE_REMOTE_CONTROL_RELAY_URL: '  ' }),
+      resolveRemoteControlRelayOrigin({ DUCK_CODE_REMOTE_CONTROL_RELAY_URL: '  ' }),
     ).toBe('https://code-rc.kimi.com');
     expect(resolveRemoteControlRelayOrigin({}, 'https://code-rc.kimi.ai')).toBe(
       'https://code-rc.kimi.ai',
@@ -108,12 +108,12 @@ describe('Remote Control URLs', () => {
   });
 
   it('builds device URLs from the relay origin env override', () => {
-    vi.stubEnv('KIMI_CODE_REMOTE_CONTROL_RELAY_URL', 'https://rc.example.test/coding-relay/');
+    vi.stubEnv('DUCK_CODE_REMOTE_CONTROL_RELAY_URL', 'https://rc.example.test/coding-relay/');
     expect(resolveRemoteControlRelayOrigin()).toBe('https://rc.example.test/coding-relay/');
     expect(
-      buildRemoteControlUrl('device-1', undefined, resolveRemoteControlRelayOrigin(), 'kimi_code_cli'),
+      buildRemoteControlUrl('device-1', undefined, resolveRemoteControlRelayOrigin(), 'duck_code_cli'),
     ).toBe(
-      'https://rc.example.test/coding-relay/devices/device-1/?rc=1&from=kimi_code_cli',
+      'https://rc.example.test/coding-relay/devices/device-1/?rc=1&from=duck_code_cli',
     );
   });
 });
@@ -187,7 +187,7 @@ describe('Remote Control tunnel', () => {
     const homeDir = mkdtempSync(join(tmpdir(), 'kimi-rc-nak-'));
     cleanups.push(() => rmSync(homeDir, { recursive: true, force: true }));
     await new FileTokenStorage(join(homeDir, 'credentials')).save(
-      resolveKimiTokenStorageName({ providerName: KIMI_CODE_PROVIDER_NAME }),
+      resolveKimiTokenStorageName({ providerName: DUCK_CODE_PROVIDER_NAME }),
       TOKEN,
     );
     const managementServer = new WebSocketServer({ noServer: true });
@@ -219,7 +219,7 @@ describe('Remote Control tunnel', () => {
         localOrigin: 'http://127.0.0.1:1',
         localServerToken: 'local-server-token',
         clientVersion: CLIENT_VERSION,
-        urlSource: 'kimi_code_cli',
+        urlSource: 'duck_code_cli',
         relayOrigin: `http://127.0.0.1:${relayPort}/coding-relay`,
         stderr: { write: () => true },
       }),
@@ -229,7 +229,7 @@ describe('Remote Control tunnel', () => {
   it('uses HTTP_PROXY for relay WebSockets and only Authorization when the refresh token is not a valid subprotocol token', async () => {
     const homeDir = mkdtempSync(join(tmpdir(), 'kimi-rc-auth-'));
     cleanups.push(() => rmSync(homeDir, { recursive: true, force: true }));
-    const oauthRef = resolveKimiCodeOAuthRef({
+    const oauthRef = resolveDuckCodeOAuthRef({
       oauthHost: 'https://auth.kimi.ai',
       baseUrl: 'https://api.kimi.ai/coding/v1',
     });
@@ -253,7 +253,7 @@ describe('Remote Control tunnel', () => {
       localOrigin: 'http://127.0.0.1:1',
       localServerToken: 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       configuredOAuthKey: oauthRef.key,
       configuredOAuthHost: oauthRef.oauthHost,
       relayOrigin: `http://relay.test:${relay.port}/coding-relay`,
@@ -280,12 +280,12 @@ describe('Remote Control tunnel', () => {
       localOrigin: 'http://127.0.0.1:1',
       localServerToken: 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${relay.port}/coding-relay`,
       stderr: { write: () => true },
     });
 
-    expect(relay.requests.some((request) => request.protocol?.startsWith('kimi-code.bearer.'))).toBe(
+    expect(relay.requests.some((request) => request.protocol?.startsWith('duck-code.bearer.'))).toBe(
       true,
     );
     expect(
@@ -316,14 +316,14 @@ describe('Remote Control tunnel', () => {
       localOrigin: 'http://127.0.0.1:1',
       localServerToken: 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${relay.port}/coding-relay`,
       stderr: { write: () => true },
     });
 
     expect(reconnectDelays).toEqual([1000, 2000, 4000, 8000, 16_000, 30_000, 30_000]);
     expect(relay.requests.length).toBeGreaterThanOrEqual(16);
-    expect(handle.url).toContain('?rc=1&from=kimi_code_cli');
+    expect(handle.url).toContain('?rc=1&from=duck_code_cli');
   }, 6000);
 
   it('reconnects when management closes during the HTTP tunnel handshake', async () => {
@@ -337,7 +337,7 @@ describe('Remote Control tunnel', () => {
       localOrigin: 'http://127.0.0.1:1',
       localServerToken: 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${relay.port}/coding-relay`,
       stderr: { write: () => true },
       reconnectDelayMs: TEST_RECONNECT_DELAY_MS,
@@ -355,7 +355,7 @@ describe('Remote Control tunnel', () => {
       (scenario.registrations[0] as { payload?: Record<string, unknown> }).payload,
     ).not.toHaveProperty('capabilities');
     expect(scenario.handle.url).toContain('/coding-relay/devices/');
-    expect(scenario.handle.url).toContain('?rc=1&from=kimi_code_cli');
+    expect(scenario.handle.url).toContain('?rc=1&from=duck_code_cli');
 
     const rawRequest = probeRawRequest();
     const splitAt = Math.floor(rawRequest.length / 2);
@@ -721,7 +721,7 @@ describe('Remote Control tunnel', () => {
         localOrigin: 'http://127.0.0.1:1',
         localServerToken: 'local-server-token',
         clientVersion: CLIENT_VERSION,
-        urlSource: 'kimi_code_cli',
+        urlSource: 'duck_code_cli',
         relayOrigin: 'http://127.0.0.1:1/coding-relay',
         stderr: { write: () => true },
         httpTunnelLimits: { responseChunkBytes: 0 },
@@ -840,7 +840,7 @@ describe('Remote Control tunnel', () => {
     );
     await waitFor(() => scenario.streamConnections.length === 1 && scenario.state.localWs !== undefined);
     expect(scenario.state.localWsRequest?.headers['sec-websocket-protocol']).toBe(
-      'kimi-code.bearer.local-server-token',
+      'duck-code.bearer.local-server-token',
     );
     expect(scenario.state.localWsRequest?.headers.authorization).toBeUndefined();
     expect(scenario.state.localWsRequest?.headers.cookie).toBeUndefined();
@@ -928,7 +928,7 @@ describe('Remote Control tunnel', () => {
       localOrigin: 'http://127.0.0.1:1',
       localServerToken: 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${relay.port}/coding-relay`,
       stderr: { write: (text) => ((logs += String(text)), true) },
       pingIntervalMs: 50,
@@ -957,7 +957,7 @@ describe('Remote Control tunnel', () => {
       localOrigin: 'http://127.0.0.1:1',
       localServerToken: 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${relay.port}/coding-relay`,
       stderr: { write: (text) => ((logs += String(text)), true) },
       reconnectDelayMs: TEST_RECONNECT_DELAY_MS,
@@ -973,7 +973,7 @@ describe('Remote Control tunnel', () => {
         relay.httpSockets.some((socket) => socket.readyState === 1),
     );
     expect(logs).toContain('DEPLOYING');
-    expect(handle.url).toContain('?rc=1&from=kimi_code_cli');
+    expect(handle.url).toContain('?rc=1&from=duck_code_cli');
   }, 15_000);
 
   it('reloads a rotated OAuth refresh token for new WebSocket streams and relay reconnects', async () => {
@@ -983,18 +983,18 @@ describe('Remote Control tunnel', () => {
       {
         pathname: '/coding-relay/v1/remote/create',
         authorization: undefined,
-        protocol: `kimi-code.bearer.${TOKEN.refreshToken}`,
+        protocol: `duck-code.bearer.${TOKEN.refreshToken}`,
       },
       {
         pathname: '/coding-relay/v1/remote/http',
         authorization: undefined,
-        protocol: `kimi-code.bearer.${TOKEN.refreshToken}`,
+        protocol: `duck-code.bearer.${TOKEN.refreshToken}`,
       },
     ]);
 
     const rotatedRefreshToken = 'rotated-workspace-refresh-token';
     await new FileTokenStorage(join(scenario.homeDir, 'credentials')).save(
-      resolveKimiTokenStorageName({ providerName: KIMI_CODE_PROVIDER_NAME }),
+      resolveKimiTokenStorageName({ providerName: DUCK_CODE_PROVIDER_NAME }),
       {
         ...TOKEN,
         accessToken: 'rotated-workspace-access-token',
@@ -1026,7 +1026,7 @@ describe('Remote Control tunnel', () => {
     expect(scenario.relayUpgradeRequests[2]).toEqual({
       pathname: '/coding-relay/v1/remote/stream/stream-rotated',
       authorization: undefined,
-      protocol: `kimi-code.bearer.${rotatedRefreshToken}`,
+      protocol: `duck-code.bearer.${rotatedRefreshToken}`,
     });
 
     scenario.httpConnections[0]!.terminate();
@@ -1039,12 +1039,12 @@ describe('Remote Control tunnel', () => {
       {
         pathname: '/coding-relay/v1/remote/create',
         authorization: undefined,
-        protocol: `kimi-code.bearer.${rotatedRefreshToken}`,
+        protocol: `duck-code.bearer.${rotatedRefreshToken}`,
       },
       {
         pathname: '/coding-relay/v1/remote/http',
         authorization: undefined,
-        protocol: `kimi-code.bearer.${rotatedRefreshToken}`,
+        protocol: `duck-code.bearer.${rotatedRefreshToken}`,
       },
     ]);
   }, 10_000);
@@ -1075,7 +1075,7 @@ describe('Remote Control tunnel', () => {
             localOrigin: 'http://127.0.0.1:58627',
             localServerToken: 'local-server-token',
             clientVersion: CLIENT_VERSION,
-            urlSource: 'kimi_code_cli',
+            urlSource: 'duck_code_cli',
             relayOrigin: `http://127.0.0.1:${relay.port}`,
             stderr: { write: () => true },
           }),
@@ -1094,7 +1094,7 @@ describe('Remote Control tunnel', () => {
     expect(existsSync(remoteControlLockPath(scenario.homeDir))).toBe(true);
 
     await new FileTokenStorage(join(scenario.homeDir, 'credentials')).save(
-      resolveKimiTokenStorageName({ providerName: KIMI_CODE_PROVIDER_NAME }),
+      resolveKimiTokenStorageName({ providerName: DUCK_CODE_PROVIDER_NAME }),
       {
         ...TOKEN,
         accessToken: '',
@@ -1129,7 +1129,7 @@ describe('Remote Control single-instance lock', () => {
       localOrigin: 'http://127.0.0.1:58627',
       localServerToken: 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${relay.port}`,
       stderr: { write: () => true },
     });
@@ -1140,7 +1140,7 @@ describe('Remote Control single-instance lock', () => {
         localOrigin: 'http://127.0.0.1:58628',
         localServerToken: 'local-server-token',
         clientVersion: CLIENT_VERSION,
-        urlSource: 'kimi_code_cli',
+        urlSource: 'duck_code_cli',
         relayOrigin: `http://127.0.0.1:${relay.port}`,
         stderr: { write: () => true },
       }),
@@ -1171,7 +1171,7 @@ describe('Remote Control single-instance lock', () => {
       localOrigin: 'http://127.0.0.1:58627',
       localServerToken: 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${relay.port}`,
       stderr: { write: () => true },
     });
@@ -1200,7 +1200,7 @@ describe('Remote Control single-instance lock', () => {
         device_id: 'old-device',
         url: 'https://code-rc.kimi.com/devices/old-device/',
         started_at: lockedAt,
-        liveness: 'kimi-code-live-0-00000000000000000000000000000000',
+        liveness: 'duck-code-live-0-00000000000000000000000000000000',
       }),
     );
     const relay = await startAuthRelay();
@@ -1210,7 +1210,7 @@ describe('Remote Control single-instance lock', () => {
       localOrigin: 'http://127.0.0.1:58627',
       localServerToken: 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${relay.port}`,
       stderr: { write: () => true },
     });
@@ -1232,7 +1232,7 @@ describe('Remote Control single-instance lock', () => {
       localOrigin: 'http://127.0.0.1:58627',
       localServerToken: 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${relay.port}`,
       stderr: { write: () => true },
     };
@@ -1263,7 +1263,7 @@ describe('Remote Control single-instance lock', () => {
       localOrigin: 'http://127.0.0.1:58627',
       localServerToken: 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${relay.port}`,
       stderr: { write: () => true },
       onStatus: (status) => statuses.push(status),
@@ -1283,7 +1283,7 @@ describe('Remote Control single-instance lock', () => {
       localOrigin: 'http://127.0.0.1:58627',
       localServerToken: 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${relay.port}`,
       stderr: { write: () => true },
       onStatus: (status) => localStatuses.push(status),
@@ -1302,7 +1302,7 @@ describe('Remote Control single-instance lock', () => {
       localOrigin: 'http://127.0.0.1:58627',
       localServerToken: 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${relay.port}`,
       stderr: { write: () => true },
     });
@@ -1409,7 +1409,7 @@ describe('Remote Control device client', () => {
     alias: 'Workstation',
     status: 'online',
     platform: 'darwin',
-    client_version: 'kimi-code/1.0.0',
+    client_version: 'duck-code/1.0.0',
     local_base_url: 'http://127.0.0.1:58627',
     created_at: '2026-01-01T00:00:00.000Z',
     updated_at: '2026-01-01T00:00:00.000Z',
@@ -1617,7 +1617,7 @@ describe('Remote Control device client', () => {
     cleanups.push(() => {
       rmSync(homeDir, { recursive: true, force: true });
     });
-    const oauthRef = resolveKimiCodeOAuthRef({
+    const oauthRef = resolveDuckCodeOAuthRef({
       oauthHost: 'https://auth.kimi.ai',
       baseUrl: 'https://api.kimi.ai/coding/v1',
     });
@@ -1737,7 +1737,7 @@ describe('Remote Control device client', () => {
 
     await client.listDevices();
     await new FileTokenStorage(join(homeDir, 'credentials')).save(
-      resolveKimiTokenStorageName({ providerName: KIMI_CODE_PROVIDER_NAME }),
+      resolveKimiTokenStorageName({ providerName: DUCK_CODE_PROVIDER_NAME }),
       { ...TOKEN, refreshToken: 'second-account-refresh' },
     );
     await client.listDevices();
@@ -1791,7 +1791,7 @@ describe('Remote Control manager', () => {
       localOrigin: () => 'http://127.0.0.1:58627',
       localServerToken: () => 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${port}`,
       stderr: { write: () => true },
     });
@@ -1841,7 +1841,7 @@ describe('Remote Control manager', () => {
       localOrigin: () => 'http://127.0.0.1:58627',
       localServerToken: () => 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${port}`,
       stderr: { write: () => true },
     });
@@ -1889,7 +1889,7 @@ describe('Remote Control manager', () => {
       localOrigin: () => 'http://127.0.0.1:58627',
       localServerToken: () => 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${port}`,
       stderr: { write: () => true },
     });
@@ -1936,7 +1936,7 @@ describe('Remote Control manager', () => {
       localOrigin: () => 'http://127.0.0.1:58627',
       localServerToken: () => 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${port}`,
       stderr: { write: () => true },
     });
@@ -1974,7 +1974,7 @@ describe('Remote Control manager', () => {
       localOrigin: () => 'http://127.0.0.1:58627',
       localServerToken: () => 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${port}`,
       stderr: { write: () => true },
     });
@@ -2014,7 +2014,7 @@ describe('Remote Control manager', () => {
       localOrigin: () => 'http://127.0.0.1:58627',
       localServerToken: () => 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${port}`,
       stderr: { write: () => true },
     });
@@ -2061,7 +2061,7 @@ describe('Remote Control manager', () => {
           localOrigin: 'http://127.0.0.1:58627',
           localServerToken: 'local-server-token',
           clientVersion: CLIENT_VERSION,
-          urlSource: 'kimi_code_cli',
+          urlSource: 'duck_code_cli',
           relayOrigin: `http://127.0.0.1:${relay.port}`,
           stderr: { write: () => true },
         }),
@@ -2083,7 +2083,7 @@ describe('Remote Control manager', () => {
         localOrigin: 'http://127.0.0.1:58627',
         localServerToken: 'local-server-token',
         clientVersion: CLIENT_VERSION,
-        urlSource: 'kimi_code_cli',
+        urlSource: 'duck_code_cli',
         relayOrigin: 'http://127.0.0.1:1',
         stderr: { write: () => true },
         signal: controller.signal,
@@ -2099,7 +2099,7 @@ describe('Remote Control manager', () => {
       localOrigin: () => 'http://127.0.0.1:58627',
       localServerToken: () => 'local-server-token',
       clientVersion: CLIENT_VERSION,
-      urlSource: 'kimi_code_cli',
+      urlSource: 'duck_code_cli',
       relayOrigin: `http://127.0.0.1:${relay.port}`,
       stderr: { write: () => true },
     });
@@ -2387,7 +2387,7 @@ async function startTunnelScenario(
     localOrigin: `http://127.0.0.1:${localPort}`,
     localServerToken: options.localServerToken ?? 'local-server-token',
     clientVersion: CLIENT_VERSION,
-    urlSource: 'kimi_code_cli',
+    urlSource: 'duck_code_cli',
     relayOrigin: `http://127.0.0.1:${relayPort}/coding-relay`,
     stderr: { write: (text) => ((logs += String(text)), true) },
     httpTunnelLimits: options.limits,
@@ -2420,7 +2420,7 @@ async function createRemoteControlHome(refreshToken: string): Promise<string> {
   const homeDir = mkdtempSync(join(tmpdir(), 'kimi-rc-auth-'));
   cleanups.push(() => rmSync(homeDir, { recursive: true, force: true }));
   await new FileTokenStorage(join(homeDir, 'credentials')).save(
-    resolveKimiTokenStorageName({ providerName: KIMI_CODE_PROVIDER_NAME }),
+    resolveKimiTokenStorageName({ providerName: DUCK_CODE_PROVIDER_NAME }),
     {
       ...TOKEN,
       refreshToken,

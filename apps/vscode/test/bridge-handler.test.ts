@@ -11,8 +11,8 @@ import {
   BUSINESS_WORKSPACE_DISABLED_MESSAGE,
   BusinessMembershipRevokedError,
   OAuthWorkspaceSwitchError,
-} from "@moonshot-ai/kimi-code-oauth";
-import { KimiError, type Event } from "@moonshot-ai/kimi-code-sdk";
+} from "@moonshot-ai/duck-code-oauth";
+import { KimiError, type Event } from "@moonshot-ai/duck-code-sdk";
 import { Events, Methods } from "../shared/bridge";
 import { BUSINESS_MEMBERSHIP_REVOKED_MESSAGE } from "../shared/errors";
 import { BridgeHandler } from "../src/bridge-handler";
@@ -25,7 +25,7 @@ const host = vi.hoisted(() => {
     dispose: vi.fn(),
   };
   const harness = {
-    homeDir: "/tmp/kimi-code-test-home",
+    homeDir: "/tmp/duck-code-test-home",
     close: vi.fn(async () => undefined),
     getConfig: vi.fn(),
     setConfig: vi.fn(async () => undefined),
@@ -37,9 +37,9 @@ const host = vi.hoisted(() => {
     deleteSession: vi.fn(async () => undefined),
     auth: {
       status: vi.fn(async () => ({
-        providers: [{ providerName: "managed:kimi-code", hasToken: true }],
+        providers: [{ providerName: "managed:duck-code", hasToken: true }],
       })),
-      logout: vi.fn(async () => ({ providerName: "managed:kimi-code", ok: true })),
+      logout: vi.fn(async () => ({ providerName: "managed:duck-code", ok: true })),
       getAccountProfile: vi.fn(),
       switchWorkspace: vi.fn(),
     },
@@ -101,8 +101,8 @@ vi.mock("@moonshot-ai/kimi-telemetry", async (importOriginal) => {
   };
 });
 
-vi.mock("@moonshot-ai/kimi-code-sdk", async (importOriginal) => {
-  const original = await importOriginal<typeof import("@moonshot-ai/kimi-code-sdk")>();
+vi.mock("@moonshot-ai/duck-code-sdk", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@moonshot-ai/duck-code-sdk")>();
   return {
     ...original,
     createKimiHarness: () => host.createKimiHarness(),
@@ -128,10 +128,10 @@ beforeEach(async () => {
   host.harness.getConfig.mockResolvedValue({ models: {} });
   host.harness.auth.status.mockReset();
   host.harness.auth.status.mockResolvedValue({
-    providers: [{ providerName: "managed:kimi-code", hasToken: true }],
+    providers: [{ providerName: "managed:duck-code", hasToken: true }],
   });
   host.harness.auth.logout.mockReset();
-  host.harness.auth.logout.mockResolvedValue({ providerName: "managed:kimi-code", ok: true });
+  host.harness.auth.logout.mockResolvedValue({ providerName: "managed:duck-code", ok: true });
   host.harness.auth.getAccountProfile.mockReset();
   host.harness.auth.switchWorkspace.mockReset();
   host.track.mockReset();
@@ -172,7 +172,7 @@ describe("Engine startup", () => {
       throw new Error("engine boom");
     });
 
-    expect(constructBridge).toThrow(/^Failed to start the Kimi engine: engine boom\.$/);
+    expect(constructBridge).toThrow(/^Failed to start the Duck Code engine: engine boom\.$/);
   });
 });
 
@@ -587,7 +587,7 @@ describe("Registered working directories", () => {
 
 describe("Webview config saves (thinking effort persistence parity with the TUI)", () => {
   const effortModel = {
-    provider: "managed:kimi-code",
+    provider: "managed:duck-code",
     model: "reasoning",
     supportEfforts: ["low", "high", "max"],
     defaultEffort: "high",
@@ -705,7 +705,7 @@ describe("Webview config saves (thinking effort persistence parity with the TUI)
 });
 
 describe("Enterprise workspace RPC and membership revocation", () => {
-  it("keeps shared BUSINESS_MEMBERSHIP_REVOKED_MESSAGE identical to @moonshot-ai/kimi-code-oauth", () => {
+  it("keeps shared BUSINESS_MEMBERSHIP_REVOKED_MESSAGE identical to @moonshot-ai/duck-code-oauth", () => {
     expect(BUSINESS_MEMBERSHIP_REVOKED_MESSAGE).toBe(OAUTH_REVOKED_MESSAGE);
   });
 
@@ -740,7 +740,7 @@ describe("Enterprise workspace RPC and membership revocation", () => {
 
   it("switches workspace, tracks identity_switch, and broadcasts ModelCatalogChanged", async () => {
     host.harness.auth.switchWorkspace.mockResolvedValueOnce({
-      providerName: "managed:kimi-code",
+      providerName: "managed:duck-code",
       ok: true,
       target: { kind: "business", businessId: "biz_acme" },
       profile: {
@@ -1006,11 +1006,11 @@ describe("Enterprise workspace RPC and membership revocation", () => {
     await bridge.handle({ id: "rpc-profile-stream-acme", method: Methods.GetAccountProfile }, "view-1");
 
     host.harness.getConfig.mockResolvedValue({
-      defaultModel: "kimi-code/kimi-for-coding",
-      providers: { "managed:kimi-code": { type: "kimi", apiKey: "" } },
+      defaultModel: "duck-code/kimi-for-coding",
+      providers: { "managed:duck-code": { type: "kimi", apiKey: "" } },
       models: {
-        "kimi-code/kimi-for-coding": {
-          provider: "managed:kimi-code",
+        "duck-code/kimi-for-coding": {
+          provider: "managed:duck-code",
           model: "kimi-for-coding",
         },
       },
@@ -1020,7 +1020,7 @@ describe("Enterprise workspace RPC and membership revocation", () => {
     const managedSession = {
       ...createResumedSession("ses-stream-revoked", root),
       getStatus: vi.fn(async () => ({
-        model: "kimi-code/kimi-for-coding",
+        model: "duck-code/kimi-for-coding",
         thinkingEffort: "off",
         permission: "manual",
       })),
@@ -1083,17 +1083,17 @@ describe("Enterprise workspace RPC and membership revocation", () => {
 
   it("completes revocation cleanup and broadcasts BusinessMembershipRevoked even when the token was already tombstoned", async () => {
     host.harness.auth.status.mockResolvedValue({
-      providers: [{ providerName: "managed:kimi-code", hasToken: false }],
+      providers: [{ providerName: "managed:duck-code", hasToken: false }],
     });
     host.harness.getConfig.mockResolvedValue({
-      defaultModel: "kimi-code/kimi-k2",
-      providers: { "managed:kimi-code": { type: "kimi", apiKey: "" } },
+      defaultModel: "duck-code/kimi-k2",
+      providers: { "managed:duck-code": { type: "kimi", apiKey: "" } },
       models: {
-        "kimi-code/kimi-k2": { provider: "managed:kimi-code", model: "kimi-k2" },
+        "duck-code/kimi-k2": { provider: "managed:duck-code", model: "kimi-k2" },
       },
     });
 
-    await bridge.runtime.handleModelBusinessMembershipRevoked("kimi-code/kimi-k2");
+    await bridge.runtime.handleModelBusinessMembershipRevoked("duck-code/kimi-k2");
 
     expect(host.harness.auth.logout).toHaveBeenCalledOnce();
     expect(broadcast).toHaveBeenCalledWith(Events.ModelCatalogChanged, {});
@@ -1119,11 +1119,11 @@ describe("Enterprise workspace RPC and membership revocation", () => {
     const actionId = runtime.beginHostAction("streaming prompt");
 
     host.harness.getConfig.mockResolvedValue({
-      defaultModel: "kimi-code/kimi-for-coding",
+      defaultModel: "duck-code/kimi-for-coding",
       thinking: { enabled: true, effort: "high" },
       models: {
-        "kimi-code/kimi-for-coding": {
-          provider: "managed:kimi-code",
+        "duck-code/kimi-for-coding": {
+          provider: "managed:duck-code",
           model: "kimi-for-coding",
         },
       },
@@ -1134,14 +1134,14 @@ describe("Enterprise workspace RPC and membership revocation", () => {
 
     runtime.completeHostAction("finished", actionId);
     await vi.waitFor(() => {
-      expect(setModel).toHaveBeenCalledWith("kimi-code/kimi-for-coding");
+      expect(setModel).toHaveBeenCalledWith("duck-code/kimi-for-coding");
     });
     expect(setThinking).toHaveBeenCalledWith("high");
     expect(broadcast).toHaveBeenCalledWith(
       Events.StreamEvent,
       expect.objectContaining({
         type: "StatusUpdate",
-        payload: expect.objectContaining({ model: "kimi-code/kimi-for-coding" }),
+        payload: expect.objectContaining({ model: "duck-code/kimi-for-coding" }),
       }),
       "view-busy",
     );
@@ -1156,7 +1156,7 @@ describe("Enterprise workspace RPC and membership revocation", () => {
         }),
     );
     host.harness.auth.switchWorkspace.mockResolvedValueOnce({
-      providerName: "managed:kimi-code",
+      providerName: "managed:duck-code",
       ok: true,
       target: { kind: "personal" },
     });
@@ -1282,16 +1282,16 @@ describe("Enterprise workspace RPC and membership revocation", () => {
     const busySession = {
       ...createResumedSession("ses-managed-busy", root),
       getStatus: vi.fn(async () => ({
-        model: "kimi-code/kimi-for-coding",
+        model: "duck-code/kimi-for-coding",
         thinkingEffort: "off",
         permission: "manual",
       })),
     };
     host.harness.getConfig.mockResolvedValue({
-      defaultModel: "kimi-code/kimi-for-coding",
+      defaultModel: "duck-code/kimi-for-coding",
       models: {
-        "kimi-code/kimi-for-coding": {
-          provider: "managed:kimi-code",
+        "duck-code/kimi-for-coding": {
+          provider: "managed:duck-code",
           model: "kimi-for-coding",
         },
       },
@@ -1339,7 +1339,7 @@ describe("Enterprise workspace RPC and membership revocation", () => {
       {
         id: "rpc-chat-after-switch",
         method: Methods.StreamChat,
-        params: { content: "hello", model: "kimi-code/kimi-for-coding" },
+        params: { content: "hello", model: "duck-code/kimi-for-coding" },
       },
       "view-1",
     );
@@ -1392,11 +1392,11 @@ describe("Enterprise workspace RPC and membership revocation", () => {
 
   function mockManagedKimiConfig() {
     host.harness.getConfig.mockResolvedValue({
-      defaultModel: "kimi-code/kimi-for-coding",
-      providers: { "managed:kimi-code": { type: "kimi", apiKey: "" } },
+      defaultModel: "duck-code/kimi-for-coding",
+      providers: { "managed:duck-code": { type: "kimi", apiKey: "" } },
       models: {
-        "kimi-code/kimi-for-coding": {
-          provider: "managed:kimi-code",
+        "duck-code/kimi-for-coding": {
+          provider: "managed:duck-code",
           model: "kimi-for-coding",
         },
       },
@@ -1452,7 +1452,7 @@ describe("Enterprise workspace RPC and membership revocation", () => {
     await Promise.resolve();
 
     resolveSwitch({
-      providerName: "managed:kimi-code",
+      providerName: "managed:duck-code",
       ok: true,
       target: { kind: "business", businessId: "biz_beta" },
       profile: buildProfile({
@@ -1698,7 +1698,7 @@ describe("Enterprise workspace RPC and membership revocation", () => {
   });
 
   it("clears lastRevokedWorkspaceName when CheckLoginStatus observes an external re-login", async () => {
-    vi.stubEnv("KIMI_CODE_HOME", join(root, "kimi-home"));
+    vi.stubEnv("DUCK_CODE_HOME", join(root, "kimi-home"));
     await seedProfile(
       buildProfile({
         activeKey: "business:biz_acme",
@@ -1776,7 +1776,7 @@ describe("Enterprise workspace RPC and membership revocation", () => {
     const terminalSession = {
       ...createResumedSession("ses-term-revoked", root),
       getStatus: vi.fn(async () => ({
-        model: "kimi-code/kimi-for-coding",
+        model: "duck-code/kimi-for-coding",
         thinkingEffort: "off",
         permission: "manual",
       })),
@@ -1854,7 +1854,7 @@ describe("Enterprise workspace RPC and membership revocation", () => {
     const promptErrorSession = {
       ...createResumedSession("ses-prompt-revoked", root),
       getStatus: vi.fn(async () => ({
-        model: "kimi-code/kimi-for-coding",
+        model: "duck-code/kimi-for-coding",
         thinkingEffort: "off",
         permission: "manual",
       })),
@@ -1902,7 +1902,7 @@ describe("Enterprise workspace RPC and membership revocation", () => {
       {
         id: "rpc-chat-preflight-revoked",
         method: Methods.StreamChat,
-        params: { content: "hello", model: "kimi-code/kimi-for-coding" },
+        params: { content: "hello", model: "duck-code/kimi-for-coding" },
       },
       "view-3",
     );
@@ -2187,7 +2187,7 @@ describe("Enterprise workspace RPC and membership revocation", () => {
         },
       });
       host.harness.auth.switchWorkspace.mockResolvedValueOnce({
-        providerName: "managed:kimi-code",
+        providerName: "managed:duck-code",
         ok: true,
         target: { kind: "personal" },
       });

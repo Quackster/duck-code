@@ -97,12 +97,12 @@ export function createKimiDefaultHeaders(options: KimiIdentityOptions): Record<s
   };
 }
 
-export const KIMI_CODE_CUSTOM_HEADERS_ENV = 'KIMI_CODE_CUSTOM_HEADERS';
+export const DUCK_CODE_CUSTOM_HEADERS_ENV = 'DUCK_CODE_CUSTOM_HEADERS';
 
-export function parseKimiCodeCustomHeaders(
+export function parseDuckCodeCustomHeaders(
   env: NodeJS.ProcessEnv = process.env,
 ): Record<string, string> {
-  const raw = env[KIMI_CODE_CUSTOM_HEADERS_ENV]?.trim();
+  const raw = env[DUCK_CODE_CUSTOM_HEADERS_ENV]?.trim();
   if (raw === undefined || raw.length === 0) return {};
   const headers: Record<string, string> = {};
   for (const line of raw.split('\n')) {

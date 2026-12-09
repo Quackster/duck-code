@@ -11,16 +11,16 @@ import {
 } from './custom-registry';
 import {
   applyManagedApiKeyProviderModels,
-  applyManagedKimiCodeConfig,
-  fetchManagedKimiCodeModels,
-  KIMI_CODE_PLATFORM_ID,
-  KIMI_CODE_PROVIDER_NAME,
-  resolveKimiCodeRuntimeAuth,
+  applyManagedDuckCodeConfig,
+  fetchManagedDuckCodeModels,
+  DUCK_CODE_PLATFORM_ID,
+  DUCK_CODE_PROVIDER_NAME,
+  resolveDuckCodeRuntimeAuth,
   type ManagedKimiConfigShape,
   type ManagedKimiModelAlias,
   type ManagedKimiOAuthRef,
-} from './managed-kimi-code';
-import { isManagedKimiCodeBaseUrl } from './managed-usage';
+} from './managed-duck-code';
+import { isManagedDuckCodeBaseUrl } from './managed-usage';
 import {
   applyOpenPlatformConfig,
   fetchOpenPlatformModels,
@@ -387,8 +387,8 @@ export async function refreshProviderModels(
 
   let config = await host.getConfig();
 
-  const managedProvider = readProvider(config, KIMI_CODE_PROVIDER_NAME);
-  const managedWanted = targetId === undefined || targetId === KIMI_CODE_PROVIDER_NAME;
+  const managedProvider = readProvider(config, DUCK_CODE_PROVIDER_NAME);
+  const managedWanted = targetId === undefined || targetId === DUCK_CODE_PROVIDER_NAME;
   if (
     managedWanted &&
     managedProvider !== undefined &&
@@ -396,23 +396,23 @@ export async function refreshProviderModels(
     managedProvider.oauth !== undefined
   ) {
     try {
-      const declared = declaredProviderCredential(managedProvider, KIMI_CODE_PROVIDER_NAME);
+      const declared = declaredProviderCredential(managedProvider, DUCK_CODE_PROVIDER_NAME);
       if (declared.kind === 'conflict') {
         throw new Error(declared.message);
       }
-      const auth = resolveKimiCodeRuntimeAuth({
+      const auth = resolveDuckCodeRuntimeAuth({
         configuredBaseUrl: managedProvider.baseUrl,
         configuredOAuthRef: managedProvider.oauth,
       });
-      const accessToken = await host.resolveOAuthToken(KIMI_CODE_PROVIDER_NAME, auth.oauthRef);
-      const models = await fetchManagedKimiCodeModels({
+      const accessToken = await host.resolveOAuthToken(DUCK_CODE_PROVIDER_NAME, auth.oauthRef);
+      const models = await fetchManagedDuckCodeModels({
         accessToken,
         baseUrl: auth.baseUrl,
       });
       if (models.length > 0) {
         config = await rebaseSelectionAfterFetch(host, config);
         const next = structuredClone(config);
-        applyManagedKimiCodeConfig(next, {
+        applyManagedDuckCodeConfig(next, {
           models,
           baseUrl: auth.baseUrl,
           oauthKey: auth.oauthRef.key,
@@ -422,25 +422,25 @@ export async function refreshProviderModels(
         const refreshedAliasKeys = providerRefreshAliasKeys(
           config,
           next,
-          KIMI_CODE_PROVIDER_NAME,
-          `${KIMI_CODE_PLATFORM_ID}/`,
+          DUCK_CODE_PROVIDER_NAME,
+          `${DUCK_CODE_PLATFORM_ID}/`,
         );
         restoreProviderAliases(
           next,
-          preserveUserProviderAliases(config, KIMI_CODE_PROVIDER_NAME, refreshedAliasKeys),
+          preserveUserProviderAliases(config, DUCK_CODE_PROVIDER_NAME, refreshedAliasKeys),
         );
         restoreDefaultSelection(next, config.defaultModel, config.thinking?.enabled);
         clampDanglingDefault(next);
         clearDefaultThinkingWhenDefaultRemoved(next, config.defaultModel);
 
-        if (providerModelsEqual(config, next, KIMI_CODE_PROVIDER_NAME, refreshedAliasKeys)) {
-          unchanged.push(KIMI_CODE_PROVIDER_NAME);
+        if (providerModelsEqual(config, next, DUCK_CODE_PROVIDER_NAME, refreshedAliasKeys)) {
+          unchanged.push(DUCK_CODE_PROVIDER_NAME);
         } else {
           const { added, removed } = computeChanges(
             collectModelIdsForAliases(config, refreshedAliasKeys),
             collectModelIdsForAliases(next, refreshedAliasKeys),
           );
-          await host.removeProvider(KIMI_CODE_PROVIDER_NAME);
+          await host.removeProvider(DUCK_CODE_PROVIDER_NAME);
           config = await host.setConfig({
             providers: next.providers,
             models: next.models,
@@ -448,8 +448,8 @@ export async function refreshProviderModels(
             thinking: next.thinking,
           });
           changed.push({
-            providerId: KIMI_CODE_PROVIDER_NAME,
-            providerName: 'Kimi Code',
+            providerId: DUCK_CODE_PROVIDER_NAME,
+            providerName: 'Duck Code',
             added,
             removed,
           });
@@ -457,7 +457,7 @@ export async function refreshProviderModels(
       }
     } catch (error) {
       failed.push({
-        provider: KIMI_CODE_PROVIDER_NAME,
+        provider: DUCK_CODE_PROVIDER_NAME,
         reason: error instanceof Error ? error.message : String(error),
       });
     }
@@ -548,19 +548,19 @@ export async function refreshProviderModels(
     if (provider.type !== 'kimi') continue;
     const earlyDeclared = declaredProviderCredential(provider, providerId);
     if (earlyDeclared.kind === 'conflict') {
-      if (providerId !== KIMI_CODE_PROVIDER_NAME || provider.oauth === undefined) {
+      if (providerId !== DUCK_CODE_PROVIDER_NAME || provider.oauth === undefined) {
         failed.push({ provider: providerId, reason: earlyDeclared.message });
       }
       continue;
     }
     if (provider.oauth !== undefined) continue;
     if (readCustomRegistrySource(provider) !== undefined) continue;
-    if (!isManagedKimiCodeBaseUrl(provider.baseUrl)) continue;
+    if (!isManagedDuckCodeBaseUrl(provider.baseUrl)) continue;
 
     try {
       const apiKey = resolveProviderApiKey(provider, providerId);
       if (apiKey === undefined) continue;
-      const models = await fetchManagedKimiCodeModels({
+      const models = await fetchManagedDuckCodeModels({
         accessToken: apiKey,
         baseUrl: provider.baseUrl,
         credentialKind: 'apiKey',
@@ -569,7 +569,7 @@ export async function refreshProviderModels(
 
       config = await rebaseSelectionAfterFetch(host, config);
       const aliasPrefix =
-        providerId === KIMI_CODE_PROVIDER_NAME ? `${KIMI_CODE_PLATFORM_ID}/` : `${providerId}/`;
+        providerId === DUCK_CODE_PROVIDER_NAME ? `${DUCK_CODE_PLATFORM_ID}/` : `${providerId}/`;
       const next = structuredClone(config);
       applyManagedApiKeyProviderModels(next, providerId, models, aliasPrefix);
       const refreshedAliasKeys = providerRefreshAliasKeys(config, next, providerId, aliasPrefix);

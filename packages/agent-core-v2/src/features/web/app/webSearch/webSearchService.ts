@@ -1,9 +1,9 @@
 import {
   apiKeyEnvMissingMessage,
-  KIMI_CODE_PROVIDER_NAME,
-  kimiCodeBaseUrl,
+  DUCK_CODE_PROVIDER_NAME,
+  duckCodeBaseUrl,
   type BearerTokenProvider,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 import { Error2 } from '#/_base/errors/errors';
 import { IOAuthService } from '#/features/auth/auth';
 import { IAgentIdentity } from '#/app/agentIdentity/agentIdentity';
@@ -123,12 +123,12 @@ export class WebSearchProviderService implements IWebSearchProviderService {
   private managedTokenProvider():
     | { provider: ProviderConfig; tokenProvider: BearerTokenProvider }
     | undefined {
-    const provider = this.providerCatalog.getProviderConfig(KIMI_CODE_PROVIDER_NAME);
+    const provider = this.providerCatalog.getProviderConfig(DUCK_CODE_PROVIDER_NAME);
     if (provider === undefined || !isOAuthCatalogVendor(provider.type) || provider.oauth === undefined) {
       return undefined;
     }
     const tokenProvider = this.oauth.resolveTokenProvider(
-      KIMI_CODE_PROVIDER_NAME,
+      DUCK_CODE_PROVIDER_NAME,
       provider.oauth,
     );
     if (tokenProvider === undefined) return undefined;
@@ -141,7 +141,7 @@ export class WebSearchProviderService implements IWebSearchProviderService {
     const tokenProvider =
       search.oauth === undefined
         ? undefined
-        : this.oauth.resolveTokenProvider(KIMI_CODE_PROVIDER_NAME, search.oauth);
+        : this.oauth.resolveTokenProvider(DUCK_CODE_PROVIDER_NAME, search.oauth);
     return new MoonshotWebSearchProvider({
       baseUrl: search.baseUrl,
       tokenProvider,
@@ -155,7 +155,7 @@ export class WebSearchProviderService implements IWebSearchProviderService {
     const managed = this.managedTokenProvider();
     if (managed === undefined) return undefined;
     const { provider, tokenProvider } = managed;
-    const baseUrl = `${(provider.baseUrl ?? kimiCodeBaseUrl()).replace(/\/+$/, '')}/search`;
+    const baseUrl = `${(provider.baseUrl ?? duckCodeBaseUrl()).replace(/\/+$/, '')}/search`;
     return new MoonshotWebSearchProvider({
       baseUrl,
       tokenProvider,

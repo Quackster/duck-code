@@ -52,8 +52,7 @@ const percent = computed(() => update.status.value.percent ?? 0);
 const changelogText = computed(() => {
   const notes = update.status.value.releaseNotes;
   if (notes === undefined) return '';
-  const primary = locale.value.toLowerCase().startsWith('zh') ? notes.zh : notes.en;
-  return (primary ?? notes.zh ?? notes.en ?? '').trim();
+  return (notes.en ?? '').trim();
 });
 const errorText = computed(() => {
   if (errorMessage.value === 'target_below_minimum') return t('sidebar.forcedUpgradeTargetUnavailable');

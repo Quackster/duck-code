@@ -451,7 +451,7 @@ export const useConfigStore = defineStore('kimi.config', () => {
       profile,
       enabled: on,
       source: 'config',
-      env: experimentalBeta.value?.env ?? 'KIMI_CODE_EXPERIMENTAL_FLAG',
+      env: experimentalBeta.value?.env ?? 'DUCK_CODE_EXPERIMENTAL_FLAG',
       configValue: on,
     };
     experimentalFeatures.value = experimentalFeatures.value.map((feature) => {

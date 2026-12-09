@@ -95,18 +95,15 @@ describe('editableMenuTemplate', () => {
     expect(win[0]?.label).toBe('Undo');
   });
 
-  it('labels every item explicitly so the menu follows the in-app language', () => {
-    const zh = editableMenuTemplate(info(), 'zh', true, vi.fn(), vi.fn());
-    expect(zh.some((item) => item.label === '撤销')).toBe(true);
-    expect(zh.some((item) => item.label === '重做')).toBe(true);
-    expect(findByRole(zh, 'cut')?.label).toBe('剪切');
-    expect(findByRole(zh, 'copy')?.label).toBe('拷贝');
-    expect(findByRole(zh, 'paste')?.label).toBe('粘贴');
-    expect(findByRole(zh, 'pasteAndMatchStyle')?.label).toBe('粘贴并匹配样式');
-    expect(findByRole(zh, 'selectAll')?.label).toBe('全选');
-    const en = editableMenuTemplate(info(), 'en', false, vi.fn(), vi.fn());
-    expect(en.some((item) => item.label === 'Undo')).toBe(true);
-    expect(findByRole(en, 'selectAll')?.label).toBe('Select All');
+  it('labels every item explicitly', () => {
+    const template = editableMenuTemplate(info(), 'en', true, vi.fn(), vi.fn());
+    expect(template.some((item) => item.label === 'Undo')).toBe(true);
+    expect(template.some((item) => item.label === 'Redo')).toBe(true);
+    expect(findByRole(template, 'cut')?.label).toBe('Cut');
+    expect(findByRole(template, 'copy')?.label).toBe('Copy');
+    expect(findByRole(template, 'paste')?.label).toBe('Paste');
+    expect(findByRole(template, 'pasteAndMatchStyle')?.label).toBe('Paste and Match Style');
+    expect(findByRole(template, 'selectAll')?.label).toBe('Select All');
   });
 
   it('Look Up carries the selection and fires showDefinitionForSelection', () => {
@@ -124,9 +121,9 @@ describe('editableMenuTemplate', () => {
     expect(showDefinition).toHaveBeenCalledOnce();
   });
 
-  it('Look Up is disabled with an empty selection and localized in zh', () => {
-    const template = editableMenuTemplate(info(), 'zh', true, vi.fn(), vi.fn());
-    expect(template[0]?.label).toBe('查找“”');
+  it('Look Up is disabled with an empty selection', () => {
+    const template = editableMenuTemplate(info(), 'en', true, vi.fn(), vi.fn());
+    expect(template[0]?.label).toBe('Look Up “”');
     expect(template[0]?.enabled).toBe(false);
   });
 });
@@ -138,7 +135,7 @@ describe('selectionMenuTemplate', () => {
     expect(mac.map((item) => item.role ?? item.type ?? item.label)).toEqual(['copy', 'separator', 'Look Up “hello world”']);
     (mac[2] as { click: () => void }).click();
     expect(showDefinition).toHaveBeenCalledOnce();
-    expect(selectionMenuTemplate('hello', 'zh', false, vi.fn())).toEqual([{ role: 'copy', label: '拷贝' }]);
+    expect(selectionMenuTemplate('hello', 'en', false, vi.fn())).toEqual([{ role: 'copy', label: 'Copy' }]);
   });
 });
 
@@ -187,7 +184,7 @@ describe('browserMenuTemplate', () => {
     expect(item(web, 'Open Link in New Tab').enabled).toBe(false);
     expect(item(web, 'Open Link in New Window').enabled).toBe(false);
   });
-  it('offers localized copy, paste and inspect-element actions', () => {
+  it('offers copy, paste and inspect-element actions', () => {
     const inspect = vi.fn();
     const template = browserMenuTemplate(
       {
@@ -197,15 +194,15 @@ describe('browserMenuTemplate', () => {
         y: 24,
         editFlags: { canCopy: true, canPaste: true },
       },
-      'zh',
+      'en',
       inspect,
     );
     expect(template.slice(0, 5)).toMatchObject([
-      { role: 'copy', label: '复制', enabled: true },
-      { role: 'paste', label: '粘贴', enabled: true },
+      { role: 'copy', label: 'Copy', enabled: true },
+      { role: 'paste', label: 'Paste', enabled: true },
       { type: 'separator' },
-      { label: '标注', enabled: false },
-      { label: '检查元素' },
+      { label: 'Annotate element', enabled: false },
+      { label: 'Inspect element' },
     ]);
     (template[4] as { click: () => void }).click();
     expect(inspect).toHaveBeenCalledOnce();
@@ -312,18 +309,12 @@ describe('installEditableContextMenu', () => {
       },
     };
 
-    setContextMenuLocale('zh');
-    contents.fire(params);
-    let template = buildMock.mock.calls.at(-1)?.[0] as MenuItemConstructorOptions[];
-    if (process.platform === 'darwin') {
-      expect(template[0]?.label).toContain('查找');
-    }
-
     setContextMenuLocale('en');
     contents.fire(params);
-    template = buildMock.mock.calls.at(-1)?.[0] as MenuItemConstructorOptions[];
+    const template = buildMock.mock.calls.at(-1)?.[0] as MenuItemConstructorOptions[];
     if (process.platform === 'darwin') {
       expect(template[0]?.label).toContain('Look Up');
+      expect(template[0]?.enabled).toBe(true);
     }
   });
 });

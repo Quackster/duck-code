@@ -90,7 +90,7 @@ describe('screenshot annotation bundle', () => {
   it('renders the same bundle after submission and keeps comments when copying it', () => {
     const draft = serializeAttachment({ ...attrs, comment: '看这里' });
     const wire = rewriteQuoteLinks(rewriteAttachmentLinksForSubmit(draft, { fileAttIds: [], mediaAttIds: ['shot1'] }));
-    expect(wire).toBe('> [Screenshot.png](kimi-code-composer://attachments/m1)\n\n看这里');
+    expect(wire).toBe('> [Screenshot.png](duck-code-composer://attachments/m1)\n\n看这里');
     const transcript = document.createElement('div');
     host.append(transcript);
     app = createApp(ComposerText, { text: wire, attachments: [{ kind: 'image', url: '/image1', mediaType: 'image/png', mediaOrdinal: 1 }], mediaLabels: { image: '图片', video: '视频' } });
@@ -100,7 +100,7 @@ describe('screenshot annotation bundle', () => {
     expect(pill.getAttribute('data-attachment-id')).toBe('m1');
     expect(pill.querySelector('.attachment-pill-name')?.textContent).toBe('图片 1');
     expect(pill.getAttribute('data-attachment-url')).toBe('/image1');
-    expect(transcript.textContent).not.toContain('kimi-code-composer');
+    expect(transcript.textContent).not.toContain('duck-code-composer');
     const range = document.createRange();
     range.selectNode(pill);
     window.getSelection()?.addRange(range);

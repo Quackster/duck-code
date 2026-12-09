@@ -189,9 +189,9 @@ describe('SSH askpass helper', () => {
   }
 
   it('points SSH_ASKPASS at the executable itself on Windows instead of writing a POSIX wrapper', async () => {
-    const askpass = await createAskpassOnWindows(['C:\\tools\\kimi.exe', 'ssh-askpass']);
+    const askpass = await createAskpassOnWindows(['C:\\tools\\duck.exe', 'ssh-askpass']);
     try {
-      expect(askpass.env['SSH_ASKPASS']).toBe('C:\\tools\\kimi.exe');
+      expect(askpass.env['SSH_ASKPASS']).toBe('C:\\tools\\duck.exe');
     } finally {
       await askpass.close();
     }
@@ -259,18 +259,18 @@ if (mode === 'timeout') {
     expect(commands).toHaveLength(mode === 'windows' ? 3 : 2);
     expect(commands[0]).toBe('uname -s');
     if (mode === 'posix') {
-      expect(commands[1]).toBe(`"$HOME"'/.kimi-code/bin/kimi' 'exec-server' '--listen' 'stdio'`);
+      expect(commands[1]).toBe(`"$HOME"'/.duck-code/bin/duck' 'exec-server' '--listen' 'stdio'`);
     } else {
       expect(commands.at(-1)).toMatch(/^powershell .* -EncodedCommand [A-Za-z0-9+/=]+$/);
-      expect(Buffer.from(commands.at(-1)!.split(' ').at(-1)!, 'base64').toString('utf16le')).toContain('/.kimi-code/bin/kimi.exe');
+      expect(Buffer.from(commands.at(-1)!.split(' ').at(-1)!, 'base64').toString('utf16le')).toContain('/.duck-code/bin/duck.exe');
     }
   });
 
   it('keeps a bare executor invocation free of probes', async () => {
     await expect(RemoteSession.connect({
-      environmentId: 'example', launcher: { type: 'ssh', host: 'example.test', remoteBin: 'kimi.exe' },
+      environmentId: 'example', launcher: { type: 'ssh', host: 'example.test', remoteBin: 'duck.exe' },
     })).rejects.toMatchObject({ kind: 'executor-exit', exitCode: 23 });
-    expect(await calls()).toEqual(['kimi.exe exec-server --listen stdio']);
+    expect(await calls()).toEqual(['duck.exe exec-server --listen stdio']);
   });
 
   it('stops on authentication failure before probing another shell', async () => {

@@ -15,7 +15,7 @@ import { getMainWindow } from '../window/window-registry';
 import { showMainWindow } from '../window/main-window';
 import type { FeedbackDiagnosticsArchive } from '../../shared/feedback-diagnostics';
 
-const CORE_LOG_PATTERN = /^kimi-code\.log(\.\d+)?$/;
+const CORE_LOG_PATTERN = /^duck-code\.log(\.\d+)?$/;
 const LAUNCH_STATE_PATTERN = /^desktop-launch-[a-z]+\.json$/;
 const FEEDBACK_ARCHIVE_LIMIT_BYTES = 100 * 1024 * 1024;
 
@@ -29,21 +29,10 @@ interface ExportStrings {
   openLogsFolder: string;
 }
 
-const EXPORT_STRINGS: Record<TrayLocale, ExportStrings> = {
-  zh: {
-    exportedTitle: '诊断信息已导出',
-    exportedDetail: (path) =>
-      `已保存到：\n${path}\n\n其中包含应用日志、崩溃报告和运行环境信息。日志里可能有文件路径，崩溃报告可能带有少量内存数据，请只发送给 Kimi Code 团队。`,
-    showInFolder: '在文件夹中显示',
-    ok: '好',
-    failedTitle: '诊断信息导出失败',
-    manualHint: (folders) => `也可以直接把下面${folders > 1 ? '这些' : '这个'}文件夹压缩后发给我们：`,
-    openLogsFolder: '打开日志文件夹',
-  },
-  en: {
+const EXPORT_STRINGS: ExportStrings = {
     exportedTitle: 'Diagnostics exported',
     exportedDetail: (path) =>
-      `Saved to:\n${path}\n\nIt contains app logs, crash reports and environment details. Logs may include file paths and crash reports may carry small amounts of memory data, so only share it with the Kimi Code team.`,
+      `Saved to:\n${path}\n\nIt contains app logs, crash reports and environment details. Logs may include file paths and crash reports may carry small amounts of memory data, so only share it with the Duck Code team.`,
     showInFolder: 'Show in Folder',
     ok: 'OK',
     failedTitle: 'Could not export diagnostics',
@@ -52,7 +41,6 @@ const EXPORT_STRINGS: Record<TrayLocale, ExportStrings> = {
         ? 'You can also compress these folders and send them to us:'
         : 'You can also compress this folder and send it to us:',
     openLogsFolder: 'Open Logs Folder',
-  },
 };
 
 export interface DiagnosticsEntry {
@@ -137,7 +125,7 @@ export async function writeDiagnosticsZip(
 export function diagnosticsFileName(now: Date = new Date()): string {
   const pad = (value: number): string => String(value).padStart(2, '0');
   const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-  return `kimi-code-diagnostics-${stamp}.zip`;
+  return `duck-code-diagnostics-${stamp}.zip`;
 }
 
 async function copyFeedbackLog(source: string, dest: string): Promise<void> {
@@ -208,7 +196,7 @@ async function buildDiagnosticsArchive(): Promise<ExportOutcome> {
       collectDiagnosticsEntries(diagnosticRoots()),
       collectDiagnosticsSnapshot(),
     ]);
-    scratch = await mkdtemp(join(app.getPath('temp'), 'kimi-code-diagnostics-'));
+    scratch = await mkdtemp(join(app.getPath('temp'), 'duck-code-diagnostics-'));
     const result = await writeDiagnosticsZip(target, entries, snapshot, scratch);
     log.info(
       `[diag] exported ${tildify(target)} files=${result.files} bytes=${result.bytes} took=${Date.now() - startedAt}ms`,
@@ -224,7 +212,7 @@ async function buildDiagnosticsArchive(): Promise<ExportOutcome> {
 }
 
 async function reportExport(locale: TrayLocale, outcome: ExportOutcome): Promise<void> {
-  const strings = EXPORT_STRINGS[locale];
+  const strings = EXPORT_STRINGS;
   if (outcome.ok) {
     const { response } = await showMessage({
       type: 'info',

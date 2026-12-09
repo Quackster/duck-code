@@ -1092,7 +1092,7 @@ describe('session continuation', () => {
         profile: 'cli',
         enabled: true,
         source: 'config',
-        env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+        env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
         configValue: true,
       },
       experimentalFeatures: [
@@ -1102,7 +1102,7 @@ describe('session continuation', () => {
           description: 'Progress notifications',
           stage: 'beta',
           effectTiming: 'next-session',
-          env: 'KIMI_CODE_EXPERIMENTAL_NOTIFY_USER',
+          env: 'DUCK_CODE_EXPERIMENTAL_NOTIFY_USER',
           enabled: true,
           active: true,
           source: 'beta-config',
@@ -1126,7 +1126,7 @@ describe('session continuation', () => {
     const h = await boot();
     const { warningsStore } = await import('../src/stores/warnings');
     const store = warningsStore();
-    const diagnostic = { message: 'Skipping untrusted managed file /etc/kimi/code/policy.toml' };
+    const diagnostic = { message: 'Skipping untrusted managed file /etc/duck/code/policy.toml' };
 
     h.event('__global__', {
       type: 'configChanged',

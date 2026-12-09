@@ -26,7 +26,7 @@ export function browserReferenceText(text: string, snapshot?: ComposerDocumentSn
 export function buildPromptMetadata(prompt: Pick<PromptEnvelope, 'text' | 'attachments' | 'snapshot'>): Record<string, unknown> | undefined {
   const snapshot = prompt.snapshot;
   if (snapshot === undefined) return undefined;
-  return { kimi_code_composer: withoutOmittedBrowserScreenshots(snapshot), display_text: composerDisplayText(snapshot) };
+  return { duck_code_composer: withoutOmittedBrowserScreenshots(snapshot), display_text: composerDisplayText(snapshot) };
 }
 
 function withoutOmittedBrowserScreenshots(snapshot: ComposerDocumentSnapshot): ComposerDocumentSnapshot {

@@ -2,16 +2,16 @@ import { describe, it, expect, vi } from 'vitest';
 
 import {
   fetchManagedUserInfo,
-  kimiCodeUserInfoUrl,
+  duckCodeUserInfoUrl,
   managedUserInfoResultSchema,
   managedUserInfoSchema,
   parseManagedUserInfoPayload,
 } from '../src/managed-userinfo';
 
-describe('kimiCodeUserInfoUrl', () => {
-  it('follows the KIMI_CODE_BASE_URL override', () => {
-    vi.stubEnv('KIMI_CODE_BASE_URL', 'https://gw.example.com/');
-    expect(kimiCodeUserInfoUrl()).toBe('https://gw.example.com/me');
+describe('duckCodeUserInfoUrl', () => {
+  it('follows the DUCK_CODE_BASE_URL override', () => {
+    vi.stubEnv('DUCK_CODE_BASE_URL', 'https://gw.example.com/');
+    expect(duckCodeUserInfoUrl()).toBe('https://gw.example.com/me');
   });
 });
 

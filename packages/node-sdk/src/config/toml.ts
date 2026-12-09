@@ -52,8 +52,8 @@ function camelToSnake(str: string): string {
   return str.replaceAll(/[A-Z]/g, (ch: string) => `_${ch.toLowerCase()}`);
 }
 
-const DEFAULT_CONFIG_FILE_TEXT = `# ~/.kimi-code/config.toml
-# Environment settings for Kimi Code.
+const DEFAULT_CONFIG_FILE_TEXT = `# ~/.duck-code/config.toml
+# Environment settings for Duck Code.
 # This file starts empty so built-in defaults can apply.
 # Login will populate managed Kimi provider and model entries.
 `;
@@ -94,7 +94,7 @@ export function readConfigFileForUpdate(filePath: string): KimiConfig {
 export function invalidConfigForUpdateError(filePath: string, cause: unknown): KimiError {
   return new KimiError(
     ErrorCodes.CONFIG_INVALID,
-    `Cannot change settings while ${filePath} is invalid — fix it first (run \`kimi doctor\` for details).`,
+    `Cannot change settings while ${filePath} is invalid — fix it first (run \`duck doctor\` for details).`,
     { cause },
   );
 }
@@ -167,7 +167,7 @@ export function loadRuntimeConfigSafe(
         config = salvaged.config;
         if (salvaged.dropped.length > 0) {
           fileWarnings.push(
-            `Ignored invalid config in ${filePath}: ${salvaged.dropped.join(', ')}. Run \`kimi doctor\` for details.`,
+            `Ignored invalid config in ${filePath}: ${salvaged.dropped.join(', ')}. Run \`duck doctor\` for details.`,
           );
         }
       }

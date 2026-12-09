@@ -99,7 +99,7 @@ function createTestModel(
 ): Model {
   const providerType = options.providerType;
   return {
-    id: options.id ?? 'kimi-code',
+    id: options.id ?? 'duck-code',
     aliases: [],
     protocol: options.protocol ?? 'openai',
     spec: {
@@ -448,7 +448,7 @@ describe('AgentProfileService (wire-backed config.update)', () => {
   it('restores the rendered prompt and disclosure snapshot from one bind record', async () => {
     const environment: EnvironmentDisclosureSnapshot = { cwd: '/work' };
     const snapshot = svc.prepareDefault({
-      modelAlias: 'kimi-code',
+      modelAlias: 'duck-code',
       profileName: 'agent',
       thinkingLevel: 'off',
       systemPrompt: 'rendered prompt',
@@ -693,13 +693,13 @@ describe('AgentProfileService (wire-backed config.update)', () => {
 
   it('applies thinking.keep model override when thinking is enabled', () => {
     modelCatalog = createModelCatalogStub({
-      'kimi-code': createTestModel({ providerType: 'kimi' }),
+      'duck-code': createTestModel({ providerType: 'kimi' }),
     });
     const host = buildHost('profile-thinking-keep');
     host.svc.configure({ emitStatusUpdated: () => undefined });
     configValues['modelOverrides'] = { temperature: 0.3, thinkingKeep: 'all' };
 
-    host.svc.update({ modelAlias: 'kimi-code', thinkingLevel: 'high' });
+    host.svc.update({ modelAlias: 'duck-code', thinkingLevel: 'high' });
 
     expect(host.svc.resolveRequestParams()).toEqual({
       model: {
@@ -712,14 +712,14 @@ describe('AgentProfileService (wire-backed config.update)', () => {
 
   it('exposes the provider type of the bound model, or nothing before a model binds', () => {
     modelCatalog = createModelCatalogStub({
-      'kimi-code': createTestModel({ providerType: 'kimi' }),
+      'duck-code': createTestModel({ providerType: 'kimi' }),
       'claude-code': createTestModel({ id: 'claude-code', protocol: 'anthropic' }),
     });
     const host = buildHost('profile-provider-type');
     host.svc.configure({ emitStatusUpdated: () => undefined });
 
     expect(host.svc.getModelProviderType()).toBeUndefined();
-    host.svc.update({ modelAlias: 'kimi-code' });
+    host.svc.update({ modelAlias: 'duck-code' });
     expect(host.svc.getModelProviderType()).toBe('kimi');
     host.svc.update({ modelAlias: 'claude-code' });
     expect(host.svc.getModelProviderType()).toBeUndefined();
@@ -729,31 +729,31 @@ describe('AgentProfileService (wire-backed config.update)', () => {
 
   it('resolves the provider type of another catalog model without rebinding', () => {
     modelCatalog = createModelCatalogStub({
-      'kimi-code': createTestModel({ providerType: 'kimi' }),
+      'duck-code': createTestModel({ providerType: 'kimi' }),
       'claude-code': createTestModel({ id: 'claude-code', protocol: 'anthropic' }),
     });
     const host = buildHost('profile-provider-type-of-alias');
     host.svc.configure({ emitStatusUpdated: () => undefined });
     host.svc.update({ modelAlias: 'claude-code' });
 
-    expect(host.svc.getModelProviderType('kimi-code')).toBe('kimi');
+    expect(host.svc.getModelProviderType('duck-code')).toBe('kimi');
     expect(host.svc.getModelProviderType('missing-model')).toBeUndefined();
     expect(host.svc.getModel()).toBe('claude-code');
   });
 
   it('falls back to the configured default model when nothing binds and no alias is given', () => {
     modelCatalog = createModelCatalogStub({
-      'kimi-code': createTestModel({ providerType: 'kimi' }),
+      'duck-code': createTestModel({ providerType: 'kimi' }),
       'claude-code': createTestModel({ id: 'claude-code', protocol: 'anthropic' }),
     });
-    configValues['defaultModel'] = 'kimi-code';
+    configValues['defaultModel'] = 'duck-code';
     const host = buildHost('profile-provider-type-default-fallback');
     host.svc.configure({ emitStatusUpdated: () => undefined });
 
     expect(host.svc.getModelProviderType()).toBe('kimi');
     host.svc.update({ modelAlias: 'claude-code' });
     expect(host.svc.getModelProviderType()).toBeUndefined();
-    expect(host.svc.getModelProviderType('kimi-code')).toBe('kimi');
+    expect(host.svc.getModelProviderType('duck-code')).toBe('kimi');
   });
 
   it('stays undefined when the configured default model resolves outside the kimi set or nowhere', () => {
@@ -772,13 +772,13 @@ describe('AgentProfileService (wire-backed config.update)', () => {
 
   it('uses the resolved Kimi effort instead of the configured default', () => {
     modelCatalog = createModelCatalogStub({
-      'kimi-code': createTestModel({ providerType: 'kimi' }),
+      'duck-code': createTestModel({ providerType: 'kimi' }),
     });
     const host = buildHost('profile-thinking-effort-resolved');
     host.svc.configure({ emitStatusUpdated: () => undefined });
     configValues['thinking'] = { effort: ' max ' };
 
-    host.svc.update({ modelAlias: 'kimi-code', thinkingLevel: 'high' });
+    host.svc.update({ modelAlias: 'duck-code', thinkingLevel: 'high' });
 
     expect(host.svc.resolveRequestParams()).toEqual({
       model: { cacheKey: 'session-test', thinking: { effort: 'high', keep: 'all' } },
@@ -787,13 +787,13 @@ describe('AgentProfileService (wire-backed config.update)', () => {
 
   it('forces the environment Kimi effort instead of the resolved effort', () => {
     modelCatalog = createModelCatalogStub({
-      'kimi-code': createTestModel({ providerType: 'kimi' }),
+      'duck-code': createTestModel({ providerType: 'kimi' }),
     });
     const host = buildHost('profile-thinking-effort-force');
     host.svc.configure({ emitStatusUpdated: () => undefined });
     configValues['thinking'] = { effort: 'low', forcedEffort: ' max ' };
 
-    host.svc.update({ modelAlias: 'kimi-code', thinkingLevel: 'high' });
+    host.svc.update({ modelAlias: 'duck-code', thinkingLevel: 'high' });
     expect(host.svc.data().thinkingLevel).toBe('high');
     expect(modelOf(host.agentState).thinkingLevel).toBe('high');
     expect(host.svc.resolveModelContext().thinkingLevel).toBe('max');
@@ -805,14 +805,14 @@ describe('AgentProfileService (wire-backed config.update)', () => {
 
   it('does not leak a forced Kimi effort when switching to a non-Kimi model', () => {
     modelCatalog = createModelCatalogStub({
-      'kimi-code': createTestModel({ providerType: 'kimi' }),
+      'duck-code': createTestModel({ providerType: 'kimi' }),
       'other-code': createTestModel({ id: 'other-code', protocol: 'anthropic' }),
     });
     const host = buildHost('profile-thinking-effort-force-switch');
     host.svc.configure({ emitStatusUpdated: () => undefined });
     configValues['thinking'] = { forcedEffort: 'max' };
 
-    host.svc.update({ modelAlias: 'kimi-code', thinkingLevel: 'high' });
+    host.svc.update({ modelAlias: 'duck-code', thinkingLevel: 'high' });
     expect(host.svc.data().thinkingLevel).toBe('high');
     expect(host.svc.resolveModelContext().thinkingLevel).toBe('max');
     expect(host.svc.resolveRequestParams().model?.thinking?.effort).toBe('max');
@@ -844,13 +844,13 @@ describe('AgentProfileService (wire-backed config.update)', () => {
 
   it('forces Kimi effort through Anthropic without Kimi generation kwargs', () => {
     modelCatalog = createModelCatalogStub({
-      'kimi-code': createTestModel({ protocol: 'anthropic', providerType: 'kimi' }),
+      'duck-code': createTestModel({ protocol: 'anthropic', providerType: 'kimi' }),
     });
     const host = buildHost('profile-thinking-effort-force-anthropic');
     host.svc.configure({ emitStatusUpdated: () => undefined });
     configValues['thinking'] = { forcedEffort: 'max' };
 
-    host.svc.update({ modelAlias: 'kimi-code', thinkingLevel: 'high' });
+    host.svc.update({ modelAlias: 'duck-code', thinkingLevel: 'high' });
 
     expect(host.svc.resolveModelContext().thinkingLevel).toBe('max');
     expect(host.svc.resolveRequestParams()).toEqual({
@@ -860,12 +860,12 @@ describe('AgentProfileService (wire-backed config.update)', () => {
 
   it('defaults thinking.keep to "all" when thinking is enabled on Kimi', () => {
     modelCatalog = createModelCatalogStub({
-      'kimi-code': createTestModel({ providerType: 'kimi' }),
+      'duck-code': createTestModel({ providerType: 'kimi' }),
     });
     const host = buildHost('profile-thinking-keep-default');
     host.svc.configure({ emitStatusUpdated: () => undefined });
 
-    host.svc.update({ modelAlias: 'kimi-code', thinkingLevel: 'high' });
+    host.svc.update({ modelAlias: 'duck-code', thinkingLevel: 'high' });
 
     expect(host.svc.resolveRequestParams()).toEqual({
       model: { cacheKey: 'session-test', thinking: { effort: 'high', keep: 'all' } },
@@ -874,13 +874,13 @@ describe('AgentProfileService (wire-backed config.update)', () => {
 
   it('treats an off env thinking.keep override as disabled on Kimi', () => {
     modelCatalog = createModelCatalogStub({
-      'kimi-code': createTestModel({ providerType: 'kimi' }),
+      'duck-code': createTestModel({ providerType: 'kimi' }),
     });
     const host = buildHost('profile-thinking-keep-env-off');
     host.svc.configure({ emitStatusUpdated: () => undefined });
     configValues['modelOverrides'] = { thinkingKeep: 'off' };
 
-    host.svc.update({ modelAlias: 'kimi-code', thinkingLevel: 'high' });
+    host.svc.update({ modelAlias: 'duck-code', thinkingLevel: 'high' });
 
     const params = host.svc.resolveRequestParams();
     expect(params.model?.cacheKey).toBe('session-test');
@@ -905,14 +905,14 @@ describe('AgentProfileService (wire-backed config.update)', () => {
 
   it('does not apply thinking.keep model override when thinking is off', () => {
     modelCatalog = createModelCatalogStub({
-      'kimi-code': createTestModel({ providerType: 'kimi' }),
+      'duck-code': createTestModel({ providerType: 'kimi' }),
     });
     const host = buildHost('profile-thinking-keep-off');
     host.svc.configure({ emitStatusUpdated: () => undefined });
     configValues['thinking'] = { forcedEffort: 'max' };
     configValues['modelOverrides'] = { temperature: 0.3, thinkingKeep: 'all' };
 
-    host.svc.update({ modelAlias: 'kimi-code', thinkingLevel: 'off' });
+    host.svc.update({ modelAlias: 'duck-code', thinkingLevel: 'off' });
     expect(host.svc.resolveModelContext().thinkingLevel).toBe('off');
 
     expect(host.svc.resolveRequestParams()).toEqual({
@@ -926,12 +926,12 @@ describe('AgentProfileService (wire-backed config.update)', () => {
 
   it('uses the session id as a Kimi prompt cache hint', () => {
     modelCatalog = createModelCatalogStub({
-      'kimi-code': createTestModel({ providerType: 'kimi' }),
+      'duck-code': createTestModel({ providerType: 'kimi' }),
     });
     const host = buildHost('profile-prompt-cache-key');
     host.svc.configure({ emitStatusUpdated: () => undefined });
 
-    host.svc.update({ modelAlias: 'kimi-code', thinkingLevel: 'high' });
+    host.svc.update({ modelAlias: 'duck-code', thinkingLevel: 'high' });
 
     expect(host.svc.resolveRequestParams()).toEqual({
       model: { cacheKey: 'session-test', thinking: { effort: 'high', keep: 'all' } },

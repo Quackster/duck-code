@@ -1,7 +1,7 @@
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { kimiCodeEnvBaseUrl } from './managed-kimi-code';
+import { duckCodeEnvBaseUrl } from './managed-duck-code';
 import {
   clearKimiRegionCache,
   KIMI_REGION_CACHE_FILENAME,
@@ -77,7 +77,7 @@ export function decideKimiRegion(input: KimiRegionDecideInput): KimiRegionDecisi
   if (
     input.readMarker === false ||
     input.allowLocalInference === false ||
-    kimiCodeEnvBaseUrl(input.env) !== undefined
+    duckCodeEnvBaseUrl(input.env) !== undefined
   ) {
     return { resolution: explicit, cacheAction: { kind: 'none' } };
   }
@@ -204,9 +204,9 @@ export function createKimiRegionResolver(
 
     const basis = JSON.stringify([
       authBasis(auth),
-      env['KIMI_CODE_OAUTH_HOST'],
+      env['DUCK_CODE_OAUTH_HOST'],
       env['KIMI_OAUTH_HOST'],
-      env['KIMI_CODE_BASE_URL'],
+      env['DUCK_CODE_BASE_URL'],
       authFileFingerprint,
       markerFingerprint,
       cacheFingerprint,

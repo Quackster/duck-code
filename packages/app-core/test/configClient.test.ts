@@ -116,7 +116,7 @@ describe('DaemonKimiWebApi.getMeta experimental_flags', () => {
     server_version: '1.0.0',
     server_id: 'srv_t',
     started_at: '2026-01-01T00:00:00Z',
-    home_dir: '/home/me/.kimi-code',
+    home_dir: '/home/me/.duck-code',
     capabilities: { websocket: true },
     backend: 'v2',
   };
@@ -126,7 +126,7 @@ describe('DaemonKimiWebApi.getMeta experimental_flags', () => {
 
     const meta = await makeApi().getMeta();
 
-    expect(meta.homeDir).toBe('/home/me/.kimi-code');
+    expect(meta.homeDir).toBe('/home/me/.duck-code');
   });
 
   it('maps experimental_flags when the server reports it', async () => {
@@ -181,7 +181,7 @@ describe('DaemonKimiWebApi.getMeta experimental_flags', () => {
             profile: 'desktop',
             enabled: true,
             source: 'config',
-            env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+            env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
             config_value: true,
           },
           experimental_features: [
@@ -189,7 +189,7 @@ describe('DaemonKimiWebApi.getMeta experimental_flags', () => {
               id: 'notify_user',
               title: 'NotifyUser tool',
               description: 'Send structured updates.',
-              env: 'KIMI_CODE_EXPERIMENTAL_NOTIFY_USER',
+              env: 'DUCK_CODE_EXPERIMENTAL_NOTIFY_USER',
               stage: 'beta',
               effect_timing: 'next-session',
               enabled: true,
@@ -201,7 +201,7 @@ describe('DaemonKimiWebApi.getMeta experimental_flags', () => {
               id: 'tower',
               title: 'Tower mode',
               description: 'Coordinate multiple agents.',
-              env: 'KIMI_CODE_EXPERIMENTAL_TOWER',
+              env: 'DUCK_CODE_EXPERIMENTAL_TOWER',
               stage: 'experimental',
               effect_timing: 'restart',
               enabled: true,
@@ -220,7 +220,7 @@ describe('DaemonKimiWebApi.getMeta experimental_flags', () => {
       profile: 'desktop',
       enabled: true,
       source: 'config',
-      env: 'KIMI_CODE_EXPERIMENTAL_FLAG',
+      env: 'DUCK_CODE_EXPERIMENTAL_FLAG',
       configValue: true,
     });
     expect(meta.experimentalFeatures).toEqual([
@@ -228,7 +228,7 @@ describe('DaemonKimiWebApi.getMeta experimental_flags', () => {
         id: 'notify_user',
         title: 'NotifyUser tool',
         description: 'Send structured updates.',
-        env: 'KIMI_CODE_EXPERIMENTAL_NOTIFY_USER',
+        env: 'DUCK_CODE_EXPERIMENTAL_NOTIFY_USER',
         stage: 'beta',
         effectTiming: 'next-session',
         enabled: true,
@@ -240,7 +240,7 @@ describe('DaemonKimiWebApi.getMeta experimental_flags', () => {
         id: 'tower',
         title: 'Tower mode',
         description: 'Coordinate multiple agents.',
-        env: 'KIMI_CODE_EXPERIMENTAL_TOWER',
+        env: 'DUCK_CODE_EXPERIMENTAL_TOWER',
         stage: 'experimental',
         effectTiming: 'restart',
         enabled: true,

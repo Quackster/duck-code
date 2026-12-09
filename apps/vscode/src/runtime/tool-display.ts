@@ -1,4 +1,4 @@
-import type { ToolInputDisplay } from "@moonshot-ai/kimi-code-sdk";
+import type { ToolInputDisplay } from "@moonshot-ai/duck-code-sdk";
 
 import type { DisplayBlock } from "../../shared/legacy-sdk";
 

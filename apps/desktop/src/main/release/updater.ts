@@ -16,7 +16,6 @@ import { isUpdateRolloutEligible, type UpdateRolloutInfo } from './update-rollou
 export type UpdateState = 'idle' | 'available' | 'downloading' | 'downloaded' | 'error';
 
 export interface ReleaseNotes {
-  zh?: string;
   en?: string;
 }
 
@@ -182,7 +181,7 @@ export function startAutoUpdater(deps: StartAutoUpdaterDeps): UpdateController |
   const resolveDeviceId = (): string | Promise<string> => {
     if (deps.resolveDeviceId !== undefined) return deps.resolveDeviceId();
     return Promise.all([
-      import('@moonshot-ai/kimi-code-sdk'),
+      import('@moonshot-ai/duck-code-sdk'),
       import('../app/identity'),
     ]).then(([{ resolveKimiHome }, { resolveDesktopHostIdentity }]) => resolveDesktopHostIdentity(resolveKimiHome()).deviceId);
   };
@@ -210,7 +209,7 @@ export function startAutoUpdater(deps: StartAutoUpdaterDeps): UpdateController |
     void deps
       .fetchNotes(version)
       .then((notes) => {
-        if (notes.zh === undefined && notes.en === undefined) {
+        if (notes.en === undefined) {
           notesRequestedFor = null;
           return;
         }
@@ -533,16 +532,10 @@ function releaseNotesBase(): string {
 
 export async function fetchReleaseNotes(version: string): Promise<ReleaseNotes> {
   const notes: ReleaseNotes = {};
-  await Promise.all(
-    (['zh', 'en'] as const).map(async (lang) => {
-      try {
-        const response = await net.fetch(`${releaseNotesBase()}binaries/${version}/changelog.${lang}.md`);
-        if (response.ok) {
-          notes[lang] = await response.text();
-        }
-      } catch {}
-    }),
-  );
+  try {
+    const response = await net.fetch(`${releaseNotesBase()}binaries/${version}/changelog.en.md`);
+    if (response.ok) notes.en = await response.text();
+  } catch {}
   return notes;
 }
 

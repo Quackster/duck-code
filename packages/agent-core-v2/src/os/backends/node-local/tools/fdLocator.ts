@@ -5,7 +5,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
 import { dirname, isAbsolute, join } from 'pathe';
-import { kimiRegionProfile, resolveKimiRegion, type KimiRegion } from '@moonshot-ai/kimi-code-oauth';
+import { kimiRegionProfile, resolveKimiRegion, type KimiRegion } from '@moonshot-ai/duck-code-oauth';
 
 import { abortable } from '#/_base/utils/abort';
 import { Error2 } from '#/_base/errors/errors';
@@ -81,9 +81,9 @@ interface FdArchive {
 }
 
 function getShareDir(): string {
-  const override = process.env['KIMI_CODE_HOME'];
+  const override = process.env['DUCK_CODE_HOME'];
   if (override !== undefined && override !== '') return override;
-  return join(homedir(), '.kimi-code');
+  return join(homedir(), '.duck-code');
 }
 
 function fdBinaryName(isWindows: boolean): string {
@@ -99,7 +99,7 @@ function cachedFdPath(shareDir: string, environment?: Environment): string {
     const homeDir = environment.host?.homeDir;
     if (homeDir !== undefined) {
       const binary = fdBinaryName(environment.host?.pathClass === 'win32');
-      return environment.path?.join(homeDir, '.kimi-code', 'bin', binary) ?? `${homeDir}/.kimi-code/bin/${binary}`;
+      return environment.path?.join(homeDir, '.duck-code', 'bin', binary) ?? `${homeDir}/.duck-code/bin/${binary}`;
     }
   }
   return join(shareDir, 'bin', localFdBinaryName());

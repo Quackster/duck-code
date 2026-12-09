@@ -7,7 +7,7 @@ import { BROWSER_AGENT_DOWNLOAD_LIMIT_DEFAULT, type BrowserAgentDownloadLocation
 import { formatDownloadBytes } from '../../shared/browser-download-status';
 
 export function agentDownloadFallbackDirectory(env: NodeJS.ProcessEnv = process.env): string {
-  return join(env['KIMI_CODE_HOME'] || join(homedir(), '.kimi-code'), 'browser', 'downloads');
+  return join(env['DUCK_CODE_HOME'] || join(homedir(), '.duck-code'), 'browser', 'downloads');
 }
 
 export function resolveAgentDownloadLocation(options: {
@@ -27,7 +27,7 @@ export function downloadsAccessFromError(error: unknown): BrowserDownloadsAccess
 }
 
 function writeProbePath(directory: string): string {
-  return join(directory, `.kimi-code-write-probe-${randomUUID()}`);
+  return join(directory, `.duck-code-write-probe-${randomUUID()}`);
 }
 
 export function probeDownloadsAccessSync(directory: string): BrowserDownloadsAccess {

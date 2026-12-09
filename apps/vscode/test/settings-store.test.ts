@@ -38,16 +38,16 @@ import {
 import { useChatStore } from "../webview-ui/src/stores/chat.store";
 
 const MODELS = [
-  { id: "plain", name: "Plain", provider: "managed:kimi-code", capabilities: [] },
+  { id: "plain", name: "Plain", provider: "managed:duck-code", capabilities: [] },
   {
     id: "reasoning",
     name: "Reasoning",
-    provider: "managed:kimi-code",
+    provider: "managed:duck-code",
     capabilities: ["thinking"],
     support_efforts: ["low", "high"],
     default_effort: "high",
   },
-  { id: "always", name: "Always", provider: "managed:kimi-code", capabilities: ["always_thinking"] },
+  { id: "always", name: "Always", provider: "managed:duck-code", capabilities: ["always_thinking"] },
 ];
 
 beforeEach(() => {
@@ -145,7 +145,7 @@ describe("Webview model settings persistence", () => {
 describe("Webview model metadata", () => {
   it("keeps same-named models in separate provider groups", () => {
     const groups = groupModelsByProvider([
-      { id: "kimi/shared", name: "Shared", provider: "managed:kimi-code", capabilities: [] },
+      { id: "kimi/shared", name: "Shared", provider: "managed:duck-code", capabilities: [] },
       { id: "proxy/shared", name: "Shared", provider: "company-proxy", capabilities: [] },
     ]);
 
@@ -155,7 +155,7 @@ describe("Webview model metadata", () => {
       models: group.models.map((model) => model.id),
     }))).toEqual([
       { provider: "company-proxy", label: "company-proxy", models: ["proxy/shared"] },
-      { provider: "managed:kimi-code", label: "Kimi Code", models: ["kimi/shared"] },
+      { provider: "managed:duck-code", label: "Duck Code", models: ["kimi/shared"] },
     ]);
   });
 
@@ -200,7 +200,7 @@ describe("Webview model metadata", () => {
 
   it("requires Kimi login when the default model uses the managed provider", () => {
     expect(requiresManagedProviderLogin([
-      { id: "kimi/model", name: "Kimi", provider: "managed:kimi-code", capabilities: [] },
+      { id: "kimi/model", name: "Kimi", provider: "managed:duck-code", capabilities: [] },
     ], "kimi/model", false)).toBe(true);
   });
 });
@@ -215,7 +215,7 @@ describe("Webview model catalog refresh", () => {
     });
     const models = [
       ...MODELS,
-      { id: "new", name: "New", provider: "managed:kimi-code", capabilities: [] },
+      { id: "new", name: "New", provider: "managed:duck-code", capabilities: [] },
     ];
 
     useSettingsStore.getState().setModels(models);
@@ -242,7 +242,7 @@ describe("Webview model catalog refresh", () => {
       {
         id: "kimi-for-coding",
         name: "Kimi For Coding",
-        provider: "managed:kimi-code",
+        provider: "managed:duck-code",
         capabilities: ["thinking"],
         support_efforts: ["low", "medium", "high"],
         default_effort: "medium",
@@ -468,7 +468,7 @@ describe("Webview thinking effort parity with the TUI", () => {
       {
         id: "reasoning",
         name: "Reasoning",
-        provider: "managed:kimi-code",
+        provider: "managed:duck-code",
         capabilities: ["thinking"],
         support_efforts: ["low", "high", "max"],
         default_effort: "low",
@@ -488,7 +488,7 @@ describe("Webview thinking effort parity with the TUI", () => {
       {
         id: "reasoning",
         name: "Reasoning",
-        provider: "managed:kimi-code",
+        provider: "managed:duck-code",
         capabilities: ["thinking"],
         support_efforts: ["low", "high"],
       },
@@ -505,7 +505,7 @@ describe("Webview thinking effort parity with the TUI", () => {
     {
       id: "seeded",
       name: "Seeded",
-      provider: "managed:kimi-code",
+      provider: "managed:duck-code",
       capabilities: ["thinking"],
       support_efforts: ["low", "medium"],
       default_effort: "medium",
@@ -513,7 +513,7 @@ describe("Webview thinking effort parity with the TUI", () => {
     {
       id: "max-default",
       name: "Max Default",
-      provider: "managed:kimi-code",
+      provider: "managed:duck-code",
       capabilities: ["thinking"],
       support_efforts: ["low", "max"],
       default_effort: "max",
@@ -559,7 +559,7 @@ describe("Webview thinking effort parity with the TUI", () => {
       {
         id: "max-default-b",
         name: "Max Default B",
-        provider: "managed:kimi-code",
+        provider: "managed:duck-code",
         capabilities: ["thinking"],
         support_efforts: ["low", "max"],
         default_effort: "max",
@@ -634,7 +634,7 @@ describe("Webview mid-turn warnings", () => {
     useSettingsStore.getState().setIsLoggedIn(true);
     useSettingsStore.getState().initModels(
       [
-        { id: "enterprise-only", name: "Enterprise Only", provider: "managed:kimi-code", capabilities: [] },
+        { id: "enterprise-only", name: "Enterprise Only", provider: "managed:duck-code", capabilities: [] },
         ...MODELS,
       ],
       "enterprise-only",

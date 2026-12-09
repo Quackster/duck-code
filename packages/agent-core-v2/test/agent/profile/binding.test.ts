@@ -140,7 +140,7 @@ describe('AgentProfileService.bind', () => {
     expect(svc.data().modelAlias).toBe(MOCK_MODEL);
     expect(svc.isRunnable()).toBe(true);
     expect(svc.getActiveToolNames()?.length).toBeGreaterThan(0);
-    expect(svc.getSystemPrompt()).toContain('Kimi Code CLI');
+    expect(svc.getSystemPrompt()).toContain('Duck Code CLI');
   });
 
   it('injects session organization instructions on bind and re-render', async () => {
@@ -424,7 +424,7 @@ describe('AgentProfileService.bind', () => {
       profileName: DEFAULT_AGENT_PROFILE_NAME,
       modelAlias: MOCK_MODEL,
       thinkingEffort: 'on',
-      systemPrompt: expect.stringContaining('Kimi Code CLI'),
+      systemPrompt: expect.stringContaining('Duck Code CLI'),
       activeToolNames: expect.arrayContaining(['Read', 'Write', 'Bash']),
       disallowedTools: [],
     });
@@ -610,7 +610,7 @@ describe('AgentProfileService.bind', () => {
             kimi: { type: 'kimi', apiKey: 'test-key', baseUrl: 'https://api.example.test/v1' },
           },
           models: {
-            'kimi-code/kimi-for-coding': {
+            'duck-code/kimi-for-coding': {
               provider: 'kimi',
               model: 'kimi-for-coding',
               maxContextSize: 1_000_000,
@@ -627,14 +627,14 @@ describe('AgentProfileService.bind', () => {
     await expect(
       ctx.get(IAgentLoopService).bindProfile({
         profile: DEFAULT_AGENT_PROFILE_NAME,
-        model: 'kimi-code/kimi-for-coding',
+        model: 'duck-code/kimi-for-coding',
         thinking: 'ultra',
         strictThinking: true,
       }),
     ).rejects.toThrow(/not supported by model/);
 
     expect(svc.data().profileName).toBeUndefined();
-    await ctx.get(IAgentLoopService).bindProfile({ profile: DEFAULT_AGENT_PROFILE_NAME, model: 'kimi-code/kimi-for-coding' });
+    await ctx.get(IAgentLoopService).bindProfile({ profile: DEFAULT_AGENT_PROFILE_NAME, model: 'duck-code/kimi-for-coding' });
     expect(svc.data().profileName).toBe(DEFAULT_AGENT_PROFILE_NAME);
   });
 
@@ -646,7 +646,7 @@ describe('AgentProfileService.bind', () => {
             kimi: { type: 'kimi', apiKey: 'test-key', baseUrl: 'https://api.example.test/v1' },
           },
           models: {
-            'kimi-code/kimi-for-coding': {
+            'duck-code/kimi-for-coding': {
               provider: 'kimi',
               model: 'kimi-for-coding',
               maxContextSize: 1_000_000,
@@ -662,7 +662,7 @@ describe('AgentProfileService.bind', () => {
 
     await ctx.get(IAgentLoopService).bindProfile({
       profile: DEFAULT_AGENT_PROFILE_NAME,
-      model: 'kimi-code/kimi-for-coding',
+      model: 'duck-code/kimi-for-coding',
       thinking: 'ultra',
     });
 

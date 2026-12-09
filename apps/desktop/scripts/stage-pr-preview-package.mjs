@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { computeHostCompat } from './pr-preview-compat.mjs';
 
 const DEFAULT_DESKTOP_ROOT = fileURLToPath(new URL('..', import.meta.url));
-const PREVIEW_PACKAGE_NAME = '@moonshot-ai/kimi-code-desktop-preview';
-const REPOSITORY_FULL_NAME = 'MoonshotAI/kimi-code';
+const PREVIEW_PACKAGE_NAME = '@moonshot-ai/duck-code-desktop-preview';
+const REPOSITORY_FULL_NAME = 'Quackster/duck-code';
 
 function parseCliArgs(argv) {
   const options = {};
@@ -124,7 +124,7 @@ export async function stagePrPreviewPackage(options) {
   const packageJson = {
     name: PREVIEW_PACKAGE_NAME,
     version: `${compat.desktopVersion}-pr.${pr}.${commitSha.slice(0, 7)}`,
-    description: 'Kimi Code Desktop PR preview runtime bundle',
+    description: 'Duck Code Desktop PR preview runtime bundle',
     license: 'Apache-2.0',
     repository: {
       type: 'git',

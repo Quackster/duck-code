@@ -43,7 +43,7 @@ export function hasPinnedPermissionMode(profileName: string | undefined): boolea
 }
 
 export const TOWER_FLAG_ID = 'tower';
-export const TOWER_FLAG_ENV = 'KIMI_CODE_EXPERIMENTAL_TOWER';
+export const TOWER_FLAG_ENV = 'DUCK_CODE_EXPERIMENTAL_TOWER';
 
 export type TowerEnterFailure =
   | {
@@ -66,7 +66,7 @@ export function towerEnterFailureMessage(failure: TowerEnterFailure): string {
     case 'not-main-agent':
       return 'tower mode is only supported by the main agent';
     case 'experiment-off':
-      return 'the tower experiment is disabled; enable it with KIMI_CODE_EXPERIMENTAL_TOWER=1 or `[experimental] tower = true` in config.toml';
+      return 'the tower experiment is disabled; enable it with DUCK_CODE_EXPERIMENTAL_TOWER=1 or `[experimental] tower = true` in config.toml';
     case 'feature-not-assembled':
       return 'the tower feature is not assembled in this process; a restart is required';
     case 'owned-by-live-session': {

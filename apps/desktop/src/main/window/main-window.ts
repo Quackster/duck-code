@@ -496,7 +496,7 @@ export function createWindow(): void {
     minHeight: 480,
     ...vibrancyWindowOptions(process.platform, nativeTheme.shouldUseDarkColors),
     ...windowsOptions,
-    title: 'Kimi Code',
+    title: 'Duck Code',
     ...titleBarWindowOptions(process.platform, nativeTheme.shouldUseDarkColors, linuxNativeTitleBar),
   }, {
     preload: join(__dirname, 'preload.cjs'),

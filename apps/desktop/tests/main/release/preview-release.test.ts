@@ -81,7 +81,7 @@ describe('Preview distribution', () => {
       { scheme: 'shot', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, codeCache: true } },
     ]);
     expect(mocks.registerSchemes.mock.invocationCallOrder[0]).toBeLessThan(mocks.main.mock.invocationCallOrder[0]!);
-    expect(mocks.setName).toHaveBeenCalledWith('Kimi Code Preview');
+    expect(mocks.setName).toHaveBeenCalledWith('Duck Code Preview');
     expect(mocks.setName.mock.invocationCallOrder[0]).toBeLessThan(mocks.initMainLogging.mock.invocationCallOrder[0]!);
     expect(mocks.logLaunchBanner).toHaveBeenCalledOnce();
     expect(mocks.setName.mock.invocationCallOrder[0]).toBeLessThan(mocks.startCrashReporter.mock.invocationCallOrder[0]!);
@@ -111,9 +111,9 @@ describe('Preview distribution', () => {
   });
 
   it.each([
-    ['stable', false, false, 'com.kimi.code.desktop', 'Kimi Code'],
-    ['canary', true, false, 'com.kimi.code.desktop.canary', 'Kimi Code Canary'],
-    ['preview', false, true, 'com.kimi.code.desktop.preview', 'Kimi Code Preview'],
+    ['stable', false, false, 'com.duck.code.desktop', 'Duck Code'],
+    ['canary', true, false, 'com.duck.code.desktop.canary', 'Duck Code Canary'],
+    ['preview', false, true, 'com.duck.code.desktop.preview', 'Duck Code Preview'],
   ] as const)('packages %s with a distinct identity and the intended update/deep-link settings', (_, canary, preview, appId, productName) => {
     vi.stubEnv('KIMI_DESKTOP_CANARY', String(canary));
     vi.stubEnv('KIMI_DESKTOP_PREVIEW', String(preview));
@@ -124,13 +124,13 @@ describe('Preview distribution', () => {
       preview
         ? []
         : canary
-          ? [{ name: 'Kimi Code Canary', role: 'Viewer', schemes: ['kimi-code-canary'] }]
-          : [{ name: 'Kimi Code', role: 'Viewer', schemes: ['kimi-code'] }],
+          ? [{ name: 'Duck Code Canary', role: 'Viewer', schemes: ['duck-code-canary'] }]
+          : [{ name: 'Duck Code', role: 'Viewer', schemes: ['duck-code'] }],
     );
     expect(config.publish === null).toBe(preview);
-    if (preview) expect(config.mac.artifactName).toBe('KimiCodePreview-${version}-${os}-${arch}.${ext}');
+    if (preview) expect(config.mac.artifactName).toBe('DuckCodePreview-${version}-${os}-${arch}.${ext}');
     if (preview) {
-      expect(config.win.artifactName).toBe('KimiCodePreview-${version}-${os}-${arch}.${ext}');
+      expect(config.win.artifactName).toBe('DuckCodePreview-${version}-${os}-${arch}.${ext}');
       expect(config.win.icon).toBe('build/icon-preview.ico');
       expect(config.win.extraResources).toEqual([
         { from: 'build/icon-preview.ico', to: 'build/icon.ico' },

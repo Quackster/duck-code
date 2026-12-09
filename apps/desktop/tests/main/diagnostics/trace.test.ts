@@ -8,7 +8,7 @@ function makeDeps(overrides: Partial<TraceRecorderDeps> = {}) {
   const deps: TraceRecorderDeps = {
     startRecording: vi.fn(async () => {}),
     stopRecording: vi.fn(async () => '/tmp/trace-abc.pftrace'),
-    showSaveDialog: vi.fn(async () => '/chosen/kimi-code-trace.pftrace'),
+    showSaveDialog: vi.fn(async () => '/chosen/duck-code-trace.pftrace'),
     moveFile: vi.fn(async () => {}),
     removeFile: vi.fn(async () => {}),
     downloadsDir: () => '/downloads',
@@ -19,7 +19,7 @@ function makeDeps(overrides: Partial<TraceRecorderDeps> = {}) {
 
 describe('traceFileName', () => {
   it('formats the timestamp into a trace filename', () => {
-    expect(traceFileName(new Date(2026, 6, 27, 9, 5, 3))).toBe('kimi-code-trace-20260727-090503.pftrace');
+    expect(traceFileName(new Date(2026, 6, 27, 9, 5, 3))).toBe('duck-code-trace-20260727-090503.pftrace');
   });
 });
 
@@ -39,12 +39,12 @@ describe('createTraceRecorder', () => {
     const recorder = createTraceRecorder(deps);
     await recorder.toggle();
     const result = await recorder.toggle();
-    expect(result).toEqual({ status: 'saved', path: '/chosen/kimi-code-trace.pftrace' });
+    expect(result).toEqual({ status: 'saved', path: '/chosen/duck-code-trace.pftrace' });
     expect(recorder.isRecording()).toBe(false);
     const defaultPath = vi.mocked(deps.showSaveDialog).mock.calls[0]?.[0] as string;
-    expect(defaultPath.startsWith(join('/downloads', 'kimi-code-trace-'))).toBe(true);
+    expect(defaultPath.startsWith(join('/downloads', 'duck-code-trace-'))).toBe(true);
     expect(defaultPath.endsWith('.pftrace')).toBe(true);
-    expect(deps.moveFile).toHaveBeenCalledWith('/tmp/trace-abc.pftrace', '/chosen/kimi-code-trace.pftrace');
+    expect(deps.moveFile).toHaveBeenCalledWith('/tmp/trace-abc.pftrace', '/chosen/duck-code-trace.pftrace');
     expect(deps.removeFile).not.toHaveBeenCalled();
   });
 

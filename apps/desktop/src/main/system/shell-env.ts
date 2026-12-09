@@ -29,14 +29,14 @@ const DENY_EXACT = new Set([
 const DENY_PREFIX = [/^ZSH_/, /^ITERM_/, /^BASH_FUNC_/, /^__CF/, /^DYLD_/, /^LD_/];
 
 const DENY_KIMI_EXACT = new Set([
-  'KIMI_CODE_PASSWORD',
-  'KIMI_CODE_CUSTOM_HEADERS',
+  'DUCK_CODE_PASSWORD',
+  'DUCK_CODE_CUSTOM_HEADERS',
   'KIMI_BASE_URL',
   'KIMI_WEB_SEARCH_BASE_URL',
   'KIMI_WEB_FETCH_BASE_URL',
-  'KIMI_CODE_CORS_ORIGINS',
-  'KIMI_CODE_ALLOWED_HOSTS',
-  'KIMI_CODE_DISABLE_HOST_CHECK',
+  'DUCK_CODE_CORS_ORIGINS',
+  'DUCK_CODE_ALLOWED_HOSTS',
+  'DUCK_CODE_DISABLE_HOST_CHECK',
   'KIMI_DISABLE_OAUTH_LOCK',
   'KIMI_SERVER_URL',
   'KIMI_RENDERER_DEV_URL',
@@ -46,11 +46,11 @@ const DENY_KIMI_EXACT = new Set([
   'KIMI_PLUGIN_ROOT',
   'KIMI_WSL_CLIPBOARD_IMAGE_PATH',
 ]);
-const DENY_KIMI_PATTERN = [/^KIMI_MODEL_/, /^KIMI_CODE_EXPERIMENTAL_/, /_API_KEY$/];
+const DENY_KIMI_PATTERN = [/^KIMI_MODEL_/, /^DUCK_CODE_EXPERIMENTAL_/, /_API_KEY$/];
 
 function isDenied(key: string): boolean {
   if (DENY_EXACT.has(key) || DENY_PREFIX.some((re) => re.test(key))) return true;
-  if (key.startsWith('KIMI_')) {
+  if (key.startsWith('KIMI_') || key.startsWith('DUCK_')) {
     return DENY_KIMI_EXACT.has(key) || DENY_KIMI_PATTERN.some((re) => re.test(key));
   }
   return false;
@@ -194,7 +194,7 @@ async function resolveShellEnv(): Promise<void> {
     delete shellEnv['ELECTRON_NO_ATTACH_CONSOLE'];
     delete shellEnv['KIMI_PROBE_BIN'];
     const applied = mergeShellEnv(process.env, shellEnv);
-    if (applied.includes('KIMI_CODE_HOME')) {
+    if (applied.includes('DUCK_CODE_HOME')) {
       initMainLogging();
       log.info(`main log re-targeted to ${defaultMainLogPath()}`);
     }

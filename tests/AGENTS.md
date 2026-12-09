@@ -1,136 +1,136 @@
-# 测试指南
+# Testing guide
 
-新的 [E2E 工作流](../.github/workflows/e2e.yml)运行 TUI、Web、Desktop 和 ACP 场景：每次合并到 main 都跑，PR 上按需跑（规则见 `tests/e2e/AGENTS.md`）。主 CI 的构建任务用 CLI 构建产物运行[服务端重启重连用例](../packages/app-core/test/reconnect/server-restart.test.ts)。测试分片排除 `packages/app-core/test/reconnect/`。`packages/kap-server/test/` 和 `tests/scenarios/` 仍在主 CI 自动运行。PR 上的测试分片只跑改动沿工作区依赖波及的包，以及 `scripts/select-vitest-targets.mjs` 里登记的跨包读取；推送到 main、release 和手动触发 CI 时跑全量。测试跨包读取另一个包的文件、又没在 `package.json` 里依赖它时，要登记到该脚本的 `UNDECLARED_READS`。各分片按 `scripts/vitest-timings.json` 里的耗时估计分配文件，并先跑耗时长的文件（`scripts/vitest-shards.mjs`）；表里没有的文件按默认耗时估计，所以新加或改名的慢测试文件在 main 上跑过几次之后，或者分片耗时明显失衡时，要运行 `node scripts/vitest-timings.mjs`，从最近的 main CI 日志重新生成这张表。
+The new [E2E workflow](../.github/workflows/e2e.yml) runs TUI, Web, Desktop, and ACP scenarios: on every merge to main, and on demand for PRs (rules in `tests/e2e/AGENTS.md`). The main CI build job runs the [server restart reconnect case](../packages/app-core/test/reconnect/server-restart.test.ts) against the CLI build output. Test sharding excludes `packages/app-core/test/reconnect/`. `packages/kap-server/test/` and `tests/scenarios/` still run automatically in main CI. For PRs, test shards run only the packages affected by the change through workspace dependencies, plus the cross-package reads registered in `scripts/select-vitest-targets.mjs`; pushes to main, releases, and manually triggered CI run everything. When a test reads a file from another package without depending on it in `package.json`, register it in that script's `UNDECLARED_READS`. Shards assign files according to the duration estimates in `scripts/vitest-timings.json` and run the slowest files first (`scripts/vitest-shards.mjs`); files missing from the table use a default estimate, so after a new or renamed slow test file has run on main a few times, or when shard durations are clearly unbalanced, run `node scripts/vitest-timings.mjs` to regenerate the table from recent main CI logs.
 
-Windows 桌面 Bash 的[专项检查](../.github/workflows/desktop-windows-bash.yml) 从干净 checkout 构建 Desktop，验证运行时及缺工具的失败路径，并在真实桌面会话中验证首轮回答和 Bash 对工作区、用户主目录的文件访问。
+The Windows desktop Bash [dedicated check](../.github/workflows/desktop-windows-bash.yml) builds Desktop from a clean checkout, verifies the runtime and the failure path for a missing tool, and verifies the first-turn answer and Bash file access to the workspace and user home in a real desktop session.
 
-先写出用户或调用方依赖的行为，再选能复现故障、能直接观察结果的入口。「桌面用户看到了回答」要读真实窗口。「引擎重试后完成了原回合」可以从引擎会话验收。修 bug 和做功能都按下面的「测试放哪层」选层，选定位置后，再读该目录最近的 AGENTS.md。
+First write down the behavior users or callers depend on, then choose the entry point that reproduces the failure and lets you observe the result directly. "The desktop user saw the answer" requires reading the real window. "The engine finished the original turn after retrying" can be accepted from the engine session. Both bug fixes and features choose a layer using "Which layer tests go in" below; once the location is chosen, read the nearest `AGENTS.md` in that directory.
 
-## 测试今天写在哪
+## Where tests live today
 
-回归用例优先补到已有的同层测试文件。用户通过窗口、终端或 ACP 编辑器操作的端到端场景写在 [`tests/e2e`](e2e/AGENTS.md)。
+Add regression cases to an existing test file at the same layer when possible. End-to-end scenarios driven by a user through a window, terminal, or ACP editor live in [`tests/e2e`](e2e/AGENTS.md).
 
-| 要观察的行为 | 现有入口 |
+| Behavior to observe | Existing entry point |
 |---|---|
-| 一个模块的公开接口、边界输入 | 随模块放在所属包的测试目录，如 [core 的 LLM 测试](../packages/core/test/llm/)。桌面主进程和渲染端分别有 [main](../apps/desktop/tests/main/) 和 [renderer](../apps/desktop/tests/renderer/) 测试。 |
-| 真实引擎如何调度工具、压缩历史、结束回合 | 从会话 RPC 发起操作，检查回合结果或下一次模型请求。新用例用 `testkitAgentFixtures()` 取得由 testkit 模型驱动的 `agent`，用 `model.script(...)` 编排回复。[testkit 驱动的引擎用例](../packages/agent-core-v2/test/integration/conversation/testkit-model.test.ts) · [agent-core-v2 测试](../packages/agent-core-v2/test/) |
-| KAP 客户端能调用哪些接口，运行时能读到什么 | 接口形状看 [KAP 契约测试](../packages/kap-server/test/apiSurface.test.ts)。跨服务端和引擎的行为在 [KAP 场景](scenarios/AGENTS.md)里经 REST、WebSocket 驱动。 |
-| 用户在 TUI、Web、Desktop 或 ACP 编辑器里看到了什么、还能做什么 | [E2E 场景](e2e/AGENTS.md)驱动真实产品入口。终端行为可用 [TUI 专属场景](e2e/scenarios/terminal/restores-terminal-modes-on-exit.spec.ts)验证。 |
-| 无界面 CLI 的输出和退出码 | [CLI 测试](../apps/kimi-code/test/cli/)验证命令行入口。 |
-| 客户端如何从协议事件还原会话 | 找到负责消费事件的包，在 [app-core](../packages/app-core/test/) 或 [app-client](../packages/app-client/test/) 的相应测试旁补断言。 |
+| A module's public interface and boundary inputs | In the owning package's test directory alongside the module, e.g. [core's LLM tests](../packages/core/test/llm/). The desktop main process and renderer have separate [main](../apps/desktop/tests/main/) and [renderer](../apps/desktop/tests/renderer/) tests. |
+| How the real engine schedules tools, compacts history, and ends turns | Start operations from session RPC and check the turn result or the next model request. New cases use `testkitAgentFixtures()` to get an `agent` driven by a testkit model, and `model.script(...)` to script replies. [testkit-driven engine case](../packages/agent-core-v2/test/integration/conversation/testkit-model.test.ts) · [agent-core-v2 tests](../packages/agent-core-v2/test/) |
+| What interfaces KAP clients can call and what the runtime can read | For interface shape, see the [KAP contract test](../packages/kap-server/test/apiSurface.test.ts). Behavior spanning the server and engine is driven through REST and WebSocket in [KAP scenarios](scenarios/AGENTS.md). |
+| What users see and can do in the TUI, Web, Desktop, or an ACP editor | [E2E scenarios](e2e/AGENTS.md) drive real product entry points. Terminal behavior can be verified with the [TUI-specific scenario](e2e/scenarios/terminal/restores-terminal-modes-on-exit.spec.ts). |
+| Headless CLI output and exit codes | [CLI tests](../apps/duck-code/test/cli/) verify the command-line entry point. |
+| How clients reconstruct sessions from protocol events | Find the package that consumes the events, and add assertions next to the corresponding tests in [app-core](../packages/app-core/test/) or [app-client](../packages/app-client/test/). |
 
-新开一个测试目录时，在同一改动中更新上表的入口、运行命令和 CI 选测范围。
+When you add a test directory, update the entry points, commands, and CI test selection in the table above in the same change.
 
-## 测试放哪层
+## Which layer tests go in
 
-修 bug 和做功能用同一套判断：谁依赖这个行为、在哪看到它、实现它的代码在哪。测试放在跨过实现代码、又站在依赖方观察边界上的最低一层，不往更高的层放。层在动手写实现之前选，PR 里只报结果。
+Bug fixes and features use the same decision: who depends on the behavior, where they see it, and where the code implementing it lives. Put the test at the lowest layer that crosses the implementation code and observes the boundary from the dependent side; do not push it higher. Choose the layer before writing the implementation; the PR only reports the result.
 
-### 第一步：先认出特殊情形
+### Step 1: Recognize special cases first
 
-从上往下，命中就按这一行放，不再走第二步。
+Work from top to bottom; on the first match, place the test according to that row and skip step 2.
 
-| # | 命中条件 | 放哪 |
+| # | Match condition | Where it goes |
 |---|---|---|
-| S1 | 测试、夹具或驱动自己假绿或漏报 | 修测试工具，再补一个反例：旧工具上它假绿，新工具上它报错。`tests/e2e/self-test/`、`packages/testkit/test/` |
-| S2 | 确定性测试造不出来：要真实模型、真实的第三方服务或人的判断；或者根因在流程上 | 不写测试。写成评审清单条目，放进根 `AGENTS.md`「改行为之前」的情形清单或 `.agents/skills/review-pr/surfaces.md`；流程问题就改流程。PR 里写明为什么造不出来 |
-| S3 | 权限和安全：某种模式、工具、目标的组合该问没问、该拒没拒，或者鉴权被绕过 | 走真实规则和策略链的测试，表驱动列出对抗变体：`packages/agent-core-v2/test/agent/` 下的 `permissionRules/`、`permissionPolicy/`、`toolApproval/`；服务端鉴权在 `packages/kap-server/test/` |
-| S4 | 要已发布版本写的数据、迁移，或者进程被强杀 | 已发布版本写的会话 `tests/scenarios/released-sessions.test.ts`，新语料用 `pnpm qa:capture-released <版本>` 生成；冷恢复 `tests/scenarios/cold-recovery.test.ts`；或者用 `KapProcess` 起真进程的 KAP 场景。同一版本的正常重启不算，走第二步 |
-| S5 | 要多个客户端、断线重连，或者比较实时和回放 | `tests/scenarios/replay.test.ts`、`packages/app-core/test/replay/`、`packages/app-core/test/reconnect/` |
-| S6 | 规模、长时间运行 | 确定性的计数或预算，不用墙钟时间，例如 `pnpm qa:history-perf` |
-| S7 | 纯视觉、文案 | 组件测试或截图，不进 E2E：`packages/app-components/test/` |
+| S1 | The test, fixture, or driver itself passes falsely or misses a failure | Fix the test tooling, then add a counterexample: it passes falsely on the old tooling and fails on the new tooling. `tests/e2e/self-test/`, `packages/testkit/test/` |
+| S2 | A deterministic test cannot be constructed: it requires a real model, a real third-party service, or human judgment; or the root cause is in process | Write no test. Write a review checklist item and add it to the situation list under "Before changing behavior" in the root `AGENTS.md`, or to `.agents/skills/review-pr/surfaces.md`; if the problem is process, change the process. Explain in the PR why it cannot be constructed |
+| S3 | Permissions and security: a combination of mode, tool, and target that should have prompted but did not, should have been rejected but was not, or authentication was bypassed | A test that goes through the real rules and policy chain, with adversarial variants laid out in a table: `permissionRules/`, `permissionPolicy/`, `toolApproval/` under `packages/agent-core-v2/test/agent/`; server authentication in `packages/kap-server/test/` |
+| S4 | Requires data written by a released version, a migration, or a force-killed process | Sessions written by a released version: `tests/scenarios/released-sessions.test.ts`; generate new fixtures with `pnpm qa:capture-released <version>`; cold recovery: `tests/scenarios/cold-recovery.test.ts`; or a KAP scenario that starts a real process with `KapProcess`. A normal restart on the same version does not count; go to step 2 |
+| S5 | Requires multiple clients, disconnect and reconnect, or comparing live and replay | `tests/scenarios/replay.test.ts`, `packages/app-core/test/replay/`, `packages/app-core/test/reconnect/` |
+| S6 | Scale, long-running operation | Deterministic counts or budgets, not wall-clock time, e.g. `pnpm qa:history-perf` |
+| S7 | Purely visual, copy | Component tests or screenshots, not E2E: `packages/app-components/test/` |
 
-### 第二步：按实现在哪选层
+### Step 2: Choose the layer by where the implementation lives
 
-| # | 实现在哪 | 放哪 |
+| # | Where the implementation lives | Where it goes |
 |---|---|---|
-| L1 | 每个面各自实现的部分：TUI 的事件处理和渲染、`packages/app-core` 和 `packages/app-client` 的状态、ACP 的事件映射；或者宿主的接线：配置怎么读进来、agent 按什么顺序建起来、恢复时先做什么（TUI 经 SDK，Desktop 和 Web 经 kap-server，ACP 经 acp-server，各有一份） | 满足下面「进新 E2E 的条件」时放新 E2E：`tests/e2e/scenarios/<业务>/<行为>.spec.ts`。进不了的放那个宿主自己的测试：`apps/kimi-code/test/tui/`、`packages/app-core/test/`、`packages/app-client/test/`、`packages/node-sdk/test/`、`packages/kap-server/test/`、`packages/acp-server/test/`。不放 L5：引擎会话测试用 testkit 自己的引导，恰好绕过了宿主的接线 |
-| L2 | 只有一个面有，或只在一个面上出错（渲染、布局、按键） | 那个面上看得到问题的最低一层：`apps/kimi-code/test/tui/`、`packages/app-client/test/`、`packages/app-components/test/`、`apps/desktop/tests/`。必须经过真窗口或真终端才看得到的，写新 E2E 的 `onlyOn` 场景 |
-| L3 | 四个面之外的入口：VS Code 扩展、`kimi -p`、SDK | `apps/vscode/test/`、`apps/kimi-code/test/cli/`、`packages/node-sdk/test/` |
-| L4 | 协议服务端：KAP 的字段、错误码、帧，ACP 的消息 | `packages/kap-server/test/apiSurface.test.ts`、`tests/scenarios/`、`packages/acp-server/test/` |
-| L5 | 引擎的回合编排或工具，结果是模型收到的请求或回合的结局 | 引擎会话测试 `packages/agent-core-v2/test/integration/conversation/`：经会话 RPC 驱动（`testkitAgentFixtures()`），断言下一次模型请求和回合结果，不断言内部事件名；要精确交错时用 `held` 等待点先卡住。对引擎来说「模块公开接口」就是会话 RPC，内部服务的单测只用来列变体 |
-| L6 | 时序交错只有在某个模块的边界上才能稳定制造 | 这个模块公开接口的单测，状态空间大的再加属性测试，例如 `apps/desktop/tests/main/browser/browser-overlay.test.ts` |
-| L7 | 引擎之外的独立模块：解析、映射、边界值 | 模块公开接口的单测，表驱动列出变体，例如 `packages/pi-tui/test/` |
+| L1 | Parts each surface implements itself: TUI event handling and rendering, state in `packages/app-core` and `packages/app-client`, ACP event mapping; or host wiring: how configuration is read, in what order the agent is constructed, what happens first during restore (TUI through the SDK, Desktop and Web through kap-server, ACP through acp-server, one copy each) | When the conditions for a new E2E below are met, put it in the new E2E: `tests/e2e/scenarios/<feature>/<behavior>.spec.ts`. Otherwise put it in that host's own tests: `apps/duck-code/test/tui/`, `packages/app-core/test/`, `packages/app-client/test/`, `packages/node-sdk/test/`, `packages/kap-server/test/`, `packages/acp-server/test/`. Do not put it in L5: engine session tests use testkit's own bootstrap, which happens to bypass the host wiring |
+| L2 | Exists on only one surface, or fails on only one surface (rendering, layout, key handling) | The lowest layer where the problem is visible on that surface: `apps/duck-code/test/tui/`, `packages/app-client/test/`, `packages/app-components/test/`, `apps/desktop/tests/`. When it can only be seen through a real window or terminal, write an `onlyOn` scenario in the new E2E |
+| L3 | Entry points beyond the four surfaces: VS Code extension, `duck -p`, SDK | `apps/vscode/test/`, `apps/duck-code/test/cli/`, `packages/node-sdk/test/` |
+| L4 | Protocol servers: KAP fields, error codes, frames; ACP messages | `packages/kap-server/test/apiSurface.test.ts`, `tests/scenarios/`, `packages/acp-server/test/` |
+| L5 | Engine turn orchestration or tools, where the result is the request the model receives or how the turn ends | Engine session tests in `packages/agent-core-v2/test/integration/conversation/`: drive through session RPC (`testkitAgentFixtures()`), assert the next model request and the turn result, and do not assert internal event names; use `held` wait points to pin down exact interleavings. For the engine, "module public interface" means session RPC; unit tests of internal services are only for enumerating variants |
+| L6 | Timing interleavings that can only be reproduced reliably at a module boundary | Unit tests of that module's public interface, plus property tests when the state space is large, e.g. `apps/desktop/tests/main/browser/browser-overlay.test.ts` |
+| L7 | Independent modules outside the engine: parsing, mapping, boundary values | Unit tests of the module's public interface, with variants laid out in a table, e.g. `packages/pi-tui/test/` |
 
-**一个代表，变体在下层。** 选出的层放一条代表性用例；同一个行为的其他触发方式、边界值、配置组合，放在能复现它的最低一层，用表驱动列出。进了新 E2E 的行为尤其如此：一个场景要在四个面、几种跑法和几个平台上各跑一遍，变体放进去成本成倍增长。
+**One representative; variants at lower layers.** The chosen layer gets one representative case; other triggers of the same behavior, boundary values, and configuration combinations go at the lowest layer that can reproduce them, laid out in a table. This is especially true for behavior that enters the new E2E: one scenario runs on four surfaces, across several variants, and on several platforms, so every variant added there multiplies the cost.
 
-**进新 E2E 的条件**，四条同时满足：
+**Conditions for entering the new E2E**, all four must hold:
 
-1. 实现在各个面各自的那一层，或者在宿主的接线里（L1、L2）。只在引擎里的不进，放进来等于把引擎测四遍。
-2. 用户自己就能触发，现有动作就看得到：触发靠提示词、场景选项（`config`、`mcp`、`git`、`clock`）、testkit 剧本里的故障步骤（`httpError`、`disconnect`、`held` 等）和 `restart()`；观察靠 `tests/e2e/support/verbs.ts` 里的动作。缺动作时按下面两个入口各自的规定处理。
-3. 能确定地造出来：时序靠 `held` 等待点、门控文件或 hook 卡住，不靠运气。
-4. 现有场景里还没有同类行为。已经有了，就在那个场景旁边加变体，或者下沉到低层。
+1. The implementation is at each surface's own layer or in the host wiring (L1, L2). Engine-only behavior does not go in; putting it there would test the engine four times.
+2. Users can trigger it themselves and existing actions can observe it: triggers come from prompts, scenario options (`config`, `mcp`, `git`, `clock`), failure steps in testkit scripts (`httpError`, `disconnect`, `held`, etc.), and `restart()`; observation comes from the actions in `tests/e2e/support/verbs.ts`. When an action is missing, follow the rules for the two entry points below.
+3. It can be reproduced deterministically: timing is pinned with `held` wait points, gate files, or hooks, not luck.
+4. No existing scenario already covers the same behavior. If one does, add a variant next to that scenario or push the case down to a lower layer.
 
-### 修 bug：交回归守卫
+### Fixing a bug: deliver a regression guard
 
-一个主守卫，加零到几个追加守卫。守卫不一定是测试，也可以是 lint、类型、收尾检查或评审清单条目。测试标题写用户行为，不写 bug 编号；它守的是哪个 bug，靠 PR 的 Tests 一节和 git 历史追溯。
+A primary guard plus zero or more additional guards. A guard is not necessarily a test; it can also be lint, types, a teardown check, or a review checklist item. Test titles describe user behavior, not bug numbers; which bug it guards is traced through the PR's Tests section and git history.
 
-- 主守卫按上面两步选。缺动作的不在修复 PR 里顺手加：每加一个动作，每个面都要补正例和反例，单独提。
-- 追加守卫，逐条看：
+- Choose the primary guard with the two steps above. Do not add missing actions as a side effect of a fix PR: every action added requires a positive and a negative case on every surface, and should be proposed separately.
+- Additional guards, one by one:
 
-  | # | 条件 | 追加什么 |
+  | # | Condition | What to add |
   |---|---|---|
-  | A1 | 根因是一种写法，换个地方还会再犯 | lint、类型或代码生成，报错里写清怎么修。只有这个写法就是全部根因、用户看到的后果也没有别的来路时，它才能代替主守卫 |
-  | A2 | 这类问题任何旅程都可能踩到 | 收尾检查：新 E2E 加在 `tests/e2e/support/scenario.ts` 的收尾里，KAP 场景加在 `packages/testkit/src/vitest/index.ts` 的 `kapFixtures` 收尾里 |
-  | A3 | 用户的核心回路坏了，主守卫不在新 E2E，新 E2E 里也还没有这类行为 | 满足进新 E2E 的条件时，补一个体验场景，只放代表，变体留在主守卫那一层 |
-  | A4 | 坏的是改写时丢掉的旧行为 | 主守卫必须在公开边界上（会话 RPC、KAP、ACP、界面），不能在引擎内部；原来只有内部测试守着的，搬上来 |
-  | A5 | 只在 macOS 或 Windows 上出现 | 层照上面选，再确认这一层在这个平台上真的跑；不跑的写进 PR，交给负责人定 |
+  | A1 | The root cause is a pattern that will recur elsewhere | Lint, types, or code generation, with an error message that says how to fix it. It can replace the primary guard only when this pattern is the entire root cause and the user-visible consequence has no other path |
+  | A2 | This kind of problem can be hit by any journey | Teardown check: for the new E2E add it to the teardown in `tests/e2e/support/scenario.ts`; for KAP scenarios add it to the `kapFixtures` teardown in `packages/testkit/src/vitest/index.ts` |
+  | A3 | A core user loop is broken, the primary guard is not in the new E2E, and the new E2E has no coverage of this behavior yet | If the conditions for a new E2E are met, add an experience scenario with only the representative case; variants stay at the primary guard's layer |
+  | A4 | What broke is old behavior lost during a rewrite | The primary guard must be on a public boundary (session RPC, KAP, ACP, UI), not inside the engine; if only an internal test guarded it before, move it up |
+  | A5 | Only occurs on macOS or Windows | Choose the layer as above, then confirm that the layer actually runs on that platform; if it does not, write it in the PR and let the owner decide |
 
-- 每个守卫都要证明修复前是红的；测试类守卫没有这个证明就不算数：
+- Every guard must prove it was red before the fix; a test guard without that proof does not count:
 
-  | 守卫 | 怎么证明 |
+  | Guard | How to prove it |
   |---|---|
-  | 测试 | 撤回修复改的源码、保留测试，跑这条测试，把失败的几行贴进 PR。新 E2E 撤回后要重新构建，因为 Desktop 和 Web 跑的是构建产物。撤回后仍然是绿的，说明它没复现原来的故障 |
-  | lint、类型 | 在修复前的代码上跑检查，贴出报错 |
-  | 收尾检查 | 在修复前的代码上，至少有一个现有场景因它变红 |
-  | 测试工具的反例 | 旧工具上反例通过，即复现了假绿；新工具上它报错 |
-  | 评审清单条目 | 没有能运行的证明。写明从原来那个 PR 的 diff 里，能不能读出触发条件 |
+  | Test | Revert the source changes from the fix, keep the test, run it, and paste the failing lines into the PR. For the new E2E, rebuild after reverting because Desktop and Web run build output. If it is still green after the revert, it did not reproduce the original failure |
+  | Lint, types | Run the check on the pre-fix code and paste the error |
+  | Teardown check | On the pre-fix code, at least one existing scenario turns red because of it |
+  | Counterexample for test tooling | The counterexample passes on the old tooling, reproducing the false pass; it fails on the new tooling |
+  | Review checklist item | There is no runnable proof. State whether the trigger condition can be read from the original PR's diff |
 
-### 做功能：交验收测试
+### Building a feature: deliver an acceptance test
 
-- 验收测试一条，放在上面两步选出的层，走用户的正常路径，查用户看得到的结果；在新 E2E 里三样都查：模型收到了什么、界面显示了什么、磁盘变成了什么样。
-- 变体（边界值、错误输入、配置组合）放在能复现的最低一层，表驱动。
-- 新配置项或环境变量属于宿主的接线：至少一条「写对了生效」，再加一条「写错了看得到报错」。
-- 功能改掉了旧行为的，为还在用旧行为的人群钉一条测试，见根 `AGENTS.md`「翻转默认值或删除行为」。
-- 新功能带来新的用户操作、现有动作做不到时，在同一个 PR 里加动作，并在每个面上补正例和反例自测；某个面做不到的，动作的 `on` 不含这个面，写明 `absentBecause`。
-- 实验开关后面的功能，`experimental` 阶段的验收测试放在上面选出的层，不强制进新 E2E；某一端升到 `beta` 或转正时，补上 E2E 验收场景。场景用选项 `config: { extra: { experimental: { cli: {…}, desktop: {…} } } }` 打开开关。
+- One acceptance test, at the layer chosen by the two steps above, following the user's normal path and checking a user-visible result; in the new E2E check all three: what the model received, what the UI displayed, and what the disk looks like.
+- Variants (boundary values, bad input, configuration combinations) go at the lowest layer that can reproduce them, in a table.
+- A new config option or environment variable is host wiring: at least one "correct value takes effect" case plus one "incorrect value shows an error" case.
+- If a feature changes old behavior, pin a test for the people still using the old behavior, see "Flipping defaults or removing behavior" in the root `AGENTS.md`.
+- When a new feature introduces a new user action that existing actions cannot perform, add the action in the same PR, with positive and negative self-tests on every surface; if a surface cannot do it, the action's `on` must not include that surface, and `absentBecause` must explain why.
+- For features behind an experimental flag, the acceptance test at the `experimental` stage goes at the layer chosen above and is not required in the new E2E; when a surface moves to `beta` or goes GA, add the E2E acceptance scenario. Scenarios enable the flag with the option `config: { extra: { experimental: { cli: {…}, desktop: {…} } } }`.
 
-### PR 里写什么
+### What to write in the PR
 
-模板的 Tests 一节，一行一条测试或守卫：角色（主守卫、追加、验收、变体）、命中的是上面哪一行（例如 S3、L1、A1）、文件和测试标题（或规则名、清单条目）、证据。修 bug 的证据是修复前是红的；做功能的证据是跑过的命令和结果。实际跑过的全部检查写在 How This Was Verified。
+The template's Tests section, one line per test or guard: role (primary guard, additional, acceptance, variant), which row above it matches (e.g. S3, L1, A1), file and test title (or rule name, checklist item), and evidence. For a bug fix, evidence is that it was red before the fix; for a feature, evidence is the commands run and their results. Put every check actually run under How This Was Verified.
 
-## 什么时候用 testkit
+## When to use testkit
 
-需要可编排的模型、真实 KAP 会话或隔离工作区时，复用私有包 `@moonshot-ai/testkit`。新使用方在自己的 `devDependencies` 加入 `"@moonshot-ai/testkit": "workspace:^"`。[接入说明](../packages/testkit/README.md)
+Use the private `@moonshot-ai/testkit` package when you need a scriptable model, real KAP sessions, or an isolated workspace. New consumers add `"@moonshot-ai/testkit": "workspace:^"` to their own `devDependencies`. [Integration notes](../packages/testkit/README.md)
 
-需要假模型时只用 testkit，手写的模型流只留给存量用例。引擎用例用 harness 的 `testkitAgentFixtures()`，在 `beforeEach` 里建 agent 的文件用 `useTestkitModel()`；只测 loop core、只需要一个 requester 的单元测试用 harness 的 `testkitRequester(model)`，模型用 `useTestkitModels()` 建，一段对话一个模型。testkit 模型在每个用例结束时都会对账：发出了没写剧本的请求、写了剧本却没被请求、消息序列不合法（例如连续两条相同的用户消息），用例都会失败。testkit 模型还默认检查 prompt 缓存前缀：主 agent 或压缩请求没有延续上一个主请求、又没有声明，用例同样失败。撤销、清空上下文这类有意改写历史的用例，用 `model.expectCacheBreak(原因, { at: 'history' })` 写明原因。规则见 [testkit README](../packages/testkit/README.md#prompt-cache)。关闭 harness 建的 agent 时，harness 还会让它和一个从它的 wire 记录恢复出来的 agent 各发一条同样的消息，比较两边实际发出的请求：恢复一侧断在实时一侧还沿用的内容上，用例就失败；只有尾部不同的不失败。收尾时 agent 已经发不出请求、或者测试把只属于这个会话的桩交给了两边，这类比不了的用例写 `agent.skipResumeCheck(原因)`；复现过、记下来的产品 bug 写 `agent.expectResumeBreak(原因)`，bug 修好后这条声明会让用例失败，提醒删掉。`pnpm lint` 里的 `scripts/checks/cache-check-optouts.mjs` 按文件冻结这两种声明。testkit 模型默认还检查「调用的工具是否在请求里提供过」。引擎在 loop 启动时就固定了请求里的工具列表，之后注册的工具和经 `select_tools` 加载的工具只通过对话传给模型；用例有意调用这类工具时，在那一步的 `call(...)` 上标 `{ invalid: true }`。故意构造重复消息的用例用 `useTestkitModel({ checkMessages: false })` 关掉消息检查。测试也不 import 别的包的测试代码，例如 `packages/agent-core-v2/test/harness`；确实要直接驱动 harness agent 的用例列在 `scripts/checks/test-doubles.mjs` 的 `ENGINE_HARNESS_IMPORTERS` 里，并写明原因。会话标题、反馈和远端配置（`client_configs`、`resource_configs`）这类 Kimi 托管服务用 testkit 的假 Kimi 服务（`@moonshot-ai/testkit/services`），不要手写 fetch 桩或 HTTP 网关；只有 `scripts/checks/test-doubles.mjs` 的 `KIMI_CLIENT_PROTOCOL_TESTS` 列出的客户端自己的协议测试例外。Remote Control 中继用同一入口的 `startRemoteControlRelay()`，不要自己搭 WebSocket 中继；只有 `packages/remote-control/test` 里隧道客户端自己的协议测试例外。MCP 服务用 testkit 的 `fakeMcpServer()`（stdio）和 `startFakeMcpHttpServer()`（可流式 HTTP 或 SSE），不要用 SDK 自己搭服务，也不要按路径引用别的包测试目录里的服务脚本，用法见 [testkit 夹具文档](../packages/testkit/docs/fixtures.md#挂一个假的-mcp-服务)。`pnpm lint` 里的 `scripts/checks/test-doubles.mjs` 按文件冻结其中能识别的写法：手写的 OpenAI 流、手写的 Kimi 服务线协议、手写的 Remote Control 中继、自己搭的 MCP 服务和跨包 import 测试代码，新增会失败；其余的靠评审。
+When you need a fake model, use only testkit; hand-written model streams are only for existing cases. Engine cases use the harness's `testkitAgentFixtures()`; files that create an agent in `beforeEach` use `useTestkitModel()`; unit tests that only exercise loop core and need a single requester use the harness's `testkitRequester(model)`, with models created by `useTestkitModels()`, one model per conversation. testkit models reconcile at the end of every case: a request sent without a script, a script written but never requested, or an invalid message sequence (for example two identical user messages in a row) fails the case. testkit models also check the prompt cache prefix by default: if a main agent or compaction request does not continue the previous main request and does not declare it, the case fails. Cases that intentionally rewrite history, such as undo or clearing context, use `model.expectCacheBreak(reason, { at: 'history' })` to state why. See the rules in the [testkit README](../packages/testkit/README.md#prompt-cache). When closing an agent created by the harness, the harness also makes it and an agent restored from its wire record each send the same message, then compares the requests both actually sent: if the restored side breaks where the live side still continues, the case fails; differing only in the tail does not fail. For cases where the agent can no longer send requests at teardown, or where the test gives both sides stubs that belong only to this session, write `agent.skipResumeCheck(reason)`; for known, reproduced product bugs write `agent.expectResumeBreak(reason)`, and once the bug is fixed that declaration fails the case so it gets removed. `scripts/checks/cache-check-optouts.mjs` in `pnpm lint` freezes both declarations per file. testkit models also check by default that "called tools were offered in the request". The engine fixes the tool list in the request when the loop starts; tools registered later and tools loaded via `select_tools` reach the model only through the conversation. When a case intentionally calls such a tool, mark the `call(...)` at that step with `{ invalid: true }`. Cases that deliberately construct duplicate messages turn off the message check with `useTestkitModel({ checkMessages: false })`. Tests also do not import test code from other packages, such as `packages/agent-core-v2/test/harness`; cases that really need to drive the harness agent directly are listed with a reason in `ENGINE_HARNESS_IMPORTERS` in `scripts/checks/test-doubles.mjs`. For Kimi hosted services such as session titles, feedback, and remote configuration (`client_configs`, `resource_configs`), use testkit's fake Kimi service (`@moonshot-ai/testkit/services`); do not hand-write fetch stubs or HTTP gateways. Only the client's own protocol tests listed in `KIMI_CLIENT_PROTOCOL_TESTS` in `scripts/checks/test-doubles.mjs` are exceptions. For the Remote Control relay use `startRemoteControlRelay()` from the same entry point; do not build your own WebSocket relay. Only the tunnel client's own protocol tests in `packages/remote-control/test` are exceptions. For MCP servers use testkit's `fakeMcpServer()` (stdio) and `startFakeMcpHttpServer()` (streamable HTTP or SSE); do not build servers with the SDK yourself, and do not reference service scripts in another package's test directory by path. See the fake MCP server section of the [testkit fixtures documentation](../packages/testkit/docs/fixtures.md) for usage. `scripts/checks/test-doubles.mjs` in `pnpm lint` freezes the patterns it recognizes per file: hand-written OpenAI streams, hand-written Kimi service wire protocols, hand-written Remote Control relays, self-built MCP servers, and cross-package imports of test code fail when added; the rest rely on review.
 
-- **在引擎进程内测试**用 agent-core-v2 harness 的 `testkitAgentFixtures()`。它把 testkit 模型的 `model.fetch` 接到引擎真实的 provider 请求链上，不开端口；收尾时先 `verify()` 再释放引擎，释放时做上面说的恢复比较。和其他层一样，每个请求都会检查消息序列和工具参数。[引擎用例](../packages/agent-core-v2/test/integration/conversation/testkit-model.test.ts)
-- **控制模型回复**用 `@moonshot-ai/testkit/model`。例如 `model.script(say('hello'))` 安排主通道的下一次回答。测试中途取消时，用命名挂起点等到请求到达。如果要验证已显示的文字，还要等窗口或屏幕实际出现该文字，再触发取消。[假模型指南](../packages/testkit/docs/model.md) · [桌面端接入示例](../packages/testkit/docs/model.md#在桌面端接入假模型)
-- **从 KAP 发起一轮对话**用 `@moonshot-ai/testkit/kap`。现有场景通过 [scenarioFixtures](scenarios/support/scenario.ts) 和 `@moonshot-ai/testkit/vitest` 取得 `kap`、`model`。用 `const { id } = await kap.createSession()` 创建会话，依次执行 `await kap.prompt(id, 'hi')` 和 `await kap.waitIdle(id)`，再从 `await kap.turns(id)` 检查最终回答。要验实时帧，就在发送前订阅 WebSocket，并等到相应帧。[完整可运行用例](scenarios/conversation.test.ts) · [KAP 场景指南](../packages/testkit/docs/kap-scenarios.md)
-- **隔离数据和工作区**用 `@moonshot-ai/testkit/fixtures`。文件类场景在临时工作区执行，直接读回磁盘内容验收。[夹具、隔离与快照](../packages/testkit/docs/fixtures.md)
-- **测试不连外网。** agent-core-v2、kap-server、node-sdk 和 `tests/scenarios` 的 setup 打开了 testkit 的网络守卫，用例连接回环以外的地址就会失败，即使它自己捕获了连接错误。需要一个连不上的服务地址时，用回环地址上没有监听的端口，例如 `https://127.0.0.1:9`；不要用 `example.test` 这类域名，它们仍会发出 DNS 查询，也会被守卫拦下。[网络守卫](../packages/testkit/docs/fixtures.md)
+- **Test inside the engine process** with the agent-core-v2 harness's `testkitAgentFixtures()`. It connects the testkit model's `model.fetch` to the engine's real provider request chain without opening a port; at teardown it calls `verify()` before releasing the engine, and releasing performs the resume comparison described above. As at other layers, every request checks the message sequence and tool arguments. [Engine case](../packages/agent-core-v2/test/integration/conversation/testkit-model.test.ts)
+- **Control model replies** with `@moonshot-ai/testkit/model`. For example, `model.script(say('hello'))` schedules the main lane's next answer. To cancel mid-test, wait at a named held point until the request arrives. If you need to verify text already displayed, also wait until the text actually appears in the window or on screen before triggering cancel. [Fake model guide](../packages/testkit/docs/model.md) · [Desktop integration example](../packages/testkit/docs/model.md)
+- **Start a conversation over KAP** with `@moonshot-ai/testkit/kap`. Existing scenarios get `kap` and `model` through [scenarioFixtures](scenarios/support/scenario.ts) and `@moonshot-ai/testkit/vitest`. Create a session with `const { id } = await kap.createSession()`, then run `await kap.prompt(id, 'hi')` and `await kap.waitIdle(id)`, and check the final answer from `await kap.turns(id)`. To verify live frames, subscribe to the WebSocket before sending and wait for the relevant frame. [Complete runnable case](scenarios/conversation.test.ts) · [KAP scenario guide](../packages/testkit/docs/kap-scenarios.md)
+- **Isolate data and workspaces** with `@moonshot-ai/testkit/fixtures`. File-based scenarios run in a temporary workspace; verify by reading the disk contents back directly. [Fixtures, isolation, and snapshots](../packages/testkit/docs/fixtures.md)
+- **Tests do not connect to the internet.** The setups for agent-core-v2, kap-server, node-sdk, and `tests/scenarios` enable testkit's network guard, so a case that connects to an address outside loopback fails, even if it catches the connection error itself. When you need an unreachable service address, use a port with no listener on a loopback address, e.g. `https://127.0.0.1:9`; do not use domains such as `example.test`, which still issue DNS queries and are also blocked by the guard. [Network guard](../packages/testkit/docs/fixtures.md)
 
-Vitest 夹具收尾时会调用 `model.verify()`，检查未消费的脚本、仍挂起的请求等问题。用例本身还要断言产品结果。手动创建假模型时，在断言后调用 `model.verify()`，并在 `finally` 里 `await model.close()`。
+Vitest fixtures call `model.verify()` at teardown, checking for unconsumed scripts, requests still held, and similar problems. The case itself must still assert product results. When creating a fake model manually, call `model.verify()` after the assertions and `await model.close()` in `finally`.
 
-## KAP 录制与客户端回放
+## KAP recording and client replay
 
-[首轮录制](scenarios/replay.test.ts)用真实服务分别捕获初始 REST 页、订阅基线、模型挂起时及回合结束时的 WS 帧和最终 REST 页，另有一个在回合中途订阅的客户端单独成一路流。[客户端回放](../packages/app-core/test/replay/first-turn.test.ts)离线调用生产 reducer，检查中途订阅的客户端得到同一份最终视图，重复帧和不认识的帧类型不改变视图；业务期望由消费者独立维护。录制、读取和回放都用 testkit 的 `KapRecorder`、`readKapRecording` 和 `replayKapRecording`，见 [KAP 场景指南](../packages/testkit/docs/kap-scenarios.md#录制协议帧给客户端回放)。运行 `pnpm exec vitest run tests/scenarios/replay.test.ts packages/app-core/test/replay` 验证两端。只有显式运行 `pnpm qa:refresh replay` 才会刷新录制，随后评审数据差异。CI 始终只读。[重启后自动重连](../packages/app-core/test/reconnect/server-restart.test.ts)让生产客户端连着 CLI 子进程，强杀服务端并在同一端口重启后，检查客户端自行重连、读回同一份历史并跟上下一轮。
+The [first-turn recording](scenarios/replay.test.ts) uses a real service to capture the initial REST page, the subscription baseline, WS frames while the model is held and at turn end, and the final REST page; a separate client subscribes mid-turn as its own stream. [Client replay](../packages/app-core/test/replay/first-turn.test.ts) calls the production reducer offline and checks that the mid-turn subscriber gets the same final view, and that duplicate frames and unknown frame types do not change the view; business expectations are maintained independently by the consumer. Recording, reading, and replaying all use testkit's `KapRecorder`, `readKapRecording`, and `replayKapRecording`; see the recording section of the [KAP scenario guide](../packages/testkit/docs/kap-scenarios.md). Run `pnpm exec vitest run tests/scenarios/replay.test.ts packages/app-core/test/replay` to verify both sides. Recordings are refreshed only when `pnpm qa:refresh replay` is run explicitly, and the data diff is reviewed afterwards. CI is always read-only. [Automatic reconnect after restart](../packages/app-core/test/reconnect/server-restart.test.ts) connects the production client to a CLI subprocess, force-kills the server, restarts it on the same port, and checks that the client reconnects on its own, reads back the same history, and follows the next turn.
 
-## 冷恢复、协议和规模门禁
+## Cold recovery, protocol, and scale gates
 
-从根目录运行 `pnpm qa:layers` 验证已有协议快照、回放、历史数据、KAP/ACP 共有行为及客户端分页预算。`tests/scenarios/fixtures/released-*` 下每份语料都是一个已发布 CLI 写出的原始格式，新增的语料目录自动纳入。只有一轮问候的语料（例如 [2.6.3](scenarios/fixtures/released-2.6.3/README.md)）由冷恢复用例逐份跑。新版本用 `pnpm qa:capture-released <版本>` 生成内容更全的语料（例如 [2.9.0](scenarios/fixtures/released-2.9.0/README.md)）：它从 npm 下载已发布的包，核对 integrity，在离线环境里依次跑读文件、压缩、写改文件、失败的回合、子 agent 和 goal，并记下旧版本最后一次发给模型的上下文和它自己的 KAP 回合；[发布版会话检查](scenarios/released-sessions.test.ts)逐份确认当前版本显示同样的回合，并带着同样的上下文接着跑。已入库的语料不再改写，完整性检查会核对清单里的每个文件和摘要。宿主报告回合结束时，持久化写入可能还在进行，所以冷恢复先等续写回合的 `turn.ended` 写进 wire，再强杀进程。
+Run `pnpm qa:layers` from the repository root to verify existing protocol snapshots, replay, history data, behavior shared by KAP and ACP, and client pagination budgets. Each fixture under `tests/scenarios/fixtures/released-*` is in the raw format written by a released CLI, and new fixture directories are picked up automatically. Fixtures with only a single greeting turn (e.g. [2.6.3](scenarios/fixtures/released-2.6.3/README.md)) are run one by one by the cold recovery cases. Generate a richer fixture for a new version with `pnpm qa:capture-released <version>` (e.g. [2.9.0](scenarios/fixtures/released-2.9.0/README.md)): it downloads the released package from npm, verifies integrity, runs offline through reading files, compaction, writing and editing files, a failed turn, a subagent, and a goal, and records the last context the old version sent to the model and its own KAP turns; the [released session check](scenarios/released-sessions.test.ts) confirms one by one that the current version shows the same turns and continues with the same context. Committed fixtures are never rewritten; an integrity check verifies every file and digest in the manifest. When the host reports the end of a turn, the persistence write may still be in progress, so cold recovery first waits for the continuation turn's `turn.ended` to be written to the wire before force-killing the process.
 
-- [协议字段检查](../packages/kap-server/test/apiSurface.test.ts)重新读取真实服务的 OpenAPI 和 AsyncAPI，与[入库文档](../packages/kap-server/schema/)比较。评审时看 [contract.txt](../packages/kap-server/schema/contract.txt)：一行一个字段，带类型、约束和默认值，多处共用的结构只列一次。有差异时，检查会列出每个变化，并按方向分成破坏、非破坏和未分类三类，例如请求新增必填字段属于破坏，响应新增字段属于非破坏；默认值变了归为未分类，由人判断不传该字段的客户端会不会受影响。测试宿主版本固定以隔离包版本变更，KAP 协议版本取实际值。显式更新用 `pnpm qa:refresh schema`，它同时重写两份文档和摘要。同一文件还用契约哈希钉住 `HOST_API_LEVEL`：字段、操作或消息变化后哈希改变，测试失败，由人判断新客户端连接旧版远程宿主是否会出错，需要时升级级别，再更新文件里的哈希；只改描述不影响哈希。内部调试路由不属于契约，单独列出。[契约工具](../packages/testkit/src/contract/)
-- [能力表](scenarios/capabilities/conversation.json)登记 KAP 与 ACP 实际公布的能力，以及两边共有的行为场景：首轮回答、回合中取消、拒绝写文件。[对照入口](../packages/acp-server/test/kap-parity.test.ts)把每个场景用两种协议各跑一遍，结果先换成同一套词，例如 KAP 的 `interrupted` 和 ACP 的 `cancelled` 都记为取消，再分别与场景的期望比较。已知分歧写进 `divergences` 并附原因，这条场景改为断言分歧仍在；两边都符合期望后它会失败，提醒删掉条目。公布的每项能力都要出现在某个场景里，或在 `exempt` 里写明原因；能力增减而表没跟上时，守卫用例失败。
-- 客户端分页用 240 个会话回合，验证并发加载每个旧页只读一次。另用 `pnpm qa:history-perf` 在 Electron 测 240 条界面消息（120 轮问答），以 1280×900 窗口比较全量渲染和窗口化渲染。全量基线应挂载 240 条，窗口化初始和滚动挂载均以 32 条为上限。它对交替顺序的三对样本比较打开耗时和 JS 堆增长中位数，并保留环境与原始数据。同一提交的相对预算可以检出窗口化失效；跨版本共同变慢要在同一台机器上分别测两个版本对照。
+- The [protocol field check](../packages/kap-server/test/apiSurface.test.ts) rereads the real service's OpenAPI and AsyncAPI and compares them with the [committed documentation](../packages/kap-server/schema/). During review, read [contract.txt](../packages/kap-server/schema/contract.txt): one field per line, with its type, constraints, and default; structures shared by multiple places are listed once. When there is a difference, the check lists every change and sorts it by direction into breaking, non-breaking, and unclassified, e.g. adding a required request field is breaking, while adding a response field is non-breaking; a changed default is unclassified, and a human decides whether clients that omit the field are affected. The test host version is fixed to isolate package version changes, while the KAP protocol version takes its actual value. Update explicitly with `pnpm qa:refresh schema`, which rewrites both documents and the digest. The same file also pins `HOST_API_LEVEL` with a contract hash: after a field, operation, or message changes, the hash changes and the test fails, and a human decides whether a new client connecting to an older remote host would break, upgrades the level if needed, and then updates the hash in the file; description-only changes do not affect the hash. Internal debug routes are not part of the contract and are listed separately. [Contract tooling](../packages/testkit/src/contract/)
+- The [capability table](scenarios/capabilities/conversation.json) records the capabilities KAP and ACP actually advertise, plus the behavior scenarios both share: first-turn answer, cancel during a turn, and rejecting a file write. The [parity entry point](../packages/acp-server/test/kap-parity.test.ts) runs every scenario once through each protocol, first maps results into a shared vocabulary, e.g. KAP's `interrupted` and ACP's `cancelled` both count as cancelled, and then compares each with the scenario's expectation. Known divergences go into `divergences` with a reason, and that scenario switches to asserting the divergence still exists; once both sides match the expectation it fails, reminding you to delete the entry. Every advertised capability must appear in some scenario or be listed in `exempt` with a reason; when capabilities are added or removed without updating the table, the guard case fails.
+- Client pagination uses 240 session turns and verifies that concurrently loading each older page reads it only once. Separately, `pnpm qa:history-perf` measures 240 UI messages (120 question-and-answer turns) in Electron, comparing full rendering and windowed rendering in a 1280×900 window. The full baseline should mount 240 items, while windowed initial and scroll mounting both cap at 32. It compares open time and median JS heap growth across three pairs of samples in alternating order, and preserves the environment and raw data. Relative budgets on the same commit can detect windowing regressions; to catch slowdowns shared across versions, measure both versions separately on the same machine.
 
-## 改动行的变异测试
+## Mutation testing of changed lines
 
-`pnpm qa:mutation` 检验「这次改动的代码出错时，有没有测试会发现」。它只看与 `origin/main` 分叉点之后、已经提交的改动（`--base` 可换比较对象），并且只看各包 `src` 下、所在包有 Vitest 配置的 TS/JS 源文件，测试文件除外。脚本在系统临时目录另建一个 git worktree，离线安装依赖后逐个包运行 Stryker，只跑引用了被改文件的测试，当前工作区不会被改动。存活的变异体、没有相关测试覆盖的行，以及没能运行的包和原因，写进 `.tmp/mutation/summary.md`，同目录还有每个包的 HTML 报告。模块级常量这类静态变异体要重跑整包测试，默认跳过，加 `--include-static` 才会测。加 `--budget-minutes` 可以给整次运行设一个时间上限，超时没跑完的包会在摘要里注明。
+`pnpm qa:mutation` checks "if the code changed in this branch were wrong, would any test notice?" It looks only at committed changes after the fork point from `origin/main` (`--base` changes the comparison target), and only at TS/JS source files under each package's `src` for which the package has a Vitest config, excluding test files. The script creates a separate git worktree in the system temp directory, installs dependencies offline, and runs Stryker package by package, running only tests that reference the changed files; the current workspace is left untouched. Surviving mutants, lines with no relevant test coverage, and packages that could not run (with reasons) are written to `.tmp/mutation/summary.md`, alongside an HTML report for each package. Static mutants such as module-level constants require rerunning the whole package's tests and are skipped by default; add `--include-static` to test them. Add `--budget-minutes` to set an overall time limit; packages that time out are noted in the summary.
 
-启停系统进程的文件不做变异，也就是调用了 `child_process`、`process.kill`、`killProcessTree` 或 `TestProcess.start` 的文件，摘要里会写明原因。
+Files that start or stop system processes are not mutated — files that call `child_process`, `process.kill`, `killProcessTree`, or `TestProcess.start` — and the summary states the reason.
 
-- **为什么跳过**：变异体去掉进程号守卫后，验证这个守卫的测试会把 SIGKILL 发给自己所在的进程组，甚至当前用户的所有进程，在 CI 上就表现为 runner 失联。改坏清理逻辑的变异体则会让子进程一直泄漏。
-- **兜底**：脚本还让 Stryker 单独占一个进程组；运行期间清理已经脱离进程树的残留进程，结束后再清一遍。
+- **Why skip them**: after a mutant removes a PID guard, the test verifying that guard would send SIGKILL to its own process group, or even to all processes of the current user, which shows up in CI as the runner going offline. A mutant that breaks cleanup logic would leak child processes indefinitely.
+- **Safety net**: the script also gives Stryker its own process group; it cleans up leftover processes that have already escaped the process tree during the run and once more after it ends.
 
-结果是评审信息，不是门禁。[变异测试工作流](../.github/workflows/mutation.yml)只在改动包源码、并且打了 `mutation` 标签的 PR 上运行，每次最多跑 30 分钟。摘要写进任务摘要，它也不是必过检查。Stryker 在单个 worker 线程里跑 Vitest，改 `HOME`、工作目录这类进程级状态的测试在那里会失败；这样的包在变异前就停下，摘要里列出失败的用例。
+The result is review information, not a gate. The [mutation testing workflow](../.github/workflows/mutation.yml) runs only on PRs that change package source and are labeled `mutation`, for at most 30 minutes each. The summary is written to the job summary and is not a required check. Stryker runs Vitest in a single worker thread, so tests that change process-level state such as `HOME` or the working directory fail there; such packages stop before mutation, and the summary lists the failing cases.

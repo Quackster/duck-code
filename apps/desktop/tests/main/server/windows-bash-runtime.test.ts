@@ -19,7 +19,7 @@ vi.mock('electron', () => ({
 import { log } from '../../../src/main/diagnostics/log';
 import { logWindowsBashSelection, pruneUnusedWindowsBashRuntimes, resolveWindowsBashEnv } from '../../../src/main/server/windows-bash-runtime';
 
-const root = 'C:\\Kimi Code\\resources\\windows-bash';
+const root = 'C:\\Duck Code\\resources\\windows-bash';
 const bin = `${root}\\usr\\bin`;
 const bundledFile = (path: string) => path.includes('\\windows-bash\\');
 const standardTemp = win32.join(userInfo().homedir, 'AppData', 'Local', 'Temp');
@@ -120,7 +120,7 @@ describe('resolveWindowsBashEnv', () => {
 
   it('uses the supplied Windows profile when HOME and the home drive are absent', async () => {
     const env = Object.freeze({ Path: 'C:\\Windows\\System32', TMP: standardTemp, USERPROFILE: 'D:\\User' });
-    expect(await resolveWindowsBashEnv({ platform: 'win32', env, packaged: true, resourcesPath: 'C:\\Kimi Code\\resources', fileExists: bundledFile }))
+    expect(await resolveWindowsBashEnv({ platform: 'win32', env, packaged: true, resourcesPath: 'C:\\Duck Code\\resources', fileExists: bundledFile }))
       .toEqual({ KIMI_SHELL_PATH: `${bin}\\bash.exe`, Path: `${bin};C:\\Windows\\System32`, HOME: 'D:\\User' });
   });
 
@@ -149,7 +149,7 @@ describe('resolveWindowsBashEnv', () => {
   });
 
   it('supports spaces and non-ASCII paths', async () => {
-    const customRoot = 'D:\\用户目录\\Kimi Code Preview\\resources\\windows-bash';
+    const customRoot = 'D:\\用户目录\\Duck Code Preview\\resources\\windows-bash';
     const runtime = await resolveWindowsBashEnv({ platform: 'win32', env: {}, runtimeRoot: customRoot, fileExists: bundledFile });
     expect(runtime).toEqual({ KIMI_SHELL_PATH: `${customRoot}\\usr\\bin\\bash.exe`, PATH: `${customRoot}\\usr\\bin` });
   });

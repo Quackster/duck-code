@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { KIMI_CODE_PROVIDER_NAME } from '@moonshot-ai/kimi-code-oauth';
+import { DUCK_CODE_PROVIDER_NAME } from '@moonshot-ai/duck-code-oauth';
 import { zipDirectory } from '@moonshot-ai/testkit/fixtures';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -1007,7 +1007,7 @@ describe('PluginService (plugin boundary)', () => {
     const host = makeHost(
       home,
       stubProviderService({
-        [KIMI_CODE_PROVIDER_NAME]: {
+        [DUCK_CODE_PROVIDER_NAME]: {
           baseUrl: 'https://api.example.test/',
           oauth: { storage: 'file', key: 'kimi', oauthHost: 'https://auth.example.test' },
         },
@@ -1029,15 +1029,15 @@ describe('PluginService (plugin boundary)', () => {
       expect(servers['plugin-demo:finance']).toEqual(
         expect.objectContaining({
           env: expect.objectContaining({
-            KIMI_CODE_BASE_URL: 'https://api.example.test/',
-            KIMI_CODE_OAUTH_HOST: 'https://auth.example.test',
+            DUCK_CODE_BASE_URL: 'https://api.example.test/',
+            DUCK_CODE_OAUTH_HOST: 'https://auth.example.test',
             CUSTOM: '1',
-            KIMI_CODE_HOME: home,
+            DUCK_CODE_HOME: home,
             KIMI_PLUGIN_ROOT: await realpath(managedRoot),
           }),
         }),
       );
-      expect(JSON.stringify(servers['plugin-demo:docs'])).not.toContain('KIMI_CODE_BASE_URL');
+      expect(JSON.stringify(servers['plugin-demo:docs'])).not.toContain('DUCK_CODE_BASE_URL');
     } finally {
       host.dispose();
     }
@@ -1049,7 +1049,7 @@ describe('PluginService (plugin boundary)', () => {
     const host = makeHost(
       home,
       stubProviderService({
-        [KIMI_CODE_PROVIDER_NAME]: {
+        [DUCK_CODE_PROVIDER_NAME]: {
           baseUrl: 'https://api.example.test/',
           oauth: { storage: 'file', key: 'kimi', oauthHost: 'https://auth.example.test' },
         },
@@ -1075,10 +1075,10 @@ describe('PluginService (plugin boundary)', () => {
         expect.objectContaining({
           enabled: false,
           env: expect.objectContaining({
-            KIMI_CODE_BASE_URL: 'https://api.example.test/',
-            KIMI_CODE_OAUTH_HOST: 'https://auth.example.test',
+            DUCK_CODE_BASE_URL: 'https://api.example.test/',
+            DUCK_CODE_OAUTH_HOST: 'https://auth.example.test',
             CUSTOM: '1',
-            KIMI_CODE_HOME: home,
+            DUCK_CODE_HOME: home,
             KIMI_PLUGIN_ROOT: managedRoot,
           }),
         }),
@@ -1086,7 +1086,7 @@ describe('PluginService (plugin boundary)', () => {
       const docs = entries.find((entry) => entry.name === 'plugin-demo:docs');
       expect(docs).toEqual(expect.objectContaining({ pluginId: 'demo', serverName: 'docs' }));
       expect(docs?.config.enabled).toBe(true);
-      expect(JSON.stringify(docs?.config)).not.toContain('KIMI_CODE_BASE_URL');
+      expect(JSON.stringify(docs?.config)).not.toContain('DUCK_CODE_BASE_URL');
     } finally {
       host.dispose();
     }
@@ -1116,7 +1116,7 @@ describe('PluginService (plugin boundary)', () => {
 
       const servers = svc.enabledMcpServers();
       await readyAccessed.promise;
-      providerConfigs[KIMI_CODE_PROVIDER_NAME] = {
+      providerConfigs[DUCK_CODE_PROVIDER_NAME] = {
         baseUrl: 'https://ready.example.test/',
         oauth: { storage: 'file', key: 'kimi', oauthHost: 'https://auth.ready.example.test' },
       };
@@ -1125,8 +1125,8 @@ describe('PluginService (plugin boundary)', () => {
       await expect(servers).resolves.toMatchObject({
         'plugin-ready-demo:finance': {
           env: {
-            KIMI_CODE_BASE_URL: 'https://ready.example.test/',
-            KIMI_CODE_OAUTH_HOST: 'https://auth.ready.example.test',
+            DUCK_CODE_BASE_URL: 'https://ready.example.test/',
+            DUCK_CODE_OAUTH_HOST: 'https://auth.ready.example.test',
           },
         },
       });
@@ -1135,19 +1135,19 @@ describe('PluginService (plugin boundary)', () => {
     }
   });
 
-  it('prefers explicit KIMI_CODE_BASE_URL / KIMI_OAUTH_HOST env over the persisted provider', async () => {
+  it('prefers explicit DUCK_CODE_BASE_URL / KIMI_OAUTH_HOST env over the persisted provider', async () => {
     const home = await makeHome();
     await writeValidInstalledFile(home);
     const host = makeHost(
       home,
       stubProviderService({
-        [KIMI_CODE_PROVIDER_NAME]: {
+        [DUCK_CODE_PROVIDER_NAME]: {
           baseUrl: 'https://api.example.test',
           oauth: { storage: 'file', key: 'kimi', oauthHost: 'https://auth.example.test' },
         },
       }),
       {
-        KIMI_CODE_BASE_URL: 'https://env.example.test/',
+        DUCK_CODE_BASE_URL: 'https://env.example.test/',
         KIMI_OAUTH_HOST: 'https://legacy.example.test',
       },
     );
@@ -1163,8 +1163,8 @@ describe('PluginService (plugin boundary)', () => {
       expect(servers['plugin-demo:finance']).toEqual(
         expect.objectContaining({
           env: expect.objectContaining({
-            KIMI_CODE_BASE_URL: 'https://env.example.test',
-            KIMI_CODE_OAUTH_HOST: 'https://legacy.example.test',
+            DUCK_CODE_BASE_URL: 'https://env.example.test',
+            DUCK_CODE_OAUTH_HOST: 'https://legacy.example.test',
           }),
         }),
       );
@@ -1178,8 +1178,8 @@ describe('PluginService (plugin boundary)', () => {
     await writeValidInstalledFile(home);
     const host = makeHost(home, stubProviderService(), {}, noopTelemetryService, {
       requestHeaders: {
-        'User-Agent': 'kimi-code-desktop/1.6.0',
-        'X-Msh-Platform': 'kimi_code_desktop',
+        'User-Agent': 'duck-code-desktop/1.6.0',
+        'X-Msh-Platform': 'duck_code_desktop',
         'X-Msh-Version': '1.6.0',
         'X-Msh-Device-Name': 'devbox',
         'X-Msh-Device-Model': 'macOS 15.0 arm64',
@@ -1202,7 +1202,7 @@ describe('PluginService (plugin boundary)', () => {
       expect(servers['plugin-demo:finance']).toEqual(
         expect.objectContaining({
           env: expect.objectContaining({
-            KIMI_MSH_PLATFORM: 'kimi_code_desktop',
+            KIMI_MSH_PLATFORM: 'duck_code_desktop',
             KIMI_MSH_VERSION: '1.6.0',
             KIMI_MSH_DEVICE_NAME: 'devbox',
             KIMI_MSH_DEVICE_MODEL: 'macOS 15.0 arm64',
@@ -1211,7 +1211,7 @@ describe('PluginService (plugin boundary)', () => {
           }),
         }),
       );
-      expect(JSON.stringify(servers['plugin-demo:finance'])).not.toContain('kimi-code-desktop/1.6.0');
+      expect(JSON.stringify(servers['plugin-demo:finance'])).not.toContain('duck-code-desktop/1.6.0');
       expect(JSON.stringify(servers['plugin-demo:docs'])).not.toContain('KIMI_MSH_');
     } finally {
       host.dispose();
@@ -1226,7 +1226,7 @@ describe('PluginService (plugin boundary)', () => {
       stubProviderService(),
       { KIMI_MSH_PLATFORM: 'custom_platform' },
       noopTelemetryService,
-      { requestHeaders: { 'X-Msh-Platform': 'kimi_code_cli', 'X-Msh-Version': '2.9.0' } },
+      { requestHeaders: { 'X-Msh-Platform': 'duck_code_cli', 'X-Msh-Version': '2.9.0' } },
     );
     try {
       const svc = host.app.accessor.get(IPluginService);
@@ -1262,8 +1262,8 @@ describe('PluginService (plugin boundary)', () => {
       const servers = await svc.enabledMcpServers();
       const env = (servers['plugin-demo:finance'] as { env?: Record<string, string> }).env ?? {};
       expect(env['CUSTOM']).toBe('1');
-      expect(env).not.toHaveProperty('KIMI_CODE_BASE_URL');
-      expect(env).not.toHaveProperty('KIMI_CODE_OAUTH_HOST');
+      expect(env).not.toHaveProperty('DUCK_CODE_BASE_URL');
+      expect(env).not.toHaveProperty('DUCK_CODE_OAUTH_HOST');
     } finally {
       host.dispose();
     }

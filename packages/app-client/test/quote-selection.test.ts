@@ -53,8 +53,8 @@ describe('rewriteQuoteLinks (submit wire equivalence)', () => {
 
   it('leaves non-quote content byte-identical', () => {
     expect(rewriteQuoteLinks('plain [x](src/a.ts) text')).toBe('plain [x](src/a.ts) text');
-    expect(rewriteQuoteLinks('[f](kimi-code-composer://attachments/abc12345)')).toBe(
-      '[f](kimi-code-composer://attachments/abc12345)',
+    expect(rewriteQuoteLinks('[f](duck-code-composer://attachments/abc12345)')).toBe(
+      '[f](duck-code-composer://attachments/abc12345)',
     );
   });
 });
@@ -120,7 +120,7 @@ describe('rewriteQuoteLinks — image/escaped pill forms (private scheme never l
 
   it('the composer-private scheme never survives in any form', () => {
     for (const wire of [link('引用'), `!${link('引用')}`, `\\${link('引用')}`]) {
-      expect(rewriteQuoteLinks(wire)).not.toContain('kimi-code-composer');
+      expect(rewriteQuoteLinks(wire)).not.toContain('duck-code-composer');
     }
   });
 });

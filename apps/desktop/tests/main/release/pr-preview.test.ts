@@ -134,8 +134,8 @@ function createTgzFromEntries(entries: TarTestEntry[]): Buffer {
 function makeManifest(overrides: Partial<PrPreviewManifest> = {}): PrPreviewManifest {
   return {
     schemaVersion: 1,
-    repo: 'MoonshotAI/kimi-code',
-    headRepo: 'MoonshotAI/kimi-code',
+    repo: 'Quackster/duck-code',
+    headRepo: 'Quackster/duck-code',
     pr: 5970,
     commitSha: SHA_A,
     branch: 'feat/pr-preview',
@@ -227,13 +227,13 @@ describe('parsePrNumberInput and extractNpmTarballToDirectory', () => {
     ['5970', 5970],
     [' #5970 ', 5970],
     ['PR #42', 42],
-    ['https://github.com/MoonshotAI/kimi-code/pull/5970', 5970],
-    ['https://github.com/moonshotai/kimi-code/pull/5970/files#diff-1', 5970],
+    ['https://github.com/Quackster/duck-code/pull/5970', 5970],
+    ['https://github.com/Quackster/duck-code/pull/5970/files#diff-1', 5970],
     ['', null],
     ['0', null],
     ['-5', null],
-    ['https://github.com/other-org/kimi-code/pull/5970', null],
-    ['https://example.com/MoonshotAI/kimi-code/pull/5970', null],
+    ['https://github.com/other-org/duck-code/pull/5970', null],
+    ['https://example.com/Quackster/duck-code/pull/5970', null],
   ] as const)('parses %s -> %s', (raw, expected) => {
     expect(parsePrNumberInput(raw)).toBe(expected);
   });
@@ -276,7 +276,7 @@ describe('stagePrPreviewPackage and computeNativeSourceHash', () => {
     }
     writeFileSync(
       join(fakeDesktop, 'package.json'),
-      JSON.stringify({ name: 'kimi-code-app', version: '1.6.0', dependencies: { 'node-pty': '1.1.0' }, devDependencies: { electron: '45.1.0' } }),
+      JSON.stringify({ name: 'duck-code-app', version: '1.6.0', dependencies: { 'node-pty': '1.1.0' }, devDependencies: { electron: '45.1.0' } }),
     );
     writeFileSync(join(fakeDesktop, 'out/main.cjs'), 'module.exports = {};');
     writeFileSync(join(fakeDesktop, 'out/preload.cjs'), 'module.exports = {};');
@@ -296,13 +296,13 @@ describe('stagePrPreviewPackage and computeNativeSourceHash', () => {
       pr: 5970,
       commitSha: SHA_A,
       branch: 'feat/pr-preview',
-      headRepo: 'MoonshotAI/kimi-code',
+      headRepo: 'Quackster/duck-code',
     });
     expect(staged.manifest.nativePlatforms).toEqual(['darwin-arm64']);
     expect(staged.packageJson.files).toContain('native');
 
     await expect(
-      stagePrPreviewPackage({ desktopRoot: fakeDesktop, outDir: stagedOut, pr: 5970, commitSha: SHA_A, branch: 'feat/pr-preview', headRepo: 'attacker/kimi-code' }),
+      stagePrPreviewPackage({ desktopRoot: fakeDesktop, outDir: stagedOut, pr: 5970, commitSha: SHA_A, branch: 'feat/pr-preview', headRepo: 'attacker/duck-code' }),
     ).rejects.toThrow(/non-first-party/i);
   });
 });
@@ -320,8 +320,8 @@ describe('bootActivePrPreview', () => {
       env: process.env,
       hostVersion: '1.6.0-canary.42',
       isPackaged: true,
-      hostAppPath: '/Applications/Kimi Code Canary.app/Contents/Resources/app.asar',
-      hostResourcesPath: '/Applications/Kimi Code Canary.app/Contents/Resources',
+      hostAppPath: '/Applications/Duck Code Canary.app/Contents/Resources/app.asar',
+      hostResourcesPath: '/Applications/Duck Code Canary.app/Contents/Resources',
       hostCompat: BASE_COMPAT,
       installHooks: () => undefined,
       loadBundleMain: (entryPath) => {
@@ -401,7 +401,7 @@ describe('startPrPreview, exitPrPreview, and cache GC', () => {
     const forkRes = await startPrPreview('5970', {
       ...baseDeps(),
       fetchImpl: async () =>
-        new Response(JSON.stringify({ number: 5970, head: { sha: SHA_A, ref: 'p', repo: { full_name: 'external-user/kimi-code' } } }), { status: 200 }),
+        new Response(JSON.stringify({ number: 5970, head: { sha: SHA_A, ref: 'p', repo: { full_name: 'external-user/duck-code' } } }), { status: 200 }),
     });
     expect(forkRes).toMatchObject({ status: 'error', code: 'fork-not-allowed' });
 
@@ -416,7 +416,7 @@ describe('startPrPreview, exitPrPreview, and cache GC', () => {
       triggerRelaunch: relaunchSpy,
       fetchImpl: async (input) =>
         requestUrl(input).includes('api.github.com')
-          ? new Response(JSON.stringify({ number: 5970, head: { sha: SHA_A, ref: 'feat/native-shot', repo: { full_name: 'MoonshotAI/kimi-code' } } }), { status: 200 })
+          ? new Response(JSON.stringify({ number: 5970, head: { sha: SHA_A, ref: 'feat/native-shot', repo: { full_name: 'Quackster/duck-code' } } }), { status: 200 })
           : new Response(new Uint8Array(nativeTgz), { status: 200 }),
     });
     expect(nativeRes).toMatchObject({ status: 'relaunching', info: { pr: 5970, nativeIncluded: true, nativeFallback: false } });
@@ -468,7 +468,7 @@ describe('startPrPreview, exitPrPreview, and cache GC', () => {
 
     const fetchOnlyGithub: typeof fetch = async (input) => {
       if (requestUrl(input).includes('pkg.pr.new')) throw new Error('unexpected tarball download');
-      return new Response(JSON.stringify({ number: 5970, head: { sha: SHA_A, ref: 'feat/a', repo: { full_name: 'MoonshotAI/kimi-code' } } }), { status: 200 });
+      return new Response(JSON.stringify({ number: 5970, head: { sha: SHA_A, ref: 'feat/a', repo: { full_name: 'Quackster/duck-code' } } }), { status: 200 });
     };
 
     expect(await startPrPreview('5970', { ...baseDeps(), fetchImpl: fetchOnlyGithub, shouldBlockRelaunch: async () => true })).toEqual({ status: 'cancelled' });

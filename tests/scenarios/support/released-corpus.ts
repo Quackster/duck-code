@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { until, type TestHome } from '@moonshot-ai/testkit/fixtures';
 import type { ViewMessage } from '@moonshot-ai/testkit/model';
 
-export const RELEASED_PACKAGE = '@moonshot-ai/kimi-code';
+export const RELEASED_PACKAGE = '@moonshot-ai/duck-code';
+const HISTORICAL_RELEASED_PACKAGES = [RELEASED_PACKAGE, '@moonshot-ai/kimi-code'] as const;
 export const RELEASED_PROMPT = 'Remember this greeting.';
 export const RELEASED_ANSWER = 'Hello from the released writer.';
 export const RELEASED_WORKSPACE = 'old-workspace';
@@ -83,7 +84,7 @@ export function sha256(text: string): string {
 export async function corpusProblems(corpus: ReleasedCorpus): Promise<string[]> {
   const { manifest } = corpus;
   const problems: string[] = [];
-  if (manifest.writer !== `${RELEASED_PACKAGE}@${corpus.version}`) problems.push(`writer ${manifest.writer} does not match the directory version ${corpus.version}`);
+  if (!HISTORICAL_RELEASED_PACKAGES.some((name) => manifest.writer === `${name}@${corpus.version}`)) problems.push(`writer ${manifest.writer} does not match the directory version ${corpus.version}`);
   if (!/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(manifest.integrity)) problems.push(`integrity ${manifest.integrity} is not an npm sha512 integrity`);
   if (!/^session_[0-9a-f-]+$/.test(manifest.sessionId)) problems.push(`session ID ${manifest.sessionId} is not a session directory name`);
   const present = (await filesUnder(corpus.dir)).filter((file) => !DESCRIPTION_FILES.has(file));

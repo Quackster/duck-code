@@ -109,7 +109,7 @@ const businessWorkspace: ManagedWorkspace = {
   roles: ['ROLE_MEMBER'],
 };
 
-function mountUserMenu(locale: 'zh' | 'en' = 'zh', props: Record<string, unknown> = {}): { el: HTMLDivElement } {
+function mountUserMenu(locale: 'en' = 'en', props: Record<string, unknown> = {}): { el: HTMLDivElement } {
   host = document.createElement('div');
   document.body.append(host);
   app = createApp({
@@ -197,21 +197,21 @@ describe('UserMenu feedback entry', () => {
 describe('UserMenu enterprise workspace behavior', () => {
   it('hides the workspace section and retry button for pure personal users while loading, on error, and when loaded', async () => {
     mockManagedWorkspacesLoading.value = true;
-    const { el } = mountUserMenu('zh');
+    const { el } = mountUserMenu('en');
     const menu = await openMenu(el);
 
     expect(menu.querySelector('.user-menu-section-title')).toBeNull();
-    expect(menu.textContent).not.toContain('工作空间');
-    expect(menu.textContent).not.toContain('正在加载工作空间');
-    expect(menu.textContent).not.toContain('重试');
+    expect(menu.textContent).not.toContain('Workspace');
+    expect(menu.textContent).not.toContain('Loading workspaces…');
+    expect(menu.textContent).not.toContain('Retry');
 
     mockManagedWorkspacesLoading.value = false;
     mockManagedWorkspacesError.value = 'Network unavailable';
     await nextTick();
 
     expect(menu.querySelector('.user-menu-section-title')).toBeNull();
-    expect(menu.textContent).not.toContain('暂时无法加载工作空间');
-    expect(menu.textContent).not.toContain('重试');
+    expect(menu.textContent).not.toContain('Unable to load workspaces');
+    expect(menu.textContent).not.toContain('Retry');
 
     mockManagedWorkspacesError.value = null;
     mockManagedWorkspaces.value = [personalWorkspace];
@@ -219,7 +219,7 @@ describe('UserMenu enterprise workspace behavior', () => {
 
     expect(menu.querySelector('.user-menu-section-title')).toBeNull();
     expect(menu.querySelectorAll('.user-menu-ws-item')).toHaveLength(0);
-    expect(menu.textContent).not.toContain('重试');
+    expect(menu.textContent).not.toContain('Retry');
   });
 
   it('renders localized workspace heading, single-row trigger without workspace subtitle, and hides businessId', async () => {
@@ -233,7 +233,7 @@ describe('UserMenu enterprise workspace behavior', () => {
       { ...businessWorkspace, current: true },
     ];
 
-    const { el } = mountUserMenu('zh');
+    const { el } = mountUserMenu('en');
     await nextTick();
 
     const trigger = el.querySelector<HTMLButtonElement>('.user-menu-trigger')!;
@@ -242,10 +242,10 @@ describe('UserMenu enterprise workspace behavior', () => {
     expect(trigger.textContent).toContain('Alice');
     expect(trigger.textContent).toContain('Team');
     expect(trigger.textContent).not.toContain('Acme Studio');
-    expect(trigger.textContent).not.toContain('个人空间');
+    expect(trigger.textContent).not.toContain('Personal workspace');
 
     const menu = await openMenu(el);
-    expect(menu.querySelector('.user-menu-section-title')?.textContent?.trim()).toBe('工作空间');
+    expect(menu.querySelector('.user-menu-section-title')?.textContent?.trim()).toBe('Workspace');
 
     const items = [...menu.querySelectorAll<HTMLElement>('.user-menu-ws-item')];
     expect(items).toHaveLength(2);
@@ -272,7 +272,7 @@ describe('UserMenu enterprise workspace behavior', () => {
         }),
     );
 
-    const { el } = mountUserMenu('zh');
+    const { el } = mountUserMenu('en');
     const menu = await openMenu(el);
 
     const items = [...menu.querySelectorAll<HTMLButtonElement>('.user-menu-ws-item')];
@@ -290,7 +290,7 @@ describe('UserMenu enterprise workspace behavior', () => {
     expect(businessItem.querySelector('.ui-spinner')).not.toBeNull();
     expect(personalItem.querySelector('.ui-spinner')).toBeNull();
     expect(menu.querySelector('.user-menu-ws-progress')).toBeNull();
-    expect(menu.textContent).not.toContain('正在切换到');
+    expect(menu.textContent).not.toContain('Switching to');
 
     expect(el.querySelector('.user-menu-trigger')?.getAttribute('aria-expanded')).toBe('true');
 
@@ -301,18 +301,12 @@ describe('UserMenu enterprise workspace behavior', () => {
     expect(mockToast).toHaveBeenCalledExactlyOnceWith({
       variant: 'success',
       position: 'bottom-right',
-      title: '当前身份已切换为「Acme Studio」，后续用量计入对应空间',
+      title: 'Switched to Acme Studio. Usage will be billed accordingly.',
     });
     expect(el.querySelector('.user-menu-trigger')?.getAttribute('aria-expanded')).toBe('false');
   });
 
   it.each([
-    {
-      locale: 'zh' as const,
-      fallback: '未设置',
-      moreLabel: '更多工作空间',
-      toastTitle: '当前身份已切换为「未设置」，后续用量计入对应空间',
-    },
     {
       locale: 'en' as const,
       fallback: 'Not set',
@@ -395,14 +389,14 @@ describe('UserMenu enterprise workspace behavior', () => {
     mockManagedWorkspacesLoading.value = false;
     mockManagedWorkspacesError.value = 'Workspace service unavailable';
 
-    const { el } = mountUserMenu('zh');
+    const { el } = mountUserMenu('en');
     const menu = await openMenu(el);
 
-    expect(menu.querySelector('.user-menu-section-title')?.textContent?.trim()).toBe('工作空间');
-    expect(menu.textContent).toContain('暂时无法加载工作空间');
+    expect(menu.querySelector('.user-menu-section-title')?.textContent?.trim()).toBe('Workspace');
+    expect(menu.textContent).toContain('Unable to load workspaces');
 
     const retryButton = [...menu.querySelectorAll<HTMLButtonElement>('button')].find(
-      (btn) => btn.textContent?.trim() === '重试',
+      (btn) => btn.textContent?.trim() === 'Retry',
     );
     expect(retryButton).toBeDefined();
 
@@ -455,11 +449,11 @@ describe('UserMenu enterprise workspace behavior', () => {
 
     vi.useFakeTimers();
     try {
-      const { el } = mountUserMenu('zh');
+      const { el } = mountUserMenu('en');
       const menu = await openMenu(el);
 
       const moreRow = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"], button')].find((row) =>
-        row.textContent?.includes('更多工作空间'),
+        row.textContent?.includes('More workspaces'),
       );
       if (!moreRow) throw new Error('Expected overflow workspaces trigger row');
 
@@ -525,11 +519,11 @@ describe('UserMenu enterprise workspace behavior', () => {
 
     window.history.replaceState({}, '', '/devices/dev-1/?rc=1');
     try {
-      const { el } = mountUserMenu('zh');
+      const { el } = mountUserMenu('en');
       const menu = await openMenu(el);
 
-      expect(menu.querySelector('.user-menu-section-title')?.textContent?.trim()).toBe('工作空间');
-      expect(menu.textContent).not.toContain('退出登录');
+      expect(menu.querySelector('.user-menu-section-title')?.textContent?.trim()).toBe('Workspace');
+      expect(menu.textContent).not.toContain('Sign out');
       expect(menu.querySelector('[data-icon="log-out"]')).toBeNull();
 
       const items = [...menu.querySelectorAll<HTMLButtonElement>('.user-menu-ws-item')];
@@ -547,7 +541,7 @@ describe('UserMenu enterprise workspace behavior', () => {
       expect(mockToast).toHaveBeenCalledExactlyOnceWith({
         variant: 'success',
         position: 'bottom-right',
-        title: '当前身份已切换为「Acme Studio」，后续用量计入对应空间',
+        title: 'Switched to Acme Studio. Usage will be billed accordingly.',
       });
       expect(el.querySelector('.user-menu-trigger')?.getAttribute('aria-expanded')).toBe('false');
     } finally {
@@ -568,7 +562,7 @@ describe('UserMenu enterprise workspace behavior', () => {
         message: 'Workspace service temporarily unavailable',
       });
 
-    const { el } = mountUserMenu('zh');
+    const { el } = mountUserMenu('en');
     const menu = await openMenu(el);
 
     const businessItem = [...menu.querySelectorAll<HTMLButtonElement>('.user-menu-ws-item')].find((item) =>
@@ -583,8 +577,8 @@ describe('UserMenu enterprise workspace behavior', () => {
     expect(mockToast).toHaveBeenNthCalledWith(1, {
       variant: 'danger',
       position: 'bottom-right',
-      title: '企业空间已停用',
-      message: '请联系企业管理员恢复使用',
+      title: 'Business workspace disabled',
+      message: 'Disabled. Contact your workspace administrator.',
     });
     expect(el.querySelector('.user-menu-trigger')?.getAttribute('aria-expanded')).toBe('true');
 
@@ -595,7 +589,7 @@ describe('UserMenu enterprise workspace behavior', () => {
     expect(mockToast).toHaveBeenNthCalledWith(2, {
       variant: 'danger',
       position: 'bottom-right',
-      title: '切换工作空间失败',
+      title: 'Unable to switch workspace',
       message: 'Workspace service temporarily unavailable',
     });
   });
@@ -631,7 +625,7 @@ describe('UserMenu enterprise workspace behavior', () => {
     ];
     mockManagedWorkspacesError.value = 'Workspace service unavailable';
 
-    const { el } = mountUserMenu('zh');
+    const { el } = mountUserMenu('en');
     await nextTick();
     expect(mockProbeManagedMembership).not.toHaveBeenCalled();
 
@@ -639,7 +633,7 @@ describe('UserMenu enterprise workspace behavior', () => {
     expect(mockProbeManagedMembership).toHaveBeenCalledTimes(1);
 
     const moreRow = [...menu.querySelectorAll<HTMLElement>('[role="menuitem"], button')].find((row) =>
-      row.textContent?.includes('更多工作空间'),
+      row.textContent?.includes('More workspaces'),
     );
     if (!moreRow) throw new Error('Expected overflow workspaces trigger row');
     moreRow.click();
@@ -653,10 +647,10 @@ describe('UserMenu enterprise workspace behavior', () => {
     if (!submenu) throw new Error('Expected overflow submenu to remain open while workspacesError is set');
 
     const inlineRetry = [...menu.querySelectorAll<HTMLButtonElement>('button')].find(
-      (btn) => btn.textContent?.trim() === '重试',
+      (btn) => btn.textContent?.trim() === 'Retry',
     );
     const submenuRetry = [...submenu.querySelectorAll<HTMLButtonElement>('button')].find(
-      (btn) => btn.textContent?.trim() === '重试',
+      (btn) => btn.textContent?.trim() === 'Retry',
     );
     if (!inlineRetry || !submenuRetry) throw new Error('Expected retry buttons in menu and submenu');
 

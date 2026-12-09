@@ -8,7 +8,7 @@ import { log } from '../diagnostics/log';
 import { configurePinnedScreenshot } from './screenshot-native';
 import { PIN_RESIZE_EDGES, resizePinnedBounds, type PinResizeEdge } from '../../shared/screenshot-pin';
 
-type Locale = 'en' | 'zh';
+type Locale = 'en';
 
 interface PinnedImage {
   token: string;
@@ -33,7 +33,7 @@ function rendererPageUrl(page: string, params: URLSearchParams): string {
 export async function saveScreenshot(png: Buffer, parent?: BaseWindow): Promise<'saved' | 'cancelled'> {
   const defaultPath = join(
     app.getPath('pictures'),
-    `Kimi-Screenshot-${new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15)}.png`,
+    `Duck-Screenshot-${new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15)}.png`,
   );
   const options: Electron.SaveDialogOptions = {
     defaultPath,
@@ -98,11 +98,10 @@ function resizePin(pin: PinnedImage, scaleDelta: number): void {
   setPinBounds(pin, { ...bounds, width: Math.max(80, Math.round(pin.width * scale)), height: Math.max(60, Math.round(pin.height * scale)) });
 }
 
-export function pinMenu(pin: PinnedImage, locale: Locale): Menu {
-  const zh = locale === 'zh';
+export function pinMenu(pin: PinnedImage, _locale: Locale): Menu {
   return Menu.buildFromTemplate([
     {
-      label: zh ? '复制' : 'Copy',
+      label: 'Copy',
       click: () => {
         void copyScreenshot(pin.png).catch((error: unknown) => {
           log.warn(`[screenshot] pin clipboard write failed: ${error instanceof Error ? error.message : String(error)}`);
@@ -110,13 +109,12 @@ export function pinMenu(pin: PinnedImage, locale: Locale): Menu {
       },
     },
     {
-      label: zh ? '另存为…' : 'Save As…',
+      label: 'Save As…',
       click: () => {
         void saveScreenshot(pin.png, pin.window).catch((error: unknown) => {
           log.error('[kimi-desktop] pinned screenshot save failed', error);
           showFailureFeedback(
             'screenshot-save',
-            { title: '无法保存截图', detail: '请选择其他保存位置后重试', ok: '确定' },
             { title: "Couldn't save screenshot", detail: 'Choose another location and try again', ok: 'OK' },
           );
         });
@@ -124,7 +122,7 @@ export function pinMenu(pin: PinnedImage, locale: Locale): Menu {
     },
     { type: 'separator' },
     {
-      label: zh ? '透明度' : 'Opacity',
+      label: 'Opacity',
       submenu: [0.25, 0.5, 0.75, 1].map((opacity) => ({
         label: `${Math.round(opacity * 100)}%`,
         type: 'radio' as const,
@@ -133,7 +131,7 @@ export function pinMenu(pin: PinnedImage, locale: Locale): Menu {
       })),
     },
     {
-      label: zh ? '5 秒内可点击穿透' : 'Click-through for 5 seconds',
+      label: 'Click-through for 5 seconds',
       click: () => {
         pin.window.setIgnoreMouseEvents(true, { forward: true });
         setTimeout(() => {
@@ -142,7 +140,7 @@ export function pinMenu(pin: PinnedImage, locale: Locale): Menu {
       },
     },
     { type: 'separator' },
-    { label: zh ? '关闭' : 'Close', click: () => pin.window.close() },
+    { label: 'Close', click: () => pin.window.close() },
   ]);
 }
 

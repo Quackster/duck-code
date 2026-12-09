@@ -28,7 +28,7 @@ let host!: HTMLDivElement;
 let bridge: ScreenshotBridge;
 let tiles: LoupeTile[];
 const context: ScreenshotOverlayContext = {
-  captureId: 'capture-1', displayId: '1', locale: 'zh', frameUrl: 'shot://frame/capture-1/1.png',
+  captureId: 'capture-1', displayId: '1', locale: 'en', frameUrl: 'shot://frame/capture-1/1.png',
   sourceSize: { width: 800, height: 600 }, displaySize: { width: 400, height: 300 },
   pointer: { x: 100, y: 100 },
   windows: [],
@@ -38,7 +38,7 @@ async function flush(): Promise<void> {
   for (let i = 0; i < 4; i++) await nextTick();
 }
 
-function mount(pointer = { x: 100, y: 100 }, locale: 'zh' | 'en' = 'zh', allowFormatToggle = true): void {
+function mount(pointer = { x: 100, y: 100 }, locale: 'en' = 'en', allowFormatToggle = true): void {
   host = document.createElement('div');
   document.body.append(host);
   app = createApp(ScreenshotLoupe, {
@@ -127,9 +127,9 @@ describe('screenshot loupe', () => {
     expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, LOUPE_PIXELS, LOUPE_PIXELS, 0, 0, LOUPE_SIZE, LOUPE_SIZE);
     expect(context2d.imageSmoothingEnabled).toBe(false);
     expect(getImageData).not.toHaveBeenCalled();
-    expect(host.querySelector('.shot__loupe-coordinates')?.textContent).toBe('坐标: 200,200');
+    expect(host.querySelector('.shot__loupe-coordinates')?.textContent).toBe('Position: 200,200');
     expect(host.querySelector('.shot__loupe-value')?.textContent).toBe('HEX:#17A2B8');
-    expect(host.querySelector('.shot__loupe-details')?.textContent).toContain('按 Shift 切换 RGBA/HEX');
+    expect(host.querySelector('.shot__loupe-details')?.textContent).toContain('Shift for RGBA/HEX');
     const panel = host.querySelector<HTMLElement>('.shot__loupe');
     expect(panel?.style.width).toBe('136px');
     expect(panel?.style.height).toBe('216px');

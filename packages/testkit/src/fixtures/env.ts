@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-const STRIPPED_PREFIXES = ['KIMI_', 'GIT_'];
+const STRIPPED_PREFIXES = ['KIMI_', 'DUCK_', 'GIT_'];
 
 const STRIPPED_KEYS = new Set([
   'OPENAI_API_KEY',
@@ -36,7 +36,7 @@ const STRIPPED_KEYS = new Set([
 ]);
 
 export const UNIT_TEST_SWITCHES: Readonly<Record<string, string>> = {
-  KIMI_CODE_PERSISTENCE_MINIDB_READMODEL: 'false',
+  DUCK_CODE_PERSISTENCE_MINIDB_READMODEL: 'false',
 };
 
 export const TEST_GIT_CONFIG = join(import.meta.dirname, 'gitconfig');
@@ -46,8 +46,8 @@ export const TEST_ENV_DEFAULTS: Readonly<Record<string, string>> = {
   GIT_CONFIG_NOSYSTEM: '1',
   GIT_CONFIG_GLOBAL: TEST_GIT_CONFIG,
   ...UNIT_TEST_SWITCHES,
-  KIMI_CODE_MODEL_CATALOG_REFRESH_ON_START: '0',
-  KIMI_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: '0',
+  DUCK_CODE_MODEL_CATALOG_REFRESH_ON_START: '0',
+  DUCK_CODE_MODEL_CATALOG_REFRESH_INTERVAL_MS: '0',
 };
 
 export interface TestEnvOptions {

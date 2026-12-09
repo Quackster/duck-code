@@ -23,7 +23,7 @@ import { createFakeKimiWebApi } from '../src/testing/fakeKimiWebApi';
 
 const memStorage = new Map<string, string>();
 
-const NOTICE_TITLE = 'Kimi Code CLI 新建的会话默认不在桌面端显示';
+const NOTICE_TITLE = 'New Duck Code CLI sessions are hidden from Desktop by default';
 
 describe('useCliSessionImportNotice', () => {
   let app: App | undefined;
@@ -85,7 +85,7 @@ describe('useCliSessionImportNotice', () => {
         return () => null;
       },
     });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     return { listImportableSessions, enabled };
   }
@@ -141,7 +141,7 @@ describe('useCliSessionImportNotice', () => {
     expect(confirmDialog.current.value).toMatchObject({
       variant: 'primary',
       hideCancel: true,
-      confirmLabel: '我知道了',
+      confirmLabel: 'Got it',
     });
     expect(events).toEqual(['shown']);
 
@@ -175,13 +175,13 @@ describe('useCliSessionImportNotice', () => {
   });
 
   it('waits for an already-open confirm dialog to settle before showing the notice', async () => {
-    void confirmDialog.confirm({ title: 'Quit Kimi Code?' });
+    void confirmDialog.confirm({ title: 'Quit Duck Code?' });
     const events: CliSessionImportNoticeEvent[] = [];
     const { listImportableSessions } = mountNotice({ events });
 
     await vi.waitFor(() => expect(listImportableSessions).toHaveBeenCalledTimes(1));
     await flushMicrotasks();
-    expect(confirmDialog.current.value?.title).toBe('Quit Kimi Code?');
+    expect(confirmDialog.current.value?.title).toBe('Quit Duck Code?');
     expect(events).toEqual([]);
 
     confirmDialog.settle(true);

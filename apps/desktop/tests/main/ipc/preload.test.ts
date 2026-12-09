@@ -343,8 +343,8 @@ describe('kimiDesktop preload bridge', () => {
     exposed.setTrayAttention('3');
     expect(send).toHaveBeenCalledTimes(2);
 
-    exposed.setLocale('zh');
-    expect(send).toHaveBeenCalledWith('kimi:locale', 'zh');
+    exposed.setLocale('en');
+    expect(send).toHaveBeenCalledWith('kimi:locale', 'en');
     exposed.setLocale('fr');
     expect(send).toHaveBeenCalledTimes(3);
 
@@ -1115,7 +1115,7 @@ describe('kimiDesktop preload bridge', () => {
     const cb = vi.fn();
     exposed.onUpdateStatus(cb);
     listeners.get('kimi:update-status')?.({}, { state: 'available', version: '1.2.3', releaseNotes: { zh: '- 修复', en: '- Fixed' } });
-    expect(cb).toHaveBeenCalledWith({ state: 'available', version: '1.2.3', releaseNotes: { zh: '- 修复', en: '- Fixed' } });
+    expect(cb).toHaveBeenCalledWith({ state: 'available', version: '1.2.3', releaseNotes: { en: '- Fixed' } });
 
     listeners.get('kimi:update-status')?.({}, { state: 'available', version: '1.2.3', releaseNotes: 'not-an-object' });
     expect(cb).toHaveBeenLastCalledWith({ state: 'available', version: '1.2.3' });

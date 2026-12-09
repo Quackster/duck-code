@@ -825,7 +825,7 @@ export const telemetryEventDefinitions = {
     error_type?: 'missing' | 'timeout' | 'incompatible' | 'other';
     is_reconnect: boolean;
   }>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A physical remote environment connection attempt settles.',
     properties: {
       environment_type: 'Launcher type',
@@ -840,7 +840,7 @@ export const telemetryEventDefinitions = {
     uptime_ms: number;
     reason: 'eof' | 'pipe_error' | 'protocol_error' | 'client_closed' | 'liveness' | 'other';
   }>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'An established remote environment connection unexpectedly closes.',
     properties: {
       environment_type: 'Launcher type',
@@ -849,7 +849,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   wire_plan_revision_migrated: defineAgentTelemetryEvent<WirePlanRevisionMigratedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A legacy plan revision wire record is normalized during restore.',
     properties: {
       record_type: 'Wire record type',
@@ -858,7 +858,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   turn_started: defineAgentTelemetryEvent<TurnStartedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A turn starts running.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session',
@@ -871,7 +871,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   turn_interrupted: defineAgentTelemetryEvent<TurnInterruptedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A running turn is interrupted.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session',
@@ -886,7 +886,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   turn_ended: defineAgentTelemetryEvent<TurnEndedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A turn ends, unconditionally.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session',
@@ -904,7 +904,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   prompt_cache_probe: defineAgentTelemetryEvent<PromptCacheProbeEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A fork, compaction or resume request reports the cache usage of its own response.',
     properties: {
       source: 'Why a cache hit was expected for this request',
@@ -924,7 +924,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   cache_break_detected: defineAgentTelemetryEvent<CacheBreakDetectedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: "A completed request's cache read drops sharply or reuses too little of the previous request's full token history.",
     properties: {
       request_kind: "Request source vocabulary: 'turn' for turn requests, the operation's requestKind otherwise",
@@ -959,7 +959,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   tool_call: defineAgentTelemetryEvent<ToolCallEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A tool call finishes execution.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session',
@@ -974,7 +974,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   api_error: defineAgentTelemetryEvent<ApiErrorEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'An LLM API request fails.',
     properties: {
       error_type: 'Classified error category',
@@ -994,7 +994,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   skill_invoked: defineAgentTelemetryEvent<SkillInvokedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A skill is invoked.',
     properties: {
       skill_name: 'Skill name',
@@ -1002,19 +1002,19 @@ export const telemetryEventDefinitions = {
     },
   }),
   flow_invoked: defineAgentTelemetryEvent<FlowInvokedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A flow-type skill is invoked.',
     properties: { flow_name: 'Flow name' },
   }),
   input_steer: defineAgentTelemetryEvent<InputSteerEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The user steers input while a turn is running.',
     properties: {
       parts: 'Number of input parts',
     },
   }),
   cancel: defineAgentTelemetryEvent<CancelEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The user cancels ongoing work.',
     properties: {
       from: 'What was running when cancelled',
@@ -1023,24 +1023,24 @@ export const telemetryEventDefinitions = {
     },
   }),
   conversation_undo: defineAgentTelemetryEvent<ConversationUndoEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The user undoes conversation entries.',
     properties: {
       count: 'Number of entries undone',
     },
   }),
   yolo_toggle: defineAgentTelemetryEvent<YoloToggleEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'Yolo permission mode is toggled.',
     properties: { enabled: 'Whether yolo mode is now enabled' },
   }),
   afk_toggle: defineAgentTelemetryEvent<AfkToggleEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'AFK (auto) permission mode is toggled.',
     properties: { enabled: 'Whether auto mode is now enabled' },
   }),
   permission_policy_decision: defineAgentTelemetryEvent<PermissionPolicyDecisionEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A permission policy evaluates a tool call.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session',
@@ -1056,7 +1056,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   permission_approval_result: defineAgentTelemetryEvent<PermissionApprovalResultEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A permission approval prompt resolves.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session',
@@ -1074,14 +1074,14 @@ export const telemetryEventDefinitions = {
     },
   }),
   plan_submitted: defineAgentTelemetryEvent<PlanSubmittedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A plan is submitted for review.',
     properties: {
       has_options: 'Whether the plan offered selectable options',
     },
   }),
   plan_resolved: defineAgentTelemetryEvent<PlanResolvedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A submitted plan is resolved.',
     properties: {
       outcome: 'How the plan was resolved',
@@ -1090,7 +1090,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   tower_mode_enter: defineAgentTelemetryEvent<TowerModeEnterEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A request to enter tower mode resolves.',
     properties: {
       outcome: 'Whether tower mode was entered or the request was rejected',
@@ -1098,7 +1098,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   tower_mode_exit: defineAgentTelemetryEvent<TowerModeExitEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'Tower mode is exited.',
     properties: {
       reason:
@@ -1106,21 +1106,21 @@ export const telemetryEventDefinitions = {
     },
   }),
   swarm_mode_entered: defineAgentTelemetryEvent<SwarmModeTransitionEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'Swarm mode is entered.',
     properties: {
       trigger: 'What triggered swarm mode',
     },
   }),
   swarm_mode_exited: defineAgentTelemetryEvent<SwarmModeTransitionEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'Swarm mode is exited.',
     properties: {
       trigger: 'What originally triggered the swarm mode being exited',
     },
   }),
   external_hook_resolved: defineTelemetryEvent<ExternalHookResolvedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'An external hook trigger finishes running its matched hooks.',
     properties: {
       event: 'Hook event type (e.g. PreToolUse, UserPromptSubmit, Stop)',
@@ -1130,7 +1130,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   remote_control_toggle: defineTelemetryEvent<RemoteControlToggleEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A request to toggle the Remote Control tunnel resolves.',
     properties: {
       enabled: 'Whether the request was to enable or disable the tunnel',
@@ -1138,7 +1138,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   feedback_attachment_upload: defineTelemetryEvent<FeedbackAttachmentUploadEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A feedback attachment validation, session archive export, or upload attempt settles.',
     properties: {
       emitter: 'Side that observed the outcome: renderer client or kap-server',
@@ -1164,7 +1164,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   plugin_toggle: defineTelemetryEvent<PluginToggleEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'An installed plugin is enabled or disabled.',
     properties: {
       plugin_id: 'Id of the toggled plugin',
@@ -1174,7 +1174,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   prediction_requested: defineAgentTelemetryEvent<PredictionRequestedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A side-channel next-prompt prediction request starts.',
     properties: {
       prediction_id: 'Caller-generated prediction identifier; contains no prompt content',
@@ -1182,7 +1182,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   prediction_generated: defineAgentTelemetryEvent<PredictionGeneratedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A side-channel next-prompt prediction request settles.',
     properties: {
       prediction_id: 'Caller-generated prediction identifier; contains no prompt content',
@@ -1208,7 +1208,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   compaction_finished: defineAgentTelemetryEvent<CompactionFinishedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'Context compaction completes.',
     properties: {
       turn_id: 'Per-agent turn index when compaction ran inside a turn; omitted for manual compaction between turns',
@@ -1230,7 +1230,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   compaction_failed: defineAgentTelemetryEvent<CompactionFailedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'Context compaction fails.',
     properties: {
       turn_id: 'Per-agent turn index when compaction ran inside a turn; omitted for manual compaction between turns',
@@ -1246,7 +1246,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   context_projection_repaired: defineAgentTelemetryEvent<ContextProjectionRepairedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The context projector repairs the outgoing request to keep it wire-valid.',
     properties: {
       reordered: 'Tool results moved back next to their call',
@@ -1261,7 +1261,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   background_task_created: defineAgentTelemetryEvent<BackgroundTaskCreatedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A background task is created.',
     properties: {
       task_id: 'Background task id; joins background_task_created with background_task_completed',
@@ -1269,7 +1269,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   background_task_completed: defineAgentTelemetryEvent<BackgroundTaskCompletedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A background task reaches a terminal state.',
     properties: {
       task_id: 'Background task id; joins background_task_created with background_task_completed',
@@ -1279,7 +1279,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   wait_for_completed: defineAgentTelemetryEvent<WaitForCompletedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A WaitFor tool call returns.',
     properties: {
       outcome:
@@ -1291,12 +1291,12 @@ export const telemetryEventDefinitions = {
     },
   }),
   model_switch: defineAgentTelemetryEvent<ModelSwitchEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The active model is bound or switched.',
     properties: { model: 'Model alias' },
   }),
   thinking_toggle: defineAgentTelemetryEvent<ThinkingToggleEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'Thinking effort is toggled.',
     properties: {
       enabled: 'Whether thinking is now enabled',
@@ -1305,7 +1305,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   question_dismissed: defineAgentTelemetryEvent<QuestionDismissedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A user question prompt is dismissed.',
     properties: {
       request_id:
@@ -1313,7 +1313,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   question_answered: defineAgentTelemetryEvent<QuestionAnsweredEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A user question prompt is answered.',
     properties: {
       answered: 'Number of questions answered',
@@ -1323,7 +1323,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   goal_created: defineAgentTelemetryEvent<GoalCreatedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A goal is created.',
     properties: {
       actor: 'Who created the goal',
@@ -1331,7 +1331,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   goal_budget_set: defineAgentTelemetryEvent<GoalBudgetSetEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A goal budget is set.',
     properties: {
       actor: 'Who set the budget',
@@ -1341,17 +1341,17 @@ export const telemetryEventDefinitions = {
     },
   }),
   goal_continued: defineAgentTelemetryEvent<GoalContinuedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A goal continues into another turn.',
     properties: { turns_used: 'Turns consumed so far' },
   }),
   goal_cleared: defineAgentTelemetryEvent<GoalClearedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A goal is cleared.',
     properties: { actor: 'Who cleared the goal' },
   }),
   goal_status_changed: defineAgentTelemetryEvent<GoalStatusChangedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A goal changes status.',
     properties: {
       actor: 'Who changed the status',
@@ -1365,7 +1365,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   tool_call_dedup_detected: defineAgentTelemetryEvent<ToolCallDedupDetectedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A duplicate tool call is detected.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session; omitted when no turn is active',
@@ -1379,7 +1379,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   tool_call_repeat: defineAgentTelemetryEvent<ToolCallRepeatEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A repeated tool call streak is detected.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session; omitted when no turn is active',
@@ -1391,7 +1391,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   tool_call_turn_repeat: defineAgentTelemetryEvent<ToolCallTurnRepeatEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A tool call reappears within the same turn.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session; omitted when no turn is active',
@@ -1405,7 +1405,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   agents_md_reminder_shown: defineAgentTelemetryEvent<AgentsMdReminderShownEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'An AGENTS.md discovery reminder is queued for context injection after a tool call.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session',
@@ -1416,7 +1416,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   notify_user_nudge_shown: defineAgentTelemetryEvent<NotifyUserNudgeShownEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A reminder asking the agent to post a NotifyUser update is queued for context injection.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session; omitted when no turn is active',
@@ -1425,7 +1425,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   notify_user_sent: defineAgentTelemetryEvent<NotifyUserSentEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The agent posted a NotifyUser progress update.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session',
@@ -1437,7 +1437,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   todo_list_written: defineAgentTelemetryEvent<TodoListWrittenEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The agent replaced or cleared its todo list through the TodoList tool.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session',
@@ -1448,7 +1448,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   todo_reminder_shown: defineAgentTelemetryEvent<TodoReminderShownEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A reminder that the todo list still has open items and has not been updated recently is queued for context injection.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session; omitted when no turn is active',
@@ -1458,7 +1458,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   todo_turn_ended: defineAgentTelemetryEvent<TodoTurnEndedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A main-agent turn ended while the todo list was non-empty or had changed during the turn.',
     properties: {
       turn_id: 'Per-agent turn index (main or subagent); pair with agent_id to locate a turn within a session',
@@ -1469,7 +1469,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   grep_tool_rg_fallback: defineAgentTelemetryEvent<GrepToolRgFallbackEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The grep tool falls back when resolving ripgrep.',
     properties: {
       source: 'Where ripgrep was resolved from',
@@ -1477,7 +1477,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   glob_tool_rg_fallback: defineAgentTelemetryEvent<GlobToolRgFallbackEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The glob tool falls back when resolving ripgrep.',
     properties: {
       source: 'Where ripgrep was resolved from',
@@ -1485,17 +1485,17 @@ export const telemetryEventDefinitions = {
     },
   }),
   fs_grep_node_fallback: defineTelemetryEvent<FsGrepNodeFallbackEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The fs grep path falls back to the node implementation.',
     properties: { reason: 'Why the fallback was taken' },
   }),
   fs_suggest_node_fallback: defineTelemetryEvent<FsSuggestNodeFallbackEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The fs suggest path falls back to the node implementation.',
     properties: { reason: 'Why the fallback was taken' },
   }),
   subagent_created: defineTelemetryEvent<SubagentCreatedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A subagent run is created.',
     properties: {
       subagent_name: 'Profile name of the subagent',
@@ -1509,7 +1509,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   mcp_connected: defineTelemetryEvent<McpConnectedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'MCP servers connect at session start.',
     properties: {
       server_count: 'Number of servers connected',
@@ -1517,7 +1517,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   mcp_failed: defineTelemetryEvent<McpFailedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'MCP servers fail to connect at session start.',
     properties: {
       failed_count: 'Number of servers that failed',
@@ -1525,12 +1525,12 @@ export const telemetryEventDefinitions = {
     },
   }),
   cron_missed: defineTelemetryEvent<CronMissedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'Cron tasks fire late after being slept through.',
     properties: { count: 'Number of tasks that missed their fire time' },
   }),
   cron_scheduled: defineTelemetryEvent<CronScheduledEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A cron task is scheduled.',
     properties: {
       recurring: 'Whether the task repeats',
@@ -1538,7 +1538,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   cron_deleted: defineTelemetryEvent<CronDeletedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A cron task is deleted.',
     properties: {
       task_id: 'Cron task id',
@@ -1546,7 +1546,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   cron_fired: defineTelemetryEvent<CronFiredEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A cron task fires.',
     properties: {
       recurring: 'Whether the task repeats',
@@ -1556,7 +1556,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   image_compress: defineTelemetryEvent<ImageCompressEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'An image is compressed before being sent to the model.',
     properties: {
       source: 'Where the image came from',
@@ -1574,7 +1574,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   image_crop: defineTelemetryEvent<ImageCropEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'An image is cropped to a region before being sent to the model.',
     properties: {
       source: 'Where the image came from',
@@ -1589,7 +1589,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   video_upload: defineAgentTelemetryEvent<VideoUploadEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A video is uploaded for the model.',
     properties: {
       model: 'Model the video is uploaded for',
@@ -1603,7 +1603,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   session_started: defineTelemetryEvent<SessionStartedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A session becomes active (created, forked, or resumed).',
     properties: {
       resumed: 'Whether the session was resumed from disk',
@@ -1618,17 +1618,17 @@ export const telemetryEventDefinitions = {
     },
   }),
   session_renamed: defineTelemetryEvent<SessionRenamedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The user changes a session title to a different non-empty custom title.',
     properties: {},
   }),
   session_deleted: defineTelemetryEvent<SessionDeletedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A session is permanently deleted from disk.',
     properties: {},
   }),
   session_title_generation_finished: defineTelemetryEvent<SessionTitleGenerationFinishedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'An actual session title generation attempt reaches a terminal result.',
     properties: {
       trigger: 'Automatic or explicitly forced manual generation',
@@ -1642,12 +1642,12 @@ export const telemetryEventDefinitions = {
     },
   }),
   session_load_failed: defineTelemetryEvent<SessionLoadFailedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A session resume fails.',
     properties: { reason: 'Error code, error name, or unknown' },
   }),
   wire_repair: defineTelemetryEvent<WireRepairEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A corrupted wire journal is truncated to its valid prefix and healed on disk.',
     properties: {
       kind: 'Corruption kind: unparseable middle line or torn final line',
@@ -1657,17 +1657,17 @@ export const telemetryEventDefinitions = {
     },
   }),
   first_launch: defineTelemetryEvent<FirstLaunchEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The CLI runs for the first time on this device.',
     properties: {},
   }),
   exit: defineTelemetryEvent<ExitEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A CLI run exits.',
     properties: { duration_ms: 'Run wall-clock time in milliseconds' },
   }),
   oauth_login_finished: defineTelemetryEvent<OauthLoginFinishedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'An OAuth login flow reaches a terminal status.',
     properties: {
       provider: 'OAuth provider name',
@@ -1680,7 +1680,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   logout: defineTelemetryEvent<LogoutEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'Managed credentials are logged out, reported and flushed before local token removal.',
     properties: {
       provider: 'OAuth provider name',
@@ -1689,7 +1689,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   oauth_workspace_switch_finished: defineTelemetryEvent<OauthWorkspaceSwitchFinishedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A managed workspace switch attempt settles.',
     properties: {
       provider: 'OAuth provider name',
@@ -1701,7 +1701,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   oauth_models_refresh_finished: defineTelemetryEvent<OauthModelsRefreshFinishedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A refresh of the managed OAuth provider model catalog finishes.',
     properties: {
       changed_count: 'Number of models added or updated by the refresh',
@@ -1710,7 +1710,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   auth_ensure_ready_failed: defineTelemetryEvent<AuthEnsureReadyFailedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'Auth readiness check fails before a turn can start.',
     properties: {
       reason: 'Why auth is not ready',
@@ -1718,7 +1718,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   shell_command_finished: defineAgentTelemetryEvent<ShellCommandFinishedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A shell command execution finishes; this path bypasses the tool executor.',
     properties: {
       duration_ms: 'Execution wall-clock time in milliseconds',
@@ -1727,7 +1727,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   agent_create_failed: defineTelemetryEvent<AgentCreateFailedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'Agent scope creation fails partway through.',
     properties: {
       agent_id: 'Id of the agent whose creation failed',
@@ -1736,12 +1736,12 @@ export const telemetryEventDefinitions = {
     },
   }),
   session_ended: defineTelemetryEvent<SessionEndedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A session is closed or archived.',
     properties: { reason: 'How the session ended' },
   }),
   web_fetch_fallback: defineTelemetryEvent<WebFetchFallbackEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The managed fetch-url provider fails and the call silently falls back to the local fetcher.',
     properties: {
       error_type: 'Classified error category of the managed fetch failure',
@@ -1749,7 +1749,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   media_resolve_fallback: defineAgentTelemetryEvent<MediaResolveFallbackEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A media part is silently degraded or replaced while resolving model input.',
     properties: {
       kind: 'Media kind being resolved',
@@ -1758,7 +1758,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   llm_request_projection_fallback: defineAgentTelemetryEvent<LlmRequestProjectionFallbackEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A rejected LLM request is retried with a degraded context projection.',
     properties: {
       projection: 'Projection policy the request is degraded to',
@@ -1768,7 +1768,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   session_index_degraded: defineTelemetryEvent<SessionIndexDegradedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The session index read model degrades to the authoritative directory scan.',
     properties: {
       reason: 'Why the read model degraded',
@@ -1777,7 +1777,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   session_index_projected: defineTelemetryEvent<SessionIndexProjectedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The session index finishes projecting the sessions directory into the read model.',
     properties: {
       duration_ms: 'Projection wall-clock time in milliseconds',
@@ -1786,7 +1786,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   session_index_mirror_give_up: defineTelemetryEvent<SessionIndexMirrorGiveUpEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'The session index mirror stops retrying after consecutive write failures.',
     properties: {
       pending_count: 'Number of queued mirror writes left pending',
@@ -1794,22 +1794,22 @@ export const telemetryEventDefinitions = {
     },
   }),
   project_locate_degraded: defineTelemetryEvent<ProjectLocateDegradedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'Resolving the implicit project for a directory found a .git entry it could not verify, so the directory stays its own project.',
     properties: { reason: 'Why the checkout was not grouped: unreadable git metadata or a pointer that fails verification' },
   }),
   workspace_trust_changed: defineTelemetryEvent<ProjectTrustChangedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A workspace is trusted or untrusted.',
     properties: { trusted: 'Whether the workspace is now trusted' },
   }),
   workspace_trust_read_failed: defineTelemetryEvent<ProjectTrustReadFailedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'Reading the workspace trust record fails and the error is propagated to the caller.',
     properties: { error_type: 'Classified error category' },
   }),
   worktree_setup_finished: defineTelemetryEvent<WorktreeSetupFinishedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment:
       'A worktree create or recreate run reaches a terminal state. kap-server SessionWorktreeService covers Desktop and Web (including use_remote, include_local_changes, conflict_count and numeric protocol error_code); Core WorktreeService.create covers CLI -w, /worktree and print mode (detached or branch head_mode and bounded core_error_code). The two paths never run for the same setup.',
     properties: {
@@ -1829,7 +1829,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   worktree_action_invoked: defineTelemetryEvent<WorktreeActionInvokedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment:
       'A user invokes a recovery or fallback action on a worktree decision card, invalid-worktree card, or CLI failure prompt.',
     properties: {
@@ -1840,7 +1840,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   worktree_remove_finished: defineTelemetryEvent<WorktreeRemoveFinishedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment:
       'A worktree removal or keep decision settles from the manage panel, session deletion, CLI exit prompt, or CLI /worktree panel.',
     properties: {
@@ -1857,7 +1857,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   worktree_entry_selected: defineTelemetryEvent<WorktreeEntrySelectedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment: 'A user selects the worktree entry from the new-session environment picker, CLI -w flag, or /worktree command.',
     properties: {
       source: 'Entry surface where worktree mode was selected',
@@ -1865,7 +1865,7 @@ export const telemetryEventDefinitions = {
     },
   }),
   worktree_resume_relocated: defineTelemetryEvent<WorktreeResumeRelocatedEvent>({
-    owner: 'kimi-code',
+    owner: 'duck-code',
     comment:
       'Moving or resuming a session switches it between a project checkout and a worktree, falls back from a missing worktree directory, or is rejected for crossing project boundaries.',
     properties: {

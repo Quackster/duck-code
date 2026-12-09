@@ -3,18 +3,18 @@ import { randomUUID } from 'node:crypto';
 import {
   DeviceCodeTimeoutError,
   describeManagedOAuthFailure,
-  KIMI_CODE_PLATFORM_ID,
-  KIMI_CODE_PROVIDER_NAME,
+  DUCK_CODE_PLATFORM_ID,
+  DUCK_CODE_PROVIDER_NAME,
   KimiOAuthToolkit,
-  kimiCodeBaseUrl,
+  duckCodeBaseUrl,
   kimiRegionLoginHosts,
   OAuthError,
-  applyManagedKimiCodeConfig,
-  clearManagedKimiCodeConfig,
-  fetchManagedKimiCodeModels,
-  resolveKimiCodeLoginAuth,
-  resolveKimiCodeOAuthRef,
-  resolveKimiCodeRuntimeAuth,
+  applyManagedDuckCodeConfig,
+  clearManagedDuckCodeConfig,
+  fetchManagedDuckCodeModels,
+  resolveDuckCodeLoginAuth,
+  resolveDuckCodeOAuthRef,
+  resolveDuckCodeRuntimeAuth,
   type AuthManagedUserInfoResult,
   type AuthManagedUsageResult,
   type BearerTokenProvider,
@@ -23,8 +23,8 @@ import {
   type ManagedKimiConfigShape,
   type ManagedWorkspace,
   type WorkspaceTarget,
-} from '@moonshot-ai/kimi-code-oauth';
-import { declaredProviderCredential } from '@moonshot-ai/kimi-code-oauth/provider-credential';
+} from '@moonshot-ai/duck-code-oauth';
+import { declaredProviderCredential } from '@moonshot-ai/duck-code-oauth/provider-credential';
 import type {
   OAuthFlowSnapshot,
   OAuthFlowStart,
@@ -145,14 +145,14 @@ export class OAuthService extends Disposable implements IOAuthService {
   }
 
   async startLogin(
-    provider = KIMI_CODE_PROVIDER_NAME,
+    provider = DUCK_CODE_PROVIDER_NAME,
     options: OAuthLoginOptions = {},
   ): Promise<OAuthFlowStart> {
     this.log.info('oauth startLogin: enter', { provider });
     const configured = this.providerService.getProviderConfig(provider);
     const region =
       options.region ??
-      (provider === KIMI_CODE_PROVIDER_NAME &&
+      (provider === DUCK_CODE_PROVIDER_NAME &&
       configured?.oauth === undefined &&
       configured?.baseUrl === undefined
         ? await this.regionService.getRegionAsync()
@@ -252,13 +252,13 @@ export class OAuthService extends Disposable implements IOAuthService {
     return this.toFlowStart(state, device);
   }
 
-  getFlow(provider = KIMI_CODE_PROVIDER_NAME): OAuthFlowSnapshot | undefined {
+  getFlow(provider = DUCK_CODE_PROVIDER_NAME): OAuthFlowSnapshot | undefined {
     const state = this.flows.get(provider);
     if (state === undefined || state.device === undefined) return undefined;
     return this.toSnapshot(state, state.device);
   }
 
-  cancelLogin(provider = KIMI_CODE_PROVIDER_NAME): Promise<OAuthLoginCancelResponse> {
+  cancelLogin(provider = DUCK_CODE_PROVIDER_NAME): Promise<OAuthLoginCancelResponse> {
     const state = this.flows.get(provider);
     if (state === undefined || state.status !== 'pending') {
       return Promise.resolve({ cancelled: false, status: state?.status ?? 'cancelled' });
@@ -269,11 +269,11 @@ export class OAuthService extends Disposable implements IOAuthService {
   }
 
   async logout(
-    provider = KIMI_CODE_PROVIDER_NAME,
+    provider = DUCK_CODE_PROVIDER_NAME,
     options?: { readonly reason?: 'revoked' },
   ): Promise<OAuthLogoutResponse> {
     const oauthRef =
-      provider === KIMI_CODE_PROVIDER_NAME
+      provider === DUCK_CODE_PROVIDER_NAME
         ? this.resolveRuntimeOAuthRef(provider)
         : this.readOAuthRefOptional(provider);
     if ((await this.toolkit.getCachedAccessToken(provider, oauthRef)) !== undefined) {
@@ -295,7 +295,7 @@ export class OAuthService extends Disposable implements IOAuthService {
     return { logged_out: true, provider: result.providerName };
   }
 
-  async status(provider = KIMI_CODE_PROVIDER_NAME): Promise<AuthStatus> {
+  async status(provider = DUCK_CODE_PROVIDER_NAME): Promise<AuthStatus> {
     this.log.info('oauth status: enter', { provider });
     const oauthRef = this.readOAuthRefOptional(provider);
     try {
@@ -319,9 +319,9 @@ export class OAuthService extends Disposable implements IOAuthService {
     return this.toolkit.getCachedAccessToken(provider, this.resolveRuntimeOAuthRef(provider, oauthRef));
   }
 
-  getManagedUsage(provider = KIMI_CODE_PROVIDER_NAME): Promise<AuthManagedUsageResult> {
+  getManagedUsage(provider = DUCK_CODE_PROVIDER_NAME): Promise<AuthManagedUsageResult> {
     const configured = this.providerService.getProviderConfig(provider);
-    const auth = resolveKimiCodeRuntimeAuth({
+    const auth = resolveDuckCodeRuntimeAuth({
       configuredBaseUrl: configured?.baseUrl,
       configuredOAuthRef: configured?.oauth,
     });
@@ -331,9 +331,9 @@ export class OAuthService extends Disposable implements IOAuthService {
     });
   }
 
-  getManagedUserInfo(provider = KIMI_CODE_PROVIDER_NAME): Promise<AuthManagedUserInfoResult> {
+  getManagedUserInfo(provider = DUCK_CODE_PROVIDER_NAME): Promise<AuthManagedUserInfoResult> {
     const configured = this.providerService.getProviderConfig(provider);
-    const auth = resolveKimiCodeRuntimeAuth({
+    const auth = resolveDuckCodeRuntimeAuth({
       configuredBaseUrl: configured?.baseUrl,
       configuredOAuthRef: configured?.oauth,
     });
@@ -344,10 +344,10 @@ export class OAuthService extends Disposable implements IOAuthService {
   }
 
   async listManagedWorkspaces(
-    provider = KIMI_CODE_PROVIDER_NAME,
+    provider = DUCK_CODE_PROVIDER_NAME,
   ): Promise<OAuthManagedWorkspacesResult> {
     const configured = this.providerService.getProviderConfig(provider);
-    const auth = resolveKimiCodeRuntimeAuth({
+    const auth = resolveDuckCodeRuntimeAuth({
       configuredBaseUrl: configured?.baseUrl,
       configuredOAuthRef: configured?.oauth,
     });
@@ -371,7 +371,7 @@ export class OAuthService extends Disposable implements IOAuthService {
 
   async switchManagedWorkspace(
     target: OAuthWorkspaceTarget,
-    provider = KIMI_CODE_PROVIDER_NAME,
+    provider = DUCK_CODE_PROVIDER_NAME,
   ): Promise<OAuthWorkspaceSwitchResponse> {
     const startedAt = Date.now();
     const trackSwitch = (outcome: 'ok' | 'error', errorType?: string): void => {
@@ -386,7 +386,7 @@ export class OAuthService extends Disposable implements IOAuthService {
       this.telemetry.track2('oauth_workspace_switch_finished', event);
     };
     const configured = this.providerService.getProviderConfig(provider);
-    const auth = resolveKimiCodeRuntimeAuth({
+    const auth = resolveDuckCodeRuntimeAuth({
       configuredBaseUrl: configured?.baseUrl,
       configuredOAuthRef: configured?.oauth,
     });
@@ -405,7 +405,7 @@ export class OAuthService extends Disposable implements IOAuthService {
         return {
           kind: 'error',
           status: 401,
-          message: 'Not logged in to Kimi Code.',
+          message: 'Not logged in to Duck Code.',
         };
       }
       const warnings: string[] = [];
@@ -415,7 +415,7 @@ export class OAuthService extends Disposable implements IOAuthService {
       let publishedCatalogInvalidation = false;
       try {
         await this.provisionProvider(provider, auth.oauthRef, auth.baseUrl);
-        if (provider === KIMI_CODE_PROVIDER_NAME) {
+        if (provider === DUCK_CODE_PROVIDER_NAME) {
           const refreshResult = await this.refreshOAuthProviderModels();
           if (refreshResult.changed.length > 0) {
             publishedCatalogInvalidation = true;
@@ -491,33 +491,33 @@ export class OAuthService extends Disposable implements IOAuthService {
       await this.config.reload();
     } catch (error) {
       failed.push({
-        provider: KIMI_CODE_PROVIDER_NAME,
+        provider: DUCK_CODE_PROVIDER_NAME,
         reason: error instanceof Error ? error.message : String(error),
       });
       finish();
       throw error;
     }
     const current = readUserManagedConfigShape(this.config);
-    const provider = current.providers[KIMI_CODE_PROVIDER_NAME];
+    const provider = current.providers[DUCK_CODE_PROVIDER_NAME];
     if (!isOAuthCatalogProvider(provider)) {
       return finish();
     }
 
     try {
-      const declared = declaredProviderCredential(provider, KIMI_CODE_PROVIDER_NAME);
+      const declared = declaredProviderCredential(provider, DUCK_CODE_PROVIDER_NAME);
       if (declared.kind === 'conflict') throw new Error(declared.message);
-      const auth = resolveKimiCodeRuntimeAuth({
+      const auth = resolveDuckCodeRuntimeAuth({
         configuredBaseUrl: provider.baseUrl,
         configuredOAuthRef: provider.oauth,
       });
-      const tokenProvider = this.resolveTokenProvider(KIMI_CODE_PROVIDER_NAME, auth.oauthRef);
+      const tokenProvider = this.resolveTokenProvider(DUCK_CODE_PROVIDER_NAME, auth.oauthRef);
       if (tokenProvider === undefined) {
         throw new Error2(ErrorCodes.AUTH_TOKEN_MISSING, 'OAuth token provider is not configured.', {
-          details: { provider_id: KIMI_CODE_PROVIDER_NAME },
+          details: { provider_id: DUCK_CODE_PROVIDER_NAME },
         });
       }
       const token = await tokenProvider.getAccessToken();
-      const models = await fetchManagedKimiCodeModels({
+      const models = await fetchManagedDuckCodeModels({
         accessToken: token,
         baseUrl: auth.baseUrl,
       });
@@ -527,7 +527,7 @@ export class OAuthService extends Disposable implements IOAuthService {
 
       await this.config.reload();
       const fresh = readUserManagedConfigShape(this.config);
-      const freshProvider = fresh.providers[KIMI_CODE_PROVIDER_NAME];
+      const freshProvider = fresh.providers[DUCK_CODE_PROVIDER_NAME];
       if (!isOAuthCatalogProvider(freshProvider)) {
         return finish();
       }
@@ -541,7 +541,7 @@ export class OAuthService extends Disposable implements IOAuthService {
       }
 
       const next = structuredClone(fresh);
-      applyManagedKimiCodeConfig(next, {
+      applyManagedDuckCodeConfig(next, {
         models,
         baseUrl: auth.baseUrl,
         oauthKey: auth.oauthRef.key,
@@ -551,18 +551,18 @@ export class OAuthService extends Disposable implements IOAuthService {
       const refreshedAliasKeys = providerRefreshAliasKeys(
         fresh,
         next,
-        KIMI_CODE_PROVIDER_NAME,
-        `${KIMI_CODE_PLATFORM_ID}/`,
+        DUCK_CODE_PROVIDER_NAME,
+        `${DUCK_CODE_PLATFORM_ID}/`,
       );
       restoreProviderAliases(
         next,
-        preserveUserProviderAliases(fresh, KIMI_CODE_PROVIDER_NAME, refreshedAliasKeys),
+        preserveUserProviderAliases(fresh, DUCK_CODE_PROVIDER_NAME, refreshedAliasKeys),
       );
       restoreDefaultSelection(next, fresh.defaultModel, fresh.thinking?.enabled);
       clampDanglingDefault(next);
 
-      if (providerModelsEqual(fresh, next, KIMI_CODE_PROVIDER_NAME, refreshedAliasKeys)) {
-        unchanged.push(KIMI_CODE_PROVIDER_NAME);
+      if (providerModelsEqual(fresh, next, DUCK_CODE_PROVIDER_NAME, refreshedAliasKeys)) {
+        unchanged.push(DUCK_CODE_PROVIDER_NAME);
       } else {
         const { added, removed } = computeChanges(
           collectModelIdsForAliases(fresh, refreshedAliasKeys),
@@ -573,15 +573,15 @@ export class OAuthService extends Disposable implements IOAuthService {
         await this.config.replace(DEFAULT_MODEL_SECTION, next.defaultModel);
         await this.config.replace(THINKING_SECTION, next.thinking);
         changed.push({
-          provider_id: KIMI_CODE_PROVIDER_NAME,
-          provider_name: 'Kimi Code',
+          provider_id: DUCK_CODE_PROVIDER_NAME,
+          provider_name: 'Duck Code',
           added,
           removed,
         });
       }
     } catch (error) {
       failed.push({
-        provider: KIMI_CODE_PROVIDER_NAME,
+        provider: DUCK_CODE_PROVIDER_NAME,
         reason: error instanceof Error ? error.message : String(error),
       });
     }
@@ -610,12 +610,12 @@ export class OAuthService extends Disposable implements IOAuthService {
     readonly oauthHost: string | undefined;
   } {
     const config = this.providerService.getProviderConfig(provider);
-    if (provider !== KIMI_CODE_PROVIDER_NAME) {
+    if (provider !== DUCK_CODE_PROVIDER_NAME) {
       return { oauthRef: config?.oauth, baseUrl: undefined, oauthHost: undefined };
     }
     const env = kimiRegionEnv(this.bootstrap);
     const hosts = region === undefined ? undefined : kimiRegionLoginHosts(region, env);
-    const loginAuth = resolveKimiCodeLoginAuth({
+    const loginAuth = resolveDuckCodeLoginAuth({
       configuredBaseUrl: config?.baseUrl,
       configuredOAuthRef: config?.oauth,
       requestedBaseUrl: hosts?.baseUrl,
@@ -624,7 +624,7 @@ export class OAuthService extends Disposable implements IOAuthService {
     });
     const oauthRef =
       loginAuth.oauthRef ??
-      resolveKimiCodeOAuthRef({
+      resolveDuckCodeOAuthRef({
         oauthHost: loginAuth.oauthHost,
         baseUrl: loginAuth.baseUrl,
       });
@@ -640,9 +640,9 @@ export class OAuthService extends Disposable implements IOAuthService {
   }
 
   private resolveRuntimeOAuthRef(provider: string, oauthRef?: OAuthRef): OAuthRef | undefined {
-    if (provider !== KIMI_CODE_PROVIDER_NAME) return oauthRef;
+    if (provider !== DUCK_CODE_PROVIDER_NAME) return oauthRef;
     const config = this.providerService.getProviderConfig(provider);
-    return resolveKimiCodeRuntimeAuth({
+    return resolveDuckCodeRuntimeAuth({
       configuredBaseUrl: config?.baseUrl,
       configuredOAuthRef: oauthRef ?? config?.oauth,
     }).oauthRef;
@@ -688,7 +688,7 @@ export class OAuthService extends Disposable implements IOAuthService {
       await this.provisionProvider(state.provider, state.oauthRef, state.loginBaseUrl);
       if (this.flows.get(state.provider) !== state) return;
       this.notifyIdentityChanged({ provider: state.provider, kind: 'authenticated' });
-      if (state.provider === KIMI_CODE_PROVIDER_NAME) {
+      if (state.provider === DUCK_CODE_PROVIDER_NAME) {
         await this.refreshOAuthProviderModelsBestEffort(state.provider);
       }
     } catch (error) {
@@ -708,9 +708,9 @@ export class OAuthService extends Disposable implements IOAuthService {
     oauthRef: OAuthRef | undefined,
     loginBaseUrl: string | undefined,
   ): Promise<void> {
-    if (oauthRef === undefined && provider !== KIMI_CODE_PROVIDER_NAME) return;
+    if (oauthRef === undefined && provider !== DUCK_CODE_PROVIDER_NAME) return;
     const existing = this.providerService.getProviderConfig(provider);
-    const baseUrl = loginBaseUrl ?? existing?.baseUrl ?? kimiCodeBaseUrl();
+    const baseUrl = loginBaseUrl ?? existing?.baseUrl ?? duckCodeBaseUrl();
     await this.providerService.setProviderConfig(provider, {
       type: 'kimi',
       baseUrl,
@@ -731,9 +731,9 @@ export class OAuthService extends Disposable implements IOAuthService {
   }
 
   private async deprovisionProvider(provider: string): Promise<void> {
-    if (provider !== KIMI_CODE_PROVIDER_NAME) return;
+    if (provider !== DUCK_CODE_PROVIDER_NAME) return;
     const next = structuredClone(readUserManagedConfigShape(this.config));
-    const cleanup = clearManagedKimiCodeConfig(next);
+    const cleanup = clearManagedDuckCodeConfig(next);
     if (
       !cleanup.removedProvider &&
       cleanup.removedModels.length === 0 &&

@@ -41,12 +41,12 @@ const PROFILES: readonly Profile[] = [
     name: 'every experimental feature on',
     options: {
       env: {
-        KIMI_CODE_EXPERIMENTAL_FLAG: '1',
-        KIMI_CODE_EXPERIMENTAL_NOTIFY_USER: '1',
-        KIMI_CODE_EXPERIMENTAL_SESSION_MENTIONS: '1',
-        KIMI_CODE_EXPERIMENTAL_SIDEBAR_MULTI_TAB: '1',
-        KIMI_CODE_EXPERIMENTAL_WAIT_FOR: '1',
-        KIMI_CODE_EXPERIMENTAL_TOWER: '1',
+        DUCK_CODE_EXPERIMENTAL_FLAG: '1',
+        DUCK_CODE_EXPERIMENTAL_NOTIFY_USER: '1',
+        DUCK_CODE_EXPERIMENTAL_SESSION_MENTIONS: '1',
+        DUCK_CODE_EXPERIMENTAL_SIDEBAR_MULTI_TAB: '1',
+        DUCK_CODE_EXPERIMENTAL_WAIT_FOR: '1',
+        DUCK_CODE_EXPERIMENTAL_TOWER: '1',
       },
     },
     roleMetadata: true,
@@ -216,7 +216,7 @@ const CHANGES: readonly Change[] = [
   },
   {
     name: 'turning tower mode on',
-    options: { env: { KIMI_CODE_EXPERIMENTAL_TOWER: '1' } },
+    options: { env: { DUCK_CODE_EXPERIMENTAL_TOWER: '1' } },
     apply: agentConfig({ tower_mode: true }),
     takesEffect: (_applied, next, first) => {
       expect(next.remindersSinceReply.join('\n')).toContain('Tower mode is active');

@@ -1,129 +1,129 @@
-# 人群与 surface 清单
+# Groups and Surface Inventory
 
-`review-pr` 第三遍用的仓库专属清单：谁在依赖现有行为，diff 里碰到什么就必须列行为变化。它会过时，每次回归复盘后补一行，见 `SKILL.md` 的"复盘回填"。
+Repository-specific inventory used by the third pass of `review-pr`: who depends on existing behavior, and what the diff must touch for a behavior-change row to be required. It goes stale; add a row after every regression retrospective, as described in "Retrospective backfill" in `SKILL.md`.
 
-## 一、人群：谁在依赖现有行为
+## 1. Groups: who depends on existing behavior
 
-### 客户端与入口
+### Clients and entry points
 
-| 人群 | 说明 | 契约位置 |
+| Group | Description | Contract location |
 |---|---|---|
-| TUI 交互用户 | `kimi` 默认入口 | `apps/kimi-code/src/tui/` |
-| print 模式用户 | `kimi -p`，含解析 `--output-format stream-json` 输出的脚本。脚本解析者算二等人群，但输出格式变化必须写进 changeset（#3146） | `apps/kimi-code/src/cli/options.ts` |
-| desktop 与 web 用户 | 桌面端与 Web 端共用 `apps/desktop/src/renderer`。改动 kap-server 的 `/api/v1` REST 或 `/api/v1/ws` 时，核对本仓 `packages/app-core/src/api/daemon` 的调用及受影响的界面 | `packages/kap-server/src/routes/`、`packages/kap-server/src/transport/ws/`、`packages/kap-server/docs/kap.md` |
-| 通过 KAP 操控的外部 AI Agent 与轻量机器人/自定义界面 | 通过纯 HTTP（`kimi web --json` 或 `server.token` + `:wait` / `/interactions` / `/turns` / `/prompts` / `/steer`）或 `/api/v1/ws` 驱动会话；仅核心会话与对话流接口保持向后兼容并通过 `meta.capabilities` 探测增量能力，宿主管理接口不在此列 | `packages/kap-server/AGENTS.md`、`packages/kap-server/docs/kap.md`、`skills/use-kimi-code/SKILL.md`、`docs/{en,zh}/guides/other-agents.md` |
-| VS Code 扩展用户 | 走 SDK 事件适配层，webview 有自己的渲染契约（#3250：v2 不再发 `display` 字段导致卡片空白） | `apps/vscode/` |
-| ACP 客户端用户 | Zed 等，`kimi acp`。stdio MCP 是 ACP 的默认传输，客户端会无条件发（#3167）；能力矩阵是公开承诺（#3081） | `packages/acp-server/`、`docs/en/reference/kimi-acp.md` |
-| SDK 调用方 | `@moonshot-ai/kimi-code-sdk` 的导出面；其中 `KimiForCodingProvider` 使用 node-sdk 本地 provider 契约，错误类来自 agent-core-v2 | `packages/node-sdk/src/index.ts`、`packages/node-sdk/package.json` 的 `exports`、`packages/node-sdk/src/model-provider.ts` |
-| 远程控制用户 | `kimi web --remote-control`，凭据槽位与 relay 按登录区域选择（#3969） | `packages/remote-control/` |
+| TUI interactive users | Default entry point of `duck` | `apps/duck-code/src/tui/` |
+| Print-mode users | `duck -p`, including scripts that parse `--output-format stream-json` output. Script parsers are a secondary group, but output-format changes must be written into the changeset (#3146) | `apps/duck-code/src/cli/options.ts` |
+| Desktop and web users | Desktop and web share `apps/desktop/src/renderer`. When changing kap-server's `/api/v1` REST or `/api/v1/ws`, check the calls in this repository under `packages/app-core/src/api/daemon` and the affected UI | `packages/kap-server/src/routes/`, `packages/kap-server/src/transport/ws/`, `packages/kap-server/docs/kap.md` |
+| External AI agents and lightweight bots/custom UIs driving through KAP | Drive sessions over plain HTTP (`duck web --json` or `server.token` + `:wait` / `/interactions` / `/turns` / `/prompts` / `/steer`) or `/api/v1/ws`; only core session and conversation-flow interfaces stay backward compatible, and incremental capabilities are discovered via `meta.capabilities`; host-management interfaces are excluded | `packages/kap-server/AGENTS.md`, `packages/kap-server/docs/kap.md`, `skills/use-duck-code/SKILL.md`, `docs/en/guides/other-agents.md` |
+| VS Code extension users | Go through the SDK event adaptation layer; the webview has its own rendering contract (#3250: v2 no longer sends the `display` field, leaving cards blank) | `apps/vscode/` |
+| ACP client users | Zed and others, `duck acp`. stdio MCP is ACP's default transport and clients send it unconditionally (#3167); the capability matrix is a public promise (#3081) | `packages/acp-server/`, `docs/en/reference/duck-acp.md` |
+| SDK callers | Export surface of `@moonshot-ai/duck-code-sdk`; `KimiForCodingProvider` uses the node-sdk local provider contract, and error classes come from agent-core-v2 | `packages/node-sdk/src/index.ts`, `exports` in `packages/node-sdk/package.json`, `packages/node-sdk/src/model-provider.ts` |
+| Remote Control users | `duck web --remote-control`; credential slot and relay are selected by login region (#3969) | `packages/remote-control/` |
 
-### provider 方言
+### Provider dialects
 
-| 人群 | 说明 |
+| Group | Description |
 |---|---|
-| Kimi 官方 | 默认路径，OAuth 托管登录，区域与 relay 差异 |
-| `openai` Chat Completions 兼容网关 | 最杂的一群：new-api 等中转、OpenRouter 形态（`reasoning` 字符串与 `reasoning_details` 数组并存，#3900）、只发 `reasoning_content` 的、严格校验历史消息的（#2819）、第三方模型对 `anyOf` 参数的处理（#3383） |
-| `anthropic`、`openai_responses`、`google-genai`、`vertexai` | 各自的 thinking、工具调用、usage 字段形态 |
-| 自定义模型配置 | `api_key_env`、models.dev catalog 导入、手动配置的 thinking 参数（#3448）、`[secondary_model]` 与 subagent model pool（#3192、#3903） |
+| Kimi official | Default path, OAuth-managed login, regional and relay differences |
+| `openai` Chat Completions-compatible gateways | The most varied group: relays such as new-api, OpenRouter shape (a `reasoning` string and a `reasoning_details` array coexist, #3900), gateways that only send `reasoning_content`, gateways that strictly validate history messages (#2819), third-party models' handling of `anyOf` parameters (#3383) |
+| `anthropic`, `openai_responses`, `google-genai`, `vertexai` | Their own thinking, tool-call, and usage field shapes |
+| Custom model configuration | `api_key_env`, models.dev catalog import, manually configured thinking parameters (#3448), `[secondary_model]` and the subagent model pool (#3192, #3903) |
 
-代码位置：`packages/agent-core-v2/src/human/llm/requester/bases/`。
+Code location: `packages/agent-core-v2/src/human/llm/requester/bases/`.
 
-### 平台与环境
+### Platforms and environments
 
-| 人群 | 已知敏感点 |
+| Group | Known sensitivities |
 |---|---|
-| Windows | 深路径与递归监听压力（#3931 的动机）、驱动器根与 UNC（#2876）、IME 组合输入（#3915）、CSI-u 键盘序列 |
-| Linux | 无 hardlink 的文件系统（#3535）、根目录海量文件导致的 OOM（#3892） |
-| macOS | 默认开发环境，最容易被当成"全体用户" |
-| 网络代理 | 后台子 agent 重试（#3721） |
-| native 二进制 vs npm 安装 | 启动路径、更新机制不同 |
-| 安装渠道 | npm 包、各平台 native 二进制、VS Code 市场包、内置 web 产物，由发布与打包工作流决定，`src/` 一行不动也能丢掉一个平台 |
+| Windows | Deep paths and recursive-watch pressure (motivation for #3931), drive roots and UNC (#2876), IME composition input (#3915), CSI-u keyboard sequences |
+| Linux | Filesystems without hardlinks (#3535), OOM from massive file counts at the root directory (#3892) |
+| macOS | Default development environment; most easily mistaken for "all users" |
+| Network proxies | Background subagent retries (#3721) |
+| Native binary vs npm install | Different startup paths and update mechanisms |
+| Installation channel | npm package, native binaries per platform, VS Code marketplace package, bundled web artifacts; determined by release and packaging workflows, and a platform can be lost even if no line in `src/` changes |
 
-### git 仓库形态
+### Git repository shapes
 
-| 人群 | 已知敏感点 | 契约位置 |
+| Group | Known sensitivities | Contract location |
 |---|---|---|
-| 子模块或 worktree 内启动的用户 | `core.worktree` 已设置；路径含符号链接时（macOS `/tmp`、链接的 home、Windows 映射盘）realpath 与字面路径不一致。#3964 的 git 探针在这里整体失败，已随 #4013 回滚 | `packages/agent-core-v2/src/app/git/gitService.ts` |
-| git-lfs、git-crypt 用户 | `.git/config` 里的 filter 驱动带 `required = true`；任何"清空 filter 命令"的加固都会让 `git status` 对已修改的被过滤文件直接 fatal，除非同时清 `required`。#3964 踩过，已随 #4013 回滚 | 同上 |
-| 大仓库用户 | 依赖 `core.fsmonitor`；footer 的后台 git 有超时预算，超时后静默当作 clean | `apps/kimi-code/src/utils/git/` |
-| 要求签名提交或 husky hooks 的仓库 | 任何自动提交路径（Tower 等）关闭 hooks 或签名都会改变提交结果 | `packages/agent-core-v2/src/features/tower/` |
+| Users starting inside a submodule or worktree | `core.worktree` is set; when the path contains symlinks (macOS `/tmp`, linked home, Windows mapped drives), realpath and the literal path differ. The git probe in #3964 failed entirely here and was rolled back with #4013 | `packages/agent-core-v2/src/app/git/gitService.ts` |
+| git-lfs and git-crypt users | Filter drivers in `.git/config` carry `required = true`; any hardening that "clears filter commands" makes `git status` fail hard for modified filtered files unless `required` is cleared too. Hit in #3964 and rolled back with #4013 | Same as above |
+| Large-repository users | Depend on `core.fsmonitor`; the footer's background git has a timeout budget and silently treats a timeout as clean | `apps/duck-code/src/utils/git/` |
+| Repositories requiring signed commits or husky hooks | Any automatic commit path (Tower, etc.) that disables hooks or signing changes the resulting commit | `packages/agent-core-v2/src/features/tower/` |
 
-### 配置状态
+### Configuration states
 
-| 人群 | 说明 | 契约位置 |
+| Group | Description | Contract location |
 |---|---|---|
-| 默认配置用户 | 任何默认值翻转对他们都是行为变更 | `packages/agent-core-v2/docs/config-manifest.toml` |
-| experimental flag 用户 | `[experimental]` 与 `KIMI_CODE_EXPERIMENTAL_*`；flag 的 `default` 翻成 true 等于面向全体发布 | `packages/agent-core-v2/src/app/flag/flagRegistry.ts`、各域的 `flag.ts` |
-| legacy flag 用户 | `KIMI_CODE_LEGACY_FLAG`（#3820：TUI 与 print 模式静默忽略） | |
-| 自定义 agent 用户 | `--agent` 的 `disallowedTools` 等策略（#3417） | |
-| 配了 hooks 的用户 | 事件名与载荷是外部脚本的契约；配了 hook 时审批面板不渲染并被静默批准（#3888）、v2 不触发 PreToolUse（#3431） | `packages/agent-core-v2/src/features/externalHooks/internal/types.ts`、`docs/en/customization/hooks.md` |
-| skills、plugins、MCP 用户 | 含 stdio MCP、用户级 skill 根目录、`[watch]` 热加载（#3931 关掉默认，#4015 翻回；关掉时连带 AGENTS.md 变更提醒失效，`/reload` 只覆盖 config 与 skills） | `docs/en/customization/` |
-| 环境变量用户 | 同一个变量在 TUI、print 模式、kap-server 三个入口要行为一致（#3498：三个入口两种行为） | `docs/en/configuration/env-vars.md` |
-| 主题、键位、TUI 模式自定义用户 | `tui.toml` | `docs/en/customization/themes.md`、`docs/en/reference/keyboard.md` |
+| Default-configuration users | Any default flip is a behavior change for them | `packages/agent-core-v2/docs/config-manifest.toml` |
+| Experimental flag users | `[experimental]` and `DUCK_CODE_EXPERIMENTAL_*`; flipping a flag's `default` to true is equivalent to releasing it to everyone | `packages/agent-core-v2/src/app/flag/flagRegistry.ts`, each domain's `flag.ts` |
+| Legacy flag users | `DUCK_CODE_LEGACY_FLAG` (#3820: silently ignored in TUI and print mode) | |
+| Custom agent users | Policies such as `disallowedTools` for `--agent` (#3417) | |
+| Users with hooks configured | Event names and payloads are contracts for external scripts; when a hook is configured, the approval panel is not rendered and the call is silently approved (#3888), and v2 does not trigger PreToolUse (#3431) | `packages/agent-core-v2/src/features/externalHooks/internal/types.ts`, `docs/en/customization/hooks.md` |
+| Skills, plugins, and MCP users | Includes stdio MCP, user-level skill roots, `[watch]` hot reload (#3931 turned it off by default, #4015 flipped it back on; turning it off also disables AGENTS.md change notifications, and `/reload` only covers config and skills) | `docs/en/customization/` |
+| Environment variable users | The same variable must behave consistently in TUI, print mode, and kap-server (#3498: three entry points, two behaviors) | `docs/en/configuration/env-vars.md` |
+| Users customizing themes, keybindings, or TUI modes | `tui.toml` | `docs/en/customization/themes.md`, `docs/en/reference/keyboard.md` |
 
-### 数据年代
+### Data eras
 
-| 人群 | 说明 | 契约位置 |
+| Group | Description | Contract location |
 |---|---|---|
-| 旧版本写的会话 | wire 日志、turn 编号、压缩后的 transcript（#3561、#3866、#3922）；新版本能否读、回滚后能否读 | `packages/agent-core-v2/docs/wire-manifest.d.ts`、`packages/agent-core-v2/docs/state-manifest.d.ts` |
-| `kimi migrate` 迁来的会话 | 从 `~/.kimi/` 迁到 `~/.kimi-code/` | `packages/migration-legacy/` |
-| 会话索引 | 内置 `node:sqlite` 单后端（`database/session-index-v<schemaVersion>.sqlite`，当前 `session-index-v4.sqlite`），可重建派生缓存；不可用时降级直读权威 session 文件，旧 `cache/session-index-v1.sqlite` 与 `cache/query-store/` 不读写 | `packages/agent-core-v2/src/persistence/backends/sqlite/sqliteQueryStore.ts`、`packages/agent-core-v2/src/app/sessionIndex/` |
-| 后台任务与 cron 持久化 | 非正常退出后的恢复（#3924） | |
-| 目录布局 | 任何读写 `~/.kimi-code/` 的代码 | `docs/en/configuration/data-locations.md` |
+| Sessions written by older versions | Wire logs, turn numbers, compacted transcripts (#3561, #3866, #3922); whether the new version can read them and whether they can be read after rollback | `packages/agent-core-v2/docs/wire-manifest.d.ts`, `packages/agent-core-v2/docs/state-manifest.d.ts` |
+| Sessions migrated by `duck migrate` | From `~/.kimi/` to `~/.duck-code/` | `packages/migration-legacy/` |
+| Session index | Built-in `node:sqlite` single backend (`database/session-index-v<schemaVersion>.sqlite`, currently `session-index-v4.sqlite`); rebuildable derived cache; when unavailable, degrades to reading authoritative session files directly, and the old `cache/session-index-v1.sqlite` and `cache/query-store/` are not read or written | `packages/agent-core-v2/src/persistence/backends/sqlite/sqliteQueryStore.ts`, `packages/agent-core-v2/src/app/sessionIndex/` |
+| Background tasks and cron persistence | Recovery after abnormal exit (#3924) | |
+| Directory layout | Any code that reads or writes `~/.duck-code/` | `docs/en/configuration/data-locations.md` |
 
-### 外部自动化
+### External automation
 
-| 人群 | 契约 |
+| Group | Contract |
 |---|---|
-| 解析 `stream-json` 的脚本 | 事件形态与顺序 |
-| hook 脚本 | 事件名、载荷字段、返回值语义 |
-| `kimi export` 的消费者 | 导出格式 |
-| 关闭遥测的用户 | `KIMI_DISABLE_TELEMETRY` 在所有入口生效 |
+| Scripts parsing `stream-json` | Event shape and order |
+| Hook scripts | Event names, payload fields, return-value semantics |
+| Consumers of `duck export` | Export format |
+| Users who disable telemetry | `KIMI_DISABLE_TELEMETRY` takes effect in all entry points |
 
-### 模型行为人群
+### Model behavior groups
 
-prompt 文本改动影响全体用户，且没有测试能证明"无影响"。已知依赖具体句子的人群：
+Prompt text changes affect all users, and no test can prove "no impact". Groups known to depend on specific sentences:
 
-- 依赖"不碰工作目录外文件"的（#3879 删除了这条规则）。
-- 依赖"cwd 即项目根"的（#3929 删除了这条断言）。
-- plan 模式提醒节奏（#3489）。
+- Those relying on "do not touch files outside the working directory" (#3879 removed this rule).
+- Those relying on "cwd is the project root" (#3929 removed this assertion).
+- Plan-mode reminder pacing (#3489).
 
-基于外部基准分析做的 prompt 改动，本质是把一个人群的收益换成另一个人群的损失，必须写明两边各是谁。
+A prompt change based on external benchmark analysis essentially trades one group's benefit for another group's loss; it must name both sides.
 
-## 二、触发线索：diff 里碰到就必须列行为变化
+## 2. Trigger clues: if the diff touches this, a behavior-change row is mandatory
 
-| diff 里出现 | 代表的 surface | 必做的检查 |
+| Appears in the diff | Surface it represents | Required check |
 |---|---|---|
-| `packages/agent-core-v2/src/app/agentProfileCatalog/system.md`，以及 `packages/agent-core-v2/src/**/*.md`（工具描述、提醒、overlay、内置 skill） | 模型行为 | 每删或改一句单独成行：这句改动前约束了什么行为，谁依赖，现在由什么来约束 |
-| `packages/agent-core-v2/docs/config-manifest.toml`（由 `src/app/config/configSectionContributions.ts` 生成，`test/app/config/configManifest.test.ts` 守护同步） | 配置键、默认值、校验 | 默认翻转与校验收紧必列；改了 manifest 没改 `docs/en/configuration/config-files.md` 视为文档过时 |
-| `packages/agent-core-v2/src/**/flag.ts`、`packages/agent-core-v2/src/app/flag/flagRegistry.ts` | experimental flag | `default` 翻转等于面向全体发布，按行为变更处理 |
-| `packages/agent-core-v2/src/human/utils/watch.ts`（热加载开关）以及任何模块级默认常量、`?? true` / `?? false` 兜底被配置键覆盖的地方 | 默认值来源 | 默认翻转必列；退路的 config 路径要有 guard 测试，不能只靠 env；退路是否依赖 ConfigService 先于消费方构造 |
-| `packages/agent-core-v2/docs/wire-manifest.d.ts`、`packages/agent-core-v2/docs/state-manifest.d.ts` | 磁盘会话格式 | 旧会话能否读、回滚到上一版能否读、有无迁移 |
-| `packages/kap-server/schema/contract.txt`、`packages/kap-server/src/{routes,protocol,transport/ws}/` | desktop、web、VS Code 与通过 KAP 接入的外部 Agent / 机器人 | 核对本仓桌面端与 Web 端调用方。如果改动属于核心会话与对话流接口（`/sessions`、`:wait`、`:cancel`、`/turns`、`/prompts`、`/steer`、`/interactions` 及核心 WS 对话帧），核对已有参数默认语义是否稳定、`meta.capabilities` 与 `packages/kap-server/docs/kap.md` 是否同步（宿主设置/供应商/OAuth/MCP 等第一方管理接口可随产品自由演进，不作外部兼容阻塞） |
-| `packages/node-sdk/src/index.ts`、`packages/node-sdk/package.json` | SDK 导出面 | 删除或改签名即破坏性变更 |
-| `packages/klient/src/` | SDK 与 ACP 下面的客户端门面契约 | 只改 klient 的 PR 碰不到 node-sdk 导出面，按 SDK 调用方与 ACP 客户端两个人群核行为变化 |
-| `.github/workflows/release.yml`、`_native-build.yml`、`manual-native-bundle.yml`、`vscode-publish.yml`，`apps/kimi-code/scripts/native/`、`apps/kimi-code/scripts/check-web-assets.mjs` | 发布产物 | 按安装方式与平台核：npm 包内容、各平台 native 二进制、VS Code 市场包、内置 web 产物是否仍齐全 |
-| `packages/acp-server/` | ACP 客户端 | 对照 `docs/en/reference/kimi-acp.md` 的能力矩阵逐项核对 |
-| `apps/kimi-code/src/cli/` | 命令行参数、子命令、`--output-format` | 对照 `docs/en/reference/kimi-command.md` |
-| `packages/agent-core-v2/src/features/externalHooks/` | hook 事件与载荷 | 对照 `docs/en/customization/hooks.md` 的事件参考 |
-| `packages/agent-core-v2/src/human/llm/requester/bases/` | provider 方言分支 | 枚举每种上游载荷形态改动前后各走哪条分支，尤其是多个字段并存的网关 |
-| `packages/agent-core-v2/src/app/git/`、`apps/kimi-code/src/utils/git/` | 后台 git 的调用方式、config 覆盖、超时 | 对照"git 仓库形态"人群逐行核：前置探针失败是否让整个后台 git 静默不可用；覆盖的 config 键是否有 `required`、`gpgSign`、`hooksPath` 这类会把"禁用"变成"失败"的键；Windows 用例是否全部 skip |
-| `packages/migration-legacy/`、`packages/minidb/`、任何读写 `~/.kimi-code/` 布局的代码 | 数据年代 | 老数据是否仍可读、可迁移 |
-| 任何环境变量读取点的新增、删除或语义变化，不限写法（`process.env.X`、`process.env['X']`、动态键、helper）也不限 `KIMI_` 前缀 | 环境变量 | 对照 `docs/en/configuration/env-vars.md` 的全部条目；TUI、print 模式、kap-server 三个入口是否一致 |
-| `packages/agent-core-v2/src/app/scopes.ts`、`packages/agent-core-v2/src/features/featureAssemblyService.ts`、config ready 相关 | 启动顺序与生命周期 | 谁依赖原来的顺序；#3471 在合入 34 分钟后被 #3486 整体 revert |
-| `docs/en/**`、`docs/zh/**` 的 reference、configuration、customization 页 | 公开承诺 | 改了行为没改文档，或改了文档没改行为，都要指出 |
-| 测试里把旧断言改成新行为 | 行为变化的直接证据 | 逐条对应到行为变化清单 |
+| `packages/agent-core-v2/src/app/agentProfileCatalog/system.md`, and `packages/agent-core-v2/src/**/*.md` (tool descriptions, reminders, overlays, built-in skills) | Model behavior | Every deleted or changed sentence gets its own row: what behavior did it constrain before, who relied on it, and what constrains it now |
+| `packages/agent-core-v2/docs/config-manifest.toml` (generated by `src/app/config/configSectionContributions.ts`, kept in sync by `test/app/config/configManifest.test.ts`) | Config keys, defaults, validation | Default flips and validation tightening must be listed; changing the manifest without updating `docs/en/configuration/config-files.md` is treated as stale docs |
+| `packages/agent-core-v2/src/**/flag.ts`, `packages/agent-core-v2/src/app/flag/flagRegistry.ts` | Experimental flags | Flipping `default` is equivalent to releasing to everyone; treat it as a behavior change |
+| `packages/agent-core-v2/src/human/utils/watch.ts` (hot-reload switch), and any module-level default constant or `?? true` / `?? false` fallback overridden by a config key | Default value sources | Default flips must be listed; the escape-hatch config path needs a guard test, not just env; whether the escape hatch depends on ConfigService being constructed before consumers |
+| `packages/agent-core-v2/docs/wire-manifest.d.ts`, `packages/agent-core-v2/docs/state-manifest.d.ts` | On-disk session format | Can old sessions be read, can they be read after rolling back to the previous version, is there a migration |
+| `packages/kap-server/schema/contract.txt`, `packages/kap-server/src/{routes,protocol,transport/ws}/` | Desktop, web, VS Code, and external agents/bots connected through KAP | Check the desktop and web callers in this repository. If the change is part of core session and conversation-flow interfaces (`/sessions`, `:wait`, `:cancel`, `/turns`, `/prompts`, `/steer`, `/interactions`, and core WS conversation frames), check whether existing parameter default semantics remain stable and whether `meta.capabilities` and `packages/kap-server/docs/kap.md` are in sync (first-party management interfaces such as host settings/providers/OAuth/MCP may evolve freely with the product and do not block on external compatibility) |
+| `packages/node-sdk/src/index.ts`, `packages/node-sdk/package.json` | SDK export surface | Removing or changing a signature is a breaking change |
+| `packages/klient/src/` | Client facade contract beneath the SDK and ACP | A PR that only changes klient does not touch the node-sdk export surface; check behavior changes for the SDK caller and ACP client groups |
+| `.github/workflows/release.yml`, `_native-build.yml`, `manual-native-bundle.yml`, `vscode-publish.yml`, `apps/duck-code/scripts/native/`, `apps/duck-code/scripts/check-web-assets.mjs` | Release artifacts | Check by installation method and platform: npm package contents, native binaries per platform, VS Code marketplace package, and bundled web artifacts are all complete |
+| `packages/acp-server/` | ACP clients | Check item by item against the capability matrix in `docs/en/reference/duck-acp.md` |
+| `apps/duck-code/src/cli/` | CLI arguments, subcommands, `--output-format` | Check against `docs/en/reference/duck-command.md` |
+| `packages/agent-core-v2/src/features/externalHooks/` | Hook events and payloads | Check against the event reference in `docs/en/customization/hooks.md` |
+| `packages/agent-core-v2/src/human/llm/requester/bases/` | Provider dialect branches | Enumerate which branch each upstream payload shape took before and after the change, especially gateways where multiple fields coexist |
+| `packages/agent-core-v2/src/app/git/`, `apps/duck-code/src/utils/git/` | Background git invocation, config overrides, timeouts | Check row by row against the "Git repository shapes" groups: whether a failed pre-check makes all background git silently unavailable; whether overridden config keys include keys such as `required`, `gpgSign`, `hooksPath` that turn "disable" into "failure"; whether all Windows cases are skipped |
+| `packages/migration-legacy/`, `packages/minidb/`, any code that reads or writes the `~/.duck-code/` layout | Data eras | Whether old data is still readable and migratable |
+| Any environment variable read point added, removed, or semantically changed, regardless of syntax (`process.env.X`, `process.env['X']`, dynamic keys, helpers) and regardless of the `KIMI_` prefix | Environment variables | Check against every entry in `docs/en/configuration/env-vars.md`; whether TUI, print mode, and kap-server are consistent |
+| `packages/agent-core-v2/src/app/scopes.ts`, `packages/agent-core-v2/src/features/featureAssemblyService.ts`, config-ready related code | Startup order and lifecycle | Who relied on the original order; #3471 was fully reverted by #3486 34 minutes after merge |
+| Reference, configuration, and customization pages under `docs/en/**` | Public promises | Point out both changing behavior without updating docs and changing docs without changing behavior |
+| Tests that replace old assertions with new behavior | Direct evidence of behavior change | Map each one to the behavior-change inventory |
 
-## 三、历史案例：用来校准等级
+## 3. Historical cases: used to calibrate levels
 
-| 类型 | 案例 | 当时漏掉的问题 | 事后等级 |
+| Type | Case | What was missed at the time | Resulting level |
 |---|---|---|---|
-| 方言分支收窄 | #3492 引入，#3900 用户报告，#3910 修复 | PR 正文写明"只有没有数组时才读字符串"，没人问谁会两个字段同时发 | L2 无退路，输入被静默丢弃升 L3，openai 兼容网关人群 |
-| 默认值翻转 | #3931，五天后 #4015 翻回默认开 | changeset 只写新默认，没写运行中编辑 config、skills、AGENTS.md、agent 文件、mcp.json 不再自动生效；AGENTS.md 变更提醒随之失效，`/reload` 与 `/new` 不重读 AGENTS.md；review 未覆盖行为变化 | L1 有退路，但改了文件不生效也无任何信号，静默升 L2；changeset 没点明失去的行为，config 路径的退路无 guard 测试 |
-| prompt 删句子 | #3879、#3929 | "没有测试引用这句"被当成无影响证据 | L2 无退路，全体用户；行为公开可见，不算静默 |
-| 重构丢功能 | #2961 引入，#3081、#3167 用户报告，#3183 修复 | 重构删掉了 ACP 本地执行兜底与 stdio MCP 接受，文档承诺仍在 | L3，功能整体不可用，ACP 人群，报错响亮但无退路 |
-| 移植漏项 | #3498、#3098、#3250、#3431、#3820 | v1 路径有、v2 路径没有：env 变量、上下文用量、卡片字段、hook、legacy flag；没人列过旧路径功能清单 | L2 无退路，配置被静默忽略升 L3 |
-| 修复引入时序变化 | #3471 合入后 34 分钟被 #3486 revert | 延迟装配改变了启动顺序 | 全体用户 |
-| 输出契约无声变化 | #3146 | headless 事件输出变了，没有 changelog | L2，脚本解析者 |
-| 静默批准 | #3888 | 配了 hook 时审批面板不渲染，待审调用被静默批准 | L3，安全边界 |
-| 安全收紧连带 | #3964（2.1.0），两天后 #4013 整体回滚 | 盲审列出四条：后台 git 探针在子模块 + 符号链接路径下整体失败；filter 驱动 `required = true` 仓库 `git status` fatal；print、ACP、SDK 无信任入口导致 `additional_dir` 静默为空；`~` 条目让 local.toml 整文件失效并静默退出。PR 正文未列任何人群 | L3 候选，四条均无退路、changeset 未提；回滚后代码已不在 main |
+| Dialect branch narrowed | Introduced in #3492, reported by users in #3900, fixed in #3910 | The PR body stated "read the string only when the array is absent", but nobody asked who sends both fields at once | L2 with no escape hatch; silently dropped input raises it to L3; OpenAI-compatible gateway group |
+| Default flipped | #3931, flipped back to on by default five days later in #4015 | The changeset only stated the new default and did not say that editing config, skills, AGENTS.md, agent files, or mcp.json during a run would no longer take effect automatically; AGENTS.md change notifications stopped working, and `/reload` and `/new` did not reread AGENTS.md; review did not cover the behavior change | L1 with an escape hatch, but editing files had no effect and gave no signal, so silent raises it to L2; the changeset did not state the lost behavior, and the config-path escape hatch had no guard test |
+| Prompt sentence deleted | #3879, #3929 | "No test references this sentence" was treated as evidence of no impact | L2 with no escape hatch, all users; behavior is publicly visible, so not silent |
+| Refactor dropped functionality | Introduced in #2961, reported by users in #3081 and #3167, fixed in #3183 | The refactor removed ACP's local execution fallback and stdio MCP acceptance while the documented promise remained | L3, functionality entirely unusable, ACP group; the error is loud but there is no escape hatch |
+| Port missed items | #3498, #3098, #3250, #3431, #3820 | Present in the v1 path but missing in the v2 path: env variables, context usage, card fields, hooks, legacy flags; nobody listed the old path's feature inventory | L2 with no escape hatch; silently ignored configuration raises it to L3 |
+| Fix introduced timing change | #3471 was reverted by #3486 34 minutes after merge | Deferred assembly changed the startup order | All users |
+| Output contract changed silently | #3146 | Headless event output changed with no changelog | L2, script parsers |
+| Silent approval | #3888 | When a hook was configured, the approval panel was not rendered and pending calls were silently approved | L3, security boundary |
+| Security tightening collateral | #3964 (2.1.0), fully rolled back two days later in #4013 | The blind review listed four items: the background git probe failed entirely under submodules + symlinked paths; `git status` failed hard in repositories with `required = true` filter drivers; print, ACP, and SDK had no trust entry point, so `additional_dir` was silently empty; a `~` entry invalidated the entire local.toml and exited silently. The PR body did not list any group | L3 candidate; all four had no escape hatch and the changeset did not mention them; after rollback the code is no longer on main |

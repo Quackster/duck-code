@@ -14,4 +14,4 @@
 
 - Fixed UI stutter and device heating during streaming in long conversations.
 - Fixed message text, attachments, and queued messages being lost after send failures.
-- Fixed `kimi app` on Windows failing to open workspaces, and new sessions stuck loading.
+- Fixed `duck app` on Windows failing to open workspaces, and new sessions stuck loading.

@@ -34,7 +34,7 @@ const REQUIRED_WEBVIEW_FILES = [
 ];
 const FORBIDDEN_PATH_SEGMENTS = new Set([
   '.kimi',
-  '.kimi-code',
+  '.duck-code',
   '.vscode',
   '__tests__',
   'cache',
@@ -195,7 +195,7 @@ function verifyForbiddenFiles(files) {
       lower.includes('kimi-agent-sdk') ||
       lower.includes('download-cli') ||
       lower.includes('better-sqlite3') ||
-      lower.includes('/bin/kimi/') ||
+      lower.includes('/bin/duck/') ||
       /(^|\/)uv(?:\.exe)?$/.test(lower)
     ) {
       throw new Error(`Legacy CLI/runtime artifact found in ${normalized}.`);

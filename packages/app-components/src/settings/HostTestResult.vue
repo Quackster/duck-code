@@ -5,8 +5,8 @@ import type { AppHostConnectFailure } from '@moonshot-ai/app-core/api';
 import { copyTextToClipboard } from '@moonshot-ai/app-core/lib';
 import { Icon, Spinner, Tooltip } from '@moonshot-ai/app-ui';
 
-const UPDATE_COMMAND = 'kimi upgrade';
-const INSTALL_COMMAND = 'curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash';
+const UPDATE_COMMAND = 'duck upgrade';
+const INSTALL_COMMAND = 'curl -fsSL https://code.kimi.com/duck-code/install.sh | bash';
 
 const props = defineProps<{
   state: 'running' | 'failed';

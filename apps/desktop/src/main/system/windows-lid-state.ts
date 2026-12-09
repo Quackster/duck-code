@@ -10,7 +10,7 @@ type State = { version: 1; plans: Record<string, Plan>; released: string[] };
 
 function statePath(): string {
   if (!process.env['LOCALAPPDATA']) throw new Error('LOCALAPPDATA is unavailable');
-  return join(process.env['LOCALAPPDATA'], 'Kimi Code', 'power-management', 'lid.json');
+  return join(process.env['LOCALAPPDATA'], 'Duck Code', 'power-management', 'lid.json');
 }
 
 function ownerId(): string {
@@ -96,7 +96,7 @@ export class WindowsLidState {
 
 export async function withWindowsLidLock<T>(operation: () => Promise<T>, key = statePath()): Promise<T> {
   const hash = createHash('sha256').update(key.toLowerCase()).digest('hex');
-  const script = `$ErrorActionPreference='Stop'; $m=[Threading.Mutex]::new($false,'Global\\KimiCodeLid-${hash}'); $held=$false; try { try { $held=$m.WaitOne(180000) } catch [Threading.AbandonedMutexException] { $held=$true }; if (!$held) { exit 2 }; [Console]::Out.WriteLine('ready'); [Console]::Out.Flush(); [Console]::In.ReadLine() | Out-Null } finally { if ($held) { $m.ReleaseMutex() }; $m.Dispose() }`;
+  const script = `$ErrorActionPreference='Stop'; $m=[Threading.Mutex]::new($false,'Global\\DuckCodeLid-${hash}'); $held=$false; try { try { $held=$m.WaitOne(180000) } catch [Threading.AbandonedMutexException] { $held=$true }; if (!$held) { exit 2 }; [Console]::Out.WriteLine('ready'); [Console]::Out.Flush(); [Console]::In.ReadLine() | Out-Null } finally { if ($held) { $m.ReleaseMutex() }; $m.Dispose() }`;
   const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
   let closed = false;
   let stderr = '';

@@ -460,10 +460,10 @@ describe('conversationToTurns', () => {
   });
 
   it('projects user message text, attachments, skills and client metadata', () => {
-    const composer = { kimi_code_composer: { version: 1 } };
+    const composer = { duck_code_composer: { version: 1 } };
     const [user] = project([
       turn(0, [
-        opener('p0', 'compare [notes](kimi-code-composer://attachments/1) with this', {
+        opener('p0', 'compare [notes](duck-code-composer://attachments/1) with this', {
           attachments: [
             { kind: 'file', file_id: 'f_doc', name: 'notes.md', media_type: 'text/markdown', ordinal: 1 },
             { kind: 'image', file_id: 'f_img', name: 'shot.png', media_type: 'image/png', ordinal: 2 },
@@ -478,7 +478,7 @@ describe('conversationToTurns', () => {
 
     expect(user).toMatchObject({
       role: 'user',
-      text: 'compare [notes](kimi-code-composer://attachments/1) with this',
+      text: 'compare [notes](duck-code-composer://attachments/1) with this',
       skillActivations: [{ name: 'review', path: '/work/B/review/SKILL.md', args: 'src' }],
       clientMetadata: [composer],
     });
@@ -763,7 +763,7 @@ describe('conversationToTurns', () => {
       role: 'user',
       createdAt: AT,
       content: [
-        { type: 'text', text: 'see [notes](kimi-code-composer://attachments/1)' },
+        { type: 'text', text: 'see [notes](duck-code-composer://attachments/1)' },
         { type: 'file', fileId: 'f_doc', name: 'notes.md', mediaType: 'text/markdown', size: 4 },
         { type: 'image', source: { kind: 'sessionMedia', fileId: 'f_img' } },
       ],

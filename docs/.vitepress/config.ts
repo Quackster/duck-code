@@ -21,8 +21,8 @@ const mermaidOptimizeDeps = [
 
 const config = withMermaid(defineConfig({
   base,
-  title: 'Kimi Code CLI Docs',
-  description: 'Kimi Code CLI Documentation',
+  title: 'Duck Code CLI Docs',
+  description: 'Duck Code CLI Documentation',
 
   head: [
     ['link', { rel: 'icon', type: 'image/x-icon', href: `${base}favicon.ico` }],
@@ -32,101 +32,18 @@ const config = withMermaid(defineConfig({
   srcExclude: ['AGENTS.md', 'superpowers/**'],
 
   locales: {
-    zh: {
-      label: '简体中文',
-      lang: 'zh-CN',
-      link: '/zh/',
-      title: 'Kimi Code CLI 文档',
-      description: 'Kimi Code CLI 用户文档',
-      themeConfig: {
-        nav: [
-          { text: '指南', link: '/zh/guides/getting-started', activeMatch: '/zh/guides/' },
-          { text: '定制化与集成', link: '/zh/customization/mcp', activeMatch: '/zh/customization/' },
-          { text: '配置', link: '/zh/configuration/config-files', activeMatch: '/zh/configuration/' },
-          { text: '参考手册', link: '/zh/reference/kimi-command', activeMatch: '/zh/reference/' },
-          { text: '发布说明', link: '/zh/release-notes/changelog', activeMatch: '/zh/release-notes/' },
-        ],
-        sidebar: {
-          '/zh/guides/': [
-            {
-              text: '指南',
-              items: [
-                { text: '开始使用', link: '/zh/guides/getting-started' },
-                { text: '从 kimi-cli 迁移', link: '/zh/guides/migration' },
-                { text: '常见使用案例', link: '/zh/guides/use-cases' },
-                { text: '交互与输入', link: '/zh/guides/interaction' },
-                { text: '会话与上下文', link: '/zh/guides/sessions' },
-                { text: 'Git worktree', link: '/zh/guides/worktrees' },
-                { text: 'Tower 多 Agent 协作', link: '/zh/guides/tower' },
-                { text: '在网页中使用', link: '/zh/guides/web' },
-                { text: '远程控制', link: '/zh/guides/remote-control' },
-                { text: '远程环境', link: '/zh/guides/remote-environment' },
-              ],
-            },
-          ],
-          '/zh/customization/': [
-            {
-              text: '定制化与集成',
-              items: [
-                { text: 'Model Context Protocol', link: '/zh/customization/mcp' },
-                { text: 'Agent Skills', link: '/zh/customization/skills' },
-                { text: 'Plugins', link: '/zh/customization/plugins' },
-                { text: 'Agent 与 subagent', link: '/zh/customization/agents' },
-                { text: 'Hooks', link: '/zh/customization/hooks' },
-                { text: '在 IDE 中使用', link: '/zh/customization/ides' },
-                { text: '与其他 Agent 协作', link: '/zh/customization/other-agents' },
-                { text: '自定义主题', link: '/zh/customization/themes' },
-              ],
-            },
-          ],
-          '/zh/configuration/': [
-            {
-              text: '配置',
-              items: [
-                { text: '配置文件', link: '/zh/configuration/config-files' },
-                { text: '组织受管策略', link: '/zh/configuration/managed-policy' },
-                { text: '平台与模型', link: '/zh/configuration/providers' },
-                { text: '配置覆盖', link: '/zh/configuration/overrides' },
-                { text: '环境变量', link: '/zh/configuration/env-vars' },
-                { text: '数据路径', link: '/zh/configuration/data-locations' },
-              ],
-            },
-          ],
-          '/zh/reference/': [
-            {
-              text: '参考手册',
-              items: [
-                { text: 'kimi 命令', link: '/zh/reference/kimi-command' },
-                { text: 'kimi acp 子命令', link: '/zh/reference/kimi-acp' },
-                { text: '内置工具', link: '/zh/reference/tools' },
-                { text: '斜杠命令', link: '/zh/reference/slash-commands' },
-                { text: '键盘快捷键', link: '/zh/reference/keyboard' },
-              ],
-            },
-          ],
-          '/zh/release-notes/': [
-            {
-              text: '发布说明',
-              items: [
-                { text: '变更记录', link: '/zh/release-notes/changelog' },
-              ],
-            },
-          ],
-        },
-      },
-    },
     en: {
       label: 'English',
       lang: 'en-US',
       link: '/en/',
-      title: 'Kimi Code CLI Docs',
-      description: 'Kimi Code CLI User Documentation',
+      title: 'Duck Code CLI Docs',
+      description: 'Duck Code CLI User Documentation',
       themeConfig: {
         nav: [
           { text: 'Guides', link: '/en/guides/getting-started', activeMatch: '/en/guides/' },
           { text: 'Customization and Integrations', link: '/en/customization/mcp', activeMatch: '/en/customization/' },
           { text: 'Configuration', link: '/en/configuration/config-files', activeMatch: '/en/configuration/' },
-          { text: 'Reference', link: '/en/reference/kimi-command', activeMatch: '/en/reference/' },
+          { text: 'Reference', link: '/en/reference/duck-command', activeMatch: '/en/reference/' },
           { text: 'Release Notes', link: '/en/release-notes/changelog', activeMatch: '/en/release-notes/' },
         ],
         sidebar: {
@@ -179,8 +96,8 @@ const config = withMermaid(defineConfig({
             {
               text: 'Reference',
               items: [
-                { text: 'kimi Command', link: '/en/reference/kimi-command' },
-                { text: 'kimi acp Subcommand', link: '/en/reference/kimi-acp' },
+                { text: 'duck Command', link: '/en/reference/duck-command' },
+                { text: 'duck acp Subcommand', link: '/en/reference/duck-acp' },
                 { text: 'Built-in Tools', link: '/en/reference/tools' },
                 { text: 'Slash Commands', link: '/en/reference/slash-commands' },
                 { text: 'Keyboard Shortcuts', link: '/en/reference/keyboard' },
@@ -204,7 +121,7 @@ const config = withMermaid(defineConfig({
     outline: [2, 3],
     search: { provider: 'local' },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/MoonshotAI/kimi-code' },
+      { icon: 'github', link: 'https://github.com/Quackster/duck-code' },
     ],
   },
 
@@ -230,7 +147,7 @@ const config = withMermaid(defineConfig({
       'server-api-service',
       'server-api-files',
     ]
-    for (const locale of ['en', 'zh'] as const) {
+    for (const locale of ['en'] as const) {
       const guideTarget = `${base}${locale}/customization/other-agents.html`
       const refDir = resolve(outDir, locale, 'reference')
       mkdirSync(refDir, { recursive: true })

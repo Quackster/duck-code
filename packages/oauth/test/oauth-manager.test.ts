@@ -38,7 +38,7 @@ class InMemoryStorage implements TokenStorage {
 }
 
 const config: OAuthFlowConfig = {
-  name: 'kimi-code',
+  name: 'duck-code',
   oauthHost: 'https://test',
   clientId: 'test',
 };
@@ -71,7 +71,7 @@ afterEach(() => {
 describe('OAuthManager.ensureFresh', () => {
   it('returns stored access_token when not close to expiry', async () => {
     const storage = new InMemoryStorage();
-    await storage.save('kimi-code', makeToken({ expiresAt: currentNow + 7200 }));
+    await storage.save('duck-code', makeToken({ expiresAt: currentNow + 7200 }));
     const refreshImpl = vi.fn();
     const mgr = new OAuthManager({
       config,
@@ -86,7 +86,7 @@ describe('OAuthManager.ensureFresh', () => {
 
   it('refreshes when within dynamic threshold', async () => {
     const storage = new InMemoryStorage();
-    await storage.save('kimi-code', makeToken({ expiresAt: currentNow + 200 }));
+    await storage.save('duck-code', makeToken({ expiresAt: currentNow + 200 }));
     const refreshed = makeToken({
       accessToken: 'at-new',
       refreshToken: 'rt-new',
@@ -97,12 +97,12 @@ describe('OAuthManager.ensureFresh', () => {
     const access = await mgr.ensureFresh();
     expect(refreshImpl).toHaveBeenCalledWith(config, 'rt-1');
     expect(access).toBe('at-new');
-    expect((await storage.load('kimi-code'))?.accessToken).toBe('at-new');
+    expect((await storage.load('duck-code'))?.accessToken).toBe('at-new');
   });
 
   it('force=true always refreshes', async () => {
     const storage = new InMemoryStorage();
-    await storage.save('kimi-code', makeToken({ expiresAt: currentNow + 7200 }));
+    await storage.save('duck-code', makeToken({ expiresAt: currentNow + 7200 }));
     const refreshImpl = vi.fn().mockResolvedValue(makeToken({ accessToken: 'forced' }));
     const mgr = new OAuthManager({ config, storage, now, refreshTokenImpl: refreshImpl });
     const access = await mgr.ensureFresh({ force: true });
@@ -113,7 +113,7 @@ describe('OAuthManager.ensureFresh', () => {
   it('force=true refreshes an unchanged freshly-issued token', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({
         accessToken: 'at-fresh',
         refreshToken: 'rt-fresh',
@@ -137,7 +137,7 @@ describe('OAuthManager.ensureFresh', () => {
   it('force=true reuses a token changed by another process while waiting for the lock', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({
         accessToken: 'at-old',
         refreshToken: 'rt-old',
@@ -153,7 +153,7 @@ describe('OAuthManager.ensureFresh', () => {
       callCount += 1;
       if (callCount === 2) {
         await storage.save(
-          'kimi-code',
+          'duck-code',
           makeToken({
             accessToken: 'at-peer',
             refreshToken: 'rt-peer',
@@ -171,7 +171,7 @@ describe('OAuthManager.ensureFresh', () => {
 
   it('concurrent ensureFresh calls share a single refresh', async () => {
     const storage = new InMemoryStorage();
-    await storage.save('kimi-code', makeToken({ expiresAt: currentNow + 200 }));
+    await storage.save('duck-code', makeToken({ expiresAt: currentNow + 200 }));
     let refreshCount = 0;
     const refreshImpl = vi.fn().mockImplementation(async () => {
       refreshCount += 1;
@@ -186,7 +186,7 @@ describe('OAuthManager.ensureFresh', () => {
 
   it('does not let a force=true caller piggyback a non-force in-flight refresh', async () => {
     const storage = new InMemoryStorage();
-    await storage.save('kimi-code', makeToken({ expiresAt: currentNow + 7200 }));
+    await storage.save('duck-code', makeToken({ expiresAt: currentNow + 7200 }));
     let refreshCount = 0;
     const refreshImpl = vi.fn().mockImplementation(async () => {
       refreshCount += 1;
@@ -205,7 +205,7 @@ describe('OAuthManager.ensureFresh', () => {
 
   it('lets a non-force caller piggyback a force=true in-flight refresh', async () => {
     const storage = new InMemoryStorage();
-    await storage.save('kimi-code', makeToken({ expiresAt: currentNow + 7200 }));
+    await storage.save('duck-code', makeToken({ expiresAt: currentNow + 7200 }));
     let refreshCount = 0;
     const refreshImpl = vi.fn().mockImplementation(async () => {
       refreshCount += 1;
@@ -224,7 +224,7 @@ describe('OAuthManager.ensureFresh', () => {
 
   it('coalesces concurrent force=true callers onto a single refresh', async () => {
     const storage = new InMemoryStorage();
-    await storage.save('kimi-code', makeToken({ expiresAt: currentNow + 7200 }));
+    await storage.save('duck-code', makeToken({ expiresAt: currentNow + 7200 }));
     let refreshCount = 0;
     const refreshImpl = vi.fn().mockImplementation(async () => {
       refreshCount += 1;
@@ -245,7 +245,7 @@ describe('OAuthManager.ensureFresh', () => {
 
   it('coalesces multiple queued force callers behind a single non-force in-flight refresh', async () => {
     const storage = new InMemoryStorage();
-    await storage.save('kimi-code', makeToken({ expiresAt: currentNow + 7200 }));
+    await storage.save('duck-code', makeToken({ expiresAt: currentNow + 7200 }));
     let refreshCount = 0;
     const refreshImpl = vi.fn().mockImplementation(async () => {
       refreshCount += 1;
@@ -270,7 +270,7 @@ describe('OAuthManager.ensureFresh', () => {
 
   it('starts a fresh forced refresh after the non-force in-flight call fails', async () => {
     const storage = new InMemoryStorage();
-    await storage.save('kimi-code', makeToken({ expiresAt: currentNow + 200 }));
+    await storage.save('duck-code', makeToken({ expiresAt: currentNow + 200 }));
     const refreshImpl = vi
       .fn()
       .mockRejectedValueOnce(new Error('network unreachable'))
@@ -302,7 +302,7 @@ describe('OAuthManager.ensureFresh', () => {
   it('tombstones the stored token on OAuthUnauthorizedError (refresh_token rejected)', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({
         accessToken: 'at-retained',
         refreshToken: 'rt-retained',
@@ -312,7 +312,7 @@ describe('OAuthManager.ensureFresh', () => {
     const refreshImpl = vi.fn().mockRejectedValue(new OAuthUnauthorizedError('invalid_grant'));
     const mgr = new OAuthManager({ config, storage, now, refreshTokenImpl: refreshImpl });
     await expect(mgr.ensureFresh()).rejects.toBeInstanceOf(OAuthUnauthorizedError);
-    const retained = await storage.load('kimi-code');
+    const retained = await storage.load('duck-code');
     expect(retained).toBeDefined();
     expect(retained?.accessToken).toBe('');
     expect(retained?.refreshToken).toBe('');
@@ -321,7 +321,7 @@ describe('OAuthManager.ensureFresh', () => {
   it('does NOT delete file if 401 happens after another process rotated (M5)', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({
         accessToken: 'at-old',
         refreshToken: 'rt-old',
@@ -333,7 +333,7 @@ describe('OAuthManager.ensureFresh', () => {
       refreshAttempts += 1;
       if (rt === 'rt-old') {
         await storage.save(
-          'kimi-code',
+          'duck-code',
           makeToken({
             accessToken: 'at-rotated',
             refreshToken: 'rt-rotated',
@@ -353,14 +353,14 @@ describe('OAuthManager.ensureFresh', () => {
     });
     const access = await mgr.ensureFresh();
     expect(access).toBe('at-rotated');
-    expect((await storage.load('kimi-code'))?.accessToken).toBe('at-rotated');
+    expect((await storage.load('duck-code'))?.accessToken).toBe('at-rotated');
     expect(refreshAttempts).toBe(1);
   });
 
   it('force=true surfaces OAuthUnauthorizedError to the caller', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({ expiresAt: currentNow + 7200, refreshToken: 'rt-revoked' }),
     );
     const refreshImpl = vi
@@ -375,7 +375,7 @@ describe('OAuthManager.ensureFresh', () => {
     });
 
     await expect(mgr.ensureFresh({ force: true })).rejects.toBeInstanceOf(OAuthUnauthorizedError);
-    const retained = await storage.load('kimi-code');
+    const retained = await storage.load('duck-code');
     expect(retained).toBeDefined();
     expect(retained?.accessToken).toBe('');
     expect(retained?.refreshToken).toBe('');
@@ -383,7 +383,7 @@ describe('OAuthManager.ensureFresh', () => {
 
   it('force=true surfaces network errors without swallowing', async () => {
     const storage = new InMemoryStorage();
-    await storage.save('kimi-code', makeToken({ expiresAt: currentNow + 7200 }));
+    await storage.save('duck-code', makeToken({ expiresAt: currentNow + 7200 }));
     const refreshImpl = vi.fn().mockRejectedValue(new Error('ECONNRESET: network unreachable'));
     const mgr = new OAuthManager({
       config,
@@ -394,13 +394,13 @@ describe('OAuthManager.ensureFresh', () => {
     });
 
     await expect(mgr.ensureFresh({ force: true })).rejects.toThrow(/ECONNRESET/);
-    expect(await storage.load('kimi-code')).toBeDefined();
+    expect(await storage.load('duck-code')).toBeDefined();
   });
 
   it('uses fresh stored token when another process already rotated', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({
         accessToken: 'at-old',
         refreshToken: 'rt-old',
@@ -416,7 +416,7 @@ describe('OAuthManager.ensureFresh', () => {
       callCount += 1;
       if (callCount === 2) {
         await storage.save(
-          'kimi-code',
+          'duck-code',
           makeToken({
             accessToken: 'at-rotated',
             refreshToken: 'rt-rotated',
@@ -437,7 +437,7 @@ describe('OAuthManager.ensureFresh — rejected refresh token retention', () => 
   it('suppresses a rejected refresh_token until the on-disk token rotates', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({
         accessToken: 'at-stale',
         refreshToken: 'rt-rejected-until-rotate',
@@ -454,7 +454,7 @@ describe('OAuthManager.ensureFresh — rejected refresh token retention', () => 
     });
 
     await expect(mgr.ensureFresh({ force: true })).rejects.toBeInstanceOf(OAuthUnauthorizedError);
-    const persistedAfter401 = await storage.load('kimi-code');
+    const persistedAfter401 = await storage.load('duck-code');
     expect(persistedAfter401).toBeDefined();
     expect(persistedAfter401?.accessToken).toBe('');
     expect(persistedAfter401?.refreshToken).toBe('');
@@ -466,7 +466,7 @@ describe('OAuthManager.ensureFresh — rejected refresh token retention', () => 
     expect(refreshImpl).toHaveBeenCalledTimes(1);
 
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({
         accessToken: 'at-rotated',
         refreshToken: 'rt-rotated',
@@ -483,7 +483,7 @@ describe('OAuthManager.ensureFresh — rejected refresh token retention', () => 
   it('returns the stored access_token when expires_at is 0 (unknown expiry)', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({
         accessToken: 'at-zero-expiry',
         refreshToken: 'rt-zero-expiry',
@@ -508,7 +508,7 @@ describe('OAuthManager.ensureFresh — rejected refresh token retention', () => 
   it('tombstones the on-disk token after 401 so a fresh process sees logged-out', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({
         accessToken: 'at-stale',
         refreshToken: 'rt-rejected',
@@ -526,7 +526,7 @@ describe('OAuthManager.ensureFresh — rejected refresh token retention', () => 
 
     await expect(mgr.ensureFresh({ force: true })).rejects.toBeInstanceOf(OAuthUnauthorizedError);
 
-    const persistedAfter401 = await storage.load('kimi-code');
+    const persistedAfter401 = await storage.load('duck-code');
     expect(persistedAfter401).toBeDefined();
     expect(persistedAfter401?.accessToken).toBe('');
     expect(persistedAfter401?.refreshToken).toBe('');
@@ -567,7 +567,7 @@ describe('OAuthManager.login', () => {
     const onDeviceCode = vi.fn();
     const result = await mgr.login({ onDeviceCode });
     expect(result.accessToken).toBe('at-login');
-    expect(await storage.load('kimi-code')).toBeDefined();
+    expect(await storage.load('duck-code')).toBeDefined();
     expect(onDeviceCode).toHaveBeenCalledTimes(1);
   });
 
@@ -621,7 +621,7 @@ describe('OAuthManager.login', () => {
     });
 
     await expect(mgr.login()).rejects.toBeInstanceOf(DeviceCodeTimeoutError);
-    expect(await storage.load('kimi-code')).toBeUndefined();
+    expect(await storage.load('duck-code')).toBeUndefined();
   });
 
   it('throws on denied', async () => {
@@ -696,24 +696,24 @@ describe('OAuthManager.login', () => {
 describe('OAuthManager.logout and hasToken', () => {
   it('logout removes stored token', async () => {
     const storage = new InMemoryStorage();
-    await storage.save('kimi-code', makeToken());
+    await storage.save('duck-code', makeToken());
     const mgr = new OAuthManager({ config, storage, now });
     await mgr.logout();
-    expect(await storage.load('kimi-code')).toBeUndefined();
+    expect(await storage.load('duck-code')).toBeUndefined();
   });
 
   it('hasToken returns true when stored, false otherwise', async () => {
     const storage = new InMemoryStorage();
     const mgr = new OAuthManager({ config, storage, now });
     expect(await mgr.hasToken()).toBe(false);
-    await storage.save('kimi-code', makeToken());
+    await storage.save('duck-code', makeToken());
     expect(await mgr.hasToken()).toBe(true);
   });
 
   it('treats an empty stored access_token as missing', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({ accessToken: '', refreshToken: 'rt-empty-access-token' }),
     );
     const mgr = new OAuthManager({ config, storage, now });
@@ -807,18 +807,18 @@ describe('OAuthManager + FileTokenStorage integration', () => {
 
   it('logout removes token file', async () => {
     const storage = new FileTokenStorage(dir);
-    await storage.save('kimi-code', makeToken());
+    await storage.save('duck-code', makeToken());
     const mgr = new OAuthManager({ config, storage, now });
     expect(await mgr.hasToken()).toBe(true);
     await mgr.logout();
     expect(await mgr.hasToken()).toBe(false);
-    expect(await storage.load('kimi-code')).toBeUndefined();
+    expect(await storage.load('duck-code')).toBeUndefined();
   });
 
   it('ensureFresh refreshes and persists to disk', async () => {
     const storage = new FileTokenStorage(dir);
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({ refreshToken: 'rt-original', expiresAt: currentNow + 100 }),
     );
     const refreshImpl = vi.fn().mockResolvedValue(
@@ -835,7 +835,7 @@ describe('OAuthManager + FileTokenStorage integration', () => {
       refreshTokenImpl: refreshImpl,
     });
     await mgr.ensureFresh();
-    const persisted = await storage.load('kimi-code');
+    const persisted = await storage.load('duck-code');
     expect(persisted?.accessToken).toBe('rotated-access');
     expect(persisted?.refreshToken).toBe('rotated-refresh');
   });
@@ -843,7 +843,7 @@ describe('OAuthManager + FileTokenStorage integration', () => {
   it('persists business membership revocation reason codes in revoked tombstones across manager restarts', async () => {
     const storage = new FileTokenStorage(dir);
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({ refreshToken: 'rt-revoked', expiresAt: currentNow + 100 }),
     );
     const refreshImpl = vi
@@ -880,7 +880,7 @@ describe('OAuthManager.switchWorkspace', () => {
   it('waits for an in-flight refresh, uses the newly rotated refresh token, and blocks subsequent ensureFresh until committed', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({ accessToken: 'at-initial', refreshToken: 'rt-initial', expiresAt: currentNow + 100 }),
     );
 
@@ -939,7 +939,7 @@ describe('OAuthManager.switchWorkspace', () => {
     );
     await expect(pSwitch).resolves.toMatchObject({ accessToken: 'at-biz-1' });
     await expect(pAfterSwitch).resolves.toBe('at-biz-1');
-    expect((await storage.load('kimi-code'))?.refreshToken).toBe('rt-biz-1');
+    expect((await storage.load('duck-code'))?.refreshToken).toBe('rt-biz-1');
   });
 
   it('preserves the active token without writing a revoked tombstone when switchWorkspace fails with invalid_grant', async () => {
@@ -949,7 +949,7 @@ describe('OAuthManager.switchWorkspace', () => {
       refreshToken: 'rt-still-valid',
       expiresAt: currentNow + 7200,
     });
-    await storage.save('kimi-code', valid);
+    await storage.save('duck-code', valid);
 
     const mgr = new OAuthManager({
       config,
@@ -968,14 +968,14 @@ describe('OAuthManager.switchWorkspace', () => {
     await expect(mgr.switchWorkspace({ kind: 'business', businessId: 'disabled-biz' })).rejects.toThrow(
       OAuthWorkspaceSwitchError,
     );
-    await expect(storage.load('kimi-code')).resolves.toEqual(valid);
+    await expect(storage.load('duck-code')).resolves.toEqual(valid);
     await expect(mgr.ensureFresh()).resolves.toBe('at-still-valid');
   });
 
   it('switches from a business workspace back to personal workspace and persists the rotated token', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({
         accessToken: 'at-biz-current',
         refreshToken: 'rt-biz-current',
@@ -1000,7 +1000,7 @@ describe('OAuthManager.switchWorkspace', () => {
 
     expect(switchImpl).toHaveBeenCalledWith(config, 'rt-biz-current', { kind: 'personal' });
     expect(next.accessToken).toBe('at-personal-next');
-    await expect(storage.load('kimi-code')).resolves.toMatchObject({
+    await expect(storage.load('duck-code')).resolves.toMatchObject({
       accessToken: 'at-personal-next',
       refreshToken: 'rt-personal-next',
     });
@@ -1009,7 +1009,7 @@ describe('OAuthManager.switchWorkspace', () => {
   it('retains the rotated token in memory and marks committed=true when storage.save fails after switch', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({
         accessToken: 'at-before',
         refreshToken: 'rt-before',
@@ -1043,7 +1043,7 @@ describe('OAuthManager.switchWorkspace', () => {
   it('serializes logout behind an in-flight switchWorkspace so rotated tokens are not resurrected', async () => {
     const storage = new InMemoryStorage();
     await storage.save(
-      'kimi-code',
+      'duck-code',
       makeToken({
         accessToken: 'at-before',
         refreshToken: 'rt-before',
@@ -1081,7 +1081,7 @@ describe('OAuthManager.switchWorkspace', () => {
     await expect(pendingSwitch).resolves.toMatchObject({ accessToken: 'at-rotated-during-logout' });
     await pendingLogout;
 
-    await expect(storage.load('kimi-code')).resolves.toBeUndefined();
+    await expect(storage.load('duck-code')).resolves.toBeUndefined();
     await expect(mgr.hasToken()).resolves.toBe(false);
     await expect(mgr.getCachedAccessToken()).resolves.toBeUndefined();
   });

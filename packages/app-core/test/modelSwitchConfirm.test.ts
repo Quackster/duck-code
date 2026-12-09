@@ -30,8 +30,8 @@ describe('parseModelSwitchConfirmConfig', () => {
             from: 'a',
             to: 'b',
             session_type: 'old',
-            hint: { en: 'Cache lost.', zh: '缓存失效。' },
-            warning: { en: 'Highspeed warning', zh: '高速警告' },
+            hint: { en: 'Cache lost.' },
+            warning: { en: 'Highspeed warning' },
           },
           { from: 'c', to: 'd', session_type: 'new' },
           { from: 'e', to: 'f', session_type: 'all' },
@@ -44,8 +44,8 @@ describe('parseModelSwitchConfirmConfig', () => {
           from: 'a',
           to: 'b',
           session_type: 'old',
-          hint: { en: 'Cache lost.', zh: '缓存失效。' },
-          warning: { en: 'Highspeed warning', zh: '高速警告' },
+          hint: { en: 'Cache lost.' },
+          warning: { en: 'Highspeed warning' },
         },
         { from: 'c', to: 'd', session_type: 'new' },
         { from: 'e', to: 'f', session_type: 'all' },
@@ -66,12 +66,12 @@ describe('parseModelSwitchConfirmConfig', () => {
           'not-an-object',
           { from: 'c', to: 'd', session_type: 'old', hint: 42 },
           { from: 'e', to: 'f', session_type: 'old', warning: { en: 7 } },
-          { from: 'g', to: 'h', session_type: 'old', hint: { zh: '仅中文' } },
+          { from: 'g', to: 'h', session_type: 'old', hint: { en: 'English only' } },
         ],
       }),
     ).toEqual({
       enable: true,
-      rules: [{ from: 'g', to: 'h', session_type: 'old', hint: { en: undefined, zh: '仅中文' } }],
+      rules: [{ from: 'g', to: 'h', session_type: 'old', hint: { en: 'English only' } }],
     });
   });
 
@@ -187,47 +187,45 @@ describe('model switch localized text', () => {
     from: 'a',
     to: 'b',
     session_type: 'old',
-    hint: { en: 'Cache lost.', zh: '缓存失效。' },
-    warning: { en: 'Highspeed warning', zh: '高速警告' },
+    hint: { en: 'Cache lost.' },
+    warning: { en: 'Highspeed warning' },
   };
 
-  it('reads zh with en fallback and reads en directly', () => {
-    expect(resolveModelSwitchHint(rule, 'zh')).toBe('缓存失效。');
-    expect(resolveModelSwitchHint(rule, 'en')).toBe('Cache lost.');
-    expect(resolveModelSwitchWarning(rule, 'zh')).toBe('高速警告');
-    expect(resolveModelSwitchWarning(rule, 'en')).toBe('Highspeed warning');
-    expect(resolveModelSwitchHint({ from: 'a', to: 'b', session_type: 'old', hint: { en: 'Cache lost.' } }, 'zh')).toBe(
+  it('reads the English hint and warning', () => {
+    expect(resolveModelSwitchHint(rule)).toBe('Cache lost.');
+    expect(resolveModelSwitchWarning(rule)).toBe('Highspeed warning');
+    expect(resolveModelSwitchHint({ from: 'a', to: 'b', session_type: 'old', hint: { en: 'Cache lost.' } })).toBe(
       'Cache lost.',
     );
   });
 
-  it('returns undefined for missing text or a missing locale arm', () => {
-    expect(resolveModelSwitchHint(undefined, 'en')).toBeUndefined();
-    expect(resolveModelSwitchWarning(undefined, 'en')).toBeUndefined();
-    expect(resolveModelSwitchHint({ from: 'a', to: 'b', session_type: 'old' }, 'en')).toBeUndefined();
-    expect(resolveModelSwitchWarning({ from: 'a', to: 'b', session_type: 'old' }, 'en')).toBeUndefined();
+  it('returns undefined for missing text or an empty hint', () => {
+    expect(resolveModelSwitchHint(undefined)).toBeUndefined();
+    expect(resolveModelSwitchWarning(undefined)).toBeUndefined();
+    expect(resolveModelSwitchHint({ from: 'a', to: 'b', session_type: 'old' })).toBeUndefined();
+    expect(resolveModelSwitchWarning({ from: 'a', to: 'b', session_type: 'old' })).toBeUndefined();
     expect(
-      resolveModelSwitchHint({ from: 'a', to: 'b', session_type: 'old', hint: { zh: '仅中文' } }, 'en'),
+      resolveModelSwitchHint({ from: 'a', to: 'b', session_type: 'old', hint: {} }),
     ).toBeUndefined();
   });
 });
 
 describe('upstreamModelIdFromConfigModels', () => {
   const models = {
-    'kimi-code/k3': { provider: 'kimi-code', model: 'k3' },
-    'kimi-code/k3-256k': { provider: 'kimi-code', model: 'k3-256k' },
+    'duck-code/k3': { provider: 'duck-code', model: 'k3' },
+    'duck-code/k3-256k': { provider: 'duck-code', model: 'k3-256k' },
     'free-tokens_kimi/kimi-k3': { provider: 'free-tokens_kimi', model: 'kimi-k3' },
   };
 
   it('resolves the upstream model id from the alias definition', () => {
-    expect(upstreamModelIdFromConfigModels(models, 'kimi-code/k3')).toBe('k3');
-    expect(upstreamModelIdFromConfigModels(models, 'kimi-code/k3-256k')).toBe('k3-256k');
+    expect(upstreamModelIdFromConfigModels(models, 'duck-code/k3')).toBe('k3');
+    expect(upstreamModelIdFromConfigModels(models, 'duck-code/k3-256k')).toBe('k3-256k');
     expect(upstreamModelIdFromConfigModels(models, 'free-tokens_kimi/kimi-k3')).toBe('kimi-k3');
   });
 
   it('returns undefined for unknown aliases and malformed entries', () => {
-    expect(upstreamModelIdFromConfigModels(models, 'kimi-code/k2')).toBeUndefined();
-    expect(upstreamModelIdFromConfigModels(undefined, 'kimi-code/k3')).toBeUndefined();
+    expect(upstreamModelIdFromConfigModels(models, 'duck-code/k2')).toBeUndefined();
+    expect(upstreamModelIdFromConfigModels(undefined, 'duck-code/k3')).toBeUndefined();
     expect(upstreamModelIdFromConfigModels({ a: 'junk', b: {}, c: { model: 1 } }, 'a')).toBeUndefined();
     expect(upstreamModelIdFromConfigModels({ a: 'junk', b: {}, c: { model: 1 } }, 'b')).toBeUndefined();
     expect(upstreamModelIdFromConfigModels({ a: 'junk', b: {}, c: { model: 1 } }, 'c')).toBeUndefined();
@@ -240,9 +238,9 @@ describe('effortSwitch', () => {
     descriptions: {
       enable: true,
       items: {
-        low: { en: 'Light reasoning.', zh: '轻量思考。' },
-        high: { en: 'Deeper reasoning.', zh: '深入思考。' },
-        max: { en: 'Maximum reasoning.', zh: '最大思考强度。' },
+        low: { en: 'Light reasoning.' },
+        high: { en: 'Deeper reasoning.' },
+        max: { en: 'Maximum reasoning.' },
       },
     },
     confirm: {
@@ -252,8 +250,8 @@ describe('effortSwitch', () => {
           from: 'low',
           to: 'high',
           session_type: 'old',
-          hint: { en: 'Switch effort?', zh: '切换思考强度？' },
-          warning: { en: 'Cache may be lost.', zh: '缓存可能失效。' },
+          hint: { en: 'Switch effort?' },
+          warning: { en: 'Cache may be lost.' },
         },
       ],
     },
@@ -270,17 +268,16 @@ describe('effortSwitch', () => {
   });
 
   it('resolves localized descriptions and honors the independent enable flag', () => {
-    expect(resolveEffortDescription(config, 'low', 'zh')).toBe('轻量思考。');
-    expect(resolveEffortDescription(config, 'high', 'en')).toBe('Deeper reasoning.');
-    expect(resolveEffortDescription(config, 'off', 'en')).toBeUndefined();
+    expect(resolveEffortDescription(config, 'low')).toBe('Light reasoning.');
+    expect(resolveEffortDescription(config, 'high')).toBe('Deeper reasoning.');
+    expect(resolveEffortDescription(config, 'off')).toBeUndefined();
     expect(
-      resolveEffortDescription({ confirm: config.confirm } as unknown as EffortSwitchConfig, 'low', 'en'),
+      resolveEffortDescription({ confirm: config.confirm } as unknown as EffortSwitchConfig, 'low'),
     ).toBeUndefined();
     expect(
       resolveEffortDescription(
         { descriptions: { enable: false, items: config.descriptions.items }, confirm: config.confirm },
         'low',
-        'zh',
       ),
     ).toBeUndefined();
   });

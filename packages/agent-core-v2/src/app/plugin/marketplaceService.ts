@@ -1,11 +1,11 @@
 import {
-  KIMI_CODE_PROVIDER_NAME,
+  DUCK_CODE_PROVIDER_NAME,
   KimiOAuthToolkit,
-  kimiCodeBaseUrl,
+  duckCodeBaseUrl,
   kimiRegionProfile,
-  resolveKimiCodeRuntimeAuth,
+  resolveDuckCodeRuntimeAuth,
   type BearerTokenProvider,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 
 import { ScopeActivation, registerScopedService } from '#/_base/di/scope';
 import { createDecorator, type ServiceIdentifier } from '#/_base/di/instantiation';
@@ -17,7 +17,7 @@ import { Error2, ErrorCodes, PluginErrors } from '#/errors';
 import { PluginAvailabilityStore, pluginAvailabilitySourceKey } from './availability';
 import {
   isMissingMarketplaceTokenError,
-  KIMI_CODE_PLUGIN_MARKETPLACE_URL_ENV,
+  DUCK_CODE_PLUGIN_MARKETPLACE_URL_ENV,
   marketplaceEntryInstallableOnHost,
   parsePluginMarketplace,
   pluginClientForIdentity,
@@ -83,9 +83,9 @@ export class PluginMarketplaceService implements IPluginMarketplaceService {
   }
 
   async isDefaultMarketplace(): Promise<boolean> {
-    const configured = this.bootstrap.getEnv(KIMI_CODE_PLUGIN_MARKETPLACE_URL_ENV);
+    const configured = this.bootstrap.getEnv(DUCK_CODE_PLUGIN_MARKETPLACE_URL_ENV);
     if (configured !== undefined) {
-      return this.bootstrap.getEnv('KIMI_CODE_PLUGIN_MARKETPLACE_FROM_DEV_SERVER') === '1';
+      return this.bootstrap.getEnv('DUCK_CODE_PLUGIN_MARKETPLACE_FROM_DEV_SERVER') === '1';
     }
     return true;
   }
@@ -175,25 +175,25 @@ export class PluginMarketplaceService implements IPluginMarketplaceService {
   }
 
   private async context(): Promise<MarketplaceContext> {
-    const configuredSource = this.bootstrap.getEnv(KIMI_CODE_PLUGIN_MARKETPLACE_URL_ENV);
+    const configuredSource = this.bootstrap.getEnv(DUCK_CODE_PLUGIN_MARKETPLACE_URL_ENV);
     if (configuredSource !== undefined) return { source: configuredSource, managed: false };
     await this.providers.ready;
-    const provider = this.providers.getProviderConfig(KIMI_CODE_PROVIDER_NAME);
+    const provider = this.providers.getProviderConfig(DUCK_CODE_PROVIDER_NAME);
     const regionBaseUrl = kimiRegionProfile(this.regions.current().region).baseUrl;
-    const envBaseUrl = this.bootstrap.getEnv('KIMI_CODE_BASE_URL');
+    const envBaseUrl = this.bootstrap.getEnv('DUCK_CODE_BASE_URL');
     const envOAuthHost =
-      this.bootstrap.getEnv('KIMI_CODE_OAUTH_HOST') ?? this.bootstrap.getEnv('KIMI_OAUTH_HOST');
-    const auth = resolveKimiCodeRuntimeAuth({
+      this.bootstrap.getEnv('DUCK_CODE_OAUTH_HOST') ?? this.bootstrap.getEnv('KIMI_OAUTH_HOST');
+    const auth = resolveDuckCodeRuntimeAuth({
       configuredBaseUrl: provider?.baseUrl ?? regionBaseUrl,
       configuredOAuthRef: provider?.oauth,
       env: {
-        KIMI_CODE_BASE_URL: envBaseUrl,
-        KIMI_CODE_OAUTH_HOST: envOAuthHost,
+        DUCK_CODE_BASE_URL: envBaseUrl,
+        DUCK_CODE_OAUTH_HOST: envOAuthHost,
       },
     });
-    const baseUrl = (auth.baseUrl ?? kimiCodeBaseUrl()).trim().replace(/\/+$/, '');
+    const baseUrl = (auth.baseUrl ?? duckCodeBaseUrl()).trim().replace(/\/+$/, '');
     const tokenProvider = new KimiOAuthToolkit({ homeDir: this.bootstrap.homeDir }).tokenProvider(
-      KIMI_CODE_PROVIDER_NAME,
+      DUCK_CODE_PROVIDER_NAME,
       auth.oauthRef,
     );
     return {

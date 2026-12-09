@@ -61,11 +61,11 @@ describe('fileProtocolPrivilegesDisabled', () => {
 
 describe('electronFuseBinary', () => {
   it('points at the Electron framework on macOS and the executable elsewhere', () => {
-    const contents = resolve('/Applications/Kimi Code.app/Contents');
-    expect(electronFuseBinary(join(contents, 'MacOS', 'Kimi Code'), 'darwin'))
+    const contents = resolve('/Applications/Duck Code.app/Contents');
+    expect(electronFuseBinary(join(contents, 'MacOS', 'Duck Code'), 'darwin'))
       .toBe(join(contents, 'Frameworks', 'Electron Framework.framework', 'Electron Framework'));
-    expect(electronFuseBinary('C:\\Program Files\\Kimi Code\\Kimi Code.exe', 'win32')).toBe('C:\\Program Files\\Kimi Code\\Kimi Code.exe');
-    expect(electronFuseBinary('/opt/Kimi Code/kimi-code-app', 'linux')).toBe('/opt/Kimi Code/kimi-code-app');
+    expect(electronFuseBinary('C:\\Program Files\\Duck Code\\Duck Code.exe', 'win32')).toBe('C:\\Program Files\\Duck Code\\Duck Code.exe');
+    expect(electronFuseBinary('/opt/Duck Code/duck-code-app', 'linux')).toBe('/opt/Duck Code/duck-code-app');
   });
 });
 

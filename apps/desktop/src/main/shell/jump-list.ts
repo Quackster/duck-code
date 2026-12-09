@@ -81,17 +81,17 @@ export function parseLaunchArgs(argv: readonly string[]): LaunchAction {
   return workspace === undefined ? { newChat } : { newChat, workspace };
 }
 
-const JUMP_LIST_STRINGS: Record<TrayLocale, { newChat: string; recent: string }> = {
-  zh: { newChat: '新建会话', recent: '最近' },
-  en: { newChat: 'New Session', recent: 'Recent' },
+const JUMP_LIST_STRINGS: { newChat: string; recent: string } = {
+  newChat: 'New Session',
+  recent: 'Recent',
 };
 
 export function buildJumpListCategories(
   workspaces: JumpListWorkspace[],
-  locale: TrayLocale,
+  _locale: TrayLocale,
   execPath: string,
 ): JumpListCategory[] {
-  const strings = JUMP_LIST_STRINGS[locale];
+  const strings = JUMP_LIST_STRINGS;
   const categories: JumpListCategory[] = [];
   if (workspaces.length > 0) {
     categories.push({
@@ -125,24 +125,15 @@ export function buildJumpListCategories(
 }
 
 let lastWorkspaces: JumpListWorkspace[] = [];
-let jumpListLocale: TrayLocale | null = null;
 
 function applyJumpList(): void {
   if (process.platform !== 'win32' || e2eWindowMode() !== null) return;
-  let locale = jumpListLocale;
-  if (locale === null) {
-    try {
-      locale = app.getLocale().toLowerCase().startsWith('zh') ? 'zh' : 'en';
-    } catch {
-      locale = 'en';
-    }
-  }
   try {
     const workspaces = filterRemovedJumpListWorkspaces(
       lastWorkspaces,
       app.getJumpListSettings().removedItems,
     );
-    app.setJumpList(buildJumpListCategories(workspaces, locale, process.execPath));
+    app.setJumpList(buildJumpListCategories(workspaces, 'en', process.execPath));
   } catch {}
 }
 
@@ -151,8 +142,6 @@ export function updateJumpList(workspaces: JumpListWorkspace[]): void {
   applyJumpList();
 }
 
-export function setJumpListLocale(locale: TrayLocale): void {
-  if (locale === jumpListLocale) return;
-  jumpListLocale = locale;
+export function setJumpListLocale(_locale: TrayLocale): void {
   applyJumpList();
 }

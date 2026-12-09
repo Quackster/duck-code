@@ -162,7 +162,7 @@ processTest('lets two processes read an occupied session and take turns writing 
   model.script(say('P1 first answer.'), held('p1-second-reply', say('P1 second answer.')), say('P2 answer.'), say('P1 reloaded answer.'));
   const servers: KapProcess[] = [];
   try {
-    const p1 = await KapProcess.start({ home: testHome, env: { KIMI_CODE_PERSISTENCE_MINIDB_READMODEL: undefined } });
+    const p1 = await KapProcess.start({ home: testHome, env: { DUCK_CODE_PERSISTENCE_MINIDB_READMODEL: undefined } });
     servers.push(p1);
     const session = await p1.createSession();
     const firstText = 'P1 writes its first turn.';
@@ -174,7 +174,7 @@ processTest('lets two processes read an occupied session and take turns writing 
     await p1.prompt(session.id, secondText);
     await model.hold('p1-second-reply').reached();
 
-    const p2 = await KapProcess.start({ home: testHome, env: { KIMI_CODE_PERSISTENCE_MINIDB_READMODEL: undefined } });
+    const p2 = await KapProcess.start({ home: testHome, env: { DUCK_CODE_PERSISTENCE_MINIDB_READMODEL: undefined } });
     servers.push(p2);
     expect(p2.pid).not.toBe(p1.pid);
     expect((await p2.turns(session.id))[0]).toMatchObject({

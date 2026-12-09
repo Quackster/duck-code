@@ -6,12 +6,12 @@ import { parseArgs } from 'node:util';
 
 import { outputTail, report, resultsOf, run } from './results.mjs';
 
-export const PACKAGE = '@moonshot-ai/kimi-code';
-export const POSTINSTALL_WARNING = '[kimi-code] postinstall warning';
+export const PACKAGE = '@moonshot-ai/duck-code';
+export const POSTINSTALL_WARNING = '[duck-code] postinstall warning';
 export const POSTINSTALL_COMMAND = 'node scripts/postinstall.mjs';
 
 const REPO = resolve(import.meta.dirname, '../..');
-const APP = join(REPO, 'apps', 'kimi-code');
+const APP = join(REPO, 'apps', 'duck-code');
 const SMOKE = join(APP, 'scripts', 'smoke.mjs');
 const USAGE = 'Usage: node scripts/release-smoke/cli.mjs --work <dir outside the repository> [--global] [--previous <npm spec>] [--export-entry] [--results <file>]\n--export-entry writes TESTKIT_CLI_ENTRY to $GITHUB_ENV once the installed package passes the bundle smoke, even if a later check fails.';
 
@@ -21,7 +21,7 @@ export function installedPackageDir(prefix, layout, platform = process.platform)
 }
 
 export function installedBin(prefix, layout, platform = process.platform) {
-  const name = platform === 'win32' ? 'kimi.cmd' : 'kimi';
+  const name = platform === 'win32' ? 'duck.cmd' : 'kimi';
   if (layout === 'local') return join(prefix, 'node_modules', '.bin', name);
   return platform === 'win32' ? join(prefix, name) : join(prefix, 'bin', name);
 }
@@ -86,7 +86,7 @@ function globalInstallChecks({ work, tarball, version, localEntry, previous }) {
   const globalEntry = join(installedPackageDir(prefix, 'global'), 'dist', 'main.mjs');
   const same = digestOf(globalEntry) !== undefined && digestOf(globalEntry) === digestOf(localEntry);
   checks.push({ title: 'global install holds the packed dist/main.mjs', passed: same, note: same ? '' : `${globalEntry} is missing or differs from the packed one` });
-  checks.push(versionCheck('global kimi command prints the packed version', join(globalBinDir(prefix), process.platform === 'win32' ? 'kimi.cmd' : 'kimi'), ['--version'], version, { cwd: work, env }));
+  checks.push(versionCheck('global duck command prints the packed version', join(globalBinDir(prefix), process.platform === 'win32' ? 'duck.cmd' : 'kimi'), ['--version'], version, { cwd: work, env }));
   return checks;
 }
 

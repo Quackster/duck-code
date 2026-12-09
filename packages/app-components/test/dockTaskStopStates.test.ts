@@ -25,7 +25,7 @@ async function mount(component: Component, kind: string): Promise<void> {
       cancellingTaskIds: { 'run-2': true },
     }),
   });
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   app.provide(IconResolverKey, (name: string) => ({ render: () => h('svg', { 'data-icon': name }) }));
   app.provide(panelApiKey, undefined);
   app.provide(ModelDisplayKey, undefined);
@@ -68,7 +68,7 @@ describe('background task stop states', () => {
     expect(host!.querySelector('.s-done [data-icon="circle-check"]')).not.toBeNull();
     expect(host!.querySelector('.s-fail [data-icon="close"]')).not.toBeNull();
     expect(host!.querySelector('.s-cancelled [data-icon="stop"]')).not.toBeNull();
-    expect(host!.querySelector('.s-cancelled .sg-state')?.textContent).toContain('已停止');
-    expect(host!.querySelector('.s-fail .sg-state')?.textContent).toContain('失败');
+    expect(host!.querySelector('.s-cancelled .sg-state')?.textContent).toContain('Stopped');
+    expect(host!.querySelector('.s-fail .sg-state')?.textContent).toContain('Failed');
   });
 });

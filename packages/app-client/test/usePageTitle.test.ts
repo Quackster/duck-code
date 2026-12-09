@@ -73,10 +73,10 @@ describe('usePageTitle', () => {
     link.setAttribute('href', '/favicon.ico');
     document.head.appendChild(link);
 
-    const app = mountPageTitle(ref('Kimi Code'));
+    const app = mountPageTitle(ref('Duck Code'));
 
     await nextTick();
-    expect(document.title).toBe('Kimi Code');
+    expect(document.title).toBe('Duck Code');
     expect(link.getAttribute('href')).toBe('/favicon.ico');
     expect(vi.getTimerCount()).toBe(0);
 

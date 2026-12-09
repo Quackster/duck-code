@@ -1,13 +1,10 @@
 ---
 layout: home
 hero:
-  name: Kimi Code CLI
+  name: Duck Code CLI
   text: ' '
   actions:
     - theme: brand
-      text: 简体中文
-      link: zh/
-    - theme: alt
       text: English
       link: en/
 ---
@@ -19,11 +16,6 @@ import { useRouter, withBase } from 'vitepress'
 const router = useRouter()
 
 onMounted(() => {
-  const lang = navigator.language || navigator.userLanguage
-  if (lang.startsWith('en')) {
-    router.go(withBase('/en/'))
-  } else {
-    router.go(withBase('/zh/'))
-  }
+  router.go(withBase('/en/'))
 })
 </script>

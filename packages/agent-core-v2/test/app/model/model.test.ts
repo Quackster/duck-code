@@ -110,7 +110,7 @@ describe('effectiveModelConfig', () => {
 
   it('does not infer Anthropic effort metadata for a Kimi provider routed through the Anthropic protocol', () => {
     const model: ModelRecord = {
-      provider: 'managed:kimi-code',
+      provider: 'managed:duck-code',
       model: 'kimi-for-coding',
       maxContextSize: 262144,
       capabilities: ['thinking', 'always_thinking'],

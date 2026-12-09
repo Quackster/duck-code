@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local macOS packaging + signing for kimi-code-app (arm64 only).
+# Local macOS packaging + signing for duck-code-app (arm64 only).
 #
 # CI 不可用时的本地替代流程。签名逻辑完全复用 CI 脚本
 #（scripts/ci/macos-sign-setup.sh / macos-sign-cleanup.sh），本脚本只负责：
@@ -106,16 +106,16 @@ source "$REPO_ROOT/apps/desktop/scripts/ci/macos-sign-setup.sh"
 # ---------------------------------------------------------------------------
 # 4. 构建 + 打包（与 `dist` 脚本同序：build:renderer -> tsdown -> electron-builder）
 # ---------------------------------------------------------------------------
-pnpm --filter kimi-code-app run build:renderer
-pnpm --filter kimi-code-app run build:native:screenshot
-pnpm --filter kimi-code-app run build:native:clamshell
-pnpm --filter kimi-code-app exec tsdown
-pnpm --filter kimi-code-app exec electron-builder --config electron-builder.config.cjs --arm64
+pnpm --filter duck-code-app run build:renderer
+pnpm --filter duck-code-app run build:native:screenshot
+pnpm --filter duck-code-app run build:native:clamshell
+pnpm --filter duck-code-app exec tsdown
+pnpm --filter duck-code-app exec electron-builder --config electron-builder.config.cjs --arm64
 
 # ---------------------------------------------------------------------------
 # 5. 验证：签名完整、Gatekeeper 接受、公证票据已 staple
 # ---------------------------------------------------------------------------
-APP="$DIST_DIR/mac-arm64/Kimi Code.app"
+APP="$DIST_DIR/mac-arm64/Duck Code.app"
 [ -d "$APP" ] || { echo "ERROR: 未找到产物 $APP"; exit 1; }
 
 echo "==> codesign 验证"
@@ -136,8 +136,8 @@ for dmg in "$DIST_DIR"/*.dmg; do
     MNT="$(mktemp -d /tmp/kimi-dmg-verify.XXXXXX)"
     trap 'hdiutil detach "$MNT" -force >/dev/null 2>&1; rmdir "$MNT" 2>/dev/null || true' EXIT
     hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$dmg" > /dev/null
-    xcrun stapler validate "$MNT/Kimi Code.app"
-    spctl -a -vv "$MNT/Kimi Code.app"
+    xcrun stapler validate "$MNT/Duck Code.app"
+    spctl -a -vv "$MNT/Duck Code.app"
   )
 done
 

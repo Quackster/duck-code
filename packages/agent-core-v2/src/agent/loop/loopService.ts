@@ -171,7 +171,7 @@ interface ClientPromptAdmission {
   cancellation?: unknown;
 }
 
-const KIMI_CODE_INFINITE_RETRY_ENV = 'KIMI_CODE_INFINITE_RETRY';
+const DUCK_CODE_INFINITE_RETRY_ENV = 'DUCK_CODE_INFINITE_RETRY';
 const REQUEST_CONFIG_SECTIONS: ReadonlySet<string> = new Set([
   LOOP_CONTROL_SECTION,
   THINKING_SECTION,
@@ -766,7 +766,7 @@ export class AgentLoopService extends Disposable implements IAgentLoopService {
   }
 
   private get infiniteRetryEnabled(): boolean {
-    return parseBooleanEnv(this.bootstrap.getEnv(KIMI_CODE_INFINITE_RETRY_ENV)) === true;
+    return parseBooleanEnv(this.bootstrap.getEnv(DUCK_CODE_INFINITE_RETRY_ENV)) === true;
   }
 
   private projectTaskEvent(event: LoopEmitted): void {

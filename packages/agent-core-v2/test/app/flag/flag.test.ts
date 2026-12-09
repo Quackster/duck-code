@@ -51,7 +51,7 @@ const exampleBetaFlag: FlagDefinitionInput = {
   id: 'example_beta',
   title: 'Example Beta flag',
   description: 'Beta feature used to exercise the flag service.',
-  env: 'KIMI_CODE_EXPERIMENTAL_EXAMPLE_BETA',
+  env: 'DUCK_CODE_EXPERIMENTAL_EXAMPLE_BETA',
   stages: { tui: 'beta', desktop: 'beta', web: 'beta' },
   effectTiming: 'next-session',
 };
@@ -60,7 +60,7 @@ const exampleExperimentalFlag: FlagDefinitionInput = {
   id: 'example_exp',
   title: 'Example Experimental flag',
   description: 'Experimental feature used to exercise the flag service.',
-  env: 'KIMI_CODE_EXPERIMENTAL_EXAMPLE_EXP',
+  env: 'DUCK_CODE_EXPERIMENTAL_EXAMPLE_EXP',
   stages: { tui: 'experimental', desktop: 'experimental' },
   effectTiming: 'restart',
 };
@@ -70,7 +70,7 @@ describe('FlagRegistryService', () => {
     const reg = new FlagRegistryService();
     reg.register(exampleBetaFlag);
     expect(reg.list().map((d) => d.id)).toEqual(['example_beta']);
-    expect(reg.get('example_beta')?.env).toBe('KIMI_CODE_EXPERIMENTAL_EXAMPLE_BETA');
+    expect(reg.get('example_beta')?.env).toBe('DUCK_CODE_EXPERIMENTAL_EXAMPLE_BETA');
   });
 
   it('returns undefined for an unknown id', () => {
@@ -98,7 +98,7 @@ describe('FlagService', () => {
 
   beforeEach(() => {
     disposables = new DisposableStore();
-    homeDir = `/tmp/kimi-code-flag-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    homeDir = `/tmp/duck-code-flag-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   });
   afterEach(() => disposables.dispose());
 
@@ -165,7 +165,7 @@ describe('FlagService', () => {
     expect(flags.enabled('does_not_exist')).toBe(false);
   });
 
-  it('enables only beta flags via KIMI_CODE_EXPERIMENTAL_FLAG and leaves experimental flags off', async () => {
+  it('enables only beta flags via DUCK_CODE_EXPERIMENTAL_FLAG and leaves experimental flags off', async () => {
     const { config, flags } = makeFlags({ [MASTER_ENV]: '1' });
     await config.set(EXPERIMENTAL_SECTION, { cli: { example_beta: false } });
 
@@ -228,7 +228,7 @@ describe('FlagService', () => {
 
   it('lets per-feature env override both beta master switch and config', async () => {
     const { config, flags } = makeFlags({
-      KIMI_CODE_EXPERIMENTAL_EXAMPLE_BETA: 'false',
+      DUCK_CODE_EXPERIMENTAL_EXAMPLE_BETA: 'false',
       [MASTER_ENV]: '1',
     });
     await config.set(EXPERIMENTAL_SECTION, {
@@ -315,7 +315,7 @@ describe('FlagService', () => {
       id: 'graduated_on_tui',
       title: 'Graduated on TUI',
       description: 'GA on TUI, Beta on Desktop.',
-      env: 'KIMI_CODE_EXPERIMENTAL_GRADUATED_ON_TUI',
+      env: 'DUCK_CODE_EXPERIMENTAL_GRADUATED_ON_TUI',
       stages: { tui: 'ga', desktop: 'beta' },
     });
     await config.set(EXPERIMENTAL_SECTION, { cli: { graduated_on_tui: false } });
@@ -334,7 +334,7 @@ describe('FlagService', () => {
       id: 'graduated_on_tui',
       title: 'Graduated on TUI',
       description: 'GA on TUI, Beta on Desktop.',
-      env: 'KIMI_CODE_EXPERIMENTAL_GRADUATED_ON_TUI',
+      env: 'DUCK_CODE_EXPERIMENTAL_GRADUATED_ON_TUI',
       stages: { tui: 'ga', desktop: 'beta' },
     });
     await desktopCfg.set(EXPERIMENTAL_SECTION, { desktop: { graduated_on_tui: false } });
@@ -348,14 +348,14 @@ describe('FlagService', () => {
 
   it('allows per-feature env=false to disable a ga flag for debugging', () => {
     const { flagRegistry, flags } = makeFlags(
-      { KIMI_CODE_EXPERIMENTAL_GRADUATED_ON_TUI: '0' },
+      { DUCK_CODE_EXPERIMENTAL_GRADUATED_ON_TUI: '0' },
       'tui',
     );
     flagRegistry.register({
       id: 'graduated_on_tui',
       title: 'Graduated on TUI',
       description: 'GA on TUI.',
-      env: 'KIMI_CODE_EXPERIMENTAL_GRADUATED_ON_TUI',
+      env: 'DUCK_CODE_EXPERIMENTAL_GRADUATED_ON_TUI',
       stages: { tui: 'ga' },
     });
     expect(flags.enabled('graduated_on_tui')).toBe(false);
@@ -377,7 +377,7 @@ describe('FlagService', () => {
       id: 'assembled_only',
       title: 'Assembled-only flag',
       description: 'Enabled in config but not yet assembled in this process.',
-      env: 'KIMI_CODE_EXPERIMENTAL_ASSEMBLED_ONLY',
+      env: 'DUCK_CODE_EXPERIMENTAL_ASSEMBLED_ONLY',
       stages: { tui: 'experimental' },
       effectTiming: 'restart',
       isExposed: () => false,

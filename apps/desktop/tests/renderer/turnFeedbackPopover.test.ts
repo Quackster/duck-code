@@ -197,7 +197,7 @@ describe('TurnFeedbackActions and TurnFeedbackPopover', () => {
         return () => h(TurnFeedbackPopover, { anchor, target, saving: false, updating: false });
       },
     }));
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(container);
     await nextTick();
 
@@ -207,7 +207,7 @@ describe('TurnFeedbackActions and TurnFeedbackPopover', () => {
     const pills = () => Array.from(group?.querySelectorAll<HTMLButtonElement>('button') ?? []);
     expect(pills()).toHaveLength(multiRowForm.reply_reasons.negative.length);
 
-    const hallucination = pills().find(button => button.textContent === '幻觉');
+    const hallucination = pills().find(button => button.textContent === 'Hallucination');
     expect(hallucination).toBeDefined();
     hallucination!.click();
     await nextTick();
@@ -218,7 +218,7 @@ describe('TurnFeedbackActions and TurnFeedbackPopover', () => {
     await nextTick();
 
     expect(pills()).toHaveLength(multiRowForm.reply_reasons.negative.length);
-    expect(pills().find(button => button.textContent === '幻觉')?.getAttribute('aria-pressed')).toBe('true');
+    expect(pills().find(button => button.textContent === 'Hallucination')?.getAttribute('aria-pressed')).toBe('true');
     const submit = container.querySelector<HTMLButtonElement>('.feedback-popover-footer button');
     expect(submit?.disabled).toBe(false);
     submit!.click();
@@ -245,7 +245,7 @@ describe('TurnFeedbackActions and TurnFeedbackPopover', () => {
         return () => h(TurnFeedbackPopover, { anchor, target, saving: false, updating: false });
       },
     }));
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(container);
     await nextTick();
 
@@ -260,7 +260,7 @@ describe('TurnFeedbackActions and TurnFeedbackPopover', () => {
     expect(group?.getAttribute('aria-busy')).toBeNull();
     expect(group?.classList.contains('feedback-reasons-loading-size')).toBe(false);
     expect(Array.from(group?.querySelectorAll('button') ?? []).map(el => el.textContent)).toEqual(
-      multiRowForm.reply_reasons.negative.map(reason => reason.label.zh),
+      multiRowForm.reply_reasons.negative.map(reason => reason.label.en),
     );
   });
 
@@ -278,7 +278,7 @@ describe('TurnFeedbackActions and TurnFeedbackPopover', () => {
         return () => h(TurnFeedbackPopover, { anchor, target, saving: false, updating: false });
       },
     }));
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(container);
     await nextTick();
 
@@ -499,7 +499,7 @@ describe('reply feedback form and close telemetry', () => {
     await clickDown();
     const reason = await waitForReasons('Incorrect or incomplete');
     const guide = detailDialog().querySelector('a[aria-label="Learn more about what you submit"]');
-    expect(guide?.getAttribute('href')).toBe('https://www.kimi.com/code/docs/en/kimi-code/feedback.html');
+    expect(guide?.getAttribute('href')).toBe('https://www.kimi.com/code/docs/en/duck-code/feedback.html');
     const consent = [...detailDialog().querySelectorAll('label')].find(label => label.textContent === 'Also submit this conversation')?.querySelector('input');
     expect(consent).toBeDefined();
     expect(consent?.checked).toBe(false);

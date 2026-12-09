@@ -76,12 +76,12 @@ describe('ConfirmDialogHost', () => {
     const host = document.createElement('div');
     document.body.append(host);
     const app = createApp({ render: () => h(ConfirmDialogHost) });
-    app.use(createKimiI18n({ locale: 'zh' }));
+    app.use(createKimiI18n({ locale: 'en' }));
     app.mount(host);
     const { confirmWithReason, settle } = useConfirmDialog();
     try {
       const answer = confirmWithReason({
-        title: 'Kimi Code CLI 新建的会话默认不在桌面端显示',
+        title: 'Duck Code CLI 新建的会话默认不在桌面端显示',
         message: '说明正文',
         confirmLabel: '我知道了',
         variant: 'primary',

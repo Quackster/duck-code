@@ -9,9 +9,9 @@ import { getIcon, type IconName } from '@moonshot-ai/app-ui/icons';
 import ModelQuickSheet from '../src/composer/ModelQuickSheet.vue';
 
 const kimiModels: AppModel[] = [
-  { id: 'kimi/k2.5', provider: 'managed:kimi-code', model: 'k2.5', displayName: 'Kimi K2.5', maxContextSize: 262144, capabilities: ['thinking', 'tool_use', 'image_in'], supportEfforts: ['low', 'high'], defaultEffort: 'high' },
-  { id: 'kimi/turbo', provider: 'managed:kimi-code', model: 'turbo', displayName: 'Kimi K2 Turbo', maxContextSize: 262144, capabilities: ['tool_use'] },
-  { id: 'kimi/long', provider: 'managed:kimi-code', model: 'long', displayName: 'Kimi Very Long Model Name For Truncation Check', maxContextSize: 262144, capabilities: ['tool_use', 'image_in'] },
+  { id: 'kimi/k2.5', provider: 'managed:duck-code', model: 'k2.5', displayName: 'Kimi K2.5', maxContextSize: 262144, capabilities: ['thinking', 'tool_use', 'image_in'], supportEfforts: ['low', 'high'], defaultEffort: 'high' },
+  { id: 'kimi/turbo', provider: 'managed:duck-code', model: 'turbo', displayName: 'Kimi K2 Turbo', maxContextSize: 262144, capabilities: ['tool_use'] },
+  { id: 'kimi/long', provider: 'managed:duck-code', model: 'long', displayName: 'Kimi Very Long Model Name For Truncation Check', maxContextSize: 262144, capabilities: ['tool_use', 'image_in'] },
 ];
 
 const otherModels: AppModel[] = [
@@ -32,11 +32,11 @@ function initialState(overrides: Partial<QuickModelMenuPayload> = {}): QuickMode
     recentModels: [kimiModels[0]!, otherModels[0]!, otherModels[1]!, kimiModels[1]!, otherModels[2]!],
     providerModels: kimiModels,
     providers: [
-      { id: 'managed:kimi-code', label: 'Kimi 订阅' },
+      { id: 'managed:duck-code', label: 'Kimi Subscription' },
       { id: 'openrouter', label: 'openrouter' },
     ],
-    activeProvider: 'managed:kimi-code',
-    activeProviderLabel: 'Kimi 订阅',
+    activeProvider: 'managed:duck-code',
+    activeProviderLabel: 'Kimi Subscription',
     currentModelId: 'kimi/k2.5',
     currentEffort: 'high',
     ...overrides,
@@ -57,7 +57,7 @@ function mountSheet(overrides: Partial<QuickModelMenuPayload> = {}): void {
         onDismiss: () => { dismissed += 1; },
       }),
   });
-  app.use(createKimiI18n({ locale: 'zh' }));
+  app.use(createKimiI18n({ locale: 'en' }));
   app.provide(IconResolverKey, (name) => getIcon(name as IconName)?.component);
   app.mount(host);
 }
@@ -108,20 +108,20 @@ afterEach(() => {
 describe('ModelQuickSheet main page', () => {
   it('renders title, top search, up to three recent rows with provider names, provider rows, and action rows', () => {
     mountSheet();
-    expect(host.querySelector('.sheet-title')?.textContent).toBe('切换模型');
+    expect(host.querySelector('.sheet-title')?.textContent).toBe('Switch model');
     expect(host.querySelector('.sheet-back')).toBeNull();
     expect(host.querySelector('.mqs-search-wrap .mqs-search-input')).not.toBeNull();
     expect(host.querySelector<HTMLElement>('.sheet-panel')!.style.maxHeight).toBe('calc(var(--app-height, 100dvh) * 0.9)');
     const labels = [...host.querySelectorAll('.mqs-label')].map((el) => el.textContent?.trim());
-    expect(labels).toEqual(['最近使用', 'Kimi 订阅']);
+    expect(labels).toEqual(['Recently used', 'Kimi Subscription']);
     const recentRows = [...host.querySelectorAll<HTMLElement>('[data-row-key^="recent:"]')];
     expect(recentRows).toHaveLength(3);
-    expect(recentRows[0]?.querySelector('.mqs-provider')?.textContent).toBe('Kimi 订阅');
+    expect(recentRows[0]?.querySelector('.mqs-provider')?.textContent).toBe('Kimi Subscription');
     expect(recentRows[0]?.getAttribute('aria-checked')).toBe('true');
     expect(host.querySelector('.mqs-recent-scroll [data-row-key^="recent:"]')).not.toBeNull();
     expect(host.querySelector('.mqs-provider-scroll [data-row-key^="recent:"]')).toBeNull();
     expect(host.querySelectorAll('.mqs-provider-scroll [data-row-key^="provider:"]')).toHaveLength(3);
-    expect(host.querySelector('.mqs-fixed [data-row-key="action:provider"]')?.textContent).toContain('切换供应商');
+    expect(host.querySelector('.mqs-fixed [data-row-key="action:provider"]')?.textContent).toContain('Provider');
     expect(host.querySelector('.mqs-fixed [data-row-key="action:effort"]')?.textContent).toContain('High');
   });
 
@@ -157,7 +157,7 @@ describe('ModelQuickSheet main page', () => {
   it('disables the effort row when the current model does not support thinking', async () => {
     mountSheet({ currentModelId: 'kimi/turbo', currentEffort: undefined });
     const effortRow = host.querySelector<HTMLButtonElement>('[data-row-key="action:effort"]')!;
-    expect(effortRow.textContent).toContain('不支持');
+    expect(effortRow.textContent).toContain('Unsupported');
     expect(effortRow.disabled).toBe(true);
     effortRow.click();
     await nextTick();
@@ -181,7 +181,7 @@ describe('ModelQuickSheet subpages', () => {
     host.querySelector<HTMLElement>('[data-row-key="action:provider"]')!.click();
     await nextTick();
     await nextTick();
-    expect(host.querySelector('.sheet-title')?.textContent).toBe('切换供应商');
+    expect(host.querySelector('.sheet-title')?.textContent).toBe('Provider');
     expect(host.querySelector('.sheet-back')).not.toBeNull();
     expect(host.querySelectorAll('[data-provider-id]')).toHaveLength(12);
     expect(scrollTopSetter).toHaveBeenCalledWith(218);
@@ -190,12 +190,12 @@ describe('ModelQuickSheet subpages', () => {
     host.querySelector<HTMLElement>('[data-provider-id="p-3"]')!.click();
     await nextTick();
     expect(actions).toEqual([{ type: 'select-provider', providerId: 'p-3' }]);
-    expect(host.querySelector('.sheet-title')?.textContent).toBe('切换供应商');
+    expect(host.querySelector('.sheet-title')?.textContent).toBe('Provider');
     expect(host.querySelector('[data-provider-id="p-3"]')?.classList.contains('is-active')).toBe(true);
 
     host.querySelector<HTMLElement>('.sheet-back')!.click();
     await nextTick();
-    expect(host.querySelector('.sheet-title')?.textContent).toBe('切换模型');
+    expect(host.querySelector('.sheet-title')?.textContent).toBe('Switch model');
   });
 
   it('shows header divider once the middle list scrolls', async () => {
@@ -230,20 +230,20 @@ describe('ModelQuickSheet subpages', () => {
     mountSheet({ effortDescriptions: { low: '轻量思考，响应更快', high: '深入思考，适合复杂任务' } });
     host.querySelector<HTMLElement>('[data-row-key="action:effort"]')!.click();
     await nextTick();
-    expect(host.querySelector('.sheet-title')?.textContent).toBe('思考强度');
+    expect(host.querySelector('.sheet-title')?.textContent).toBe('Thinking');
     expect(host.querySelector('.mqs-desc')?.textContent).toBe('深入思考，适合复杂任务');
     host.querySelector<HTMLElement>('[data-effort="low"]')!.click();
     state.payload = { ...state.payload, currentEffort: 'low' };
     await nextTick();
     expect(actions).toEqual([{ type: 'select-effort', effort: 'low' }]);
-    expect(host.querySelector('.sheet-title')?.textContent).toBe('思考强度');
+    expect(host.querySelector('.sheet-title')?.textContent).toBe('Thinking');
     expect(host.querySelector('[data-effort="low"]')?.classList.contains('is-active')).toBe(true);
     expect(host.querySelector('[data-effort="low"] .mqs-check')).not.toBeNull();
     expect(host.querySelector('.mqs-desc')?.textContent).toBe('轻量思考，响应更快');
 
     host.querySelector<HTMLElement>('.sheet-back')!.click();
     await nextTick();
-    expect(host.querySelector('.sheet-title')?.textContent).toBe('切换模型');
+    expect(host.querySelector('.sheet-title')?.textContent).toBe('Switch model');
   });
 
   it('handles document-level Escape even when focus stays outside the sheet', async () => {
@@ -257,7 +257,7 @@ describe('ModelQuickSheet subpages', () => {
     outside.focus();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     await nextTick();
-    expect(host.querySelector('.sheet-title')?.textContent).toBe('切换模型');
+    expect(host.querySelector('.sheet-title')?.textContent).toBe('Switch model');
     expect(dismissed).toBe(0);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
@@ -298,10 +298,10 @@ describe('ModelQuickSheet subpages', () => {
     await vi.waitFor(() => expect(activeRowKey()).toBe('action:effort'));
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
-    await vi.waitFor(() => expect(host.querySelector('.sheet-title')?.textContent).toBe('思考强度'));
+    await vi.waitFor(() => expect(host.querySelector('.sheet-title')?.textContent).toBe('Thinking'));
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
-    await vi.waitFor(() => expect(host.querySelector('.sheet-title')?.textContent).toBe('切换模型'));
+    await vi.waitFor(() => expect(host.querySelector('.sheet-title')?.textContent).toBe('Switch model'));
   });
 });
 
@@ -318,7 +318,7 @@ describe('ModelQuickSheet search and detail', () => {
     input.value = 'gemini 3';
     input.dispatchEvent(new Event('input'));
     await nextTick();
-    expect(host.querySelector('.mqs-empty')?.textContent).toBe('没有匹配的模型');
+    expect(host.querySelector('.mqs-empty')?.textContent).toBe('No matching models');
 
     host.querySelector<HTMLElement>('.mqs-search-clear')!.click();
     await nextTick();
@@ -344,7 +344,7 @@ describe('ModelQuickSheet search and detail', () => {
     await nextTick();
     expect(actions).toEqual([{ type: 'select-model', modelId: 'openrouter/sonnet', effort: 'medium', fromSearch: true }]);
     expect(host.querySelector<HTMLInputElement>('.mqs-search-input')!.value).toBe('');
-    expect(host.querySelector('.sheet-title')?.textContent).toBe('切换模型');
+    expect(host.querySelector('.sheet-title')?.textContent).toBe('Switch model');
 
     host.querySelector<HTMLElement>('[data-row-key="action:provider"]')!.click();
     await nextTick();
@@ -387,7 +387,7 @@ describe('ModelQuickSheet search and detail', () => {
     await nextTick();
     expect(actions).toEqual([{ type: 'select-model', modelId: 'openrouter/haiku', fromSearch: true }]);
     expect(input.value).toBe('');
-    expect(host.querySelector('.sheet-title')?.textContent).toBe('切换模型');
+    expect(host.querySelector('.sheet-title')?.textContent).toBe('Switch model');
   });
 
   it('opens the detail page on long-press only when the row text is truncated', async () => {
@@ -404,7 +404,7 @@ describe('ModelQuickSheet search and detail', () => {
     normal.click();
     await nextTick();
     expect(actions).toEqual([{ type: 'select-model', modelId: 'kimi/turbo' }]);
-    expect(host.querySelector('.sheet-title')?.textContent).toBe('切换模型');
+    expect(host.querySelector('.sheet-title')?.textContent).toBe('Switch model');
 
     pointer(truncated, 'pointerdown', { clientX: 20, clientY: 20 });
     await vi.advanceTimersByTimeAsync(501);
@@ -531,7 +531,7 @@ describe('BottomSheet gestures, focus, and accessibility', () => {
           ],
         }),
     });
-    dialogApp.use(createKimiI18n({ locale: 'zh' }));
+    dialogApp.use(createKimiI18n({ locale: 'en' }));
     dialogApp.mount(document.createElement('div'));
     await nextTick();
     await nextTick();
@@ -619,7 +619,7 @@ describe('BottomSheet gestures, focus, and accessibility', () => {
     const subRadios = [...host.querySelectorAll<HTMLElement>('[role="radio"]')];
     expect(subRadios).toHaveLength(2);
     for (const radio of subRadios) {
-      expect(radio.closest('[role="radiogroup"]')?.getAttribute('aria-label')).toBe('切换供应商');
+      expect(radio.closest('[role="radiogroup"]')?.getAttribute('aria-label')).toBe('Provider');
     }
   });
 

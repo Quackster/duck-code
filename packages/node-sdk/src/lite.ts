@@ -52,7 +52,7 @@ export {
   computeUpdateStatus,
   isMissingMarketplaceTokenError,
   isTrustedPluginMarketplaceUrl,
-  KIMI_CODE_PLUGIN_MARKETPLACE_URL_ENV,
+  DUCK_CODE_PLUGIN_MARKETPLACE_URL_ENV,
   parsePluginMarketplace,
   marketplaceEntryInstallableOnHost,
   marketplaceEntrySupportsClient,
@@ -158,7 +158,7 @@ export {
   BUSINESS_MEMBERSHIP_REVOKED_CODES,
   BUSINESS_MEMBERSHIP_REVOKED_MESSAGE,
   isBusinessMembershipRevokedCode,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 export type {
   BusinessMembershipRevokedCode,
   ManagedAccountProfile,
@@ -166,7 +166,7 @@ export type {
   ManagedWorkspace,
   ManagedWorkspacesResult,
   WorkspaceTarget,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 
 export * from '#/events';
 export type * from '#/types';

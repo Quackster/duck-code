@@ -54,7 +54,7 @@ export class BridgeHandler {
       });
     } catch (error) {
       throw new Error(
-        `Failed to start the Kimi engine: ${error instanceof Error ? error.message : String(error)}.`,
+        `Failed to start the Duck Code engine: ${error instanceof Error ? error.message : String(error)}.`,
         { cause: error },
       );
     }

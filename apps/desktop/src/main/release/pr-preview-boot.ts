@@ -58,10 +58,7 @@ function exitPrPreviewFromHostMenu(userDataDir: string): void {
 }
 
 function escapeMenuLabel(active: PrPreviewActiveInfo): string {
-  const isZh = app.getLocale().toLowerCase().startsWith('zh');
-  return isZh
-    ? `PR #${active.pr} (${active.shortSha}) — 退出 PR 预览并重启`
-    : `PR #${active.pr} (${active.shortSha}) — Exit PR Preview & Restart`;
+  return `PR #${active.pr} (${active.shortSha}) — Exit PR Preview & Restart`;
 }
 
 function installHostEscapeMenu(userDataDir: string, active: PrPreviewActiveInfo): void {

@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
 
-import { KIMI_CODE_HOME } from '../config';
+import { DUCK_CODE_HOME } from '../config';
 import { importSessionZip } from '../lib/import-store';
 import { ZipImportError } from '../lib/zip-import';
 
 const MAX_ZIP_BYTES = 500 * 1024 * 1024;
 
-export function importsRoute(home: string = KIMI_CODE_HOME): Hono {
+export function importsRoute(home: string = DUCK_CODE_HOME): Hono {
   const r = new Hono();
 
   r.post('/', async (c) => {

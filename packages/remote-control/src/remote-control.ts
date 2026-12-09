@@ -21,7 +21,7 @@ import {
   FileTokenStorage,
   resolveKimiRemoteControlAuth,
   resolveKimiTokenStorageName,
-} from '@moonshot-ai/kimi-code-oauth';
+} from '@moonshot-ai/duck-code-oauth';
 import { HttpsProxyAgent } from 'https-proxy-agent';
 import { WebSocket, type RawData } from 'ws';
 
@@ -29,7 +29,7 @@ import { acquireRemoteControlLock } from './lock';
 
 export const REMOTE_CONTROL_RELAY_ORIGIN = 'https://code-rc.kimi.com';
 
-export const REMOTE_CONTROL_RELAY_URL_ENV = 'KIMI_CODE_REMOTE_CONTROL_RELAY_URL';
+export const REMOTE_CONTROL_RELAY_URL_ENV = 'DUCK_CODE_REMOTE_CONTROL_RELAY_URL';
 
 export function resolveRemoteControlRelayOrigin(
   env: Readonly<Record<string, string | undefined>> = process.env,
@@ -377,7 +377,7 @@ export async function startRemoteControl(
   const loadRefreshToken = async (): Promise<string> => {
     const current = await storage.load(storageName);
     if (current?.refreshToken === undefined || current.refreshToken.length === 0) {
-      throw new MissingCredentialsError('Remote Control requires a Kimi login. Run `kimi login` first.');
+      throw new MissingCredentialsError('Remote Control requires a Kimi login. Run `duck login` first.');
     }
     return current.refreshToken;
   };
@@ -395,7 +395,7 @@ export async function startRemoteControl(
   const tokenAfterLock = await storage.load(storageName);
   if (tokenAfterLock?.refreshToken !== initialRefreshToken) {
     await lock.release();
-    throw new Error('Remote Control requires a Kimi login. Run `kimi login` first.');
+    throw new Error('Remote Control requires a Kimi login. Run `duck login` first.');
   }
   const client = new RemoteControlClient({
     ...options,
@@ -1059,7 +1059,7 @@ async function connectWebSocket(
   isStopped?: () => boolean,
   agent?: Agent,
 ): Promise<WebSocket> {
-  const protocol = `kimi-code.bearer.${token}`;
+  const protocol = `duck-code.bearer.${token}`;
   if (isWebSocketProtocolToken(protocol)) {
     try {
       return await connectWebSocketAttempt(

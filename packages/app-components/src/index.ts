@@ -16,7 +16,7 @@ export { default as FileTreeSidebar } from './FileTreeSidebar.vue';
 export { default as FileTreeSidebarFrame } from './FileTreeSidebarFrame.vue';
 export { default as GlobalLoading } from './GlobalLoading.vue';
 export { default as HighlightedCode } from './HighlightedCode.vue';
-export { default as KimiCodeWordmark } from './KimiCodeWordmark.vue';
+export { default as DuckCodeWordmark } from './DuckCodeWordmark.vue';
 export { default as KimiMascot } from './KimiMascot.vue';
 export { default as KimiMascotPeek } from './KimiMascotPeek.vue';
 export { default as PinnedSessionList } from './PinnedSessionList.vue';

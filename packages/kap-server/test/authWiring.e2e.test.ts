@@ -121,7 +121,7 @@ describe('production auth wiring', () => {
     const token = (await readFile(join(home as string, 'server.token'), 'utf8')).trim();
     const wsUrl = `ws://127.0.0.1:${(server as RunningServer).port}/api/v1/ws`;
 
-    const ws = await openConn(wsUrl, [`kimi-code.bearer.${token}`]);
+    const ws = await openConn(wsUrl, [`duck-code.bearer.${token}`]);
     sockets.push(ws);
     expect(ws.readyState).toBe(WebSocket.OPEN);
 

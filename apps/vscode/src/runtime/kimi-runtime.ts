@@ -1,7 +1,7 @@
 import {
   activeBusinessWorkspaceName,
   type ManagedAccountProfile,
-} from "@moonshot-ai/kimi-code-oauth";
+} from "@moonshot-ai/duck-code-oauth";
 import {
   createKimiHarness,
   type ClientKind,
@@ -9,7 +9,7 @@ import {
   type Session,
   type SessionSummary,
   type ThinkingEffort,
-} from "@moonshot-ai/kimi-code-sdk";
+} from "@moonshot-ai/duck-code-sdk";
 import { flushTelemetry, setTelemetryContext, track, withTelemetryContext } from "@moonshot-ai/kimi-telemetry";
 
 import { Events } from "../../shared/bridge";
@@ -91,9 +91,9 @@ export class KimiRuntime {
       createKimiHarness({
         homeDir: options.homeDir,
         identity: {
-          productName: "kimi-code-vscode",
+          productName: "duck-code-vscode",
           version: options.version,
-          platform: "kimi_code_vscode",
+          platform: "duck_code_vscode",
         },
         uiMode: "vscode",
         clientKind: VSCODE_CLIENT_KIND,
@@ -312,7 +312,7 @@ export class KimiRuntime {
         const status = await runtime.session.getStatus();
         const modelId = status.model || config.defaultModel;
         const entry = modelId ? config.models?.[modelId] : undefined;
-        if (entry?.provider === "managed:kimi-code") {
+        if (entry?.provider === "managed:duck-code") {
           return true;
         }
       }
@@ -464,9 +464,9 @@ export class KimiRuntime {
       ]);
       const hasManagedToken =
         status?.providers.some(
-          (provider) => provider.providerName === "managed:kimi-code" && provider.hasToken,
+          (provider) => provider.providerName === "managed:duck-code" && provider.hasToken,
         ) ?? false;
-      const hasManagedProviderConfig = Boolean(config?.providers?.["managed:kimi-code"]);
+      const hasManagedProviderConfig = Boolean(config?.providers?.["managed:duck-code"]);
       shouldRevoke = hasManagedToken || hasManagedProviderConfig;
       if (!shouldRevoke) {
         if (workspaceName !== undefined) {
@@ -527,7 +527,7 @@ export class KimiRuntime {
       const config = await this.harness.getConfig();
       const resolvedId = modelId || config.defaultModel;
       const modelEntry = resolvedId ? config.models?.[resolvedId] : undefined;
-      if (modelEntry?.provider !== "managed:kimi-code") {
+      if (modelEntry?.provider !== "managed:duck-code") {
         return;
       }
     } catch (error) {
@@ -586,7 +586,7 @@ export class KimiRuntime {
   }
 
   private ensureOpen(): void {
-    if (this.closed) throw new Error("Kimi runtime is closed.");
+    if (this.closed) throw new Error("Duck Code runtime is closed.");
   }
 }
 

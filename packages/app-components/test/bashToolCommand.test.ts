@@ -40,7 +40,7 @@ function tool(command: string, over: Partial<ToolCall> = {}): ToolCall {
   } as ToolCall;
 }
 
-function mount(target: ToolCall, locale: 'en' | 'zh' = 'en', history?: Map<string, unknown>): HTMLElement {
+function mount(target: ToolCall, locale: 'en' = 'en', history?: Map<string, unknown>): HTMLElement {
   app = createApp({ render: () => h(BashTool, { tool: target }) });
   app.use(createKimiI18n({ locale }));
   if (history) app.provide(HistoryStateKey, history);
@@ -178,7 +178,7 @@ describe('bash tool command', () => {
   });
 
   it('titles the output box Output in a compact head like the command box', async () => {
-    for (const [locale, title] of [['en', 'Output'], ['zh', '输出']] as const) {
+    for (const [locale, title] of [['en', 'Output']] as const) {
       const root = mount(tool(LONG_COMMAND), locale);
       await expand(root);
       const [commandBox, outputBox] = Array.from(root.querySelectorAll<HTMLElement>('.tl-body .tp'));

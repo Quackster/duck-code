@@ -514,7 +514,7 @@ describe('DaemonKimiWebApi.activateSkill', () => {
   beforeEach(() => { vi.stubGlobal('location', { search: '' }); vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => envelope({ activated: true, skill_name: 'example-skill' }))); });
 
   it('keeps ordered multimodal context and client metadata separate from skill arguments', async () => {
-    const metadata = { display_text: 'Save button', kimi_code_composer: { version: 1 } };
+    const metadata = { display_text: 'Save button', duck_code_composer: { version: 1 } };
     await createApi().activateSkill('session-1', 'example-skill', 'user args', [{ type: 'text', text: 'image_ref=shot-1' }, { type: 'image', source: { kind: 'file', fileId: 'image-1' } }, { type: 'text', text: 'after image' }], { metadata });
     const body = JSON.parse(vi.mocked(fetch).mock.calls[0]![1]!.body as string);
     expect(body.metadata).toEqual(metadata);
@@ -1087,7 +1087,7 @@ describe('DaemonKimiWebApi.startOAuthLogin', () => {
 
   const PENDING_FLOW = {
     flow_id: 'oauth_1',
-    provider: 'kimi-code',
+    provider: 'duck-code',
     status: 'pending',
     verification_uri: 'https://example.com/device',
     verification_uri_complete: 'https://example.com/device?code=ABCD',

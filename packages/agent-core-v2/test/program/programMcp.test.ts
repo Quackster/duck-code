@@ -49,7 +49,7 @@ describe('ProgramMcp', () => {
   let environmentServices: IEnvironmentService;
 
   beforeEach(() => {
-    vi.stubEnv('KIMI_CODE_WATCH', 'false');
+    vi.stubEnv('DUCK_CODE_WATCH', 'false');
     homeDir = tempDir('kimi-program-mcp-home-');
     primary = tempDir('kimi-program-mcp-primary-');
     trusted = true;
@@ -124,7 +124,7 @@ describe('ProgramMcp', () => {
   }
 
   async function writeServers(servers: Record<string, McpServerConfig>): Promise<void> {
-    const file = join(primary, '.kimi-code', 'mcp.json');
+    const file = join(primary, '.duck-code', 'mcp.json');
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, JSON.stringify({ mcpServers: servers }), 'utf8');
   }

@@ -26,15 +26,15 @@ export function fontModes(target: FontTarget): FontMode[] {
   return FONT_FOLLOWS[target] === undefined ? ['kimi', 'system', 'custom'] : ['same', 'kimi', 'system', 'custom'];
 }
 
-const KIMI_CODE_FAMILIES: Record<FontTarget, readonly string[]> = {
+const DUCK_CODE_FAMILIES: Record<FontTarget, readonly string[]> = {
   ui: ['Schibsted Grotesk Variable', 'Noto Sans SC Variable'],
   transcript: ['Schibsted Grotesk Variable', 'Noto Sans SC Variable'],
   code: ['JetBrains Mono Variable'],
   terminal: ['JetBrains Mono Variable'],
 };
 
-export function kimiCodeFontFamilies(target: FontTarget): string[] {
-  return [...KIMI_CODE_FAMILIES[target]];
+export function duckCodeFontFamilies(target: FontTarget): string[] {
+  return [...DUCK_CODE_FAMILIES[target]];
 }
 
 export function systemFontKeyword(target: FontTarget): string {
@@ -121,7 +121,7 @@ export function sanitizeFontPrefs(input: unknown, target?: FontTarget): FontPref
 }
 
 function modeFamilies(target: FontTarget, prefs: FontPrefs): string[] {
-  if (prefs.mode === 'kimi') return kimiCodeFontFamilies(target);
+  if (prefs.mode === 'kimi') return duckCodeFontFamilies(target);
   if (prefs.mode === 'custom') return prefs.families;
   return [];
 }

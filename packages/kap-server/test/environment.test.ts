@@ -89,7 +89,7 @@ describe('server-v2 /api/v1 environment routes', () => {
     beforeAll(async () => {
       home = await mkdtemp(join(tmpdir(), 'kimi-server-v2-environment-on-'));
       await writeFile(join(home, 'config.toml'), configToml(), 'utf-8');
-      vi.stubEnv('KIMI_CODE_WATCH', '1');
+      vi.stubEnv('DUCK_CODE_WATCH', '1');
       server = await startServer({
         hostIdentity: TEST_HOST_IDENTITY,
         host: '127.0.0.1',
@@ -101,7 +101,7 @@ describe('server-v2 /api/v1 environment routes', () => {
     });
 
     beforeEach(() => {
-      vi.stubEnv('KIMI_CODE_WATCH', '1');
+      vi.stubEnv('DUCK_CODE_WATCH', '1');
     });
 
     afterAll(async () => {
@@ -154,10 +154,10 @@ describe('server-v2 /api/v1 environment routes', () => {
       );
       const incompatible = await call<null>('GET', `/api/v1/sessions/${id}/environment`);
       expect(incompatible.body.code).toBe(40930);
-      expect(incompatible.body.msg).toContain('Upgrade Kimi Code');
+      expect(incompatible.body.msg).toContain('Upgrade Duck Code');
       const incompatibleList = await call<null>('GET', `/api/v1/sessions/${id}/environments`);
       expect(incompatibleList.body.code).toBe(40930);
-      expect(incompatibleList.body.msg).toContain('Upgrade Kimi Code');
+      expect(incompatibleList.body.msg).toContain('Upgrade Duck Code');
     });
 
     it('creates a session bound to a declared environment via POST /sessions', async () => {

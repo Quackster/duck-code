@@ -52,7 +52,7 @@ jobs:
             exit 1
           fi
       - name: Smoke test CLI bundle
-        run: pnpm -C apps/kimi-code run smoke
+        run: pnpm -C apps/duck-code run smoke
       - name: Pack the CLI, install it outside the repository and globally, and smoke test the installed copies
         run: node scripts/release-smoke/cli.mjs --work "$RUNNER_TEMP/kimi-cli" --global
       - name: Test automatic reconnect on the built CLI
@@ -64,7 +64,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: cli-web-${{ github.sha }}
-          path: apps/kimi-code/web-dist/
+          path: apps/duck-code/web-dist/
           if-no-files-found: error
           retention-days: 7
           overwrite: true
@@ -194,7 +194,7 @@ jobs:
       - name: Typecheck
         run: |
           pnpm exec tsc --version
-          for config in packages/*/tsconfig.json apps/kimi-code/tsconfig.json tests/scenarios/tsconfig.json tests/e2e/tsconfig.json; do
+          for config in packages/*/tsconfig.json apps/duck-code/tsconfig.json tests/scenarios/tsconfig.json tests/e2e/tsconfig.json; do
             # Source-only app packages are typechecked through the desktop
             # renderer program below, not standalone under the root tsc setup.
             case "${config}" in
@@ -204,9 +204,9 @@ jobs:
             pnpm exec tsc -p "${config}" --noEmit
           done
       - name: Typecheck desktop
-        run: pnpm --filter kimi-code-app run typecheck
+        run: pnpm --filter duck-code-app run typecheck
       - name: Typecheck VS Code extension
-        run: pnpm --filter kimi-code run typecheck
+        run: pnpm --filter duck-code run typecheck
       - name: Typecheck vis-server
         run: pnpm --filter @moonshot-ai/vis-server run typecheck
       - name: Typecheck vis-web

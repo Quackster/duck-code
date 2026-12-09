@@ -392,7 +392,7 @@ describe('DaemonClient session action helpers', () => {
   it('model catalog helpers call the catalog and action-suffix routes', async () => {
     const log = createCaseLogger('client helper: model catalog');
     const calls: FetchCall[] = [];
-    const model = testModel({ model: 'kimi-code/kimi-for-coding' });
+    const model = testModel({ model: 'duck-code/kimi-for-coding' });
     const provider = testProvider({ id: 'kimi', models: [model.model] });
     const client = new DaemonClient({
       baseUrl: 'http://server.example.test',
@@ -425,7 +425,7 @@ describe('DaemonClient session action helpers', () => {
     expect(calls.map((call) => [call.init.method, call.url])).toEqual([
       ['GET', 'http://server.example.test/api/v1/auth'],
       ['GET', 'http://server.example.test/api/v1/models'],
-      ['POST', 'http://server.example.test/api/v1/models/kimi-code%2Fkimi-for-coding:set_default'],
+      ['POST', 'http://server.example.test/api/v1/models/duck-code%2Fkimi-for-coding:set_default'],
       ['GET', 'http://server.example.test/api/v1/providers'],
       ['GET', 'http://server.example.test/api/v1/providers/kimi'],
     ]);

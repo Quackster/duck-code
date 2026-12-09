@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { FileTokenStorage, KIMI_CODE_PROVIDER_NAME, resolveKimiTokenStorageName } from '@moonshot-ai/kimi-code-oauth';
+import { FileTokenStorage, DUCK_CODE_PROVIDER_NAME, resolveKimiTokenStorageName } from '@moonshot-ai/duck-code-oauth';
 import {
   registrationRejected,
   serviceError,
@@ -25,7 +25,7 @@ const DEVICE: RelayDevice = {
   alias: 'Workstation',
   status: 'online',
   platform: 'darwin',
-  client_version: 'kimi-code/contract',
+  client_version: 'duck-code/contract',
   local_base_url: 'http://127.0.0.1:58627',
   created_at: '2026-01-01T00:00:00.000Z',
   updated_at: '2026-01-01T00:00:00.000Z',
@@ -39,7 +39,7 @@ const handles: RemoteControlHandle[] = [];
 beforeEach(async () => {
   relay = await startRemoteControlRelay({ refreshToken: REFRESH_TOKEN });
   homeDir = await mkdtemp(join(tmpdir(), 'kimi-rc-fake-relay-'));
-  await new FileTokenStorage(join(homeDir, 'credentials')).save(resolveKimiTokenStorageName({ providerName: KIMI_CODE_PROVIDER_NAME }), {
+  await new FileTokenStorage(join(homeDir, 'credentials')).save(resolveKimiTokenStorageName({ providerName: DUCK_CODE_PROVIDER_NAME }), {
     accessToken: 'contract-access-token',
     refreshToken: REFRESH_TOKEN,
     expiresAt: 0,
@@ -60,8 +60,8 @@ function start(options: Partial<RemoteControlOptions> = {}): Promise<RemoteContr
     homeDir,
     localOrigin: 'http://127.0.0.1:1',
     localServerToken: LOCAL_SERVER_TOKEN,
-    clientVersion: 'kimi-code/contract',
-    urlSource: 'kimi_code_cli',
+    clientVersion: 'duck-code/contract',
+    urlSource: 'duck_code_cli',
     relayOrigin: `${relay.origin}/coding-relay`,
     stderr: { write: () => true },
     ...options,
@@ -90,7 +90,7 @@ describe('the testkit Remote Control relay answers the real tunnel client', () =
           deviceId: handle.deviceId,
           token: REFRESH_TOKEN,
           reply: 'ack',
-          payload: expect.objectContaining({ device_id: handle.deviceId, client_version: 'kimi-code/contract', local_base_url: localOrigin }),
+          payload: expect.objectContaining({ device_id: handle.deviceId, client_version: 'duck-code/contract', local_base_url: localOrigin }),
         },
       ]);
       expect(relay.tunnels()).toEqual([handle.deviceId]);

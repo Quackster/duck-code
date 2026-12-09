@@ -50,7 +50,7 @@ async function settle(): Promise<void> {
   }
 }
 
-function mountTool(component: Component, current: ToolCall, locale: 'en' | 'zh' = 'en') {
+function mountTool(component: Component, current: ToolCall, locale: 'en' = 'en') {
   const i18n = createI18n({
     legacy: false,
     locale,
@@ -150,21 +150,21 @@ describe('tool card disclosure state', () => {
 });
 
 describe('refactored tool cards render and interact', () => {
-  it('BackgroundTaskTool parses task list and task output fields in zh', async () => {
+  it('BackgroundTaskTool parses task list and task output fields', async () => {
     mountTool(BackgroundTaskTool, tool('bg1', 'TaskList', '{"active_only":true}', 'ok', {
       output: ['active_background_tasks: 1\n---\ntask_id: t1\ndescription: Build project\nstatus: running\nkind: shell'],
-    }), 'zh');
+    }), 'en');
     await settle();
-    expect(host.textContent).toContain('1 个任务');
+    expect(host.textContent).toContain('1 task');
     expect(host.textContent).toContain('Build project');
-    expect(host.textContent).toContain('运行中');
+    expect(host.textContent).toContain('Running');
 
     app?.unmount();
     mountTool(BackgroundTaskTool, tool('bg2', 'TaskOutput', '{"task_id":"t9"}', 'ok', {
       output: ['task_id: t9\nstatus: completed\ncommand: pnpm test\nexit_code: 0\n\n[output]\nline 1'],
-    }), 'zh');
+    }), 'en');
     await settle();
-    expect(host.textContent).toContain('已完成');
+    expect(host.textContent).toContain('Completed');
     expect(host.textContent).toContain('pnpm test');
     expect(host.textContent).toContain('line 1');
   });
@@ -185,11 +185,11 @@ describe('refactored tool cards render and interact', () => {
   });
 
   it('GenericTool translates computer-use fields when expanded', async () => {
-    mountTool(GenericTool, tool('gn1', 'mcp__kimi-cu__get_window_state', '{"include_text":true}', 'ok'), 'zh');
+    mountTool(GenericTool, tool('gn1', 'mcp__kimi-cu__get_window_state', '{"include_text":true}', 'ok'), 'en');
     await settle();
     head().click();
     await settle();
-    expect([...host.querySelectorAll('.gt-fields dt')].map((n) => n.textContent)).toEqual(['包含文本']);
+    expect([...host.querySelectorAll('.gt-fields dt')].map((n) => n.textContent)).toEqual(['Include text']);
   });
 
   it('GlobTool lists files and opens the clicked path', async () => {
@@ -213,10 +213,10 @@ describe('refactored tool cards render and interact', () => {
   });
 
   it('GoalTool renders create, update with blank-line truncation, and budget headlines', async () => {
-    mountTool(GoalTool, tool('go1', 'CreateGoal', '{"objective":"Ship v1","completionCriterion":"All tests pass"}', 'ok'), 'zh');
+    mountTool(GoalTool, tool('go1', 'CreateGoal', '{"objective":"Ship v1","completionCriterion":"All tests pass"}', 'ok'), 'en');
     await settle();
     expect(host.textContent).toContain('Ship v1');
-    expect(host.textContent).toContain('进行中');
+    expect(host.textContent).toContain('Active');
     expect(host.textContent).toContain('All tests pass');
 
     app?.unmount();
@@ -229,9 +229,9 @@ describe('refactored tool cards render and interact', () => {
     expect(host.textContent).not.toContain('Write a concise final message.');
 
     app?.unmount();
-    mountTool(GoalTool, tool('go3', 'SetGoalBudget', '{"value":5,"unit":"turns"}', 'ok'), 'zh');
+    mountTool(GoalTool, tool('go3', 'SetGoalBudget', '{"value":5,"unit":"turns"}', 'ok'), 'en');
     await settle();
-    expect(host.textContent).toContain('5 轮');
+    expect(host.textContent).toContain('5 turns');
   });
 
   it('ReadTool shows line range and opens the file at the start line', async () => {
@@ -273,9 +273,9 @@ describe('refactored tool cards render and interact', () => {
     app?.unmount();
     mountTool(WaitForTool, tool('wf3', 'WaitFor', '{}', 'ok', {
       output: ['wait_status: timed_out\nwaited_ms: 60000\ntimeout_ms: 60000\n\n[still_running]\nactive_background_tasks: 2\ntask_id: t1\ndescription: Build app\ntask_id: t2\ndescription: Run tests'],
-    }), 'zh');
+    }), 'en');
     await settle();
-    expect(host.textContent).toContain('等待超时');
+    expect(host.textContent).toContain('Timed out');
     expect(host.textContent).toContain('Build app');
     expect(host.textContent).toContain('Run tests');
   });
