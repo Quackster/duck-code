@@ -93,7 +93,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       await context.globalState.update("kimi.config", undefined);
       await context.globalState.update("kimi.mcpServers", undefined);
       await context.workspaceState.update("kimi.mcpEnabled", undefined);
-      await vscode.window.showInformationMessage("Kimi: Extension UI state cleared.");
+      await vscode.window.showInformationMessage("Duck Code: Extension UI state cleared.");
     },
     "kimi.openInTab": () => {
       provider?.createPanel();
@@ -124,7 +124,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     "kimi.resetKimi": () => provider?.resetAllWebviews(),
     "kimi.logout": async () => {
       await vscode.commands.executeCommand("kimi.webview.focus");
-      await vscode.window.showInformationMessage("Use the logout button in Kimi settings.");
+      await vscode.window.showInformationMessage("Use the logout button in Duck Code settings.");
     },
     "kimi.migrateLegacyData": () => runMigration(true),
   };

@@ -27,9 +27,9 @@ export interface HelpPanelCommand {
 }
 
 const SUBMIT_DESCRIPTIONS: Readonly<Record<FollowUpDelivery, string>> = {
-  default: 'Submit; queues while Kimi is working',
+  default: 'Submit; queues while Duck Code is working',
   'steer-draft': 'Submit; steers into the running turn',
-  queue: 'Submit; queues while Kimi is working',
+  queue: 'Submit; queues while Duck Code is working',
 };
 
 export function keyboardShortcuts(
@@ -121,7 +121,7 @@ export class HelpPanelComponent extends Container implements Focusable {
       accent('─'.repeat(width)),
       currentTheme.boldFg('primary', ' help ') + muted('· Esc / Enter / q to cancel · ↑↓ scroll'),
       '',
-      `  ${dim('Sure, Kimi is ready to help! Just send a message to get started.')}`,
+      `  ${dim('Sure, Duck Code is ready to help! Just send a message to get started.')}`,
       '',
       `  ${currentTheme.bold('Keyboard shortcuts')}`,
       ...shortcuts.map((s) => `    ${kbdColor(s.keys.padEnd(kbdWidth))}  ${dim(s.description)}`),

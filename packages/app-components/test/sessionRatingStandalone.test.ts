@@ -151,7 +151,7 @@ describe('ChatPane session rating placement', () => {
   it('shows the rating after a failed turn that produced no assistant message', async () => {
     mount([userTurn], { turnFailed: true, turnError: { message: 'No response' } });
     await nextTick();
-    expect(host.querySelector('.sr-tailrow .sr-question')?.textContent).toBe('How’s Kimi doing in this session?');
+    expect(host.querySelector('.sr-tailrow .sr-question')?.textContent).toBe('How’s Duck Code doing in this session?');
     expect(ratingBinding.shown).toHaveBeenCalledWith('s1', 'a1');
   });
 

@@ -117,7 +117,7 @@ duck -p --agent reviewer "Review the changes on this branch"
 
 ## Print mode
 
-Use `-p` or `--prompt` to run a single task without opening the interactive terminal UI. Kimi prints the result to standard output and exits automatically, making it well suited for shell scripts, Git hooks, and CI pipelines.
+Use `-p` or `--prompt` to run a single task without opening the interactive terminal UI. Duck Code prints the result to standard output and exits automatically, making it well suited for shell scripts, Git hooks, and CI pipelines.
 
 ### Basic usage
 
@@ -131,7 +131,7 @@ duck -p "Summarize the current repository status"
 duck -m duck-code/kimi-for-coding -p "Explain the latest diff"
 ```
 
-By default, Kimi outputs plain text with output and progress separated. The final reply goes to `stdout`, with each paragraph prefixed by `• `, ready for file redirection or shell pipes; thinking traces, tool progress, and session-resume hints go to `stderr` so they never pollute redirected output.
+By default, Duck Code outputs plain text with output and progress separated. The final reply goes to `stdout`, with each paragraph prefixed by `• `, ready for file redirection or shell pipes; thinking traces, tool progress, and session-resume hints go to `stderr` so they never pollute redirected output.
 
 ::: warning Unattended auto-approval
 `-p` runs without interactive approval prompts. Regular file operations and shell commands are allowed automatically, while `deny` rules in your configuration file still apply.

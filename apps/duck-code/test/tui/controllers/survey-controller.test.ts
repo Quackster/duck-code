@@ -257,7 +257,7 @@ describe('SurveyController engine wiring', () => {
     await harness.flush();
     await harness.appear();
 
-    expect(harness.renderSurvey()).toContain('How is Kimi doing this session? (optional)');
+    expect(harness.renderSurvey()).toContain('How is Duck Code doing this session? (optional)');
     expect(harness.renderSurvey()).toContain('1: Bad');
     expect(harness.track).toHaveBeenCalledTimes(1);
     expect(harness.track).toHaveBeenCalledWith('feedback_survey', {
@@ -434,7 +434,7 @@ describe('SurveyController interaction', () => {
     harness.typeDigit('1');
     await harness.elapse(400);
     expect(harness.controller.handlePreInput(ESC)).toBe(true);
-    expect(harness.renderSurvey()).toContain('How is Kimi doing this session? (optional)');
+    expect(harness.renderSurvey()).toContain('How is Duck Code doing this session? (optional)');
     await harness.elapse(3000);
     expect(harness.track).not.toHaveBeenCalled();
 
@@ -1028,7 +1028,7 @@ describe('SurveyController interaction', () => {
     expect(harness.controller.handlePreInput(ESC)).toBe(true);
     await harness.elapse(3000);
     expect(harness.track).not.toHaveBeenCalled();
-    expect(harness.renderSurvey()).toContain('How is Kimi doing this session? (optional)');
+    expect(harness.renderSurvey()).toContain('How is Duck Code doing this session? (optional)');
   });
 
   it('does not open when the terminal is shorter than the survey needs', async () => {

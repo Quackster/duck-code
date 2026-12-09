@@ -81,7 +81,7 @@ export default {
   signOut: 'Sign out',
   notSignedIn: 'Not signed in',
   signIn: 'Sign in',
-  defaultUserName: 'Kimi User',
+  defaultUserName: 'Duck Code User',
   upgradeMembership: 'Upgrade membership',
   logoutConfirmTitle: 'Sign out',
   logoutConfirmMessage: 'Are you sure you want to sign out?',

@@ -186,7 +186,7 @@ export const authHandlers: Record<string, Handler<any, any>> = {
         ctx.broadcast(Events.ModelCatalogChanged, {});
         return { success: true };
       } catch (error) {
-        ctx.logError("Kimi login failed", error);
+        ctx.logError("Duck Code login failed", error);
         await updateLoginContext(ctx.harness).catch((statusError: unknown) => {
           ctx.logError("Unable to refresh login status after a failed login", statusError);
         });
@@ -216,7 +216,7 @@ export const authHandlers: Record<string, Handler<any, any>> = {
         ctx.broadcast(Events.ModelCatalogChanged, {});
         return { success: true };
       } catch (error) {
-        ctx.logError("Kimi logout failed", error);
+        ctx.logError("Duck Code logout failed", error);
         await updateLoginContext(ctx.harness).catch((statusError: unknown) => {
           ctx.logError("Unable to refresh login status after a failed logout", statusError);
         });
@@ -328,7 +328,7 @@ export const authHandlers: Record<string, Handler<any, any>> = {
         if (error instanceof OAuthWorkspaceSwitchError && error.committed) {
           ctx.runtime.bumpAuthGeneration();
         }
-        ctx.logError("Kimi workspace switch failed", error);
+        ctx.logError("Duck Code workspace switch failed", error);
         return mapManagedAuthFailure(error, () => {
           if (
             error instanceof OAuthWorkspaceSwitchError &&

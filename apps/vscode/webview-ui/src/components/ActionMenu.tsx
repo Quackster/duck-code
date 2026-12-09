@@ -459,7 +459,7 @@ export function ActionMenu({ className, onAuthAction }: ActionMenuProps) {
               </MenuItem>
               <MenuItem onClick={handleReset}>
                 <IconRefresh className="size-4 text-muted-foreground" />
-                <span className="flex-1">Reset Kimi</span>
+                <span className="flex-1">Reset Duck Code</span>
               </MenuItem>
             </MenuSection>
 
@@ -487,11 +487,11 @@ export function ActionMenu({ className, onAuthAction }: ActionMenuProps) {
                 >
                   <IdentityAvatar
                     src={accountProfile.avatar}
-                    name={accountProfile.nickname || "Kimi User"}
+                    name={accountProfile.nickname || "Duck Code User"}
                     shape="circle"
                   />
                   <span className="flex-1 min-w-0 truncate text-xs text-foreground">
-                    {accountProfile.nickname || "Kimi User"}
+                    {accountProfile.nickname || "Duck Code User"}
                   </span>
                   {accountProfile.userLevelName && (
                     <Badge variant="secondary" className="h-5 px-2 text-[11px] font-medium">

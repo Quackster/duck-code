@@ -79,7 +79,7 @@ describe('UsagePanelComponent', () => {
     expect(output).toContain('5h limit');
     expect(output).toContain('Monthly limit');
     expect(output).toContain('40% used');
-    expect(output).toContain('kimi 15% · code 25%');
+    expect(output).toContain('models 15% · code 25%');
   });
 
   it('shows "reset" when the reset timestamp is already in the past', () => {

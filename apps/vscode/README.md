@@ -4,7 +4,7 @@ AI coding assistant for VS Code, built for long-context workflows and complex co
 
 ## Features
 
-- **Works alongside you**: Kimi autonomously explores your codebase, reads and writes code, and runs terminal commands with your permission
+- **Works alongside you**: Duck Code autonomously explores your codebase, reads and writes code, and runs terminal commands with your permission
 - **Thinking controls**: Toggle reasoning or choose a model-supported thinking effort
 - **Provider-aware models**: Distinguish and select same-named models across configured providers
 - **Native editor integration**: Review AI-proposed changes directly in VS Code's diff viewer
@@ -17,8 +17,8 @@ Duck Code requires VS Code 1.100.0 or later.
 
 1. Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=moonshot-ai.duck-code)
 2. Open a folder in VS Code
-3. Click the Kimi icon in the Activity Bar
-4. Sign in with a [kimi.com/code](https://www.kimi.com/code) subscription, or use a provider already configured in the shared `config.toml`
+3. Click the Duck Code icon in the Activity Bar
+4. Sign in with a [Duck Code subscription](https://www.kimi.com/code), or use a provider already configured in the shared `config.toml`
 
 The extension runs the Duck Code Node SDK in the VS Code Extension Host. When
 the extension and the Duck Code terminal app resolve to the same
@@ -36,7 +36,7 @@ See [the changelog](CHANGELOG.md) for the full compatibility notes.
 
 ## Docs
 
-Official doc for Duck Code can be found at [www.kimi.com/code/docs](https://www.kimi.com/code/docs/en/duck-code-for-vscode/guides/getting-started.html)
+Official docs for Duck Code can be found at [Duck Code docs](https://www.kimi.com/code/docs/en/duck-code-for-vscode/guides/getting-started.html)
 
 ## License
 

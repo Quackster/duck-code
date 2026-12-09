@@ -139,7 +139,7 @@ export function LoginScreen({ onLoginSuccess, onSkip }: LoginScreenProps) {
           <div className="space-y-2">
             <h1 className="text-lg font-semibold">Welcome to Duck Code</h1>
             <div className="text-left space-y-2">
-              <p className="text-xs leading-5">Use Duck Code with your Kimi account subscription or your existing API setup.</p>
+              <p className="text-xs leading-5">Use Duck Code with your account subscription or your existing API setup.</p>
             </div>
           </div>
 
@@ -157,9 +157,9 @@ export function LoginScreen({ onLoginSuccess, onSkip }: LoginScreenProps) {
                 }}
                 className="w-full justify-center gap-2"
               >
-                Sign in with Kimi Account
+                Sign in with Duck Code Account
               </Button>
-              <p className="text-[11px] text-muted-foreground leading-4">Use your Kimi account and Duck Code subscription.</p>
+              <p className="text-[11px] text-muted-foreground leading-4">Use your Duck Code account and subscription.</p>
             </div>
 
             <div className="text-left space-y-1">

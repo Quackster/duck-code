@@ -1879,7 +1879,7 @@ describe('PluginsPanel', () => {
       const dialog = guideDialog();
       expect(dialog).not.toBeNull();
       expect(dialog?.querySelector('.ui-dialog__close')).toBeNull();
-      expect(dialog?.textContent).toContain('Select a browser, then install and enable the Kimi browser extension');
+      expect(dialog?.textContent).toContain('Select a browser, then install and enable the browser extension');
       expect(dialog?.querySelectorAll('.wb-guide__browser')).toHaveLength(2);
       expect(fakes.track).toHaveBeenCalledWith('webbridge_guide_show', {
         plugin_id: 'kimi-webbridge',

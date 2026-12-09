@@ -146,7 +146,7 @@ describe('follow-up behavior preference', () => {
     expect(lines).toContain(' Follow-up behavior');
     expect(lines).toContain('  ❯ Queue ← current');
     expect(lines).toContain('    Steer');
-    expect(lines.map((line) => line.trim())).toContain('Enter queues follow-ups until Kimi finishes. Ctrl-Enter steers one.');
+    expect(lines.map((line) => line.trim())).toContain('Enter queues follow-ups until Duck Code finishes. Ctrl-Enter steers one.');
 
     picker.handleInput('\u001B[B');
     picker.handleInput('\r');
@@ -157,8 +157,8 @@ describe('follow-up behavior preference', () => {
   });
 
   it.each([
-    [true, 'Enter queues follow-ups until Kimi finishes. Ctrl-Enter steers one.', 'Enter steers follow-ups into the current turn. Ctrl-Enter queues one.'],
-    [false, 'Enter queues follow-ups until Kimi finishes.', 'Enter steers follow-ups into the current turn. Ctrl-Q queues one.'],
+    [true, 'Enter queues follow-ups until Duck Code finishes. Ctrl-Enter steers one.', 'Enter steers follow-ups into the current turn. Ctrl-Enter queues one.'],
+    [false, 'Enter queues follow-ups until Duck Code finishes.', 'Enter steers follow-ups into the current turn. Ctrl-Q queues one.'],
   ])('names only the keys this terminal reports (Ctrl-Enter recognized: %s)', (ctrlEnterRecognized, queue, steer) => {
     const picker = new FollowUpBehaviorSelectorComponent({
       currentValue: 'queue',

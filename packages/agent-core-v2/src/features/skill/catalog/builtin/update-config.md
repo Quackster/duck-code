@@ -73,7 +73,7 @@ Don't edit the target file in place, and **don't rewrite it from scratch** — i
 
 ## Capability 3: validate the candidate file (must pass before overwrite)
 
-Use **`duck doctor`** to validate the candidate you wrote — it doesn't start the TUI and doesn't modify any file; it runs kimi's own parser + schema (syntax and schema together), so it's the authoritative check. Pick the subcommand by which file you changed, and pass the **candidate** path explicitly:
+Use **`duck doctor`** to validate the candidate you wrote — it doesn't start the TUI and doesn't modify any file; it runs Duck Code's own parser + schema (syntax and schema together), so it's the authoritative check. Pick the subcommand by which file you changed, and pass the **candidate** path explicitly:
 
 - changed `config.toml` → `duck doctor config <config-new.toml path>`
 - changed `tui.toml` → `duck doctor tui <tui-new.toml path>`

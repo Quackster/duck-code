@@ -62,9 +62,9 @@ rest of this skill, `<DUCK_CODE_HOME>` means that resolved data root —
   there is none. Use for Claude-compatible, repo-shared, or cross-agent
   servers.
 - Project-local: `<project root>/.duck-code/mcp.json`. Use for
-  Kimi-specific overrides; Kimi does not read this file from
+  Duck Code-specific overrides; Duck Code does not read this file from
   subdirectories. When `<cwd>` is not the project root, say in the
-  announcement before the write that Kimi loads this file for sessions
+  announcement before the write that Duck Code loads this file for sessions
   anywhere in this git checkout, while a project opened directly at
   `<cwd>` (for example one created for this folder in the desktop app)
   reads `<cwd>/.duck-code/mcp.json` instead.
@@ -108,7 +108,7 @@ For changes, the flow is:
 1. **Pick a scope.** Infer it from the user's words when you can
    (global / everywhere / all projects → user-global; root / repo /
    shared / cross-agent / Claude / `.mcp.json` → project-root; cwd /
-   current directory / Kimi-specific / `.duck-code` → project-local). When
+   current directory / Duck Code-specific / `.duck-code` → project-local). When
    the request is genuinely scope-less, use one `AskUserQuestion` to ask
    user-global vs project-root vs project-local, defaulting to
    user-global. Use plain text for every other question — `AskUserQuestion`

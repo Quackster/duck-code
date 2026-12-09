@@ -3399,7 +3399,7 @@ command = "vim"
       'k2',
     );
     const transcript = stripSgr(renderTranscript(driver));
-    expect(transcript).toContain("Thanks for taking the time to write this. It'll help us make Kimi better");
+    expect(transcript).toContain("Thanks for taking the time to write this. It'll help us make Duck Code better");
     expect(transcript).toContain('Feedback ID: 3');
     expect(transcript).toContain('attachment upload failed');
   });
@@ -8413,8 +8413,8 @@ command = "vim"
               );
             });
             const lines = driver.state.editorContainer.render(120).map(stripSgr);
-            expect(lines).toContainEqual(expect.stringMatching(/^\s+Ctrl-Q\s+Submit; queues while Kimi is working$/));
-            expect(lines.some((line) => /^\s+Ctrl-Enter\s+Submit; queues while Kimi is working$/.test(line))).toBe(
+            expect(lines).toContainEqual(expect.stringMatching(/^\s+Ctrl-Q\s+Submit; queues while Duck Code is working$/));
+            expect(lines.some((line) => /^\s+Ctrl-Enter\s+Submit; queues while Duck Code is working$/.test(line))).toBe(
               ctrlEnterRecognized,
             );
           } finally {
@@ -16839,7 +16839,7 @@ describe('KimiTUI session rating survey', () => {
       });
       await vi.advanceTimersByTimeAsync(2_000);
       const docked = stripSgr(driver.state.surveyContainer.render(120).join('\n'));
-      expect(docked).toContain('How is Kimi doing this session? (optional)');
+      expect(docked).toContain('How is Duck Code doing this session? (optional)');
       expect(docked).toContain('1: Bad  2: Fine  3: Good  0: Dismiss');
       expect(harness.trackWithContext).toHaveBeenCalledTimes(1);
       expect(harness.trackWithContext).toHaveBeenCalledWith(
@@ -16894,7 +16894,7 @@ describe('KimiTUI session rating survey', () => {
       vi.advanceTimersByTime(3_000);
       expect(harness.trackWithContext).toHaveBeenCalledTimes(1);
       expect(stripSgr(driver.state.surveyContainer.render(120).join('\n'))).toContain(
-        'How is Kimi doing this session? (optional)',
+        'How is Duck Code doing this session? (optional)',
       );
 
       driver.state.editor.setText('');
@@ -16970,7 +16970,7 @@ describe('KimiTUI session rating survey', () => {
       await vi.advanceTimersByTimeAsync(2_000);
 
       expect(stripSgr(driver.state.surveyContainer.render(120).join('\n'))).toContain(
-        'How is Kimi doing this session? (optional)',
+        'How is Duck Code doing this session? (optional)',
       );
       expect(harness.trackWithContext).toHaveBeenCalledTimes(1);
       expect(harness.trackWithContext).toHaveBeenCalledWith(

@@ -7,8 +7,8 @@ Plugins package reusable Duck Code CLI capabilities into installable units: they
 Run `/plugins` in the TUI to open the plugin manager. It is a single panel with four tabs, switched with `Tab` / `Shift-Tab`:
 
 - **Installed**: Manage installed plugins
-- **Official**: Kimi-maintained marketplace plugins
-- **Curated**: Third-party plugins from Kimi partners in the default marketplace
+- **Official**: Duck Code-maintained marketplace plugins
+- **Curated**: Third-party plugins from Duck Code partners in the default marketplace
 - **Custom**: Install from a URL
 
 The panel keeps its dimensions while you scroll or switch tabs. Use `↑` / `↓` to move through long catalogs one plugin at a time. Marketplace entries show up to three lines of description and omit the ID, category, and keyword metadata row.
@@ -84,7 +84,7 @@ Installations remain shared under `$DUCK_CODE_HOME`. An entry hidden on one host
 
 ## Official Plugins
 
-Official plugins are plugins and built-in product capabilities maintained by Kimi. There are currently three:
+Official plugins are plugins and built-in product capabilities maintained by Duck Code. There are currently three:
 
 - **[Kimi Datasource](#kimi-datasource)**: Query financial market data, financial news, macroeconomic indicators, corporate registration records, academic literature, Chinese laws and regulations, and official data from intergovernmental organizations in natural language
 - **[Kimi Browser Extension](#kimi-browser-extension)**: Let AI drive your own browser to get web tasks done
@@ -376,7 +376,7 @@ After installing and enabling the plugin, type this in the chat:
 /kimi-finance:report TSLA
 ```
 
-Kimi replaces `$ARGUMENTS` in the body with `TSLA`, then runs the prompt. The three details below cover each step.
+Duck Code replaces `$ARGUMENTS` in the body with `TSLA`, then runs the prompt. The three details below cover each step.
 
 ### Declaring Commands (the `commands` field)
 

@@ -59,12 +59,12 @@
         "kimi.autosave": {
           "type": "boolean",
           "default": true,
-          "description": "Automatically save files before Kimi reads or writes them"
+          "description": "Automatically save files before Duck Code reads or writes them"
         },
         "kimi.enableNewConversationShortcut": {
           "type": "boolean",
           "default": false,
-          "description": "Use Cmd/Ctrl+N to start a new conversation when Kimi is focused"
+          "description": "Use Cmd/Ctrl+N to start a new conversation when Duck Code is focused"
         },
         "kimi.useCtrlEnterToSend": {
           "type": "boolean",
@@ -94,7 +94,7 @@
             "Share once when conversation starts",
             "Share when active file changes"
           ],
-          "description": "Control when to share the active editor's file and cursor position with Kimi"
+          "description": "Control when to share the active editor's file and cursor position with Duck Code"
         }
       }
     },
@@ -135,7 +135,7 @@
       },
       {
         "command": "kimi.resetKimi",
-        "title": "Duck Code: Reset Kimi (in case of any issues/no response)",
+        "title": "Duck Code: Reset Duck Code (in case of any issues/no response)",
         "icon": "$(refresh)"
       },
       {

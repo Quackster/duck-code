@@ -8,7 +8,7 @@ Run `/worktree` in a local Git repository to list, create, switch into, and dele
 
 ## Starting in a worktree from the CLI with `duck -w`
 
-Run `duck -w` (or `duck --worktree`) inside a local Git repository to create a managed worktree under `$DUCK_CODE_HOME/worktrees/` and start working there. Because managed worktrees live under your Kimi data directory, they never add untracked folders to your repository and require no `.gitignore` changes.
+Run `duck -w` (or `duck --worktree`) inside a local Git repository to create a managed worktree under `$DUCK_CODE_HOME/worktrees/` and start working there. Because managed worktrees live under your Duck Code data directory, they never add untracked folders to your repository and require no `.gitignore` changes.
 
 ```sh
 # Create from the current HEAD with an auto-generated name (for example, 1202-kimi)

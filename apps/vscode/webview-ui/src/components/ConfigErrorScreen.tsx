@@ -66,7 +66,7 @@ function NoModelsContent({ onRefresh, onBackToLogin }: Pick<Props, "onRefresh" |
           <span className="text-sm font-medium">Model setup required</span>
         </div>
         <p className="text-xs text-muted-foreground">
-          Sign in with a Kimi account, or configure a provider and model in your shared Duck Code <code className="bg-muted px-1 rounded">config.toml</code>.
+          Sign in with a Duck Code account, or configure a provider and model in your shared Duck Code <code className="bg-muted px-1 rounded">config.toml</code>.
         </p>
       </div>
 

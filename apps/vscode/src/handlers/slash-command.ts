@@ -70,7 +70,7 @@ export async function runHostSlashCommand(
       emit(result.message);
       if (result.sensitive) {
         void vscode.window.showWarningMessage(
-          "Kimi: The imported file may contain API keys, tokens, or credentials.",
+          "Duck Code: The imported file may contain API keys, tokens, or credentials.",
         );
       }
     } else {
@@ -216,7 +216,7 @@ async function exportContext(
     `Exported ${String(context.history.length)} messages to ${outputPath}\n\n` +
     "Note: The exported file may contain sensitive information. Please be cautious when sharing it externally.",
   );
-  void vscode.window.showInformationMessage("Kimi: Session exported.", "Open File").then((action) => {
+  void vscode.window.showInformationMessage("Duck Code: Session exported.", "Open File").then((action) => {
     if (action !== "Open File") return;
     void vscode.window.showTextDocument(vscode.Uri.file(outputPath));
   });

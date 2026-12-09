@@ -7,7 +7,7 @@ import SessionRatingRow from '../src/chat/SessionRatingRow.vue';
 
 type RatingView = Exclude<AppSessionRatingView, { phase: 'closed' }>;
 
-const QUESTION = 'How’s Kimi doing in this session?';
+const QUESTION = 'How’s Duck Code doing in this session?';
 const OPEN: RatingView = { phase: 'open', appearanceId: 'a1', survey: 'session' };
 
 function pendingView(response: AppSessionRatingResponse = 'good'): RatingView {

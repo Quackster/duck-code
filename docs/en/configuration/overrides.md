@@ -90,7 +90,7 @@ Mutual exclusion rules (startup fails if violated):
 **Isolated test environment**: use a separate data directory to avoid polluting the main config and sessions:
 
 ```sh
-DUCK_CODE_HOME="$PWD/.kimi-sandbox" kimi
+DUCK_CODE_HOME="$PWD/.duck-code-sandbox" duck
 ```
 
 **One-off test key**: since provider credentials are read only from the config file, write a test key into the `env` sub-table:

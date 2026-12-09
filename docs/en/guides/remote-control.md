@@ -1,6 +1,6 @@
 # Remote Control
 
-Start Duck Code CLI with remote control enabled by running `duck rc` in a terminal — it generates a link that can remotely control this machine. Scan the QR code with your phone to open the link, or visit it directly on another device. After opening the link, log in with the same Kimi account as in your local Duck Code CLI to check on task progress, handle approvals, continue conversations, or start new sessions. Tasks always run on your machine — the web page is just a remote window.
+Start Duck Code CLI with remote control enabled by running `duck rc` in a terminal — it generates a link that can remotely control this machine. Scan the QR code with your phone to open the link, or visit it directly on another device. After opening the link, log in with the same Duck Code account as in your local Duck Code CLI to check on task progress, handle approvals, continue conversations, or start new sessions. Tasks always run on your machine — the web page is just a remote window.
 
 ## Getting started
 
@@ -9,8 +9,8 @@ Start Duck Code CLI with remote control enabled by running `duck rc` in a termin
 Before turning on Remote Control, make sure your machine meets the following conditions:
 
 - **Duck Code CLI installed**: see [Getting started](./getting-started.md)
-- **Logged in to your Kimi account with a paid membership**: Remote Control requires a paid membership and is not available to free users
-- **Machine stays awake and online**: Remote Control depends on a persistent connection between your machine and the Kimi service; remote sessions are unavailable after shutdown, sleep, or network loss
+- **Logged in to your Duck Code account with a paid membership**: Remote Control requires a paid membership and is not available to free users
+- **Machine stays awake and online**: Remote Control depends on a persistent connection between your machine and the Duck Code service; remote sessions are unavailable after shutdown, sleep, or network loss
 
 ### Step 1: Start Remote Control
 
@@ -31,12 +31,12 @@ The Remote Control link is a remote control entry point to this machine — anyo
 Two limitations:
 
 - Only one Remote Control instance can run per machine. Starting it again reports the existing instance and prints the link already in use — see [How to turn off Remote Control](#how-to-turn-off-remote-control) for how to stop the old one
-- Remote Control cannot be combined with `--dangerous-bypass-auth`, and it only binds to the loopback address (`--host` LAN sharing is not supported — remote access goes through the Kimi relay service)
+- Remote Control cannot be combined with `--dangerous-bypass-auth`, and it only binds to the loopback address (`--host` LAN sharing is not supported — remote access goes through the Duck Code relay service)
 
 ### Step 2: Connect from another device
 
 1. Open the access URL from the startup output in a browser on your phone or another computer — on a phone, you can also scan the QR code in the terminal directly.
-2. Log in with the same Kimi account as on the machine.
+2. Log in with the same Duck Code account as on the machine.
 3. After logging in, pick this machine in the device list (shown by its hostname) to see its sessions and start working.
 
 Remote Control works in the browser.
@@ -78,7 +78,7 @@ Remote Control is only a remote window — all computation and file operations s
 | Running Shell commands | Yes |
 | Using local MCP | Yes |
 | Phone or browser UI | No |
-| Session sync | Via the Kimi service |
+| Session sync | Via the Duck Code service |
 
 ## Disconnects, sleep, and recovery
 
@@ -94,9 +94,9 @@ Remote Control is only a remote window — all computation and file operations s
 
 | | Duck Code Web | Remote Control |
 | --- | --- | --- |
-| Access scope | `localhost`, or the LAN with `--host` | Any device on the public internet (via the Kimi relay) |
+| Access scope | `localhost`, or the LAN with `--host` | Any device on the public internet (via the Duck Code relay) |
 | How to start | Run `duck web` in a terminal | `duck rc`, `duck web --remote-control`, or `/remote-control` in the CLI |
-| Authentication | Local token | Log in with the same Kimi account |
+| Authentication | Local token | Log in with the same Duck Code account |
 | Where data and execution live | Your machine | Your machine (the web page is just a remote window) |
 | Typical scenario | GUI in a local browser | Following up remotely from a phone, tablet, or another computer |
 
@@ -106,7 +106,7 @@ For the web interface's features, see [Using Duck Code in the browser](./web.md)
 
 ### How remote devices authenticate
 
-A remote device must log in with the same Kimi account as the machine to view and control sessions. Your devices are never exposed to other accounts, and there is no public link that works without logging in.
+A remote device must log in with the same Duck Code account as the machine to view and control sessions. Your devices are never exposed to other accounts, and there is no public link that works without logging in.
 
 ### Does the access URL contain sensitive information
 
@@ -139,7 +139,7 @@ Check in this order:
 1. **Wake state**: make sure the machine is awake and hasn't gone to sleep
 2. **Network connectivity**: can the machine reach the internet
 3. **Process status**: is the Remote Control process running on the machine
-4. **Account match**: is the web side logged in with the same Kimi account
+4. **Account match**: is the web side logged in with the same Duck Code account
 5. **Firewall and proxy**: is your corporate network or proxy blocking `code-rc.kimi.com`
 
 ## Next steps

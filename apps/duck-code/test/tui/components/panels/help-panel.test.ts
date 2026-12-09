@@ -16,7 +16,7 @@ function strip(text: string): string {
 }
 
 describe('HelpPanelComponent', () => {
-  const QUEUES = 'Submit; queues while Kimi is working';
+  const QUEUES = 'Submit; queues while Duck Code is working';
   const STEERS = 'Submit; steers into the running turn';
 
   it.each([
