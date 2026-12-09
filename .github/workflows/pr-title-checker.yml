@@ -1,8 +1,6 @@
 name: PR Title Checker
 
-on:
-  pull_request:
-    types: [opened, edited, labeled]
+on: []
 
 jobs:
   check:

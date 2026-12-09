@@ -1,7 +1,6 @@
 name: Manual Native Bundle
 
-on:
-  workflow_dispatch:
+on: []
 
 permissions:
   contents: read

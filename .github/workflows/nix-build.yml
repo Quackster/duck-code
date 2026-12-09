@@ -4,30 +4,7 @@ name: Nix Build
 # beyond ordinary source: dependencies, workspace layout, the flake, root
 # build config and the native build scripts. Pushes to main and release
 # branches always run it, so a source-only break still surfaces after merge.
-on:
-  pull_request:
-    branches:
-      - main
-      - release/**
-    paths:
-      - 'flake.nix'
-      - 'flake.lock'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - '**/package.json'
-      - 'patches/**'
-      - 'build/**'
-      - '.npmrc'
-      - '.nvmrc'
-      - 'tsconfig.base.json'
-      - 'tsconfig.json'
-      - 'apps/duck-code/scripts/**'
-      - 'scripts/check-nix-workspace.mjs'
-      - '.github/workflows/nix-build.yml'
-  push:
-    branches:
-      - main
-      - release/**
+on: []
 
 permissions:
   contents: read

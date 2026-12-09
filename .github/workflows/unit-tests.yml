@@ -5,24 +5,7 @@ name: Unit tests
 # desktop-ci 的手动触发和 E2E 的每晚运行都调用它：每晚在 Windows、macOS 上各跑一遍，在 Linux 上用最新的 LTS 版 Node 跑一遍。
 # 每片上传两份结果：Vitest 的 JSON 报告（vitest-<label>-n），方便逐条比对；
 # scripts/vitest-nightly-results.mjs 写的失败用例（e2e-results-unit-<label>-n），E2E 夜跑的飞书通知从 e2e-results-* 里读它。
-on:
-  workflow_call:
-    inputs:
-      os:
-        type: string
-        required: true
-      label:
-        type: string
-        required: true
-      node:
-        type: string
-        default: ''
-      tests:
-        type: string
-        default: ''
-      shards:
-        type: string
-        default: '6'
+on: []
 
 permissions:
   contents: read

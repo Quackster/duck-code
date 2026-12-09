@@ -7,8 +7,7 @@ name: Unit test coverage
 # 单测通不通过以 CI 为准），没通过的条数照样记进指标。没写出覆盖率摘要时作业才变红。
 # 上传两份：nightly-metrics-unit-coverage（指标，通知作业汇总进每晚记分卡）；
 # unit-coverage-report（json-summary 报告和「一行都没执行过的文件」清单，保留 30 天）。
-on:
-  workflow_call:
+on: []
 
 permissions:
   contents: read

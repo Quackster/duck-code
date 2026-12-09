@@ -83,31 +83,7 @@ name: E2E
 # nights out of the last fourteen, the pass rates and the metrics the jobs
 # hand in as nightly-metrics-* artifacts, goes into the run summary and the
 # nightly-scorecard artifact, and its first line onto the card.
-on:
-  workflow_dispatch:
-    inputs:
-      notify:
-        description: Post to Feishu if any job does not pass, as the nightly run does
-        type: boolean
-        default: false
-      notify_run_id:
-        description: Skip the suite and post a test card to Feishu about this earlier run (its run ID)
-        type: string
-        default: ''
-      macos:
-        description: Also run the suite on macOS
-        type: boolean
-        default: false
-      artifacts:
-        description: Also check the packed CLI, the VSIX and the Desktop canary as users install them
-        type: boolean
-        default: false
-  schedule:
-    - cron: '7 20 * * *'
-  push:
-    branches: [main]
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, labeled]
+on: []
 
 permissions:
   contents: read

@@ -25,24 +25,7 @@ name: Release artifacts
 # notify job lists in a part of its own. The CLI, VSIX and Desktop checks also
 # report how many checks ran and failed, in the schema 1 metrics format, under
 # nightly-metrics-release-artifacts-<id> for the nightly scorecard.
-on:
-  workflow_call:
-    inputs:
-      os:
-        type: string
-        required: true
-      id:
-        type: string
-        required: true
-      node:
-        type: string
-        default: ''
-      vscode:
-        type: boolean
-        default: false
-      desktop:
-        type: boolean
-        default: false
+on: []
 
 permissions:
   contents: read

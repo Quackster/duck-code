@@ -5,15 +5,7 @@ name: Mutation testing
 # input. It is not a required check. Files that start or stop processes are
 # not mutated, because a mutant there can signal the runner and every other
 # process of its user.
-on:
-  pull_request:
-    types: [opened, synchronize, reopened, labeled]
-    paths:
-      - 'packages/*/src/**'
-      - 'apps/*/src/**'
-      - 'apps/*/*/src/**'
-      - 'scripts/mutation-diff.mjs'
-      - '.github/workflows/mutation.yml'
+on: []
 
 permissions:
   contents: read

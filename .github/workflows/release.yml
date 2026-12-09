@@ -1,14 +1,6 @@
 name: Release
 
-on:
-  push:
-    branches: ['release/*']
-  workflow_dispatch:
-    inputs:
-      sha:
-        description: 'Exact release commit; defaults to the selected branch head'
-        required: false
-        type: string
+on: []
 
 concurrency:
   group: release-${{ github.ref }}-${{ inputs.sha || github.sha }}

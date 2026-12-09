@@ -1,25 +1,6 @@
 name: Publish VS Code extension
 
-on:
-  workflow_dispatch:
-    inputs:
-      sha:
-        description: 'Exact release commit on this release branch; defaults to the selected branch head'
-        required: false
-        type: string
-        default: ''
-  workflow_call:
-    inputs:
-      sha:
-        description: 'Exact release commit'
-        required: false
-        type: string
-        default: ''
-    secrets:
-      VSCE_PAT:
-        required: false
-      OVSX_PAT:
-        required: false
+on: []
 
 concurrency:
   group: vscode-publish-${{ github.ref }}

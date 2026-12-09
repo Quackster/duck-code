@@ -1,14 +1,7 @@
 name: Canary Release
 run-name: Canary Release (${{ inputs.trigger }}) · ${{ github.ref_name }}
 
-on:
-  workflow_dispatch:
-    inputs:
-      trigger:
-        description: 'Why this canary release is built'
-        type: choice
-        options: [nightly, manual]
-        default: manual
+on: []
 
 concurrency:
   group: duck-code-canary-release

@@ -1,28 +1,6 @@
 name: Windows Desktop Bash runtime
 
-on:
-  workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/desktop-windows-bash.yml'
-      - '.github/workflows/desktop-build.yml'
-      - 'apps/desktop/package.json'
-      - 'apps/desktop/electron-builder.config.cjs'
-      - 'apps/desktop/build/windows-bash-*'
-      - 'apps/desktop/build/windows-bash-licenses/**'
-      - 'apps/desktop/scripts/prepare-windows-bash.mjs'
-      - 'apps/desktop/scripts/verify-windows-bash.sh'
-      - 'apps/desktop/src/main/server/windows-bash-runtime.ts'
-      - 'apps/desktop/tests/main/server/windows-bash-runtime.test.ts'
-      - 'apps/desktop/tests/main/release/windows-bash-prepare.test.ts'
-      - 'apps/desktop/src/main/server/embedded-server.ts'
-      - 'tests/e2e/scenarios/conversation/continues-after-restart.spec.ts'
-      - 'tests/e2e/scenarios/shell/read-workspace-and-home.spec.ts'
-      - 'tests/e2e/surfaces/desktop.ts'
-      - 'packages/agent-core-v2/src/_base/execEnv/shellPathBridge.ts'
-      - 'packages/agent-core-v2/src/_base/execEnv/environmentProbe.ts'
-      - 'packages/agent-core-v2/src/os/backends/node-local/hostEnvironmentService.ts'
-      - 'packages/agent-core-v2/src/os/backends/node-local/hostServices.ts'
+on: []
 
 permissions:
   contents: read

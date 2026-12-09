@@ -17,76 +17,7 @@ run-name: Build ${{ inputs.preview && 'Preview' || (inputs.canary || github.even
 #   AZURE_TRUSTED_SIGNING_ENDPOINT                  工件签名帐户区域端点（如 https://eus.codesigning.azure.net）
 #   AZURE_TRUSTED_SIGNING_ACCOUNT_NAME              工件签名帐户名
 #   AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_NAME  证书配置文件名
-on:
-  push:
-    branches: ['release/**']
-  workflow_dispatch:
-    inputs:
-      canary:
-        description: 'Duck Code Canary 内测构建：macOS arm64、Windows x64 和 Linux x64，使用目标正式版的 Canary 版本，发布 GitHub prerelease'
-        required: false
-        type: boolean
-        default: false
-      target-version:
-        description: 'Canary 目标正式版；release 分支自动计算，其他分支必须填写'
-        type: string
-        required: false
-      preview:
-        description: '独立 Preview 体验包：macOS arm64 和 Windows x64，只上传 Artifact，不发布更新；与 canary 互斥'
-        required: false
-        type: boolean
-        default: false
-      retention-days:
-        description: 'Artifact 保留天数'
-        required: false
-        type: number
-        default: 7
-      upload-artifact-prefix:
-        description: 'Artifact 名前缀（留空自动带构建类型和分支名）'
-        required: false
-        type: string
-        default: ''
-  # release.yml 通过 workflow_call 调用本 workflow 打发版产物。
-  workflow_call:
-    inputs:
-      sha:
-        description: 'Exact release commit'
-        required: false
-        type: string
-        default: ''
-      renderer-ci-run-id:
-        description: 'Optional workflow run containing a prebuilt Desktop renderer for this SHA'
-        type: string
-        default: ''
-      pnpm-cache-restore-only:
-        description: 'The CLI native jobs save the pnpm stores for this release'
-        type: boolean
-        default: false
-      retention-days:
-        required: false
-        type: number
-        default: 7
-      upload-artifact-prefix:
-        required: false
-        type: string
-        default: 'duck-code-app'
-    secrets:
-      APPLE_CERTIFICATE_P12:
-        required: false
-      APPLE_CERTIFICATE_PASSWORD:
-        required: false
-      APPLE_NOTARIZATION_KEY_P8:
-        required: false
-      APPLE_NOTARIZATION_KEY_ID:
-        required: false
-      APPLE_NOTARIZATION_ISSUER_ID:
-        required: false
-      AZURE_TENANT_ID:
-        required: false
-      AZURE_CLIENT_ID:
-        required: false
-      AZURE_CLIENT_SECRET:
-        required: false
+on: []
 
 permissions:
   contents: read
