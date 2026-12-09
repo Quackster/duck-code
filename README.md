@@ -12,6 +12,8 @@ Duck Code CLI is an AI coding agent that runs in your terminal. It can read and 
 
 ## Install
 
+### Prebuilt binary
+
 Duck Code ships as a self-contained executable. You do not need Node.js or a package manager.
 
 1. Open [GitHub Releases](https://github.com/Quackster/duck-code/releases).
@@ -56,6 +58,35 @@ duck --version
 On Windows, install [Git for Windows](https://gitforwindows.org/) before the first launch. Duck Code CLI uses its bundled Bash as the shell environment.
 
 To upgrade, download the new release and replace the existing `duck` executable.
+
+### From source
+
+Source builds use the repository's pnpm toolchain. You do not need a global pnpm install: Node.js includes corepack.
+
+Requirements: Node.js 24.16.0 or newer.
+
+```sh
+git clone https://github.com/Quackster/duck-code.git
+cd duck-code
+corepack pnpm install --frozen-lockfile
+```
+
+Run from the checkout:
+
+```sh
+corepack pnpm -C apps/duck-code run dev
+```
+
+Build and install a standalone binary:
+
+```sh
+corepack pnpm --filter @moonshot-ai/duck-code run build:native:sea
+mkdir -p ~/.local/bin
+cp apps/duck-code/dist-native/bin/linux-x64/duck ~/.local/bin/duck
+duck --version
+```
+
+Replace `linux-x64` with your target: `darwin-arm64`, `darwin-x64`, `linux-arm64`, or `win32-x64`. On Windows, copy `duck.exe` into a folder on your `PATH` instead.
 
 ## Uninstall
 
