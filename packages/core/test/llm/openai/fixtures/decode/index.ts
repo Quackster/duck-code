@@ -1,3 +1,4 @@
+import duplicateReasoningKeys from './duplicate-reasoning-keys';
 import multipleToolCalls from './multiple-tool-calls';
 import passthrough from './passthrough';
 import textAndReasoning from './text-and-reasoning';
@@ -7,6 +8,7 @@ import usageCacheZero from './usage-cache-zero';
 import usageChoice from './usage-choice';
 
 export const openAIDecodeFixtures = [
+  duplicateReasoningKeys,
   textAndReasoning,
   toolArgumentsBeforeName,
   multipleToolCalls,

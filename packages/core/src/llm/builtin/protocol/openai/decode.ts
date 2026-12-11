@@ -288,6 +288,7 @@ export function createDecoder(
   const bufferedToolCalls = new Map<number | string, BufferedStreamToolCall>();
   const seenIndexes = new Set<number | string>();
   let lastActiveIndex: number | string | undefined;
+  let activeReasoningKey = reasoningKey;
   let seenReasoningContent = false;
 
   const closeActiveToolCall = (): void => {
@@ -387,11 +388,15 @@ export function createDecoder(
         const reasoningDetails =
           reasoningKey === undefined ? extractReasoningDetails(delta) : undefined;
         const reasoningStrings = extractReasoningStrings(delta);
-        const detected = reasoningStrings[0];
-        if (reasoningKey === undefined && detected !== undefined) {
-          onReasoningKey?.(detected.key);
+        if (activeReasoningKey === undefined) {
+          const detected = reasoningStrings[0];
+          if (detected !== undefined) {
+            activeReasoningKey = detected.key;
+            onReasoningKey?.(detected.key);
+          }
         }
         for (const reasoning of reasoningStrings) {
+          if (reasoning.key !== activeReasoningKey) continue;
           if (reasoning.key === 'reasoning_content') {
             seenReasoningContent = true;
           }
